@@ -1,3 +1,11 @@
+import Link from "next/link";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import {
   type AccountingCapabilityPolicyListItem,
   getAccountingCapabilityPolicyEditor,
@@ -16,20 +24,205 @@ import {
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getAccountingConfigurationOverview } from "@/modules/accounting/operational-queries";
 import { Button } from "@/components/ui/button";
-import {
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingDetail,
-  AccountingDetailList,
-  AccountingField,
-  AccountingInput,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingSelect,
-  AccountingStatus,
-  AccountingTable,
-  AccountingTextarea,
-} from "@/components/monolith";
+import { cn } from "@/lib/utils";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  hint,
+  htmlFor,
+  label,
+}: {
+  children: ReactNode;
+  hint?: ReactNode;
+  htmlFor?: string;
+  label?: ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400" htmlFor={htmlFor}>
+          {label}
+        </label>
+      ) : null}
+      {children}
+      {hint ? <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p> : null}
+    </div>
+  );
+}
+
+function AccountingInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      className={cn(fieldClass, "font-mono text-xs", className)}
+      {...props}
+    />
+  );
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingActionLink({
+  children,
+  className,
+  href,
+}: {
+  children: ReactNode;
+  className?: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800",
+        className,
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[1080px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingDetailList({ children }: { children: ReactNode }) {
+  return (
+    <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 [&>div>dt]:text-xs [&>div>dt]:font-medium [&>div>dt]:text-slate-500 dark:[&>div>dt]:text-slate-400 [&>div>dd]:text-sm [&>div>dd]:text-slate-900 dark:[&>div>dd]:text-slate-100 [&>div>dd]:mt-0.5">
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value ?? "—"}</dd>
+    </div>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("APPROVED") || normalized.includes("READY")
+      ? "success"
+      : normalized.includes("REJECTED") ||
+          normalized.includes("REVOKED") ||
+          normalized.includes("EXPIRED")
+        ? "danger"
+        : normalized.includes("DRAFT") || normalized.includes("PENDING")
+          ? "warning"
+          : "neutral";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[tone],
+      )}
+    >
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingAlert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-4 py-3 text-sm text-(--frappe-primary-strong)"
+    >
+      {children}
+    </div>
+  );
+}
+
+function AccountingFormActions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-2">{children}</div>;
+}
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("en-IN", {
@@ -131,14 +324,12 @@ export default async function AccountingCapabilityPoliciesPage({
   );
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        actions={
-          <AccountingActionLink href="/accounting/configuration">
-            Back to configuration
-          </AccountingActionLink>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <AccountingActionLink href="/accounting/configuration">
+          Back to configuration
+        </AccountingActionLink>
+      </div>
 
       <AccountingAlert>
         Capability activation remains fail-closed until an approved,
@@ -151,8 +342,8 @@ export default async function AccountingCapabilityPoliciesPage({
         title="Capability policy registry"
         description="Filter the versioned policy register by capability, scope, and lifecycle state."
       >
-        <form className="mnx-accounting-form" method="get">
-          <div className="mnx-accounting-form-grid">
+        <form className="space-y-4" method="get">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Capability" htmlFor="capability-filter">
               <AccountingSelect
                 id="capability-filter"
@@ -199,14 +390,14 @@ export default async function AccountingCapabilityPoliciesPage({
               </AccountingSelect>
             </AccountingField>
           </div>
-          <div className="mnx-accounting-form-actions">
+          <AccountingFormActions>
             <Button variant="inverse" type="submit">
               Apply filters
             </Button>
             <AccountingActionLink href="/accounting/capabilities">
               Clear filters
             </AccountingActionLink>
-          </div>
+          </AccountingFormActions>
         </form>
       </AccountingSection>
 
@@ -219,7 +410,7 @@ export default async function AccountingCapabilityPoliciesPage({
         }
         description="Drafts remain editable until submitted. Approved policies can only be superseded or revoked."
       >
-        <form action={saveSelectedPolicyDraft} className="mnx-accounting-form">
+        <form action={saveSelectedPolicyDraft} className="space-y-4">
           <input type="hidden" name="policyId" value={editor?.id ?? ""} />
           <input
             type="hidden"
@@ -231,7 +422,7 @@ export default async function AccountingCapabilityPoliciesPage({
             name="supersedesId"
             value={editor?.status === "APPROVED" ? editor.id : ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <AccountingField label="Capability" htmlFor="capability-code">
               <AccountingSelect
                 id="capability-code"
@@ -293,14 +484,14 @@ export default async function AccountingCapabilityPoliciesPage({
               disabled={Boolean(editor && editor.status !== "DRAFT")}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <AccountingFormActions>
             <Button
               type="submit"
               disabled={Boolean(editor && editor.status !== "DRAFT")}
             >
               {editor ? "Save draft" : "Create draft"}
             </Button>
-          </div>
+          </AccountingFormActions>
         </form>
 
         {editor ? (
@@ -335,13 +526,13 @@ export default async function AccountingCapabilityPoliciesPage({
           title="Independent approval"
           description="Approvers must remain distinct from the draft creator."
         >
-          <div className="mnx-accounting-form-actions">
+          <AccountingFormActions>
             <form action={approveSelectedPolicy}>
               <Button type="submit">
                 Approve policy
               </Button>
             </form>
-            <form action={rejectSelectedPolicy} className="mnx-accounting-form">
+            <form action={rejectSelectedPolicy} className="space-y-2">
               <AccountingField label="Rejection reason" htmlFor="reject-reason">
                 <AccountingTextarea id="reject-reason" name="reason" rows={3} />
               </AccountingField>
@@ -349,7 +540,7 @@ export default async function AccountingCapabilityPoliciesPage({
                 Reject policy
               </Button>
             </form>
-          </div>
+          </AccountingFormActions>
         </AccountingSection>
       ) : null}
 
@@ -359,7 +550,7 @@ export default async function AccountingCapabilityPoliciesPage({
           title="Revoke approved policy"
           description="Revocation preserves history and keeps the capability fail-closed until a replacement is approved."
         >
-          <form action={revokeSelectedPolicy} className="mnx-accounting-form">
+          <form action={revokeSelectedPolicy} className="space-y-2">
             <AccountingField label="Revocation reason" htmlFor="revoke-reason">
               <AccountingTextarea id="revoke-reason" name="reason" rows={3} />
             </AccountingField>
@@ -376,17 +567,28 @@ export default async function AccountingCapabilityPoliciesPage({
           title="Capability policy history"
           description="Maker, checker, revocation, and supersession activity are preserved in the Accounting audit log."
         >
-          <ul className="mnx-accounting-list">
+          <ul className="divide-y divide-slate-200/90 dark:divide-slate-800">
             {audit.length === 0 ? (
-              <li>No audit events are available for this policy yet.</li>
+              <li className="py-2.5 text-sm text-slate-500 dark:text-slate-400">
+                No audit events are available for this policy yet.
+              </li>
             ) : (
               audit.map((entry) => (
-                <li className="mnx-accounting-list-row" key={entry.id}>
+                <li
+                  className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                  key={entry.id}
+                >
                   <div>
-                    <b>{entry.action.replaceAll("_", " ")}</b>
-                    <small>{entry.actor}</small>
+                    <b className="text-slate-900 dark:text-slate-100">
+                      {entry.action.replaceAll("_", " ")}
+                    </b>
+                    <small className="block text-xs text-slate-500 dark:text-slate-400">
+                      {entry.actor}
+                    </small>
                   </div>
-                  <span>{formatDateTime(entry.occurredAt)}</span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {formatDateTime(entry.occurredAt)}
+                  </span>
                 </li>
               ))
             )}
@@ -416,7 +618,11 @@ export default async function AccountingCapabilityPoliciesPage({
           <tbody>
             {policies.length === 0 ? (
               <tr>
-                <td colSpan={9}>No capability policies match these filters.</td>
+                <td colSpan={9} className="!border-t-0">
+                  <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                    No capability policies match these filters.
+                  </div>
+                </td>
               </tr>
             ) : (
               policies.map((policy: AccountingCapabilityPolicyListItem) => (
@@ -431,19 +637,22 @@ export default async function AccountingCapabilityPoliciesPage({
                     <AccountingStatus status={policy.readiness.uiStatus} />
                   </td>
                   <td>
-                    {policy.effectiveFrom}
-                    <small>{policy.effectiveTo ?? "Open ended"}</small>
+                    <div className="flex flex-col gap-1">
+                      <span>{policy.effectiveFrom}</span>
+                      <small>{policy.effectiveTo ?? "Open ended"}</small>
+                    </div>
                   </td>
                   <td>
-                    <code>{policy.configurationHash}</code>
+                    <code className="text-xs">{policy.configurationHash}</code>
                   </td>
                   <td>
-                    {policy.createdByName}
-                    <small>{policy.approvedByName ?? "Not approved"}</small>
+                    <div className="flex flex-col gap-1">
+                      <span>{policy.createdByName}</span>
+                      <small>{policy.approvedByName ?? "Not approved"}</small>
+                    </div>
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
                       href={`/accounting/capabilities?edit=${policy.id}`}
                     >
                       Review
@@ -455,6 +664,6 @@ export default async function AccountingCapabilityPoliciesPage({
           </tbody>
         </AccountingTable>
       </AccountingSection>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { AccountingField, AccountingSelect } from "./accounting-workspace";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100";
 
 export type AccountingNoteKind =
   | "sales-credit"
@@ -70,8 +71,12 @@ export function AccountingNoteReasonSelect({
   value: string;
 }) {
   return (
-    <AccountingField label="Reason for note">
-      <AccountingSelect
+    <div className="space-y-1">
+      <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+        Reason for note
+      </label>
+      <select
+        className={fieldClass}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
@@ -81,7 +86,7 @@ export function AccountingNoteReasonSelect({
             {reason}
           </option>
         ))}
-      </AccountingSelect>
-    </AccountingField>
+      </select>
+    </div>
   );
 }

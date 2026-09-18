@@ -11,27 +11,240 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import * as XLSX from "xlsx";
 import { getAllItems } from "@/lib/items/item-store";
 import { cn } from "@/lib/utils";
-import {
-  CrmButton,
-  CrmDialog,
-  CrmEmptyTableRow,
-  CrmField,
-  CrmInput,
-  CrmMetric,
-  CrmMetrics,
-  CrmPanel,
-  CrmSection,
-  CrmSelect,
-  CrmStatus,
-  CrmTable,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
 import { ItemsListPage } from "@/modules/items/components";
+
+/* ── Local Stitch shims (drop-in replacements for the legacy `Crm*` workspace
+   primitives so the ~40 JSX call sites below needed zero changes) ── */
+
+type CrmStatusVariant = "success" | "warning" | "accent";
+
+function CrmStatus({
+  variant = "accent",
+  children,
+}: {
+  variant?: CrmStatusVariant;
+  children: React.ReactNode;
+}) {
+  const toneClass =
+    variant === "success"
+      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+      : variant === "warning"
+        ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+        : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
+        toneClass,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function CrmSection({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("space-y-5", className)}>
+      <div>
+        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function CrmMetrics({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4", className)} {...props}>
+      {children}
+    </section>
+  );
+}
+
+function CrmMetric({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon?: React.ReactNode;
+  label: React.ReactNode;
+  value: React.ReactNode;
+  detail?: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5 rounded-lg border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        {icon ? <span className="[&>svg]:size-4">{icon}</span> : null}
+        <span className="text-xs font-bold uppercase tracking-wider">{label}</span>
+      </div>
+      <strong className="block text-xl font-bold text-slate-800 dark:text-slate-100">{value}</strong>
+      {detail ? <span className="block text-xs text-slate-500 dark:text-slate-400">{detail}</span> : null}
+    </div>
+  );
+}
+
+function CrmPanel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const crmButtonBase =
+  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 [&>svg]:size-3.5";
+
+const CrmButton = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" }
+>(({ className, variant = "secondary", ...props }, ref) => (
+  <button
+    ref={ref}
+    className={cn(
+      crmButtonBase,
+      variant === "primary"
+        ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
+      className,
+    )}
+    {...props}
+  />
+));
+CrmButton.displayName = "CrmButton";
+
+const crmFieldControlClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-(--frappe-primary)";
+
+const CrmInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(crmFieldControlClass, className)} {...props} />,
+);
+CrmInput.displayName = "CrmInput";
+
+const CrmSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
+  ({ className, children, ...props }, ref) => (
+    <select ref={ref} className={cn(crmFieldControlClass, className)} {...props}>
+      {children}
+    </select>
+  ),
+);
+CrmSelect.displayName = "CrmSelect";
+
+const CrmTextarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  ({ className, rows = 2, ...props }, ref) => (
+    <textarea ref={ref} rows={rows} className={cn(crmFieldControlClass, className)} {...props} />
+  ),
+);
+CrmTextarea.displayName = "CrmTextarea";
+
+function CrmField({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1">
+      <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+const CrmTable = React.forwardRef<HTMLTableElement, React.TableHTMLAttributes<HTMLTableElement>>(
+  ({ className, ...props }, ref) => <table ref={ref} className={cn("w-full text-xs", className)} {...props} />,
+);
+CrmTable.displayName = "CrmTable";
+
+function CrmEmptyTableRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        {children}
+      </td>
+    </tr>
+  );
+}
+
+function CrmDialog({
+  open,
+  onClose,
+  title,
+  description,
+  size,
+  footer,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  size?: "default" | "workspace";
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className={cn(
+          "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900",
+          size === "workspace" ? "max-w-3xl" : "max-w-lg",
+        )}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200/90 pb-3 dark:border-slate-800">
+          <div>
+            <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
+            {description ? (
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="space-y-4 pt-4">{children}</div>
+        {footer ? (
+          <div className="flex justify-end gap-3 border-t border-slate-200/90 pt-4 mt-4 dark:border-slate-800">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 type ImportLogStatus = "success" | "failed" | "skipped";
 type MasterRecord = Record<string, string>;
@@ -494,6 +707,95 @@ function downloadWorkbook(
   XLSX.writeFile(workbook, fileName);
 }
 
+function ImportResultGrid({
+  successCount,
+  skippedCount,
+  failedCount,
+}: {
+  successCount: number;
+  skippedCount: number;
+  failedCount: number;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-center dark:border-emerald-900 dark:bg-emerald-950/40">
+        <strong className="block text-lg font-bold text-emerald-700 dark:text-emerald-400">{successCount}</strong>
+        <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+          Success
+        </span>
+      </div>
+      <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-center dark:border-amber-900 dark:bg-amber-950/40">
+        <strong className="block text-lg font-bold text-amber-700 dark:text-amber-400">{skippedCount}</strong>
+        <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+          Skipped
+        </span>
+      </div>
+      <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-center dark:border-rose-900 dark:bg-rose-950/40">
+        <strong className="block text-lg font-bold text-rose-700 dark:text-rose-400">{failedCount}</strong>
+        <span className="text-[10px] font-bold uppercase tracking-wide text-rose-700 dark:text-rose-400">
+          Failed
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ImportLogBadge({ status }: { status: ImportLogStatus }) {
+  const toneClass =
+    status === "success"
+      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+      : status === "skipped"
+        ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+        : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400";
+  return (
+    <span className={cn("inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", toneClass)}>
+      {status}
+    </span>
+  );
+}
+
+const logTableThClass =
+  "border-b border-slate-200/90 px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400";
+const logTableTdClass =
+  "border-b border-slate-200/80 px-3 py-2 text-slate-700 dark:border-slate-800 dark:text-slate-300";
+
+function ImportLogTable({
+  logs,
+  keyPrefix,
+}: {
+  logs: ImportLogEntry[];
+  keyPrefix: string;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-slate-200/90 dark:border-slate-800">
+      <CrmTable>
+        <thead>
+          <tr>
+            <th className={logTableThClass}>Row</th>
+            <th className={logTableThClass}>Status</th>
+            <th className={logTableThClass}>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {logs.length > 0 ? (
+            logs.map((log) => (
+              <tr key={`${keyPrefix}-${log.rowNumber}-${log.status}`}>
+                <td className={logTableTdClass}>{log.rowNumber}</td>
+                <td className={logTableTdClass}>
+                  <ImportLogBadge status={log.status} />
+                </td>
+                <td className={logTableTdClass}>{log.remark}</td>
+              </tr>
+            ))
+          ) : (
+            <CrmEmptyTableRow colSpan={3}>Waiting for the first rows to be processed.</CrmEmptyTableRow>
+          )}
+        </tbody>
+      </CrmTable>
+    </div>
+  );
+}
+
 export function CrmMastersWorkspace() {
   const pathname = usePathname();
   const router = useRouter();
@@ -918,7 +1220,7 @@ export function CrmMastersWorkspace() {
         title="Master workspaces"
         description="Switch between the CRM master-data areas used by commercial, relationship, and operational records."
       >
-        <CrmMetrics className="mnx-crm-masters-summary-strip">
+        <CrmMetrics className="mb-5">
           <CrmMetric
             icon={<Boxes aria-hidden="true" />}
             label="Structured masters"
@@ -945,7 +1247,11 @@ export function CrmMastersWorkspace() {
           />
         </CrmMetrics>
 
-        <div className="mnx-crm-masters-workspace-grid" role="tablist" aria-label="CRM masters tabs">
+        <div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          role="tablist"
+          aria-label="CRM masters tabs"
+        >
           {MASTER_TABS.map((tab) => {
             const isActive = tab.id === activeTab.id;
             const tabCount = workspaceCounts[tab.id] ?? 0;
@@ -957,21 +1263,35 @@ export function CrmMastersWorkspace() {
                 id={`${tab.id}-tab`}
                 role="tab"
                 type="button"
-                className={cn("mnx-crm-masters-workspace-card", isActive && "is-active")}
+                className={cn(
+                  "grid w-full cursor-pointer gap-3 rounded-lg border border-slate-200 bg-white p-4 text-left text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100",
+                  "hover:border-(--frappe-primary)/40 hover:bg-(--frappe-primary-soft)",
+                  "focus-visible:border-(--frappe-primary)/40 focus-visible:bg-(--frappe-primary-soft) focus-visible:outline-none",
+                  isActive && "border-(--frappe-primary)/40 bg-(--frappe-primary-soft)",
+                )}
                 aria-selected={isActive}
                 aria-controls={`${tab.id}-panel`}
                 onClick={() => handleTabChange(tab.id)}
               >
-                <div className="mnx-crm-masters-workspace-card-topline">
-                  <span>{tab.label}</span>
-                  <strong>{tabCount}</strong>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {tab.label}
+                  </span>
+                  <strong className="text-slate-900 dark:text-slate-100">{tabCount}</strong>
                 </div>
-                <p>{tab.summary}</p>
-                <div className="mnx-crm-masters-workspace-card-footer">
-                  <small>{tab.view === "items" ? "Transaction-ready item register" : "Structured reference master"}</small>
-                  <div className="mnx-crm-masters-tag-row">
+                <p className="text-slate-600 dark:text-slate-400">{tab.summary}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <small className="text-slate-500 dark:text-slate-400">
+                    {tab.view === "items" ? "Transaction-ready item register" : "Structured reference master"}
+                  </small>
+                  <div className="flex flex-wrap gap-2">
                     {tab.focusAreas.slice(0, 2).map((focus) => (
-                      <span key={`${tab.id}-${focus}`}>{focus}</span>
+                      <span
+                        key={`${tab.id}-${focus}`}
+                        className="inline-flex min-h-8 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400"
+                      >
+                        {focus}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -985,30 +1305,34 @@ export function CrmMastersWorkspace() {
             id={`${activeTab.id}-panel`}
             role="tabpanel"
             aria-labelledby={`${activeTab.id}-tab`}
-            className="mnx-crm-masters-embedded-workspace"
+            className="grid min-w-0 gap-4"
           >
-            <CrmPanel className="mnx-crm-masters-panel mnx-crm-masters-item-shell">
-              <div className="mnx-crm-masters-panel-copy">
-                <div className="mnx-crm-masters-panel-copy-block">
+            <CrmPanel className="p-5 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="grid gap-3">
                   <CrmStatus variant="success">Commercial item control</CrmStatus>
-                  <div className="mnx-crm-masters-panel-copy-stack">
-                    <h3>{activeTab.label}</h3>
-                    <p>{activeTab.summary}</p>
-                    <p>{activeTab.description}</p>
+                  <div className="grid gap-2">
+                    <h3 className="text-slate-900 dark:text-slate-100">{activeTab.label}</h3>
+                    <p className="text-slate-600 dark:text-slate-400">{activeTab.summary}</p>
+                    <p className="max-w-[44rem] text-slate-600 dark:text-slate-400">{activeTab.description}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="mnx-crm-masters-governance-grid mnx-crm-masters-item-governance-grid">
-                <div className="mnx-crm-masters-governance-card">
-                  <span>Record scale</span>
-                  <strong>{itemMasterCount} live items</strong>
-                  <p>Use the embedded item workspace to manage pricing, HSN or SAC mapping, stock posture, and commercial readiness.</p>
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Record scale
+                  </span>
+                  <strong className="text-slate-900 dark:text-slate-100">{itemMasterCount} live items</strong>
+                  <p className="text-slate-600 dark:text-slate-400">Use the embedded item workspace to manage pricing, HSN or SAC mapping, stock posture, and commercial readiness.</p>
                 </div>
-                <div className="mnx-crm-masters-governance-card">
-                  <span>Operator posture</span>
-                  <strong>Direct register control</strong>
-                  <p>Filters, actions, and pagination stay available inside the catalogue so users can manage items without leaving Masters.</p>
+                <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Operator posture
+                  </span>
+                  <strong className="text-slate-900 dark:text-slate-100">Direct register control</strong>
+                  <p className="text-slate-600 dark:text-slate-400">Filters, actions, and pagination stay available inside the catalogue so users can manage items without leaving Masters.</p>
                 </div>
               </div>
             </CrmPanel>
@@ -1019,19 +1343,19 @@ export function CrmMastersWorkspace() {
             id={`${activeTab.id}-panel`}
             role="tabpanel"
             aria-labelledby={`${activeTab.id}-tab`}
-            className="mnx-crm-panel-surface mnx-crm-masters-panel"
+            className="p-5"
           >
-            <div className="mnx-crm-masters-panel-copy">
-              <div className="mnx-crm-masters-panel-copy-block">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="grid gap-3">
                 <CrmStatus variant="success">{activeTab.badge}</CrmStatus>
-                <div className="mnx-crm-masters-panel-copy-stack">
-                  <h3>{activeTab.label}</h3>
-                  <p>{activeTab.summary}</p>
-                  <p>{activeTab.description}</p>
+                <div className="grid gap-2">
+                  <h3 className="text-slate-900 dark:text-slate-100">{activeTab.label}</h3>
+                  <p className="text-slate-600 dark:text-slate-400">{activeTab.summary}</p>
+                  <p className="max-w-[44rem] text-slate-600 dark:text-slate-400">{activeTab.description}</p>
                 </div>
               </div>
 
-              <div className="mnx-crm-masters-action-row">
+              <div className="flex flex-wrap items-center gap-2">
                 <CrmInput
                   ref={uploadInputRef}
                   type="file"
@@ -1056,39 +1380,51 @@ export function CrmMastersWorkspace() {
               </div>
             </div>
 
-            <div className="mnx-crm-masters-governance-grid">
-              <div className="mnx-crm-masters-governance-card">
-                <span>Coverage</span>
-                <strong>{currentRecords.length} records</strong>
-                <p>{getStatusCount(currentRecords, "active")} active and ready for downstream CRM references.</p>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Coverage
+                </span>
+                <strong className="text-slate-900 dark:text-slate-100">{currentRecords.length} records</strong>
+                <p className="text-slate-600 dark:text-slate-400">{getStatusCount(currentRecords, "active")} active and ready for downstream CRM references.</p>
               </div>
-              <div className="mnx-crm-masters-governance-card">
-                <span>Data quality</span>
-                <strong>{activeAverageCompletion}% average completion</strong>
-                <p>{activeAttentionRecords.length} records currently need attention because they are inactive or only partially filled.</p>
+              <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Data quality
+                </span>
+                <strong className="text-slate-900 dark:text-slate-100">{activeAverageCompletion}% average completion</strong>
+                <p className="text-slate-600 dark:text-slate-400">{activeAttentionRecords.length} records currently need attention because they are inactive or only partially filled.</p>
               </div>
-              <div className="mnx-crm-masters-governance-card">
-                <span>Import discipline</span>
-                <strong>{getImportSuccessRate(currentImportRun)}% last success rate</strong>
-                <p>{currentImportRun ? `${currentImportRun.fileName} on ${formatDateTime(currentImportRun.completedAt)}` : "No spreadsheet import has been completed for this master yet."}</p>
+              <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Import discipline
+                </span>
+                <strong className="text-slate-900 dark:text-slate-100">{getImportSuccessRate(currentImportRun)}% last success rate</strong>
+                <p className="text-slate-600 dark:text-slate-400">{currentImportRun ? `${currentImportRun.fileName} on ${formatDateTime(currentImportRun.completedAt)}` : "No spreadsheet import has been completed for this master yet."}</p>
               </div>
             </div>
 
-            <div className="mnx-crm-masters-ops-grid">
-              <div className="mnx-crm-masters-ops-card">
-                <div className="mnx-crm-masters-ops-card-header">
+            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.7fr_minmax(18rem,0.9fr)]">
+              <div className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <span>Management workbench</span>
-                    <h4>Control records without leaving the master</h4>
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Management workbench
+                    </span>
+                    <h4 className="text-slate-900 dark:text-slate-100">Control records without leaving the master</h4>
                   </div>
                 </div>
 
-                <div className="mnx-crm-masters-filter-row">
-                  <label className="mnx-crm-masters-search-field" htmlFor={`${activeTab.id}-search`}>
-                    <Search aria-hidden="true" />
+                <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_minmax(12rem,14rem)]">
+                  <label
+                    className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900"
+                    htmlFor={`${activeTab.id}-search`}
+                  >
+                    <Search className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     <CrmInput
                       id={`${activeTab.id}-search`}
                       type="search"
+                      className="border-0 bg-transparent px-0 focus:shadow-none"
                       value={activeSearch}
                       onChange={(event) => handleRecordSearchChange(activeTab.id, event.target.value)}
                       placeholder={`Search ${activeTab.label.toLowerCase()} records`}
@@ -1110,18 +1446,21 @@ export function CrmMastersWorkspace() {
                   </CrmField>
                 </div>
 
-                <div className="mnx-crm-masters-table-caption">
-                  <strong>{filteredRecords.length}</strong>
-                  <span>records visible in the current operating view</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-slate-900 dark:text-slate-100">{filteredRecords.length}</strong>
+                  <span className="text-slate-600 dark:text-slate-400">records visible in the current operating view</span>
                 </div>
 
-                <div className="mnx-crm-masters-table-wrap">
-                  <CrmTable className="mnx-crm-masters-table">
+                <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                  <CrmTable className="min-w-max border-separate border-spacing-0">
                     <thead>
                       <tr>
                         {activeTab.headings.map((heading) => (
-                          <th key={heading} className="mnx-crm-masters-header-cell">
-                            <span>{heading}</span>
+                          <th
+                            key={heading}
+                            className="min-w-[9rem] border-b border-slate-200 px-3 py-4 text-left align-top text-xs leading-tight font-bold whitespace-normal text-slate-900 dark:border-slate-800 dark:text-slate-100"
+                          >
+                            <span className="block min-w-0 [overflow-wrap:anywhere] text-balance">{heading}</span>
                           </th>
                         ))}
                       </tr>
@@ -1131,7 +1470,10 @@ export function CrmMastersWorkspace() {
                         filteredRecords.map((record, index) => (
                           <tr key={`${activeTab.id}-row-${index}`}>
                             {activeTab.headings.map((heading) => (
-                              <td key={`${activeTab.id}-${index}-${heading}`} className="mnx-crm-masters-data-cell">
+                              <td
+                                key={`${activeTab.id}-${index}-${heading}`}
+                                className="border-b border-slate-200/80 px-3 py-2.5 align-top text-slate-700 dark:border-slate-800 dark:text-slate-300"
+                              >
                                 {record[heading] || "-"}
                               </td>
                             ))}
@@ -1147,56 +1489,78 @@ export function CrmMastersWorkspace() {
                 </div>
               </div>
 
-              <div className="mnx-crm-masters-ops-rail">
-                <div className="mnx-crm-masters-ops-card">
-                  <div className="mnx-crm-masters-ops-card-header">
+              <div className="grid content-start gap-4">
+                <div className="space-y-3 rounded-lg border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span>Attention queue</span>
-                      <h4>Records needing cleanup</h4>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Attention queue
+                      </span>
+                      <h4 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Records needing cleanup
+                      </h4>
                     </div>
-                    <CircleAlert aria-hidden="true" />
+                    <CircleAlert className="size-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   </div>
 
                   {activeAttentionRecords.length > 0 ? (
-                    <div className="mnx-crm-masters-watchlist">
+                    <div className="space-y-2">
                       {activeAttentionRecords.map((record, index) => (
-                        <div key={`${activeTab.id}-attention-${index}`} className="mnx-crm-masters-watchlist-card">
-                          <div className="mnx-crm-masters-watchlist-copy">
-                            <strong>{getRecordTitle(activeTab, record)}</strong>
-                            <p>{getRecordSubtitle(activeTab, record) || record[activeTab.headings[0]] || "Reference pending"}</p>
+                        <div
+                          key={`${activeTab.id}-attention-${index}`}
+                          className="flex items-start justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40"
+                        >
+                          <div className="min-w-0">
+                            <strong className="block truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                              {getRecordTitle(activeTab, record)}
+                            </strong>
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                              {getRecordSubtitle(activeTab, record) || record[activeTab.headings[0]] || "Reference pending"}
+                            </p>
                           </div>
-                          <div className="mnx-crm-masters-watchlist-meta">
+                          <div className="flex shrink-0 flex-col items-end gap-1">
                             <CrmStatus variant={(record.Status ?? "").trim().toLowerCase() === "inactive" ? "warning" : "accent"}>
                               {(record.Status ?? "").trim() || "Incomplete"}
                             </CrmStatus>
-                            <small>{getRecordCompletionPercent(activeTab.headings, record)}% complete</small>
+                            <small className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {getRecordCompletionPercent(activeTab.headings, record)}% complete
+                            </small>
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mnx-crm-masters-note">
+                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                       No records are currently flagged for attention in this master.
                     </p>
                   )}
                 </div>
 
-                <div className="mnx-crm-masters-ops-card">
-                  <div className="mnx-crm-masters-ops-card-header">
+                <div className="space-y-3 rounded-lg border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span>Reference framing</span>
-                      <h4>How this master should be managed</h4>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Reference framing
+                      </span>
+                      <h4 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        How this master should be managed
+                      </h4>
                     </div>
-                    <ShieldCheck aria-hidden="true" />
+                    <ShieldCheck className="size-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   </div>
 
-                  <div className="mnx-crm-masters-tag-row">
+                  <div className="flex flex-wrap gap-2">
                     {activeTab.focusAreas.map((focus) => (
-                      <span key={`${activeTab.id}-focus-${focus}`}>{focus}</span>
+                      <span
+                        key={`${activeTab.id}-focus-${focus}`}
+                        className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400"
+                      >
+                        {focus}
+                      </span>
                     ))}
                   </div>
 
-                  <p className="mnx-crm-masters-note">
+                  <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     Maintain a clean identifier on the first column, keep Status current, and use mapped spreadsheet imports when doing bulk refreshes from external systems.
                   </p>
                 </div>
@@ -1204,53 +1568,23 @@ export function CrmMastersWorkspace() {
             </div>
 
             {currentImportRun ? (
-              <div className="mnx-crm-masters-import-summary">
-                <div className="mnx-crm-masters-import-summary-header">
+              <div className="space-y-4 rounded-lg border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h4>Last import run</h4>
-                    <p>
+                    <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Last import run</h4>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                       {currentImportRun.fileName} completed on {formatDateTime(currentImportRun.completedAt)}
                     </p>
                   </div>
                 </div>
 
-                <div className="mnx-crm-masters-result-grid">
-                  <div className="mnx-crm-masters-result-card is-success">
-                    <strong>{currentImportRun.successCount}</strong>
-                    <span>Success</span>
-                  </div>
-                  <div className="mnx-crm-masters-result-card is-warning">
-                    <strong>{currentImportRun.skippedCount}</strong>
-                    <span>Skipped</span>
-                  </div>
-                  <div className="mnx-crm-masters-result-card is-danger">
-                    <strong>{currentImportRun.failedCount}</strong>
-                    <span>Failed</span>
-                  </div>
-                </div>
+                <ImportResultGrid
+                  successCount={currentImportRun.successCount}
+                  skippedCount={currentImportRun.skippedCount}
+                  failedCount={currentImportRun.failedCount}
+                />
 
-                <div className="mnx-crm-masters-log-wrap">
-                  <CrmTable className="mnx-crm-masters-log-table">
-                    <thead>
-                      <tr>
-                        <th>Row</th>
-                        <th>Status</th>
-                        <th>Remark</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {currentImportRun.logs.map((log) => (
-                        <tr key={`${currentImportRun.fileName}-${log.rowNumber}-${log.status}`}>
-                          <td>{log.rowNumber}</td>
-                          <td>
-                            <span className={`mnx-crm-masters-log-badge is-${log.status}`}>{log.status}</span>
-                          </td>
-                          <td>{log.remark}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </CrmTable>
-                </div>
+                <ImportLogTable logs={currentImportRun.logs} keyPrefix={currentImportRun.fileName} />
               </div>
             ) : null}
           </CrmPanel>
@@ -1265,7 +1599,7 @@ export function CrmMastersWorkspace() {
           description={`Map the uploaded workbook columns from ${pendingImport.fileName} before starting the import.`}
           size="workspace"
           footer={
-            <div className="mnx-crm-masters-dialog-footer">
+            <div className="flex justify-end gap-3">
               <CrmButton type="button" variant="secondary" onClick={closeMappingDialog}>
                 Cancel
               </CrmButton>
@@ -1275,22 +1609,34 @@ export function CrmMastersWorkspace() {
             </div>
           }
         >
-          <div className="mnx-crm-masters-upload-meta">
-            <div>
-              <strong>Uploaded file</strong>
-              <span>{pendingImport.fileName}</span>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-lg border border-slate-200/90 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+              <strong className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Uploaded file
+              </strong>
+              <span className="mt-1 block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {pendingImport.fileName}
+              </span>
             </div>
-            <div>
-              <strong>Rows detected</strong>
-              <span>{pendingImport.rows.length}</span>
+            <div className="rounded-lg border border-slate-200/90 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+              <strong className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Rows detected
+              </strong>
+              <span className="mt-1 block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {pendingImport.rows.length}
+              </span>
             </div>
-            <div>
-              <strong>Source columns</strong>
-              <span>{pendingImport.sourceHeaders.length}</span>
+            <div className="rounded-lg border border-slate-200/90 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+              <strong className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Source columns
+              </strong>
+              <span className="mt-1 block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {pendingImport.sourceHeaders.length}
+              </span>
             </div>
           </div>
 
-          <div className="mnx-crm-masters-mapping-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {activeStructuredTab.headings.map((heading) => (
               <CrmField key={heading} label={heading}>
                 <CrmSelect
@@ -1326,7 +1672,7 @@ export function CrmMastersWorkspace() {
           }
           size="workspace"
           footer={
-            <div className="mnx-crm-masters-dialog-footer">
+            <div className="flex justify-end gap-3">
               <CrmButton
                 type="button"
                 variant={activeImport.phase === "processing" ? "secondary" : "primary"}
@@ -1338,23 +1684,24 @@ export function CrmMastersWorkspace() {
             </div>
           }
         >
-          <div className="mnx-crm-masters-progress-shell">
-            <div className="mnx-crm-masters-progress-copy">
-              <div className="mnx-crm-masters-progress-title">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {activeImport.phase === "processing" ? (
-                  <LoaderCircle className="mnx-crm-masters-spinner" aria-hidden="true" />
+                  <LoaderCircle className="size-4 animate-spin text-(--frappe-primary)" aria-hidden="true" />
                 ) : (
-                  <CheckCircle2 aria-hidden="true" />
+                  <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 )}
                 <strong>{activeImport.fileName}</strong>
               </div>
-              <span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Processed {activeImport.processedRows} of {activeImport.totalRows} rows
               </span>
             </div>
 
-            <div className="mnx-crm-masters-progress-bar" aria-hidden="true">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true">
               <span
+                className="block h-full rounded-full bg-(--frappe-primary) transition-all duration-300"
                 style={{
                   width: `${Math.max(
                     6,
@@ -1365,49 +1712,13 @@ export function CrmMastersWorkspace() {
             </div>
           </div>
 
-          <div className="mnx-crm-masters-result-grid">
-            <div className="mnx-crm-masters-result-card is-success">
-              <strong>{activeImport.successCount}</strong>
-              <span>Success</span>
-            </div>
-            <div className="mnx-crm-masters-result-card is-warning">
-              <strong>{activeImport.skippedCount}</strong>
-              <span>Skipped</span>
-            </div>
-            <div className="mnx-crm-masters-result-card is-danger">
-              <strong>{activeImport.failedCount}</strong>
-              <span>Failed</span>
-            </div>
-          </div>
+          <ImportResultGrid
+            successCount={activeImport.successCount}
+            skippedCount={activeImport.skippedCount}
+            failedCount={activeImport.failedCount}
+          />
 
-          <div className="mnx-crm-masters-log-wrap">
-            <CrmTable className="mnx-crm-masters-log-table">
-              <thead>
-                <tr>
-                  <th>Row</th>
-                  <th>Status</th>
-                  <th>Remark</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeImport.logs.length > 0 ? (
-                  activeImport.logs.map((log) => (
-                    <tr key={`${activeImport.fileName}-${log.rowNumber}-${log.status}`}>
-                      <td>{log.rowNumber}</td>
-                      <td>
-                        <span className={`mnx-crm-masters-log-badge is-${log.status}`}>{log.status}</span>
-                      </td>
-                      <td>{log.remark}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <CrmEmptyTableRow colSpan={3}>
-                    Waiting for the first rows to be processed.
-                  </CrmEmptyTableRow>
-                )}
-              </tbody>
-            </CrmTable>
-          </div>
+          <ImportLogTable logs={activeImport.logs} keyPrefix={activeImport.fileName} />
         </CrmDialog>
       ) : null}
 
@@ -1419,7 +1730,7 @@ export function CrmMastersWorkspace() {
           description="Create one record manually for this master register."
           size="workspace"
           footer={
-            <div className="mnx-crm-masters-dialog-footer">
+            <div className="flex justify-end gap-3">
               <CrmButton type="button" variant="secondary" onClick={closeSingleEntryDialog}>
                 Cancel
               </CrmButton>
@@ -1429,7 +1740,7 @@ export function CrmMastersWorkspace() {
             </div>
           }
         >
-          <div className="mnx-crm-masters-entry-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {activeStructuredTab.headings.map((heading) => {
               const control = chooseFieldControl(heading);
 

@@ -5,7 +5,6 @@ import { toast } from "@/modules/notifications/client";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { PeopleControlInput } from "@/modules/people/components";
 import {
   createSalaryTemplateAction,
@@ -24,6 +23,32 @@ type TemplateWithComponents = {
 
 function formatMoney(value: number) {
   return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
 }
 
 export function SalaryTemplatesClient({
@@ -84,11 +109,11 @@ export function SalaryTemplatesClient({
 
   if (templates.length === 0) {
     return (
-      <WorkspacePanel className="space-y-4 p-8 text-center">
-        <p className="text-sm font-medium text-[var(--mnx-text)]">
+      <Panel className="p-8 text-center">
+        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
           You haven&apos;t created any salary templates yet.
         </p>
-        <p className="text-sm text-[var(--mnx-muted)]">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Create salary templates for commonly used salary structures and assign them to employees.
         </p>
         <div>
@@ -96,27 +121,27 @@ export function SalaryTemplatesClient({
             Create Salary Template
           </Button>
           {earningComponents.length === 0 ? (
-            <p className="mt-2 text-xs text-[var(--mnx-muted)]">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Add earning components under Salary Components first.
             </p>
           ) : null}
         </div>
         <div className="grid gap-4 pt-4 text-left sm:grid-cols-3">
           <div>
-            <strong className="block text-sm text-[var(--mnx-text)]">Design</strong>
-            <p className="text-xs text-[var(--mnx-muted)]">Design multiple salary structures for each designation.</p>
+            <strong className="block text-sm text-slate-900 dark:text-slate-100">Design</strong>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Design multiple salary structures for each designation.</p>
           </div>
           <div>
-            <strong className="block text-sm text-[var(--mnx-text)]">Duplicate</strong>
-            <p className="text-xs text-[var(--mnx-muted)]">Clone a template and modify it to create a new template.</p>
+            <strong className="block text-sm text-slate-900 dark:text-slate-100">Duplicate</strong>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Clone a template and modify it to create a new template.</p>
           </div>
           <div>
-            <strong className="block text-sm text-[var(--mnx-text)]">Save Time</strong>
-            <p className="text-xs text-[var(--mnx-muted)]">Associate predefined salary templates to complete employee profiles quickly.</p>
+            <strong className="block text-sm text-slate-900 dark:text-slate-100">Save Time</strong>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Associate predefined salary templates to complete employee profiles quickly.</p>
           </div>
         </div>
         {renderModal()}
-      </WorkspacePanel>
+      </Panel>
     );
   }
 
@@ -131,13 +156,12 @@ export function SalaryTemplatesClient({
         {templates.map((template) => {
           const monthly = template.components.reduce((sum, c) => sum + c.monthlyAmount, 0);
           return (
-            <WorkspacePanel key={template.id} className="space-y-3 p-5">
-              <WorkspaceSectionHeading
-                index=" "
+            <Panel key={template.id} className="p-5">
+              <SectionHeading
                 title={template.name}
                 description={template.description || undefined}
               />
-              <ul className="space-y-1 text-sm text-[var(--mnx-muted)]">
+              <ul className="space-y-1 text-sm text-slate-500 dark:text-slate-400">
                 {template.components.map((c) => (
                   <li key={c.id} className="flex justify-between">
                     <span>{c.salaryComponent.name}</span>
@@ -145,7 +169,7 @@ export function SalaryTemplatesClient({
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t border-[var(--mnx-border)] pt-2 text-sm font-semibold text-[var(--mnx-text)]">
+              <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                 <span>Monthly CTC</span>
                 <span>{formatMoney(monthly)}</span>
               </div>
@@ -157,7 +181,7 @@ export function SalaryTemplatesClient({
                   Delete
                 </Button>
               </div>
-            </WorkspacePanel>
+            </Panel>
           );
         })}
       </div>
@@ -170,15 +194,15 @@ export function SalaryTemplatesClient({
       <Modal open={modalOpen} title="Create Salary Template" onClose={() => setModalOpen(false)}>
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Template name</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Template name</span>
             <PeopleControlInput value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Standard - Executive" />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Description</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Description</span>
             <PeopleControlInput value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional" />
           </label>
           <div className="space-y-2">
-            <span className="text-sm font-medium text-[var(--mnx-text)]">Earnings</span>
+            <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Earnings</span>
             {rows.map((row, index) => (
               <div key={index} className="flex items-center gap-2">
                 <NativeSelect
@@ -225,7 +249,7 @@ export function SalaryTemplatesClient({
               Add component
             </Button>
           </div>
-          <div className="flex justify-between border-t border-[var(--mnx-border)] pt-3 text-sm font-semibold text-[var(--mnx-text)]">
+          <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <span>Monthly CTC</span>
             <span>{formatMoney(monthlyTotal)} ({formatMoney(monthlyTotal * 12)} / year)</span>
           </div>

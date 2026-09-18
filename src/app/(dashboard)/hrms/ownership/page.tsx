@@ -69,7 +69,7 @@ export default async function OwnershipPage() {
 
   if (!orgId) {
     return (
-      <div className="mnx-people-empty">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 text-center text-sm text-slate-500 dark:text-slate-400">
         Organisation configuration missing for this workspace.
       </div>
     );

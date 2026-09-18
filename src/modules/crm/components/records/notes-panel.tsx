@@ -59,7 +59,7 @@ export function NotesPanel({ relatedToType, relatedToId, initialNotes }: NotesPa
     <div className="space-y-5">
       <div className="flex items-center gap-2 border-b border-[var(--mnx-border)]/30 pb-3">
         <MessageSquare className="size-4.5 text-[var(--mnx-accent)]" />
-        <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Notes & Annotations</h3>
+        <h3 className="mnx-form-section-heading">Notes & Annotations</h3>
       </div>
 
       {/* Add Note Form */}

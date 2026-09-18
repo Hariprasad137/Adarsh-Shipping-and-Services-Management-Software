@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ChangeEvent, type DragEvent } from "react";
+import { useRef, type ChangeEvent, type DragEvent, type MouseEvent } from "react";
 import { FileText, Trash2, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,20 @@ export function FileUploadField({
     if (!disabled) applyFiles(event.dataTransfer.files);
   }
 
+  function handleTriggerClick(event: MouseEvent<HTMLLabelElement>) {
+    // Only drive the click manually when the label's own surface was
+    // clicked. When the click bubbles up from the input itself (the
+    // browser's native label->input forwarding re-dispatches a click on
+    // the input, which then bubbles back through this label), calling
+    // click() again here would re-enter input.click() while it's still
+    // mid-dispatch — the HTML spec's "click in progress" guard then no-ops
+    // that call, and our own preventDefault() ends up cancelling the
+    // original, legitimate file-picker default action.
+    if (disabled || event.target === inputRef.current) return;
+    event.preventDefault();
+    inputRef.current?.click();
+  }
+
   function clearInput() {
     if (inputRef.current) inputRef.current.value = "";
     onClear?.();
@@ -103,6 +117,7 @@ export function FileUploadField({
         )}
         onDragOver={(event) => event.preventDefault()}
         onDrop={handleDrop}
+        onClick={handleTriggerClick}
       >
         <div className="mnx-document-dropzone-icon">
           {uploading ? "..." : <Upload className="h-5 w-5" />}

@@ -37,16 +37,16 @@ function FieldRow({
     <div className="flex items-start gap-4">
       <label
         htmlFor={id}
-        className="w-36 flex-shrink-0 text-xs font-medium text-[var(--mnx-text-strong)] pt-1.5 flex items-center gap-1"
+        className="w-36 flex-shrink-0 text-xs font-medium text-[var(--frappe-text)] pt-1.5 flex items-center gap-1"
       >
         {label}
-        {required && <span className="text-[var(--mnx-danger)]">*</span>}
-        {help && <HelpCircle size={11} className="text-[var(--mnx-text-muted)]" />}
+        {required && <span className="text-[var(--frappe-danger)]">*</span>}
+        {help && <HelpCircle size={11} className="text-[var(--frappe-text-muted)]" />}
       </label>
       <div className="flex-1 min-w-0">
         {children}
         {error && (
-          <p id={`${id}-error`} className="mt-1 text-xs text-[var(--mnx-danger)]" role="alert">
+          <p id={`${id}-error`} className="mt-1 text-xs text-[var(--frappe-danger)]" role="alert">
             {error}
           </p>
         )}
@@ -56,10 +56,10 @@ function FieldRow({
 }
 
 const inputCls =
-  "w-full px-3 py-1.5 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] focus:ring-1 focus:ring-[var(--mnx-accent)]/20 text-[var(--mnx-text-strong)] placeholder-[var(--mnx-text-muted)] h-[34px]";
+  "w-full px-3 py-1.5 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] focus:ring-1 focus:ring-[var(--frappe-primary)]/20 text-[var(--frappe-text)] placeholder-[var(--frappe-text-muted)] h-[34px]";
 
 const selectCls =
-  "w-full px-3 py-1.5 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] text-[var(--mnx-text-strong)] bg-mono-card h-[34px]";
+  "w-full px-3 py-1.5 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] text-[var(--frappe-text)] bg-[var(--frappe-surface)] h-[34px]";
 
 export function ItemPrimaryInfoSection({ form }: ItemPrimaryInfoSectionProps) {
   const {
@@ -88,11 +88,11 @@ export function ItemPrimaryInfoSection({ form }: ItemPrimaryInfoSectionProps) {
       <FieldRow label="Type" required id="item-type" help error={errors.type?.message}>
         <div id="item-type" role="group" aria-label="Item type" className="flex items-center gap-6 pt-1.5">
           {(["Goods", "Service"] as const).map((t) => (
-            <label key={t} className="flex items-center gap-1.5 cursor-pointer text-sm text-[var(--mnx-text-strong)]">
+            <label key={t} className="flex items-center gap-1.5 cursor-pointer text-sm text-[var(--frappe-text)]">
               <CrmInput
                 type="radio"
                 value={t}
-                className="accent-[var(--mnx-accent)]"
+                className="accent-[var(--frappe-primary)]"
                 {...register("type")}
               />
               {t}
@@ -133,7 +133,7 @@ export function ItemPrimaryInfoSection({ form }: ItemPrimaryInfoSectionProps) {
           />
           <CrmButton
             type="button"
-            className="flex-shrink-0 w-[34px] h-[34px] flex items-center justify-center border border-[var(--mnx-border)] rounded hover:bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] hover:text-[var(--mnx-text-strong)] transition-colors"
+            className="flex-shrink-0 w-[34px] h-[34px] flex items-center justify-center border border-[var(--frappe-border)] rounded hover:bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)] hover:text-[var(--frappe-text)] transition-colors"
             aria-label="Search HSN/SAC codes"
           >
             <Search size={14} />
@@ -149,11 +149,11 @@ export function ItemPrimaryInfoSection({ form }: ItemPrimaryInfoSectionProps) {
       >
         <div id="item-tax-pref" role="group" aria-label="Tax preference" className="flex items-center gap-6 pt-1.5">
           {(["Taxable", "Non-Taxable"] as const).map((t) => (
-            <label key={t} className="flex items-center gap-1.5 cursor-pointer text-sm text-[var(--mnx-text-strong)]">
+            <label key={t} className="flex items-center gap-1.5 cursor-pointer text-sm text-[var(--frappe-text)]">
               <CrmInput
                 type="radio"
                 value={t}
-                className="accent-[var(--mnx-accent)]"
+                className="accent-[var(--frappe-primary)]"
                 {...register("taxPreference")}
               />
               {t}

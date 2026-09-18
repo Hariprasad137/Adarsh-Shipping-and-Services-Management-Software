@@ -1,9 +1,19 @@
 "use client";
 
-import { FileCheck2, Loader2, Plus, Search, Send, Trash2 } from "lucide-react";
+import { FileCheck2, Loader2, Plus, Search, Send, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type FormEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { toast } from "@/modules/notifications/client";
 import {
   convertQuotationToInvoiceAction,
@@ -12,28 +22,335 @@ import {
   submitCustomerNoteAction,
   updateQuotationAction,
 } from "@/modules/accounting/actions";
-import { DateInput } from "@/components/ui/date-input";
-import { AccountingNoteReasonSelect, AccountingOptionalInvoiceLink } from "@/components/monolith";
+import { cn } from "@/lib/utils";
 import {
-  AccountingAction,
-  AccountingDraftEditLink,
-  AccountingDialog,
-  AccountingEmptyTableRow,
-  AccountingField,
-  AccountingInput,
-  AccountingMetric,
-  AccountingMetrics,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingSelect,
-  AccountingStatus,
-  AccountingTable,
-  AccountingTextarea,
-  AccountingToolbar,
-} from "@/modules/accounting/components/accounting-workspace";
+  WorkspaceDialogLayer,
+  type WorkspaceDialogSize,
+} from "@/components/layout/workspace-dialog";
+import { AccountingNoteReasonSelect, AccountingOptionalInvoiceLink } from "@/components/monolith";
 import { fetchAccountingItems } from "@/lib/items/accounting-item-client";
 import type { ItemListItem } from "@/lib/items/types";
 import { QuotationDetailClient } from "./[id]/quotation-detail-client";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <div className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </div>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  className,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  className?: string;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  size = "default",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+  size?: "default" | "compact";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        size === "compact" ? "p-1.5" : "px-3 py-1.5 text-xs",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[780px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function AccountingDraftEditLink({
+  children,
+  className,
+  href,
+}: {
+  children: ReactNode;
+  className?: string;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800",
+        className,
+      )}
+    >
+      <span className="whitespace-nowrap">{children}</span>
+    </Link>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning:
+    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("PAID") ||
+    normalized.includes("POSTED") ||
+    normalized.includes("ACCEPTED") ||
+    normalized.includes("CONVERTED") ||
+    normalized.includes("APPROVED")
+      ? "success"
+      : normalized.includes("CANCEL") ||
+          normalized.includes("REJECT") ||
+          normalized.includes("EXPIRED")
+        ? "danger"
+        : normalized.includes("DRAFT") || normalized.includes("PENDING")
+          ? "warning"
+          : "neutral";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[tone],
+      )}
+    >
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingDialog({
+  children,
+  description,
+  footer,
+  onClose,
+  open,
+  size,
+  title,
+}: {
+  children: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  open: boolean;
+  size?: WorkspaceDialogSize;
+  title: ReactNode;
+}) {
+  return (
+    <WorkspaceDialogLayer open={open} onClose={onClose} size={size}>
+      <div className="flex max-h-[85vh] flex-col">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X aria-hidden="true" size={18} />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? (
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 px-6 py-4">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </WorkspaceDialogLayer>
+  );
+}
+
+function AccountingMetrics({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {children}
+    </div>
+  );
+}
+
+function AccountingMetric({
+  label,
+  value,
+  detail,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  detail?: ReactNode;
+}) {
+  return (
+    <div className={cn(cardClass, "p-4 space-y-1")}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+      {detail ? (
+        <p className="text-xs text-slate-500 dark:text-slate-400">{detail}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function AccountingToolbar({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-3",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
 
 interface Quotation {
   id: string;
@@ -155,7 +472,7 @@ function LineEditor({
             <td><AccountingInput aria-label={`Quantity ${index + 1}`} type="number" min="0.0001" step="any" required value={item.qty} onChange={(event) => update(index, "qty", event.target.value)} /></td>
             <td><AccountingInput aria-label={`Rate ${index + 1}`} type="number" min="0" step="0.01" required value={item.rate} onChange={(event) => update(index, "rate", event.target.value)} /></td>
             <td><AccountingSelect aria-label={`GST ${index + 1}`} value={item.taxRate} onChange={(event) => update(index, "taxRate", event.target.value)}><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></AccountingSelect></td>
-            <td className="mnx-accounting-amount">{money(item.qty * item.rate * (1 + item.taxRate / 100))}</td>
+            <td className="font-mono tabular-nums text-right">{money(item.qty * item.rate * (1 + item.taxRate / 100))}</td>
             <td><AccountingAction type="button" variant="destructive" size="compact" aria-label={`Remove line ${index + 1}`} onClick={() => items.length === 1 ? toast.warning("At least one line is required") : onChange(items.filter((_, itemIndex) => itemIndex !== index))}><Trash2 aria-hidden="true" /></AccountingAction></td>
           </tr>
         ))}</tbody>
@@ -405,18 +722,26 @@ export function QuotationsClient({
     quotations.find((record) => record.id === selectedQuotationId) || null;
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        description="Manage quotations in a cleaner register-first workspace, while keeping note creation, approval, dispatch, and conversion connected to the live accounting flow."
-        actions={<AccountingAction type="button" onClick={() => {
-          if (activeTab === "quotations") {
-            resetQuotationDraftForm();
-            setQuotationOpen(true);
-            return;
-          }
-          setNoteOpen(true);
-        }}><Plus aria-hidden="true" /> {activeTab === "quotations" ? "New quotation" : "New note"}</AccountingAction>}
-      />
+    <div className="space-y-4">
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+          Manage quotations in a cleaner register-first workspace, while keeping note creation, approval, dispatch, and conversion connected to the live accounting flow.
+        </p>
+        <AccountingAction
+          type="button"
+          variant="primary"
+          onClick={() => {
+            if (activeTab === "quotations") {
+              resetQuotationDraftForm();
+              setQuotationOpen(true);
+              return;
+            }
+            setNoteOpen(true);
+          }}
+        >
+          <Plus aria-hidden="true" size={14} /> {activeTab === "quotations" ? "New quotation" : "New note"}
+        </AccountingAction>
+      </div>
       <AccountingMetrics>
         <AccountingMetric label="Quotations" value={quotations.length} detail="Prepared customer offers" />
         <AccountingMetric label="Open value" value={money(openQuotationValue)} detail="Not yet converted" />
@@ -424,30 +749,41 @@ export function QuotationsClient({
         <AccountingMetric label="Draft notes" value={draftNotes} detail="Awaiting ledger posting" />
       </AccountingMetrics>
       <AccountingToolbar>
-        <div>
+        <div className="flex gap-2">
           <Link
-            className={`mnx-button ${activeTab === "quotations" ? "mnx-button-primary" : "mnx-button-secondary"}`}
+            className={cn(
+              "inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium",
+              activeTab === "quotations"
+                ? "bg-(--frappe-primary) text-white shadow-sm"
+                : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800",
+            )}
             href={selectedQuotationId ? `/accounting/quotations?quote=${selectedQuotationId}` : "/accounting/quotations"}
           >
             Quotations ({quotations.length})
           </Link>
           <Link
-            className={`mnx-button ${activeTab === "notes" ? "mnx-button-primary" : "mnx-button-secondary"}`}
+            className={cn(
+              "inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium",
+              activeTab === "notes"
+                ? "bg-(--frappe-primary) text-white shadow-sm"
+                : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800",
+            )}
             href="/accounting/quotations?tab=notes"
           >
             Credit / debit notes ({notes.length})
           </Link>
         </div>
         {activeTab === "quotations" ? (
-          <div>
+          <div className="flex flex-wrap items-end gap-3">
             <AccountingField label="Search quotations">
-              <div className="mnx-accounting-quotation-search">
-                <Search aria-hidden="true" />
+              <div className="relative">
+                <Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <AccountingInput
                   aria-label="Search quotations"
                   placeholder="Search by quote, customer, or remarks"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
+                  className="pl-8"
                 />
               </div>
             </AccountingField>
@@ -469,74 +805,78 @@ export function QuotationsClient({
         ) : null}
       </AccountingToolbar>
       {activeTab === "quotations" ? (
-        <section className="mnx-accounting-quotation-shell" aria-label="Quotation workspace">
+        <section className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 items-start" aria-label="Quotation workspace">
           <AccountingSection
-            className="mnx-accounting-quotation-list-panel"
             eyebrow="Register"
             title="All quotations"
             description={`${filteredQuotations.length} quotation${filteredQuotations.length === 1 ? "" : "s"} visible in the current filter.`}
           >
-            <div className="mnx-accounting-quotation-list" role="list">
+            <div className="space-y-2" role="list">
               {filteredQuotations.length ? filteredQuotations.map((record) => {
                 const isSelected = record.id === selectedQuotationId;
                 return (
                   <Link
                     key={record.id}
-                    className={`mnx-accounting-quotation-list-item${isSelected ? " is-selected" : ""}`}
+                    className={cn(
+                      "block rounded-xl border px-3.5 py-3 space-y-1.5 transition-colors",
+                      isSelected
+                        ? "border-(--frappe-primary) bg-(--frappe-primary-soft)"
+                        : "border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50",
+                    )}
                     href={`/accounting/quotations?quote=${record.id}`}
                   >
-                    <div className="mnx-accounting-quotation-list-item-top">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <strong>{record.customerName}</strong>
-                        <span>{record.quotationNumber}</span>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{record.customerName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{record.quotationNumber}</p>
                       </div>
-                      <span className="mnx-accounting-amount">{money(record.grandTotal)}</span>
+                      <span className="font-mono tabular-nums text-right text-sm font-medium text-slate-900 dark:text-slate-100">{money(record.grandTotal)}</span>
                     </div>
-                    <div className="mnx-accounting-quotation-list-item-meta">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span>{formatDateLabel(record.postingDate)}</span>
                       <span>Valid until {formatDateLabel(record.validUntil)}</span>
                     </div>
-                    <div className="mnx-accounting-quotation-list-item-footer">
+                    <div className="flex items-center justify-between gap-2">
                       <AccountingStatus status={record.status} />
-                      <span>{record.remarks || record.sendStatus || "Ready for next action"}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{record.remarks || record.sendStatus || "Ready for next action"}</span>
                     </div>
                   </Link>
                 );
               }) : (
-                <div className="mnx-accounting-quotation-empty">
-                  <strong>No quotations match the current filters.</strong>
-                  <span>Try a different status or search term, or create a new quotation.</span>
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-8 text-center space-y-1">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No quotations match the current filters.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Try a different status or search term, or create a new quotation.</p>
                 </div>
               )}
             </div>
           </AccountingSection>
 
-          <div className="mnx-accounting-quotation-detail-panel">
+          <div className="space-y-4 min-w-0">
             {selectedQuotation && selectedQuotationSummary ? (
               <>
                 <AccountingSection
                   eyebrow="Selected quotation"
                   title={
-                    <div className="mnx-accounting-quotation-hero-title">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <strong>{selectedQuotationSummary.quotationNumber}</strong>
-                        <span>{selectedQuotationSummary.customerName}</span>
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{selectedQuotationSummary.quotationNumber}</p>
+                        <p className="text-sm font-normal text-slate-500 dark:text-slate-400">{selectedQuotationSummary.customerName}</p>
                       </div>
-                      <div className="mnx-accounting-quotation-hero-total">
-                        <span>Total</span>
-                        <strong>{money(selectedQuotationSummary.grandTotal)}</strong>
+                      <div className="text-right">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
+                        <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">{money(selectedQuotationSummary.grandTotal)}</p>
                       </div>
                     </div>
                   }
                   description="Important commercial controls stay in view, and every action still uses the existing accounting workflow."
                   actions={
-                    <div className="mnx-accounting-inline-actions">
+                    <div className="flex flex-wrap items-center gap-2">
                       <AccountingStatus status={selectedQuotationSummary.status} />
                       {selectedQuotationSummary.sendStatus ? (
                         <AccountingStatus status={selectedQuotationSummary.sendStatus} />
                       ) : null}
                       <Link
-                        className="mnx-button mnx-button-secondary"
+                        className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                         href={`/accounting/quotations/${selectedQuotationSummary.id}`}
                       >
                         Full page
@@ -544,7 +884,6 @@ export function QuotationsClient({
                       {selectedQuotationSummary.status === "DRAFT" ? (
                         <AccountingDraftEditLink
                           href={`/accounting/quotations?edit=${selectedQuotationSummary.id}&quote=${selectedQuotationSummary.id}`}
-                          className="mnx-button-compact"
                         >
                           Edit draft
                         </AccountingDraftEditLink>
@@ -561,22 +900,22 @@ export function QuotationsClient({
                     </div>
                   }
                 >
-                  <div className="mnx-accounting-quotation-glance">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div>
-                      <span>Posting date</span>
-                      <strong>{formatDateLabel(selectedQuotationSummary.postingDate)}</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Posting date</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{formatDateLabel(selectedQuotationSummary.postingDate)}</p>
                     </div>
                     <div>
-                      <span>Valid until</span>
-                      <strong>{formatDateLabel(selectedQuotationSummary.validUntil)}</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Valid until</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{formatDateLabel(selectedQuotationSummary.validUntil)}</p>
                     </div>
                     <div>
-                      <span>Taxable value</span>
-                      <strong>{money(selectedQuotationSummary.taxableAmount)}</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Taxable value</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{money(selectedQuotationSummary.taxableAmount)}</p>
                     </div>
                     <div>
-                      <span>GST</span>
-                      <strong>{money(selectedQuotationSummary.taxAmount)}</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">GST</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{money(selectedQuotationSummary.taxAmount)}</p>
                     </div>
                   </div>
                 </AccountingSection>
@@ -593,9 +932,9 @@ export function QuotationsClient({
                 title="Select a quotation"
                 description="Choose a quotation from the register to review totals, approval status, dispatch, and conversion options."
               >
-                <div className="mnx-accounting-quotation-empty">
-                  <strong>No quotation is currently selected.</strong>
-                  <span>Pick one from the list on the left to open its commercial detail view.</span>
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-8 text-center space-y-1">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">No quotation is currently selected.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Pick one from the list on the left to open its commercial detail view.</p>
                 </div>
               </AccountingSection>
             )}
@@ -607,13 +946,13 @@ export function QuotationsClient({
             <thead><tr><th>Note</th><th>Type</th><th>Customer</th><th>Posting date</th><th>Taxable</th><th>GST</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>{notes.length ? notes.map((record) => (
               <tr key={record.id}>
-                <td><strong>{record.noteNumber}</strong><span className="mnx-table-subtext">{record.reason || "No reason recorded"}</span></td>
+                <td><strong>{record.noteNumber}</strong><span className="block text-xs text-slate-500 dark:text-slate-400">{record.reason || "No reason recorded"}</span></td>
                 <td>{record.noteType}</td>
                 <td>{record.customerName}</td>
                 <td>{new Date(record.postingDate).toLocaleDateString("en-IN")}</td>
-                <td className="mnx-accounting-amount">{money(record.taxableAmount)}</td>
-                <td className="mnx-accounting-amount">{money(record.taxAmount)}</td>
-                <td className="mnx-accounting-amount">{money(record.grandTotal)}</td>
+                <td className="font-mono tabular-nums text-right">{money(record.taxableAmount)}</td>
+                <td className="font-mono tabular-nums text-right">{money(record.taxAmount)}</td>
+                <td className="font-mono tabular-nums text-right">{money(record.grandTotal)}</td>
                 <td><AccountingStatus status={record.status} /></td>
                 <td>{record.status === "DRAFT" ? <AccountingAction type="button" size="compact" onClick={() => void submitNote(record.id)}><Send aria-hidden="true" /> Submit</AccountingAction> : "—"}</td>
               </tr>
@@ -632,14 +971,14 @@ export function QuotationsClient({
             : "Create a priced customer offer with a controlled validity date."
         }
         size="wide"
-        footer={<><AccountingAction type="button" variant="secondary" disabled={busy} onClick={closeQuotationDialog}>Cancel</AccountingAction><AccountingAction type="submit" form="accounting-quotation-form" disabled={busy}>{busy ? <Loader2 className="mnx-spin" aria-hidden="true" /> : null} {editingQuotationId ? "Save draft changes" : "Prepare quotation"}</AccountingAction></>}
+        footer={<><AccountingAction type="button" variant="secondary" disabled={busy} onClick={closeQuotationDialog}>Cancel</AccountingAction><AccountingAction type="submit" form="accounting-quotation-form" disabled={busy}>{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null} {editingQuotationId ? "Save draft changes" : "Prepare quotation"}</AccountingAction></>}
       >
-        <form id="accounting-quotation-form" className="mnx-accounting-form" onSubmit={createQuotation}>
-          <div className="mnx-accounting-form-grid">
+        <form id="accounting-quotation-form" className="space-y-4" onSubmit={createQuotation}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Customer" required><AccountingSelect required value={quotationCustomer} onChange={(event) => setQuotationCustomer(event.target.value)}><option value="">Select customer</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}{customer.gstin ? ` · ${customer.gstin}` : ""}</option>)}</AccountingSelect></AccountingField>
-            <AccountingField label="Valid until" required><DateInput required value={validUntil} onChange={(event) => setValidUntil(event.target.value)} /></AccountingField>
+            <AccountingField label="Valid until" required><AccountingInput type="date" required value={validUntil} onChange={(event) => setValidUntil(event.target.value)} /></AccountingField>
             <AccountingField label="Terms"><AccountingSelect value={quotationTerms} onChange={(event) => setQuotationTerms(event.target.value)}>{availablePaymentTerms.map((term) => <option key={term.id} value={term.name}>{term.name}</option>)}</AccountingSelect></AccountingField>
-            <AccountingField label="Remarks" className="mnx-accounting-field-span"><AccountingTextarea value={quotationRemarks} onChange={(event) => setQuotationRemarks(event.target.value)} /></AccountingField>
+            <AccountingField label="Remarks" className="sm:col-span-2"><AccountingTextarea value={quotationRemarks} onChange={(event) => setQuotationRemarks(event.target.value)} /></AccountingField>
           </div>
           <LineEditor catalogueItems={catalogueItems} items={quotationItems} onChange={setQuotationItems} />
         </form>
@@ -651,10 +990,10 @@ export function QuotationsClient({
         title="Create customer adjustment"
         description="Prepare a credit or debit note and optionally link it to an original invoice."
         size="wide"
-        footer={<><AccountingAction type="button" variant="secondary" disabled={busy} onClick={() => setNoteOpen(false)}>Cancel</AccountingAction><AccountingAction type="submit" form="accounting-note-form" disabled={busy}>{busy ? <Loader2 className="mnx-spin" aria-hidden="true" /> : null} Save draft note</AccountingAction></>}
+        footer={<><AccountingAction type="button" variant="secondary" disabled={busy} onClick={() => setNoteOpen(false)}>Cancel</AccountingAction><AccountingAction type="submit" form="accounting-note-form" disabled={busy}>{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null} Save draft note</AccountingAction></>}
       >
-        <form id="accounting-note-form" className="mnx-accounting-form" onSubmit={createNote}>
-          <div className="mnx-accounting-form-grid">
+        <form id="accounting-note-form" className="space-y-4" onSubmit={createNote}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Note type" required>
               <AccountingSelect
                 value={noteType}
@@ -685,11 +1024,11 @@ export function QuotationsClient({
             ) : (
               <AccountingField label="Reason"><AccountingInput value={noteReason} onChange={(event) => setNoteReason(event.target.value)} /></AccountingField>
             )}
-            <AccountingField label="Remarks" className="mnx-accounting-field-span"><AccountingTextarea value={noteRemarks} onChange={(event) => setNoteRemarks(event.target.value)} /></AccountingField>
+            <AccountingField label="Remarks" className="sm:col-span-2"><AccountingTextarea value={noteRemarks} onChange={(event) => setNoteRemarks(event.target.value)} /></AccountingField>
           </div>
           <LineEditor catalogueItems={catalogueItems} items={noteItems} onChange={setNoteItems} />
         </form>
       </AccountingDialog>
-    </>
+    </div>
   );
 }

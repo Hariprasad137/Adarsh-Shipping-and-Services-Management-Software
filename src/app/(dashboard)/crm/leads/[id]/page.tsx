@@ -1,4 +1,3 @@
-import { CrmConfigurationState, CrmPermissionState } from "@/modules/crm/components/workspace/crm-workspace";
 import React from "react";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -12,8 +11,20 @@ import {
   getTimelineEvents,
 } from "@/modules/crm/service";
 import { LeadDetailWrapper } from "./lead-detail-wrapper";
+import { AlertTriangle } from "lucide-react";
 interface LeadDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+
+function GuardState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <AlertTriangle size={22} className="text-rose-500 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
 }
 
 export default async function LeadDetailPage({ params }: LeadDetailPageProps) {
@@ -22,14 +33,14 @@ export default async function LeadDetailPage({ params }: LeadDetailPageProps) {
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return <CrmConfigurationState description="Missing organisation context." />;
+    return <GuardState title="Configuration required" description="Missing organisation context." />;
   }
 
   // Permission check
   try {
     await requirePermission(session.user.id, "crm.lead.read");
   } catch (e) {
-    return <CrmPermissionState description="You do not have permission to view CRM leads." />;
+    return <GuardState title="Access restricted" description="You do not have permission to view CRM leads." />;
   }
 
   const { id } = await params;

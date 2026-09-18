@@ -2,22 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Navigation, PhoneCall, Truck } from "lucide-react";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeoplePerson,
-  PeopleSection,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import { WorkspaceAlert, WorkspaceBadge, WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { Button } from "@/components/ui/button";
+import { LocationBadge } from "./location-badge";
 import { ageSecondsOf, fetchJson, freshnessBadgeVariant, freshnessLabel, mapsLink, type LatestLocationRow } from "./shared";
 
 type Visit = { id: string; userId: string; status: string; crmAccountId: string; account: { name: string } | null; arrivalAt: string | null };
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
 
 function journeyState(row: LatestLocationRow, activeVisit?: Visit) {
   if (row.freshness === "OFFLINE") return "Offline";
@@ -56,73 +48,98 @@ export function LiveSalesTab() {
     };
   }, [load]);
 
-  if (error && !employees) return <PeopleErrorState description={error} onRetry={load} />;
-  if (!employees) return <PeopleLoadingState description="Loading live field & sales tracking." />;
+  if (error && !employees) {
+    return (
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={load}>Try again</Button>
+      </div>
+    );
+  }
+  if (!employees) {
+    return (
+      <div className={`${cardClass} p-10 text-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading live field & sales tracking.
+      </div>
+    );
+  }
 
   const visitByUser = new Map(visits.map((v) => [v.userId, v]));
 
   return (
-    <PeopleSection>
-      <WorkspaceSectionHeading
-        index="01"
-        title="Live Sales"
-        description="High-frequency tracking for employees currently on an active field/on-duty assignment. Distinct from the standard Employee Tracker — this view only shows employees mid-journey."
-      />
+    <div className={cardClass}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Live Sales</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          High-frequency tracking for employees currently on an active field/on-duty assignment. Distinct from the standard Employee Tracker — this view only shows employees mid-journey.
+        </p>
+      </div>
       {employees.length === 0 ? (
-        <WorkspaceAlert variant="info">No active field or sales journeys right now. This view populates once an employee starts an on-duty trip.</WorkspaceAlert>
+        <div className="p-6">
+          <div className="rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
+            No active field or sales journeys right now. This view populates once an employee starts an on-duty trip.
+          </div>
+        </div>
       ) : (
-        <PeopleTable>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              <PeopleTableHead>Employee</PeopleTableHead>
-              <PeopleTableHead>Journey state</PeopleTableHead>
-              <PeopleTableHead>Freshness</PeopleTableHead>
-              <PeopleTableHead>Customer</PeopleTableHead>
-              <PeopleTableHead>Coordinates</PeopleTableHead>
-              <PeopleTableHead>Actions</PeopleTableHead>
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
-            {employees.map((row) => {
-              const visit = visitByUser.get(row.userId);
-              const ageSeconds = ageSecondsOf(row.latestPoint?.timestamp);
-              return (
-                <PeopleTableRow key={row.userId}>
-                  <PeopleTableCell>
-                    <PeoplePerson name={row.user?.name ?? "Unknown"} secondary={row.user?.designation ?? undefined} />
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Truck className="size-4" aria-hidden="true" />
-                      {journeyState(row, visit)}
-                    </span>
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    <WorkspaceBadge variant={freshnessBadgeVariant(row.freshness)}>{freshnessLabel(row.freshness, ageSeconds)}</WorkspaceBadge>
-                  </PeopleTableCell>
-                  <PeopleTableCell>{visit?.account?.name ?? "—"}</PeopleTableCell>
-                  <PeopleTableCell>
-                    {row.latestPoint ? (
-                      <a href={mapsLink(row.latestPoint.latitude, row.latestPoint.longitude)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline">
-                        <Navigation className="size-3.5" aria-hidden="true" />
-                        Open in maps
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    <span className="inline-flex items-center gap-1 text-sm text-neutral-400" title="Employee contact number is not yet part of the tracking data model">
-                      <PhoneCall className="size-3.5" aria-hidden="true" />
-                      Not available
-                    </span>
-                  </PeopleTableCell>
-                </PeopleTableRow>
-              );
-            })}
-          </PeopleTableBody>
-        </PeopleTable>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                <th className="px-4 py-2.5">Employee</th>
+                <th className="px-4 py-2.5">Journey state</th>
+                <th className="px-4 py-2.5">Freshness</th>
+                <th className="px-4 py-2.5">Customer</th>
+                <th className="px-4 py-2.5">Coordinates</th>
+                <th className="px-4 py-2.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {employees.map((row) => {
+                const visit = visitByUser.get(row.userId);
+                const ageSeconds = ageSecondsOf(row.latestPoint?.timestamp);
+                return (
+                  <tr key={row.userId}>
+                    <td className="px-4 py-2.5">
+                      <div className="space-y-0.5">
+                        <p className="font-medium text-slate-800 dark:text-slate-100">{row.user?.name ?? "Unknown"}</p>
+                        {row.user?.designation ? (
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{row.user.designation}</p>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Truck className="size-4" aria-hidden="true" />
+                        {journeyState(row, visit)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <LocationBadge tone={freshnessBadgeVariant(row.freshness)}>{freshnessLabel(row.freshness, ageSeconds)}</LocationBadge>
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{visit?.account?.name ?? "—"}</td>
+                    <td className="px-4 py-2.5">
+                      {row.latestPoint ? (
+                        <a href={mapsLink(row.latestPoint.latitude, row.latestPoint.longitude)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-(--frappe-primary) hover:underline">
+                          <Navigation className="size-3.5" aria-hidden="true" />
+                          Open in maps
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className="inline-flex items-center gap-1 text-sm text-slate-400" title="Employee contact number is not yet part of the tracking data model">
+                        <PhoneCall className="size-3.5" aria-hidden="true" />
+                        Not available
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
-    </PeopleSection>
+    </div>
   );
 }

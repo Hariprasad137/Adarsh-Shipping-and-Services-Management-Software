@@ -7,11 +7,6 @@ import { toast } from "@/modules/notifications/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  ChaNativeSelect as NativeSelect,
-  ChaPanel,
-  ChaRoutePageHeader,
-} from "@/modules/cha/components/workspace/cha-workspace";
-import {
   ArrowLeft,
   Check,
   ChevronRight,
@@ -32,6 +27,29 @@ import {
   GST_PUBLIC_SEARCH_URL,
   isGstLookupConfigurationError,
 } from "@/lib/gst-public-search";
+
+// Stitch design system local helpers
+const inputClass =
+  "w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-500";
+const selectClass = inputClass;
+const labelClass =
+  "text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5";
+const sectionHeadingClass = "text-sm font-bold text-slate-800 dark:text-slate-100";
+const choiceControlClass = "size-4 accent-(--frappe-primary)";
+const fileInputClass =
+  "w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-(--frappe-primary-soft) file:text-(--frappe-primary) hover:file:bg-(--frappe-primary-soft-border)";
+
+function NativeSelect({
+  className,
+  children,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={`${selectClass} ${className ?? ""}`} {...props}>
+      {children}
+    </select>
+  );
+}
 
 type EmployeeOption = {
   id: string;
@@ -308,41 +326,32 @@ export function VendorMasterCreateForm({
 
   return (
     <div className="min-w-0 space-y-8">
-      <ChaRoutePageHeader
-        eyebrow="Vendor onboarding"
-        title="New vendor"
-        description="Create a supplier profile with contact, finance, KYC, and portal settings."
-        actions={
-          <>
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(basePath)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                if (currentStep === 7) {
-                  void handleSubmit();
-                  return;
-                }
-                handleNext();
-              }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              {currentStep === 7 ? "Save Vendor" : "Continue"}
-            </Button>
-          </>
-        }
-      />
+      <div className="flex items-center justify-end gap-3">
+        <Button variant="outline" type="button" onClick={() => router.push(basePath)}>
+          <span className="whitespace-nowrap">Cancel</span>
+        </Button>
+        <Button
+          type="button"
+          onClick={() => {
+            if (currentStep === 7) {
+              void handleSubmit();
+              return;
+            }
+            handleNext();
+          }}
+          disabled={isSubmitting}
+        >
+          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+          <span className="whitespace-nowrap">
+            {currentStep === 7 ? "Save Vendor" : "Continue"}
+          </span>
+        </Button>
+      </div>
 
-      <ChaPanel className="p-6">
-        <div className="relative mt-8 select-none">
-          <div className="absolute top-1/2 left-0 right-0 h-0.5 mnx-bg-muted -translate-y-1/2 hidden md:block" />
-          <div className="relative z-10 flex flex-col items-center justify-between gap-4 md:flex-row">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6">
+        <div className="relative select-none">
+          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 hidden md:block" />
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
             {steps.map((s) => {
               const isActive = s.id === currentStep;
               const isCompleted = s.id < currentStep;
@@ -351,17 +360,19 @@ export function VendorMasterCreateForm({
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
                       isActive
-                        ? "mnx-bg-accent mnx-border-accent mnx-text-muted mnx-shadow-panel"
+                        ? "bg-(--frappe-primary) border-(--frappe-primary) text-white shadow-sm"
                         : isCompleted
-                          ? "mnx-bg-accent mnx-border-accent mnx-text-muted"
-                          : "mnx-bg-surface mnx-border mnx-text-muted"
+                          ? "bg-(--frappe-primary) border-(--frappe-primary) text-white"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400"
                     }`}
                   >
                     {isCompleted ? <Check size={18} /> : s.id}
                   </div>
                   <span
                     className={`mt-2 text-xs font-semibold uppercase tracking-wider ${
-                      isActive ? "mnx-text-accent font-bold" : "mnx-text-muted"
+                      isActive
+                        ? "text-(--frappe-primary) font-bold"
+                        : "text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     {s.label}
@@ -371,45 +382,43 @@ export function VendorMasterCreateForm({
             })}
           </div>
         </div>
-      </ChaPanel>
+      </div>
 
       <form
         onSubmit={handleSubmit}
-        className="mnx-bg-surface space-y-6 rounded-2xl border mnx-border p-6 shadow-sm"
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 shadow-xs space-y-6"
       >
         {currentStep === 1 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <Truck className="mnx-text-accent size-5" /> Vendor Profile
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Truck className="text-(--frappe-primary) size-5" /> Vendor Profile
               </h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Vendor Type
-                </label>
+                <label className={labelClass}>Vendor Type</label>
                 <div className="flex gap-4">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium mnx-text-primary">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                     <Input
                       type="radio"
                       name="vendorSubType"
                       value="Business"
                       checked={vendorSubType === "Business"}
                       onChange={() => setVendorSubType("Business")}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Business
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium mnx-text-primary">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                     <Input
                       type="radio"
                       name="vendorSubType"
                       value="Individual"
                       checked={vendorSubType === "Individual"}
                       onChange={() => setVendorSubType("Individual")}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Individual
                   </label>
@@ -418,50 +427,41 @@ export function VendorMasterCreateForm({
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    Vendor Company Name *
-                  </label>
+                  <label className={labelClass}>Vendor Company Name *</label>
                   <Input
                     type="text"
                     placeholder="e.g. South Linehaul Packers"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     onBlur={handleNameFieldBlur}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none focus:ring-2 mnx-focus-accent"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    Display Name *
-                  </label>
+                  <label className={labelClass}>Display Name *</label>
                   <Input
                     type="text"
                     placeholder="Vendor display name"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm font-semibold mnx-border mnx-bg-surface mnx-text-primary focus:outline-none focus:ring-2 mnx-focus-accent"
+                    className={`${inputClass} font-semibold`}
                     required
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    Service Segment
-                  </label>
+                  <label className={labelClass}>Service Segment</label>
                   <Input
                     type="text"
                     value={industry}
                     onChange={(e) => setIndustry(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none focus:ring-2 mnx-focus-accent"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    Vendor Language
-                  </label>
+                  <label className={labelClass}>Vendor Language</label>
                   <NativeSelect
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                   >
                     <option value="English">English</option>
                     <option value="Hindi">Hindi</option>
@@ -473,13 +473,10 @@ export function VendorMasterCreateForm({
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    GST Treatment
-                  </label>
+                  <label className={labelClass}>GST Treatment</label>
                   <NativeSelect
                     value={gstTreatment}
                     onChange={(e) => setGstTreatment(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                   >
                     <option value="Registered Business - Regular">
                       Registered Business - Regular
@@ -496,31 +493,29 @@ export function VendorMasterCreateForm({
                   </NativeSelect>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    GSTIN
-                  </label>
+                  <label className={labelClass}>GSTIN</label>
                   <Input
                     type="text"
                     placeholder="e.g. 33AABCA1234F1Z1"
                     value={gstin}
                     onChange={(e) => void handleGstinChange(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
                     <Link
                       href={GST_PUBLIC_SEARCH_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold mnx-text-accent hover:underline"
+                      className="font-semibold text-(--frappe-primary) hover:underline"
                     >
                       Verify on GST Portal
                     </Link>
-                    <span className="mnx-text-muted">
+                    <span className="text-slate-500 dark:text-slate-400">
                       Public portal lookup requires manual captcha verification.
                     </span>
                   </div>
                   {gstManualFallback ? (
-                    <p className="mt-1 text-[11px] mnx-text-muted">
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                       Auto-fetch is not configured for this environment yet. Use
                       the GST Portal link above to verify the GSTIN and enter the
                       details manually.
@@ -528,15 +523,13 @@ export function VendorMasterCreateForm({
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    PAN Card Number
-                  </label>
+                  <label className={labelClass}>PAN Card Number</label>
                   <Input
                     type="text"
                     placeholder="e.g. ABCDE1234F"
                     value={pan}
                     onChange={(e) => setPan(e.target.value.toUpperCase())}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -546,83 +539,75 @@ export function VendorMasterCreateForm({
 
         {currentStep === 2 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <Mail className="mnx-text-accent size-5" /> Vendor Contact
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Mail className="text-(--frappe-primary) size-5" /> Vendor Contact
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Contact Person
-                </label>
+                <label className={labelClass}>Contact Person</label>
                 <Input
                   type="text"
                   value={contactPerson}
                   onChange={(e) => setContactPerson(e.target.value)}
                   placeholder="e.g. Ramesh Kumar"
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Website
-                </label>
+                <label className={labelClass}>Website</label>
                 <Input
                   type="text"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                   placeholder="e.g. https://vendor.com"
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Email
-                </label>
+                <label className={labelClass}>Email</label>
                 <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. ops@vendor.com"
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Phone
-                </label>
+                <label className={labelClass}>Phone</label>
                 <Input
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. +91 94440 12345"
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
+              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
                 Communication Preferences
               </label>
               <div className="flex gap-4">
-                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium mnx-text-primary">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                   <Input
                     type="checkbox"
                     checked={channelEmail}
                     onChange={(e) => setChannelEmail(e.target.checked)}
-                    className="mnx-choice-control size-4"
+                    className={choiceControlClass}
                   />
                   Email updates
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium mnx-text-primary">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                   <Input
                     type="checkbox"
                     checked={channelSms}
                     onChange={(e) => setChannelSms(e.target.checked)}
-                    className="mnx-choice-control size-4"
+                    className={choiceControlClass}
                   />
                   SMS updates
                 </label>
@@ -633,47 +618,47 @@ export function VendorMasterCreateForm({
 
         {currentStep === 3 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <MapPin className="mnx-text-accent size-5" /> Vendor Address
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <MapPin className="text-(--frappe-primary) size-5" /> Vendor Address
               </h2>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider mnx-text-muted">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Billing Address
                 </h3>
                 <Input
                   placeholder="Attention"
                   value={billingAttention}
                   onChange={(e) => setBillingAttention(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <Input
                   placeholder="Street 1"
                   value={billingStreet1}
                   onChange={(e) => setBillingStreet1(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <Input
                   placeholder="Street 2"
                   value={billingStreet2}
                   onChange={(e) => setBillingStreet2(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     placeholder="City"
                     value={billingCity}
                     onChange={(e) => setBillingCity(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="State"
                     value={billingState}
                     onChange={(e) => setBillingState(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -681,13 +666,13 @@ export function VendorMasterCreateForm({
                     placeholder="Pincode"
                     value={billingPincode}
                     onChange={(e) => setBillingPincode(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="Country"
                     value={billingCountry}
                     onChange={(e) => setBillingCountry(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -695,20 +680,20 @@ export function VendorMasterCreateForm({
                     placeholder="Phone"
                     value={billingPhone}
                     onChange={(e) => setBillingPhone(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="Fax"
                     value={billingFax}
                     onChange={(e) => setBillingFax(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold uppercase tracking-wider mnx-text-muted">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Shipping Address
                   </h3>
                   <Button type="button" variant="outline" onClick={handleCopyAddress}>
@@ -719,32 +704,32 @@ export function VendorMasterCreateForm({
                   placeholder="Attention"
                   value={shippingAttention}
                   onChange={(e) => setShippingAttention(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <Input
                   placeholder="Street 1"
                   value={shippingStreet1}
                   onChange={(e) => setShippingStreet1(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <Input
                   placeholder="Street 2"
                   value={shippingStreet2}
                   onChange={(e) => setShippingStreet2(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     placeholder="City"
                     value={shippingCity}
                     onChange={(e) => setShippingCity(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="State"
                     value={shippingState}
                     onChange={(e) => setShippingState(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -752,13 +737,13 @@ export function VendorMasterCreateForm({
                     placeholder="Pincode"
                     value={shippingPincode}
                     onChange={(e) => setShippingPincode(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="Country"
                     value={shippingCountry}
                     onChange={(e) => setShippingCountry(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -766,13 +751,13 @@ export function VendorMasterCreateForm({
                     placeholder="Phone"
                     value={shippingPhone}
                     onChange={(e) => setShippingPhone(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                   <Input
                     placeholder="Fax"
                     value={shippingFax}
                     onChange={(e) => setShippingFax(e.target.value)}
-                    className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -782,32 +767,27 @@ export function VendorMasterCreateForm({
 
         {currentStep === 4 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <DollarSign className="mnx-text-accent size-5" /> Vendor Finance
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <DollarSign className="text-(--frappe-primary) size-5" /> Vendor Finance
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Services Provided
-                </label>
+                <label className={labelClass}>Services Provided</label>
                 <Input
                   value={serviceCategory}
                   onChange={(e) => setServiceCategory(e.target.value)}
                   placeholder="e.g. Custom clearance, linehaul trucking"
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Currency
-                </label>
+                <label className={labelClass}>Currency</label>
                 <NativeSelect
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                 >
                   <option value="INR">INR</option>
                   <option value="USD">USD</option>
@@ -815,34 +795,27 @@ export function VendorMasterCreateForm({
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Opening Balance Branch
-                </label>
+                <label className={labelClass}>Opening Balance Branch</label>
                 <Input
                   value={openingBalanceBranch}
                   onChange={(e) => setOpeningBalanceBranch(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Opening Balance Amount
-                </label>
+                <label className={labelClass}>Opening Balance Amount</label>
                 <Input
                   type="number"
                   value={openingBalanceAmount}
                   onChange={(e) => setOpeningBalanceAmount(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Payment Terms
-                </label>
+                <label className={labelClass}>Payment Terms</label>
                 <NativeSelect
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                 >
                   <option value="Net 15">Net 15</option>
                   <option value="Net 30">Net 30</option>
@@ -851,13 +824,10 @@ export function VendorMasterCreateForm({
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Vendor Owner / Account Manager
-                </label>
+                <label className={labelClass}>Vendor Owner / Account Manager</label>
                 <NativeSelect
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -867,26 +837,21 @@ export function VendorMasterCreateForm({
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Tax Preference
-                </label>
+                <label className={labelClass}>Tax Preference</label>
                 <NativeSelect
                   value={taxPreference}
                   onChange={(e) => setTaxPreference(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3 mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
                 >
                   <option value="Taxable">Taxable</option>
                   <option value="Tax Exempt">Tax Exempt</option>
                 </NativeSelect>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                  Place of Supply
-                </label>
+                <label className={labelClass}>Place of Supply</label>
                 <Input
                   value={placeOfSupply}
                   onChange={(e) => setPlaceOfSupply(e.target.value)}
-                  className="w-full h-10 rounded-xl border px-3.5 text-sm mnx-border mnx-bg-surface"
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -895,13 +860,13 @@ export function VendorMasterCreateForm({
 
         {currentStep === 5 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <FileText className="mnx-text-accent size-5" /> Vendor KYC Documents
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <FileText className="text-(--frappe-primary) size-5" /> Vendor KYC Documents
               </h2>
             </div>
 
-            <p className="text-xs mnx-text-muted">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Capture the same onboarding checklist visually as customer
               creation. These selections are currently reviewed in the wizard
               but are not yet persisted into a vendor document store.
@@ -929,19 +894,17 @@ export function VendorMasterCreateForm({
               ].map(({ label, file, setter }) => (
                 <div
                   key={label}
-                  className="space-y-2 rounded-xl border p-4 mnx-border mnx-bg-surface"
+                  className="space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
                 >
-                  <label className="block text-xs font-bold uppercase tracking-wider mnx-text-muted">
-                    {label}
-                  </label>
+                  <label className={labelClass}>{label}</label>
                   <Input
                     type="file"
                     onChange={(e) => setter(e.target.files?.[0] || null)}
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:rounded-xl file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {file ? (
-                    <p className="text-[10px] font-semibold mnx-text-success">
+                    <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                       Selected: {(file as File).name}
                     </p>
                   ) : null}
@@ -953,19 +916,19 @@ export function VendorMasterCreateForm({
 
         {currentStep === 6 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <Globe className="mnx-text-accent size-5" /> Vendor Portal Access
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Globe className="text-(--frappe-primary) size-5" /> Vendor Portal Access
               </h2>
             </div>
 
-            <div className="space-y-4 rounded-xl border p-5 mnx-border mnx-bg-soft">
+            <div className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold mnx-text-primary">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     Enable Vendor Portal
                   </h3>
-                  <p className="mt-1 text-xs mnx-text-muted">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Keep the vendor onboarding workflow aligned with customer
                     master. This toggle is currently informational and is not yet
                     persisted for vendor records.
@@ -978,7 +941,7 @@ export function VendorMasterCreateForm({
                     onChange={(e) => setIsPortalEnabled(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <div className="peer h-6 w-11 rounded-full mnx-bg-muted after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:transition-all after:content-[''] peer-checked:after:translate-x-full mnx-border mnx-bg-soft" />
+                  <div className="peer h-6 w-11 rounded-full bg-slate-200 dark:bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-200 dark:after:border-slate-700 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:bg-(--frappe-primary)" />
                 </label>
               </div>
             </div>
@@ -987,65 +950,65 @@ export function VendorMasterCreateForm({
 
         {currentStep === 7 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3">
-              <h2 className="flex items-center gap-2 text-base font-bold uppercase font-display mnx-text-primary">
-                <Check className="mnx-text-accent size-5" /> Review and Confirm
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Check className="text-(--frappe-primary) size-5" /> Review and Confirm
               </h2>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-xl border p-4 mnx-border mnx-bg-soft">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+                <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                   Primary Profile
                 </h3>
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-1.5 text-sm text-slate-800 dark:text-slate-100">
                   <p>
-                    <span className="font-semibold mnx-text-muted">Type:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Type:</span>{" "}
                     {vendorSubType}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Name:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Name:</span>{" "}
                     {displayName || companyName || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
                       Services:
                     </span>{" "}
                     {serviceCategory}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">GSTIN:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">GSTIN:</span>{" "}
                     {gstin || "—"}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-xl border p-4 mnx-border mnx-bg-soft">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+                <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                   Contact Info
                 </h3>
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-1.5 text-sm text-slate-800 dark:text-slate-100">
                   <p>
-                    <span className="font-semibold mnx-text-muted">Contact:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Contact:</span>{" "}
                     {contactPerson || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Email:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Email:</span>{" "}
                     {email || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Phone:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Phone:</span>{" "}
                     {phone || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Portal:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Portal:</span>{" "}
                     {isPortalEnabled ? "Enabled (informational)" : "Disabled"}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-xl border p-4 md:col-span-2 mnx-border mnx-bg-soft">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 md:col-span-2">
+                <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
                   Selected KYC Documents
                 </h3>
                 <div className="space-y-1.5 text-xs font-mono">
@@ -1057,13 +1020,13 @@ export function VendorMasterCreateForm({
                     { label: "Address", file: addressProofFile },
                   ].map(({ label, file }) => (
                     <p key={label}>
-                      <span className="font-semibold uppercase font-sans mnx-text-muted">
+                      <span className="font-semibold uppercase font-sans text-slate-500 dark:text-slate-400">
                         {label}:
                       </span>{" "}
                       {file ? (
                         (file as File).name
                       ) : (
-                        <span className="mnx-text-muted">No document uploaded</span>
+                        <span className="text-slate-500 dark:text-slate-400">No document uploaded</span>
                       )}
                     </p>
                   ))}
@@ -1073,13 +1036,9 @@ export function VendorMasterCreateForm({
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t pt-4 mnx-border">
+        <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-4">
           {currentStep > 1 ? (
-            <Button
-              type="button"
-              onClick={handleBack}
-              className="flex items-center gap-1 rounded-xl border px-4 py-2 text-sm font-medium transition-colors mnx-border mnx-text-muted"
-            >
+            <Button type="button" variant="outline" onClick={handleBack}>
               <ArrowLeft size={16} /> Back
             </Button>
           ) : (
@@ -1087,19 +1046,11 @@ export function VendorMasterCreateForm({
           )}
 
           {currentStep < 7 ? (
-            <Button
-              type="button"
-              onClick={handleNext}
-              className="ml-auto flex items-center gap-1 rounded-xl px-5 py-2 text-sm font-medium transition-colors mnx-bg-accent mnx-hover-accent mnx-text-muted"
-            >
+            <Button type="button" onClick={handleNext} className="ml-auto">
               Next <ChevronRight size={16} />
             </Button>
           ) : (
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="ml-auto flex items-center gap-2 rounded-xl px-6 py-2 text-sm font-bold transition-all disabled:opacity-50 mnx-bg-accent mnx-hover-accent mnx-text-muted"
-            >
+            <Button type="submit" disabled={isSubmitting} className="ml-auto">
               {isSubmitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" /> Saving...

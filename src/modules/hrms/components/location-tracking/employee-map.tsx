@@ -27,13 +27,13 @@ export function EmployeeMap({
     const timeout = window.setTimeout(() => setReady(true), 0);
     return () => window.clearTimeout(timeout);
   }, []);
-  if (!ready) return <div className="h-[420px] animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-800" aria-hidden="true" />;
+  if (!ready) return <div className="h-[420px] animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" aria-hidden="true" />;
 
   const withPoints = employees.filter((e) => e.latestPoint);
   const mapCenter: [number, number] = withPoints.length > 0 && withPoints[0].latestPoint ? [withPoints[0].latestPoint.latitude, withPoints[0].latestPoint.longitude] : center;
 
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-lg border">
+    <div className="h-[420px] w-full overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
       <MapContainer center={mapCenter} zoom={11} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         {withPoints.map((row) =>

@@ -2,7 +2,6 @@
 
 import { Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { WorkspaceAlert } from "@/components/layout/workspace";
 import {
   AdminButton,
   AdminField,
@@ -11,6 +10,27 @@ import {
 import { seedAccountingDemoMonthAction } from "@/modules/accounting/actions";
 import type { ReviewerRoleWeights } from "@/modules/ams/settings";
 import type { AccountingDemoRunResult } from "@/modules/accounting/demo";
+
+function AdminAlert({
+  variant,
+  children,
+}: {
+  variant: "success" | "danger";
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="alert"
+      className={
+        variant === "success"
+          ? "rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-400"
+          : "rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-400"
+      }
+    >
+      {children}
+    </div>
+  );
+}
 
 export function SettingsClient({
   initialDays,
@@ -97,7 +117,7 @@ export function SettingsClient({
           >
             {saving ? "Saving…" : "Save deadline"}
           </AdminButton>
-          {saved ? <WorkspaceAlert variant="success">Saved.</WorkspaceAlert> : null}
+          {saved ? <AdminAlert variant="success">Saved.</AdminAlert> : null}
         </div>
       </section>
 
@@ -136,7 +156,7 @@ export function SettingsClient({
           >
             {saving ? "Saving…" : "Save weights"}
           </AdminButton>
-          {saved ? <WorkspaceAlert variant="success">Saved.</WorkspaceAlert> : null}
+          {saved ? <AdminAlert variant="success">Saved.</AdminAlert> : null}
         </div>
       </section>
 
@@ -167,14 +187,14 @@ export function SettingsClient({
           </div>
 
           {demoError ? (
-            <WorkspaceAlert variant="danger">{demoError}</WorkspaceAlert>
+            <AdminAlert variant="danger">{demoError}</AdminAlert>
           ) : null}
 
           {demoResult ? (
             <div className="mnx-admin-simulation">
-              <WorkspaceAlert variant="success">
+              <AdminAlert variant="success">
                 Accounting demo is ready for {demoResult.organisationName}.
-              </WorkspaceAlert>
+              </AdminAlert>
               <div className="mnx-admin-weight-grid">
                 <div>
                   <strong>Month</strong>

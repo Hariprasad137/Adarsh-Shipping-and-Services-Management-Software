@@ -3,16 +3,294 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FileSpreadsheet, Loader2, PencilLine } from "lucide-react";
-import { useMemo, useState, useTransition } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 
-import { AccountingAction, AccountingAlert, AccountingDetail, AccountingDetailList, AccountingDialog, AccountingEmptyTableRow, AccountingField, AccountingInput, AccountingMoney, AccountingSection, AccountingSelect, AccountingStatus, AccountingTable, AccountingTextarea, AccountingToolbar, DateInput } from "@/components/monolith";
+import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/ui/date-input";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import {
   markBankAccountInactiveAction,
   saveManualBankAccountAction,
 } from "@/modules/accounting/banking-actions";
 import { BANKING_ACCOUNT_KIND_OPTIONS } from "@/modules/accounting/banking-shared";
+import { formatAccountingMoney } from "@/modules/accounting/operational-helpers";
 
 import { StatementDialog } from "../statement-dialog";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingToolbar({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-end gap-3">{children}</div>;
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[960px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("ACTIVE") || normalized.includes("POSTED")
+      ? "success"
+      : normalized.includes("INACTIVE") || normalized.includes("CANCEL")
+        ? "neutral"
+        : normalized.includes("DRAFT") || normalized.includes("PENDING")
+          ? "warning"
+          : "neutral";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[tone],
+      )}
+    >
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingMoney({
+  amount,
+  currencyCode,
+}: {
+  amount: string;
+  currencyCode: string;
+}) {
+  return <span className="font-mono tabular-nums">{formatAccountingMoney(amount, currencyCode, 2)}</span>;
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div role="alert" className={cn("rounded-xl border px-4 py-3 text-sm", tone[variant] ?? tone.info)}>
+      {children}
+    </div>
+  );
+}
+
+function AccountingDialog({
+  children,
+  description,
+  footer,
+  onClose,
+  open,
+  title,
+}: {
+  children: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  open: boolean;
+  title: ReactNode;
+}) {
+  return (
+    <WorkspaceDialogLayer open={open} onClose={onClose}>
+      <div className="flex max-h-[85vh] flex-col">
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+          {description ? (
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? (
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 px-6 py-4">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </WorkspaceDialogLayer>
+  );
+}
+
+function AccountingDetailList({ children }: { children: ReactNode }) {
+  return (
+    <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 [&>div>dt]:text-xs [&>div>dt]:font-medium [&>div>dt]:text-slate-500 dark:[&>div>dt]:text-slate-400 [&>div>dd]:text-sm [&>div>dd]:text-slate-900 dark:[&>div>dd]:text-slate-100 [&>div>dd]:mt-0.5">
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value ?? "—"}</dd>
+    </div>
+  );
+}
 
 type WorkspaceRow = {
   id: string;
@@ -571,15 +849,15 @@ export function BankAccountClient({
           </>
         }
       >
-        <div className="mnx-accounting-form">
+        <div className="grid gap-4">
           <AccountingField label="Linked bank ledger">
             <AccountingInput
               disabled
               value={`${workspace.bankAccount.ledgerAccountCode} — ${workspace.bankAccount.ledgerAccountName}`}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-grid">
-            <AccountingField label="Internal account name" required>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <AccountingField label="Internal account name">
               <AccountingInput
                 value={form.name}
                 onChange={(event) =>
@@ -587,7 +865,7 @@ export function BankAccountClient({
                 }
               />
             </AccountingField>
-            <AccountingField label="Institution name" required>
+            <AccountingField label="Institution name">
               <AccountingInput
                 value={form.bankName}
                 onChange={(event) =>
@@ -596,8 +874,8 @@ export function BankAccountClient({
               />
             </AccountingField>
           </div>
-          <div className="mnx-accounting-form-grid">
-            <AccountingField label="Masked account identifier" required>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <AccountingField label="Masked account identifier">
               <AccountingInput
                 value={form.accountNumberMasked}
                 onChange={(event) =>
@@ -623,7 +901,7 @@ export function BankAccountClient({
               </AccountingSelect>
             </AccountingField>
           </div>
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="IFSC / routing reference">
               <AccountingInput
                 value={form.ifsc}
@@ -636,7 +914,7 @@ export function BankAccountClient({
               <AccountingInput disabled value={form.currencyCode || functionalCurrencyCode} />
             </AccountingField>
           </div>
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Associated location">
               <AccountingInput
                 value={form.branchName}

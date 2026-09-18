@@ -3,7 +3,18 @@
 import { useCallback, useState } from "react";
 import { AlertTriangle, Check, Copy, ExternalLink, Monitor } from "lucide-react";
 import { CommunicationButton, CommunicationPanel, CommunicationPanelHeader } from "@/modules/communication/components/workspace/communication-workspace";
-import { WorkspaceAlert } from "@/components/layout/workspace";
+import type { ReactNode } from "react";
+
+function CommAlert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm leading-relaxed text-amber-700 dark:text-amber-400"
+    >
+      {children}
+    </div>
+  );
+}
 
 const GOOGLE_CHAT_URLS = [
   "https://mail.google.com/chat/u/0/",
@@ -72,7 +83,7 @@ export function GoogleChatLiveViewFallback({
 
   return (
     <>
-      <WorkspaceAlert variant="warning">
+      <CommAlert>
         <AlertTriangle aria-hidden="true" />
         <div>
           <strong>Iframe embedding blocked</strong>
@@ -82,7 +93,7 @@ export function GoogleChatLiveViewFallback({
           </p>
           <code>{primaryUrl}</code>
         </div>
-      </WorkspaceAlert>
+      </CommAlert>
 
       <CommunicationPanel>
         <CommunicationPanelHeader

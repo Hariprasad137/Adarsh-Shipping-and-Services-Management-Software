@@ -23,34 +23,98 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspaceMetric,
-} from "@/components/layout/workspace";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { finalizePayrollBatchAction } from "@/modules/accounting/actions";
 import { approvePayrollRunAction } from "@/modules/hrms/payroll-actions";
 import type {
   PayrollBatchSummary,
   PayrollWorkspaceData,
 } from "@/modules/hrms/payroll";
-import {
-  PeopleField,
-  PeopleInput,
-  PeopleSection,
-  PeopleSectionHeader,
-  PeopleSelect,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
 
 type BatchRow = PayrollBatchSummary;
+
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
+
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${BADGE_CLASS[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+function Alert({ tone, children, className = "" }: { tone: "success" | "warning" | "danger" | "info"; children: React.ReactNode; className?: string }) {
+  const cls = {
+    success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+    warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+    danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+    info: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  }[tone];
+  return <div className={`rounded-lg px-3 py-2 text-sm leading-relaxed ${cls} ${className}`}>{children}</div>;
+}
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+
+function MetricTile({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: React.ReactNode; detail: string }) {
+  return (
+    <div className={`${cardClass} p-4`}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
+
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`${cardClass} p-5 space-y-4 ${className}`}>{children}</div>;
+}
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        {eyebrow ? <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{eyebrow}</p> : null}
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h3>
+        {description ? <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+function FieldWrap({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+      {children}
+    </div>
+  );
+}
 
 function formatMoney(value: number) {
   return `₹${value.toLocaleString("en-IN", {
@@ -252,26 +316,23 @@ export function PayrollClient({
 
   return (
     <div className="space-y-6">
-      <PeopleSection>
-        <PeopleSectionHeader
+      <Section>
+        <SectionHeader
           eyebrow="Payroll control"
           title="Payroll operations workspace"
           description="Compile the live pay run directly from HRMS employee, leave, attendance, OT, and incentive records. Approve the run in HRMS, then post the accrual through Accounting."
           actions={
             <div className="flex flex-wrap gap-2">
               {workspace.existingBatch?.journalEntryId ? (
-                <Link
-                  className="mnx-button mnx-button-secondary"
-                  href={`/accounting/journal-entries/${workspace.existingBatch.journalEntryId}`}
-                >
+                <ButtonLink variant="outline" href={`/accounting/journal-entries/${workspace.existingBatch.journalEntryId}`}>
                   View journal
-                </Link>
+                </ButtonLink>
               ) : null}
               {!currentBatch ? (
-                <WorkspaceAction
+                <Button
                   onClick={handleApproveRun}
                   disabled={!canCreatePayRun || isApproving}
-                  variant="accent"
+                  
                   title={createPayRunHint}
                 >
                   {isApproving ? (
@@ -285,12 +346,12 @@ export function PayrollClient({
                       {currentBatchActionLabel}
                     </>
                   )}
-                </WorkspaceAction>
+                </Button>
               ) : showCurrentBatchPostAction ? (
-                <WorkspaceAction
+                <Button
                   disabled={postingBatchId === currentBatch.id}
                   onClick={() => handlePostBatch(currentBatch.id)}
-                  variant="accent"
+                  
                   title={currentBatchActionHint}
                 >
                   {postingBatchId === currentBatch.id ? (
@@ -304,11 +365,9 @@ export function PayrollClient({
                       {currentBatchActionLabel}
                     </>
                   )}
-                </WorkspaceAction>
+                </Button>
               ) : (
-                <Link
-                  className="mnx-button mnx-button-primary"
-                  href={
+                <ButtonLink href={
                     currentBatch.journalEntryId
                       ? `/accounting/journal-entries/${currentBatch.journalEntryId}`
                       : showCurrentBatchPaymentsAction
@@ -318,71 +377,70 @@ export function PayrollClient({
                   title={currentBatchActionHint}
                 >
                   {currentBatchActionLabel}
-                </Link>
+                </ButtonLink>
               )}
             </div>
           }
         />
-        <p className="text-sm text-[var(--mnx-muted)]">{currentBatchActionHint}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{currentBatchActionHint}</p>
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.85fr)]">
           <div className="grid gap-4 md:grid-cols-3">
-            <PeopleField label="Payroll period">
-              <PeopleSelect
+            <FieldWrap label="Payroll period">
+              <select
                 value={selectedPeriod}
                 onChange={(event) => changePeriod(event.target.value)}
+                className={selectClass}
               >
                 {periodOptions.map((option) => (
                   <option key={option.key} value={option.key}>
                     {option.label}
                   </option>
                 ))}
-              </PeopleSelect>
-            </PeopleField>
-            <PeopleField label="Run health">
-              <div className="flex h-[42px] items-center rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-3 text-sm text-[var(--mnx-text)]">
+              </select>
+            </FieldWrap>
+            <FieldWrap label="Run health">
+              <div className="flex h-10.5 items-center rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3 text-sm text-slate-800 dark:text-slate-100">
                 {workspace.issues.length === 0
                   ? "Ready for approval"
                   : `${workspace.issues.length} employee exceptions`}
               </div>
-            </PeopleField>
-            <PeopleField label="Accounting handoff">
-              <div className="flex h-[42px] items-center rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-3 text-sm text-[var(--mnx-text)]">
+            </FieldWrap>
+            <FieldWrap label="Accounting handoff">
+              <div className="flex h-10.5 items-center rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3 text-sm text-slate-800 dark:text-slate-100">
                 {workspace.existingBatch
                   ? workspace.existingBatch.status
                   : "No approved batch yet"}
               </div>
-            </PeopleField>
+            </FieldWrap>
           </div>
 
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mnx-muted)]">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Workflow status
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <WorkspaceBadge variant="neutral">{workspace.period.label}</WorkspaceBadge>
-              <WorkspaceBadge
-                variant={workspace.issues.length === 0 ? "success" : "warning"}
+              <Badge tone="neutral">{workspace.period.label}</Badge>
+              <Badge tone={workspace.issues.length === 0 ? "success" : "warning"}
               >
                 {workspace.issues.length === 0 ? "Validation clear" : "Needs review"}
-              </WorkspaceBadge>
-              <WorkspaceBadge
-                variant={workspace.settingsConfigured ? "accent" : "danger"}
+              </Badge>
+              <Badge tone={workspace.settingsConfigured ? "accent" : "danger"}
               >
                 {workspace.settingsConfigured
                   ? "Accounting mapped"
                   : "Accounting setup missing"}
-              </WorkspaceBadge>
+              </Badge>
             </div>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex items-start gap-3">
                 <CheckCircle2
-                  className="mt-0.5 size-4 shrink-0 text-[var(--mnx-success)]"
+                  className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                   aria-hidden="true"
                 />
                 <div>
-                  <strong className="block text-[var(--mnx-text)]">1. Build payroll inputs</strong>
-                  <span className="text-[var(--mnx-muted)]">
+                  <strong className="block text-slate-800 dark:text-slate-100">1. Build payroll inputs</strong>
+                  <span className="text-slate-500 dark:text-slate-400">
                     HRMS attendance, leave, OT, incentives, and salary structure are ready for this cycle.
                   </span>
                 </div>
@@ -390,18 +448,18 @@ export function PayrollClient({
               <div className="flex items-start gap-3">
                 {currentBatch ? (
                   <CheckCircle2
-                    className="mt-0.5 size-4 shrink-0 text-[var(--mnx-success)]"
+                    className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                     aria-hidden="true"
                   />
                 ) : (
                   <CircleDashed
-                    className="mt-0.5 size-4 shrink-0 text-[var(--mnx-muted)]"
+                    className="mt-0.5 size-4 shrink-0 text-slate-500 dark:text-slate-400"
                     aria-hidden="true"
                   />
                 )}
                 <div>
-                  <strong className="block text-[var(--mnx-text)]">2. Create immutable run</strong>
-                  <span className="text-[var(--mnx-muted)]">
+                  <strong className="block text-slate-800 dark:text-slate-100">2. Create immutable run</strong>
+                  <span className="text-slate-500 dark:text-slate-400">
                     {currentBatch
                       ? `Current batch ${getBatchStatusLabel(currentBatch.status).toLowerCase()} for ${workspace.period.label}.`
                       : "No immutable pay run exists for this payroll period yet."}
@@ -411,23 +469,23 @@ export function PayrollClient({
               <div className="flex items-start gap-3">
                 {(currentBatch?.status === "FINALIZED" || currentBatch?.status === "POSTED") ? (
                   <CheckCircle2
-                    className="mt-0.5 size-4 shrink-0 text-[var(--mnx-success)]"
+                    className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                     aria-hidden="true"
                   />
                 ) : currentBatch?.status === "APPROVED_HRMS" ? (
                   <Clock3
-                    className="mt-0.5 size-4 shrink-0 text-[var(--mnx-warning)]"
+                    className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                 ) : (
                   <CircleDashed
-                    className="mt-0.5 size-4 shrink-0 text-[var(--mnx-muted)]"
+                    className="mt-0.5 size-4 shrink-0 text-slate-500 dark:text-slate-400"
                     aria-hidden="true"
                   />
                 )}
                 <div>
-                  <strong className="block text-[var(--mnx-text)]">3. Accounting and payout</strong>
-                  <span className="text-[var(--mnx-muted)]">
+                  <strong className="block text-slate-800 dark:text-slate-100">3. Accounting and payout</strong>
+                  <span className="text-slate-500 dark:text-slate-400">
                     {showCurrentBatchPostAction
                       ? "Post the accrual journal next so Finance can complete payroll handoff."
                       : showCurrentBatchPaymentsAction
@@ -441,17 +499,17 @@ export function PayrollClient({
         </div>
 
         {!workspace.settingsConfigured ? (
-          <WorkspaceAlert className="mt-4" variant="warning">
+          <Alert className="mt-4" tone="warning">
             Configure the default salary expense account, salary payable account,
             and bank account in <strong>Accounting Settings</strong> before
             approving a payroll run.
-          </WorkspaceAlert>
+          </Alert>
         ) : null}
-      </PeopleSection>
+      </Section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.8fr)]">
-        <PeopleSection>
-          <PeopleSectionHeader
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.8fr)]">
+        <Section>
+          <SectionHeader
             eyebrow="Current pay run"
             title={
               currentBatch
@@ -465,79 +523,77 @@ export function PayrollClient({
             }
           />
 
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-5 shadow-[var(--mnx-shadow-soft)]">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <WorkspaceBadge variant="neutral">{workspace.period.label}</WorkspaceBadge>
-                  <WorkspaceBadge
-                    variant={
+                  <Badge tone="neutral">{workspace.period.label}</Badge>
+                  <Badge tone={
                       currentBatch ? getBatchBadgeVariant(currentBatch.status) : "warning"
                     }
                   >
                     {currentBatch ? getBatchStatusLabel(currentBatch.status) : "Pending creation"}
-                  </WorkspaceBadge>
-                  <WorkspaceBadge
-                    variant={workspace.issues.length === 0 ? "success" : "warning"}
+                  </Badge>
+                  <Badge tone={workspace.issues.length === 0 ? "success" : "warning"}
                   >
                     {workspace.summary.readyEmployees} ready
-                  </WorkspaceBadge>
+                  </Badge>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Gross payroll
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-[var(--mnx-text)]">
+                    <p className="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100">
                       {formatMoney(workspace.summary.grossPayroll)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Net payroll
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-[var(--mnx-text)]">
+                    <p className="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100">
                       {formatMoney(workspace.summary.netPayroll)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Employees
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-[var(--mnx-text)]">
+                    <p className="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100">
                       {workspace.summary.employeesInPayroll}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Accounting
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-[var(--mnx-text)]">
+                    <p className="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100">
                       {currentBatch?.journalVoucherNo ?? "Not posted"}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="min-w-[220px] rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mnx-muted)]">
+              <div className="min-w-55 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Current batch details
                 </p>
-                <div className="mt-3 space-y-2 text-sm text-[var(--mnx-muted)]">
+                <div className="mt-3 space-y-2 text-sm text-slate-500 dark:text-slate-400">
                   <p>
-                    <span className="font-medium text-[var(--mnx-text)]">Batch status:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">Batch status:</span>{" "}
                     {currentBatch ? getBatchStatusLabel(currentBatch.status) : "Not created"}
                   </p>
                   <p>
-                    <span className="font-medium text-[var(--mnx-text)]">Created:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">Created:</span>{" "}
                     {currentBatch ? formatDateTime(currentBatch.createdAt) : "Awaiting approval"}
                   </p>
                   <p>
-                    <span className="font-medium text-[var(--mnx-text)]">Last updated:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">Last updated:</span>{" "}
                     {currentBatch ? formatDateTime(currentBatch.updatedAt) : "No batch activity yet"}
                   </p>
                   <p>
-                    <span className="font-medium text-[var(--mnx-text)]">Journal voucher:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">Journal voucher:</span>{" "}
                     {currentBatch?.journalVoucherNo ?? "Not available"}
                   </p>
                 </div>
@@ -545,16 +601,16 @@ export function PayrollClient({
             </div>
 
             <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mnx-muted)]">
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Next actions
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {!currentBatch ? (
-                    <WorkspaceAction
+                    <Button
                       onClick={handleApproveRun}
                       disabled={!canCreatePayRun || isApproving}
-                      variant="accent"
+                      
                       title={createPayRunHint}
                     >
                       {isApproving ? (
@@ -568,18 +624,18 @@ export function PayrollClient({
                           Create pay run
                         </>
                       )}
-                    </WorkspaceAction>
+                    </Button>
                   ) : null}
                   {currentBatch?.journalEntryId ? (
-                    <Link
+                    <ButtonLink
                       href={`/accounting/journal-entries/${currentBatch.journalEntryId}`}
-                      className="mnx-button mnx-button-secondary"
+                      variant="outline"
                     >
                       View journal
-                    </Link>
+                    </ButtonLink>
                   ) : null}
                   {showCurrentBatchPostAction ? (
-                    <WorkspaceAction
+                    <Button
                       disabled={postingBatchId === currentBatch.id}
                       onClick={() => handlePostBatch(currentBatch.id)}
                       variant="outline"
@@ -595,33 +651,33 @@ export function PayrollClient({
                           Post accrual journal
                         </>
                       )}
-                    </WorkspaceAction>
+                    </Button>
                   ) : null}
-                  <Link className="mnx-button mnx-button-secondary" href="/payroll/payments">
+                  <ButtonLink variant="outline" href="/payroll/payments">
                     <Wallet className="size-4" aria-hidden="true" />
                     Payments
-                  </Link>
-                  <Link className="mnx-button mnx-button-secondary" href="/payroll/payslips">
+                  </ButtonLink>
+                  <ButtonLink variant="outline" href="/payroll/payslips">
                     <MailCheck className="size-4" aria-hidden="true" />
                     Payslips
-                  </Link>
-                  <Link className="mnx-button mnx-button-secondary" href="/payroll/reports">
+                  </ButtonLink>
+                  <ButtonLink variant="outline" href="/payroll/reports">
                     <History className="size-4" aria-hidden="true" />
                     Reports and history
-                  </Link>
+                  </ButtonLink>
                 </div>
-                <p className="mt-3 text-sm text-[var(--mnx-muted)]">
+                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
                   {currentBatch
                     ? `This page stays anchored to the existing ${getBatchStatusLabel(currentBatch.status).toLowerCase()} batch so the workflow does not disappear after creation.`
                     : "Once the run is created, this card becomes the single control point for journal posting, payments, and payslip distribution."}
                 </p>
               </div>
 
-              <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mnx-muted)]">
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Period summary
                 </p>
-                <div className="mt-3 space-y-2 text-sm text-[var(--mnx-muted)]">
+                <div className="mt-3 space-y-2 text-sm text-slate-500 dark:text-slate-400">
                   <p>Employee deductions: {formatMoney(workspace.summary.employeeDeductions)}</p>
                   <p>Employer contribution: {formatMoney(workspace.summary.employerContributions)}</p>
                   <p>Compliance liability: {formatMoney(workspace.summary.complianceLiability)}</p>
@@ -631,97 +687,97 @@ export function PayrollClient({
               </div>
             </div>
           </div>
-        </PeopleSection>
+        </Section>
 
-        <PeopleSection>
-          <PeopleSectionHeader
+        <Section>
+          <SectionHeader
             eyebrow="Payroll history"
             title="Recent batches"
             description="Separate the active payroll cycle from prior runs so the current period always stays visible."
           />
           <div className="space-y-3">
             {currentBatch ? (
-              <article className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-accent)]/30 bg-[var(--mnx-accent-bg)]/18 p-4">
+              <article className="rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-[var(--mnx-text)]">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {formatMonthLabel(currentBatch.month)} current period
                     </p>
-                    <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       Total {formatMoney(currentBatch.totalAmount)}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       Updated {formatDateTime(currentBatch.updatedAt)}
                     </p>
                   </div>
-                  <WorkspaceBadge variant={getBatchBadgeVariant(currentBatch.status)}>
+                  <Badge tone={getBatchBadgeVariant(currentBatch.status)}>
                     {getBatchStatusLabel(currentBatch.status)}
-                  </WorkspaceBadge>
+                  </Badge>
                 </div>
               </article>
             ) : null}
             {historyBatches.length === 0 ? (
-              <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4 text-sm text-[var(--mnx-muted)]">
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 text-sm text-slate-500 dark:text-slate-400">
                 No prior payroll batches are available yet.
               </div>
             ) : (
               historyBatches.slice(0, 6).map((batch) => (
                 <article
                   key={batch.id}
-                  className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4"
+                  className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[var(--mnx-text)]">
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {formatMonthLabel(batch.month)}
                       </p>
-                      <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Total {formatMoney(batch.totalAmount)}
                       </p>
                     </div>
-                    <WorkspaceBadge variant={getBatchBadgeVariant(batch.status)}>
+                    <Badge tone={getBatchBadgeVariant(batch.status)}>
                       {getBatchStatusLabel(batch.status)}
-                    </WorkspaceBadge>
+                    </Badge>
                   </div>
-                  <p className="mt-2 text-xs text-[var(--mnx-muted)]">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     Updated {formatDateTime(batch.updatedAt)}
                   </p>
                 </article>
               ))
             )}
-            <Link className="mnx-button mnx-button-secondary w-full justify-center" href="/payroll/reports">
+            <ButtonLink variant="outline" className="w-full justify-center" href="/payroll/reports">
               Open payroll reports
-            </Link>
+            </ButtonLink>
           </div>
-        </PeopleSection>
+        </Section>
       </div>
 
-      <section className="mnx-workspace-metrics" aria-label="Payroll metrics">
-        <WorkspaceMetric
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3" aria-label="Payroll metrics">
+        <MetricTile
           icon={<Users aria-hidden="true" />}
           label="Employees in payroll"
           value={workspace.summary.employeesInPayroll}
           detail={`${workspace.summary.readyEmployees} ready · ${workspace.summary.reviewEmployees} review`}
         />
-        <WorkspaceMetric
+        <MetricTile
           icon={<ReceiptIndianRupee aria-hidden="true" />}
           label="Gross payroll"
           value={formatMoney(workspace.summary.grossPayroll)}
           detail={`Net ${formatMoney(workspace.summary.netPayroll)}`}
         />
-        <WorkspaceMetric
+        <MetricTile
           icon={<Wallet aria-hidden="true" />}
           label="Employee deductions"
           value={formatMoney(workspace.summary.employeeDeductions)}
           detail={`Compliance liability ${formatMoney(workspace.summary.complianceLiability)}`}
         />
-        <WorkspaceMetric
+        <MetricTile
           icon={<TrendingUp aria-hidden="true" />}
           label="Employer contribution"
           value={formatMoney(workspace.summary.employerContributions)}
           detail={`OT ${formatMoney(workspace.summary.overtimeAmount)} · Incentives ${formatMoney(workspace.summary.incentives)}`}
         />
-        <WorkspaceMetric
+        <MetricTile
           icon={<Clock3 aria-hidden="true" />}
           label="LOP impact"
           value={formatMoney(workspace.summary.lopImpact)}
@@ -730,71 +786,73 @@ export function PayrollClient({
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
-        <PeopleSection>
-          <PeopleSectionHeader
+        <Section>
+          <SectionHeader
             eyebrow="Payroll register"
             title="Employee pay run register"
             description="Review how salary, leave-derived LOP, approved OT, and incentives combine into the current payroll run."
           />
 
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-            <PeopleField label="Search employee">
-              <PeopleInput
+            <FieldWrap label="Search employee">
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search employee, emp #, department"
               />
-            </PeopleField>
-            <PeopleField label="Validation status">
-              <PeopleSelect
+            </FieldWrap>
+            <FieldWrap label="Validation status">
+              <select
                 value={statusFilter}
                 onChange={(event) =>
                   setStatusFilter(event.target.value as "ALL" | "READY" | "REVIEW")
                 }
+                className={selectClass}
               >
                 <option value="ALL">All rows</option>
                 <option value="READY">Ready</option>
                 <option value="REVIEW">Review</option>
-              </PeopleSelect>
-            </PeopleField>
+              </select>
+            </FieldWrap>
           </div>
 
-          <div className="mt-4">
-            <PeopleTable>
-              <PeopleTableHeader>
-                <tr>
-                  <PeopleTableHead>Employee</PeopleTableHead>
-                  <PeopleTableHead>Attendance inputs</PeopleTableHead>
-                  <PeopleTableHead>OT and variable pay</PeopleTableHead>
-                  <PeopleTableHead>Gross / deductions / net</PeopleTableHead>
-                  <PeopleTableHead>Status</PeopleTableHead>
+          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                  <th className="px-4 py-2.5">Employee</th>
+                  <th className="px-4 py-2.5">Attendance inputs</th>
+                  <th className="px-4 py-2.5">OT and variable pay</th>
+                  <th className="px-4 py-2.5">Gross / deductions / net</th>
+                  <th className="px-4 py-2.5">Status</th>
                 </tr>
-              </PeopleTableHeader>
-              <PeopleTableBody>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredRows.length === 0 ? (
-                  <PeopleTableEmpty
-                    colSpan={5}
-                    message="No payroll rows match the selected filters."
-                  />
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                      No payroll rows match the selected filters.
+                    </td>
+                  </tr>
                 ) : (
                   filteredRows.map((row) => (
-                    <PeopleTableRow key={row.employeeId}>
-                      <PeopleTableCell>
+                    <tr key={row.employeeId}>
+                      <td className="px-4 py-2.5">
                         <div className="space-y-1">
-                          <strong className="block text-[var(--mnx-text)]">
+                          <strong className="block text-slate-800 dark:text-slate-100">
                             {row.employeeName}
                           </strong>
-                          <p className="text-xs text-[var(--mnx-muted)]">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {row.employeeNumber} · {row.designation ?? "No designation"}
                           </p>
-                          <p className="text-xs text-[var(--mnx-muted)]">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {row.departmentName ?? "No department"} ·{" "}
                             {row.branchName ?? "No branch"}
                           </p>
                         </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        <div className="space-y-1 text-xs text-[var(--mnx-muted)]">
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
                           <p>Employment days: {row.employmentDays}</p>
                           <p>Payable days: {row.payableDays}</p>
                           <p>
@@ -804,73 +862,71 @@ export function PayrollClient({
                             Unpaid leave {row.unpaidLeaveDays} · Manual LOP {row.manualLopDays}
                           </p>
                         </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        <div className="space-y-1 text-xs text-[var(--mnx-muted)]">
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
                           <p>OT hours: {row.otHours}</p>
                           <p>OT amount: {formatMoney(row.otAmount)}</p>
                           <p>Incentives: {formatMoney(row.incentives)}</p>
                           <p>Payment mode: {row.paymentMode ?? "Missing"}</p>
                         </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
+                      </td>
+                      <td className="px-4 py-2.5">
                         <div className="space-y-1">
-                          <p className="text-sm font-semibold text-[var(--mnx-text)]">
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                             {formatMoney(row.grossEarnings)}
                           </p>
-                          <p className="text-xs text-[var(--mnx-muted)]">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Deductions {formatMoney(row.employeeDeductions)}
                           </p>
                           {row.loanEmiDeduction > 0 ? (
-                            <p className="text-xs text-[var(--mnx-muted)]">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Loan EMI {formatMoney(row.loanEmiDeduction)}
                             </p>
                           ) : null}
-                          <p className="text-xs text-[var(--mnx-muted)]">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Employer {formatMoney(row.employerContributions)}
                           </p>
-                          <p className="text-xs font-semibold text-[var(--mnx-accent-strong)]">
+                          <p className="text-xs font-semibold text-(--frappe-primary-strong)">
                             Net {formatMoney(row.netPay)}
                           </p>
                         </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
+                      </td>
+                      <td className="px-4 py-2.5">
                         <div className="space-y-2">
-                          <WorkspaceBadge
-                            variant={row.status === "READY" ? "success" : "warning"}
-                          >
+                          <Badge tone={row.status === "READY" ? "success" : "warning"}>
                             {row.status === "READY" ? "Ready" : "Review"}
-                          </WorkspaceBadge>
+                          </Badge>
                           {row.issues.length > 0 ? (
-                            <ul className="space-y-1 text-xs text-[var(--mnx-warning)]">
+                            <ul className="space-y-1 text-xs text-amber-600 dark:text-amber-400">
                               {row.issues.map((issue) => (
                                 <li key={issue}>{issue}</li>
                               ))}
                             </ul>
                           ) : (
-                            <p className="text-xs text-[var(--mnx-muted)]">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Validation clear
                             </p>
                           )}
                         </div>
-                      </PeopleTableCell>
-                    </PeopleTableRow>
+                      </td>
+                    </tr>
                   ))
                 )}
-              </PeopleTableBody>
-            </PeopleTable>
+              </tbody>
+            </table>
           </div>
-        </PeopleSection>
+        </Section>
 
         <div className="space-y-6">
-          <PeopleSection>
-            <PeopleSectionHeader
+          <Section>
+            <SectionHeader
               eyebrow="Validation queue"
               title="Review blockers"
               description="Payroll approval is intentionally blocked until these employee-level issues are resolved."
             />
             {workspace.issues.length === 0 ? (
-              <div className="flex items-start gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-success)]/20 bg-[var(--mnx-success-bg)]/20 p-4 text-sm text-[var(--mnx-success)]">
+              <div className="flex items-start gap-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
                   <strong className="block">No validation blockers</strong>
@@ -883,18 +939,18 @@ export function PayrollClient({
                 {workspace.issues.map((issue) => (
                   <article
                     key={issue.employeeId}
-                    className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-warning)]/25 bg-[var(--mnx-warning-bg)]/15 p-4"
+                    className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4"
                   >
                     <div className="flex items-start gap-3">
                       <AlertTriangle
-                        className="mt-0.5 size-4 shrink-0 text-[var(--mnx-warning)]"
+                        className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
                         aria-hidden="true"
                       />
                       <div>
-                        <strong className="block text-[var(--mnx-text)]">
+                        <strong className="block text-slate-800 dark:text-slate-100">
                           {issue.employeeName}
                         </strong>
-                        <ul className="mt-2 space-y-1 text-sm text-[var(--mnx-muted)]">
+                        <ul className="mt-2 space-y-1 text-sm text-slate-500 dark:text-slate-400">
                           {issue.issues.map((item) => (
                             <li key={item}>{item}</li>
                           ))}
@@ -905,55 +961,54 @@ export function PayrollClient({
                 ))}
               </div>
             )}
-          </PeopleSection>
+          </Section>
 
-          <PeopleSection>
-            <PeopleSectionHeader
+          <Section>
+            <SectionHeader
               eyebrow="Batch timeline"
               title="Batch timeline"
               description="Track immutable approved runs and accounting posting state across the selected month and prior periods."
             />
             <div className="space-y-3">
               {initialBatches.length === 0 ? (
-                <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4 text-sm text-[var(--mnx-muted)]">
+                <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 text-sm text-slate-500 dark:text-slate-400">
                   No payroll batches exist yet.
                 </div>
               ) : (
                 initialBatches.map((batch) => (
                   <article
                     key={batch.id}
-                    className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4"
+                    className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-[var(--mnx-text)]">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                           {formatMonthLabel(batch.month)}
                         </p>
-                        <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           Total {formatMoney(batch.totalAmount)}
                         </p>
-                        <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           Updated {new Date(batch.updatedAt).toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <WorkspaceBadge
-                        variant={getBatchBadgeVariant(batch.status)}
+                      <Badge tone={getBatchBadgeVariant(batch.status)}
                       >
                         {getBatchStatusLabel(batch.status)}
-                      </WorkspaceBadge>
+                      </Badge>
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-2">
                       {batch.journalEntryId ? (
-                        <Link
+                        <ButtonLink
                           href={`/accounting/journal-entries/${batch.journalEntryId}`}
-                          className="mnx-button mnx-button-secondary"
+                          variant="outline"
                         >
                           Open journal
-                        </Link>
+                        </ButtonLink>
                       ) : null}
                       {canPostAccrual && batch.status === "APPROVED_HRMS" ? (
-                        <WorkspaceAction
+                        <Button
                           disabled={postingBatchId === batch.id}
                           onClick={() => handlePostBatch(batch.id)}
                           variant="outline"
@@ -969,108 +1024,108 @@ export function PayrollClient({
                               Post accrual journal
                             </>
                           )}
-                        </WorkspaceAction>
+                        </Button>
                       ) : null}
                       {batch.status === "FINALIZED" || batch.status === "POSTED" ? (
-                        <Link
+                        <ButtonLink
                           href="/accounting/banking"
-                          className="mnx-button mnx-button-secondary"
+                          variant="outline"
                         >
                           Banking follow-up
-                        </Link>
+                        </ButtonLink>
                       ) : null}
                     </div>
                   </article>
                 ))
               )}
             </div>
-          </PeopleSection>
+          </Section>
         </div>
       </div>
 
-      <PeopleSection>
+      <Section>
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
             <div className="flex items-center gap-3">
-              <CalendarClock className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
-              <strong className="text-sm text-[var(--mnx-text)]">Attendance and leave</strong>
+              <CalendarClock className="size-4 text-(--frappe-primary)" aria-hidden="true" />
+              <strong className="text-sm text-slate-800 dark:text-slate-100">Attendance and leave</strong>
             </div>
-            <p className="mt-3 text-sm text-[var(--mnx-muted)]">
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
               This run consumes approved leave, leave-derived LOP, approved OT,
               and attendance records from the existing HRMS stack.
             </p>
-            <Link className="mt-4 inline-flex items-center gap-2 text-sm text-[var(--mnx-accent-strong)]" href="/attendance/ot">
+            <Link className="mt-4 inline-flex items-center gap-2 text-sm text-(--frappe-primary-strong)" href="/attendance/ot">
               Open attendance operations
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
             <div className="flex items-center gap-3">
-              <Building2 className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
-              <strong className="text-sm text-[var(--mnx-text)]">Compensation master</strong>
+              <Building2 className="size-4 text-(--frappe-primary)" aria-hidden="true" />
+              <strong className="text-sm text-slate-800 dark:text-slate-100">Compensation master</strong>
             </div>
-            <p className="mt-3 text-sm text-[var(--mnx-muted)]">
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
               Salary breakup and revision history continue to live in the
               existing HRMS compensation workspaces.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link className="mnx-button mnx-button-secondary" href="/hrms/salary-structure">
+              <ButtonLink variant="outline" href="/hrms/salary-structure">
                 Salary structure
-              </Link>
-              <Link className="mnx-button mnx-button-secondary" href="/hrms/salary-revisions">
+              </ButtonLink>
+              <ButtonLink variant="outline" href="/hrms/salary-revisions">
                 Salary revisions
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
             <div className="flex items-center gap-3">
-              <BriefcaseBusiness className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
-              <strong className="text-sm text-[var(--mnx-text)]">Accounting handoff</strong>
+              <BriefcaseBusiness className="size-4 text-(--frappe-primary)" aria-hidden="true" />
+              <strong className="text-sm text-slate-800 dark:text-slate-100">Accounting handoff</strong>
             </div>
-            <p className="mt-3 text-sm text-[var(--mnx-muted)]">
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
               Approved runs become immutable accounting snapshots first. Journal
               posting stays in Accounting so we do not duplicate the finance engine.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link className="mnx-button mnx-button-secondary" href="/accounting/settings">
+              <ButtonLink variant="outline" href="/accounting/settings">
                 Accounting settings
-              </Link>
-              <Link className="mnx-button mnx-button-secondary" href="/accounting/journal-entries">
+              </ButtonLink>
+              <ButtonLink variant="outline" href="/accounting/journal-entries">
                 Journal register
-              </Link>
+              </ButtonLink>
             </div>
           </div>
         </div>
-      </PeopleSection>
+      </Section>
 
       {existingPeriodBatches.length > 0 && workspace.existingBatch?.status === "APPROVED_HRMS" ? (
-        <WorkspaceAlert variant="info">
+        <Alert tone="info">
           The current period already has an approved immutable HRMS snapshot.
           Post the accrual journal from the batch timeline when Finance is ready.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       {!canApproveRun ? (
-        <WorkspaceAlert variant="warning">
+        <Alert tone="warning">
           Approval requires both <strong>HRMS salary management</strong> and{" "}
           <strong>accounting integration posting</strong> permissions.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       {!canPostAccrual && workspace.existingBatch?.status === "APPROVED_HRMS" ? (
-        <WorkspaceAlert variant="warning">
+        <Alert tone="warning">
           Posting the accrual journal requires the{" "}
           <strong>accounting.post</strong> permission.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       {!workspace.settingsConfigured ? (
-        <WorkspaceAlert variant="danger">
+        <Alert tone="danger">
           <ShieldAlert className="mr-2 inline size-4" aria-hidden="true" />
           Payroll approval is blocked until accounting defaults are configured.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
     </div>
   );

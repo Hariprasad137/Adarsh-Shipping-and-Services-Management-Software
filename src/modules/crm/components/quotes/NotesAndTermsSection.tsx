@@ -218,7 +218,7 @@ export function NotesAndTermsSection({ form, files, onFilesChange, discountAmoun
       <div className="border-t border-[var(--mnx-border)] p-5">
         <div className="flex items-center gap-2 mb-3">
           <CreditCard size={14} className="text-[var(--mnx-accent)]" />
-          <h3 className="text-[12px] font-semibold text-[var(--mnx-text-strong)] uppercase tracking-wide">
+          <h3 className="mnx-form-section-heading">
             Bank Details to Display
           </h3>
         </div>

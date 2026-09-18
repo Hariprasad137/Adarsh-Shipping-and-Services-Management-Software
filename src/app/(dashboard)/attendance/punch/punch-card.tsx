@@ -492,7 +492,7 @@ export function PunchCard({
       {/* Left Column: Timeline Table (spans 3 columns) */}
       <div className="flex flex-col gap-6 lg:col-span-3 lg:max-h-[calc(100vh-180px)]">
         {/* Header Block */}
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-b border-mono-border/30 pb-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-b border-slate-200/30 dark:border-slate-800/30 pb-4">
           <div className="flex flex-wrap items-center gap-3">
             {canManage && employees.length > 0 && (
               <div className="w-64">
@@ -505,13 +505,13 @@ export function PunchCard({
                     value: e.id,
                     label: `${e.name} ${e.employeeNumber ? `(${e.employeeNumber})` : ""}`,
                   }))}
-                  triggerClassName="w-full border-mono-border/60 bg-mono-card text-mono-text"
+                  triggerClassName="w-full border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                 />
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 rounded-full border border-[var(--mnx-accent)]/20 bg-[var(--mnx-accent)]/10 px-3 py-1.5 text-[10px] font-medium tracking-[0.08em] text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
-              <span className="size-1.5 rounded-full bg-[var(--mnx-accent)] animate-pulse" />
+            <div className="flex items-center gap-1.5 rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-3 py-1.5 text-[10px] font-medium tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
+              <span className="size-1.5 rounded-full bg-(--frappe-primary) animate-pulse" />
               <span>{syncLabel}</span>
             </div>
 
@@ -520,13 +520,13 @@ export function PunchCard({
               <Button
                 variant="outline"
                 size="sm"
-                className="size-8 rounded-xl p-0 text-mono-muted hover:bg-mono-card"
+                className="size-8 rounded-xl p-0 text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-900"
                 disabled={isPending}
                 onClick={handlePrevMonth}
               >
                 <ChevronLeft className="size-4" />
               </Button>
-              <span className="min-w-[110px] select-none px-1 text-center text-xs font-medium tracking-[0.04em] text-mono-text">
+              <span className="min-w-[110px] select-none px-1 text-center text-xs font-medium tracking-[0.04em] text-slate-900 dark:text-slate-100">
                 {new Date(selectedYear, selectedMonth - 1).toLocaleString(
                   "en-IN",
                   {
@@ -538,7 +538,7 @@ export function PunchCard({
               <Button
                 variant="outline"
                 size="sm"
-                className="size-8 rounded-xl p-0 text-mono-muted hover:bg-mono-card"
+                className="size-8 rounded-xl p-0 text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-900"
                 disabled={isPending}
                 onClick={handleNextMonth}
               >
@@ -551,24 +551,24 @@ export function PunchCard({
         {/* Timeline Grid Table */}
         <div
           ref={tableRef}
-          className="mnx-content-wide relative flex flex-1 flex-col min-h-0 overflow-hidden border border-mono-border/40 bg-mono-card shadow-sm"
+          className="w-full max-w-[92rem] mx-auto relative flex flex-1 flex-col min-h-0 overflow-hidden border border-slate-200/40 dark:border-slate-800/40 bg-white dark:bg-slate-900 shadow-sm"
         >
           {showLiveTimeLine && liveLineLeft !== null && (
             <div
-              className="pointer-events-none absolute top-0 bottom-0 z-[90] -translate-x-1/2 border-l border-dashed border-[var(--mnx-info)]/80"
+              className="pointer-events-none absolute top-0 bottom-0 z-[90] -translate-x-1/2 border-l border-dashed border-blue-600/80 dark:border-blue-400/80"
               style={{ left: `${liveLineLeft}px` }}
               aria-hidden="true"
             >
-              <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full border border-[var(--mnx-info)]/25 bg-mono-card px-1.5 py-0.5 text-[7px] font-semibold tracking-[0.08em] text-[var(--mnx-info)] shadow-sm">
+              <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full border border-blue-600/25 dark:border-blue-400/25 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[7px] font-semibold tracking-[0.08em] text-blue-600 dark:text-blue-400 shadow-sm">
                 NOW
               </span>
-              <span className="absolute top-[54px] left-1/2 flex size-2.5 -translate-x-1/2 items-center justify-center rounded-full bg-[var(--mnx-info)] shadow-ambient" />
+              <span className="absolute top-[54px] left-1/2 flex size-2.5 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 dark:bg-blue-400 shadow-ambient" />
             </div>
           )}
 
-          <div className="shrink-0 grid grid-cols-[88px_minmax(0,1fr)_72px_112px] items-center gap-4 border-b border-mono-border/30 bg-mono-soft px-6 py-4 text-[10px] font-medium tracking-[0.08em] text-mono-muted select-none">
+          <div className="shrink-0 grid grid-cols-[88px_minmax(0,1fr)_72px_112px] items-center gap-4 border-b border-slate-200/30 dark:border-slate-800/30 bg-slate-50 dark:bg-slate-900 px-6 py-4 text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400 select-none">
             <div>Day</div>
-            <div className="relative flex justify-between px-2 text-[8px] tracking-[0.06em] text-mono-muted overflow-visible">
+            <div className="relative flex justify-between px-2 text-[8px] tracking-[0.06em] text-slate-500 dark:text-slate-400 overflow-visible">
               <span>9:30 AM</span>
               <span>10:30 AM</span>
               <span>11:30 AM</span>
@@ -682,7 +682,7 @@ export function PunchCard({
                             <div
                               key={idx}
                               className={cn(
-                                "absolute flex h-1 items-center rounded-full border-l border-r border-[var(--mnx-accent)] bg-[var(--mnx-accent)]/80 animate-fade-in",
+                                "absolute flex h-1 items-center rounded-full border-l border-r border-(--frappe-primary) bg-(--frappe-primary) animate-fade-in",
                                 isOpenLiveSession && "shadow-ambient",
                               )}
                               style={{
@@ -690,9 +690,9 @@ export function PunchCard({
                                 width: `${segWidth}%`,
                               }}
                             >
-                              <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--mnx-success)] bg-[var(--mnx-success-bg)] shadow-sm" />
+                              <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-600 dark:border-emerald-400 bg-emerald-500 shadow-sm" />
                               {sessionOut && (
-                                <span className="absolute right-0 top-1/2 h-1.5 w-1.5 translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] shadow-sm" />
+                                <span className="absolute right-0 top-1/2 h-1.5 w-1.5 translate-x-1/2 -translate-y-1/2 rounded-full border border-rose-600 dark:border-rose-400 bg-rose-500 shadow-sm" />
                               )}
                             </div>
                           );
@@ -706,15 +706,15 @@ export function PunchCard({
                           const width = Math.max(1, endPct - startPct);
                           return (
                             <div
-                              className="absolute flex h-1 items-center rounded-full border-l border-r border-[var(--mnx-accent)] bg-[var(--mnx-accent)]/80 animate-fade-in"
+                              className="absolute flex h-1 items-center rounded-full border-l border-r border-(--frappe-primary) bg-(--frappe-primary) animate-fade-in"
                               style={{
                                 left: `${startPct}%`,
                                 width: `${width}%`,
                               }}
                             >
-                              <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--mnx-success)] bg-[var(--mnx-success-bg)] shadow-sm" />
+                              <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-600 dark:border-emerald-400 bg-emerald-500 shadow-sm" />
                               {outTime && (
-                                <span className="absolute right-0 top-1/2 h-1.5 w-1.5 translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] shadow-sm" />
+                                <span className="absolute right-0 top-1/2 h-1.5 w-1.5 translate-x-1/2 -translate-y-1/2 rounded-full border border-rose-600 dark:border-rose-400 bg-rose-500 shadow-sm" />
                               )}
                             </div>
                           );
@@ -727,9 +727,9 @@ export function PunchCard({
                         style={{ left: `${liveIndicatorPct}%` }}
                         title="Still inside"
                       >
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--mnx-accent)] opacity-75" />
-                        <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[var(--mnx-border)] bg-[var(--mnx-accent)] shadow-ambient" />
-                        <span className="absolute left-[calc(100%+6px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[var(--mnx-accent)]/20 bg-[var(--mnx-accent)]/10 px-2 py-0.5 text-[8px] font-semibold tracking-[0.08em] text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--frappe-primary) opacity-75" />
+                        <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-slate-200 dark:border-slate-800 bg-(--frappe-primary) shadow-ambient" />
+                        <span className="absolute left-[calc(100%+6px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-2 py-0.5 text-[8px] font-semibold tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
                           INSIDE
                         </span>
                       </span>
@@ -753,9 +753,9 @@ export function PunchCard({
                   visualBar = (
                     <div
                       ref={isCurrentDay ? currentDayTrackRef : undefined}
-                      className="relative flex h-6 w-full items-center justify-center rounded-full border border-dashed border-mono-border/80 bg-mono-soft select-none overflow-visible"
+                      className="relative flex h-6 w-full items-center justify-center rounded-full border border-dashed border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900 select-none overflow-visible"
                     >
-                      <span className="text-[9px] font-medium tracking-[0.08em] text-mono-muted">
+                      <span className="text-[9px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                         Sunday
                       </span>
                       {nowLine}
@@ -769,7 +769,7 @@ export function PunchCard({
                     ref={isCurrentDay ? currentDayTrackRef : undefined}
                     className="relative flex h-6 w-full items-center select-none overflow-visible"
                   >
-                    <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[var(--mnx-danger-bg)]/20" />
+                    <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-rose-500/20" />
                     {nowLine}
                   </div>
                 );
@@ -783,8 +783,8 @@ export function PunchCard({
                   className={cn(
                     "grid cursor-pointer grid-cols-[88px_minmax(0,1fr)_72px_112px] items-center gap-4 border-l-2 px-6 py-3 transition select-none",
                     isSelected
-                      ? "border-l-primary bg-mono-accent/8"
-                      : "border-l-transparent hover:bg-mono-soft/80",
+                      ? "border-l-primary bg-(--frappe-primary-strong)"
+                      : "border-l-transparent hover:bg-slate-50/80 dark:bg-slate-900/80",
                   )}
                 >
                   {/* Day column */}
@@ -792,22 +792,22 @@ export function PunchCard({
                     <p
                       className={cn(
                         "text-xs font-medium",
-                        day.isWeekend ? "text-mono-muted" : "text-mono-text",
+                        day.isWeekend ? "text-slate-500 dark:text-slate-400" : "text-slate-900 dark:text-slate-100",
                       )}
                     >
                       {day.dayNum}{" "}
-                      <span className="ml-0.5 text-[10px] font-medium text-mono-muted">
+                      <span className="ml-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
                         {day.dayName}
                       </span>
                     </p>
                     {hasOt && (
-                      <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/12 px-2 py-0.5 text-[8px] font-semibold tracking-[0.12em] text-[var(--mnx-warning)]">
+                      <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/12 px-2 py-0.5 text-[8px] font-semibold tracking-[0.12em] text-amber-600 dark:text-amber-400">
                         <TrendingUp className="size-2.5" />
                         OT DAY
                       </span>
                     )}
                     {inTime && (
-                      <p className="mt-0.5 font-mono text-[9px] font-medium text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
+                      <p className="mt-0.5 font-mono text-[9px] font-medium text-(--frappe-primary) dark:text-(--frappe-primary)">
                         {fmt(inTime)}
                       </p>
                     )}
@@ -820,31 +820,31 @@ export function PunchCard({
                   <div className="text-center text-xs font-medium">
                     {hasOt ? (
                       <div className="inline-flex flex-col items-center gap-1">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/12 px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] text-[var(--mnx-warning)] shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/12 px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] text-amber-600 dark:text-amber-400 shadow-sm">
                           <span className="relative flex size-2">
-                            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--mnx-warning)] opacity-35" />
-                            <span className="relative inline-flex size-2 rounded-full bg-[var(--mnx-warning)]" />
+                            <span className="absolute inline-flex h-full w-full rounded-full bg-amber-600 dark:bg-amber-400 opacity-35" />
+                            <span className="relative inline-flex size-2 rounded-full bg-amber-600 dark:bg-amber-400" />
                           </span>
                           +{otMinutesForDay}M
                         </span>
-                        <span className="text-[8px] font-semibold tracking-[0.12em] text-[var(--mnx-warning)]/80">
+                        <span className="text-[8px] font-semibold tracking-[0.12em] text-amber-600/80 dark:text-amber-400/80">
                           AFTER HOURS
                         </span>
                       </div>
                     ) : (
-                      <span className="text-mono-muted">0 Mins</span>
+                      <span className="text-slate-500 dark:text-slate-400">0 Mins</span>
                     )}
                   </div>
 
                   {/* Hours column */}
                   <div className="text-right">
-                    <p className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-mono-text">
+                    <p className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-slate-900 dark:text-slate-100">
                       {hoursWorked > 0
                         ? formatHoursAndMins(hoursWorked)
                         : "0 Mins"}
                     </p>
                     {hoursWorked > 0 && (
-                      <p className="mt-0.5 text-[8px] font-medium tracking-[0.08em] text-mono-muted">
+                      <p className="mt-0.5 text-[8px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                         worked
                       </p>
                     )}
@@ -858,24 +858,24 @@ export function PunchCard({
 
       {/* Right Column: Detailed Day Panel (spans 1 column) */}
       <div className="space-y-5 lg:sticky lg:top-4 lg:self-start lg:h-[calc(100vh-180px)] lg:overflow-hidden">
-        <div className="mnx-content-wide flex h-full flex-col border border-mono-border/40 bg-mono-card shadow-sm">
+        <div className="w-full max-w-[92rem] mx-auto flex h-full flex-col border border-slate-200/40 dark:border-slate-800/40 bg-white dark:bg-slate-900 shadow-sm">
           {/* Sidebar Header */}
-          <div className="space-y-2.5 border-b border-mono-border/30 px-5 py-4 sm:px-6">
+          <div className="space-y-2.5 border-b border-slate-200/30 dark:border-slate-800/30 px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex items-center justify-center text-[var(--mnx-accent)]">
+                <span className="inline-flex items-center justify-center text-(--frappe-primary)">
                   <Calendar className="size-4" />
                 </span>
-                <h3 className="text-[1.75rem] font-medium leading-none tracking-[0.01em] text-mono-text sm:text-[1.9rem]">
+                <h3 className="text-[1.75rem] font-medium leading-none tracking-[0.01em] text-slate-900 dark:text-slate-100 sm:text-[1.9rem]">
                   {selectedDateFormatted}
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1.5 self-center text-[0.8rem] font-medium uppercase tracking-[0.12em] text-mono-muted">
-                <Sparkles className="size-3.5 text-[var(--mnx-accent)]" />
+              <span className="inline-flex items-center gap-1.5 self-center text-[0.8rem] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                <Sparkles className="size-3.5 text-(--frappe-primary)" />
                 Day pulse
               </span>
             </div>
-            <p className="text-lg font-medium tracking-[0.01em] text-mono-text/85">
+            <p className="text-lg font-medium tracking-[0.01em] text-slate-900/85 dark:text-slate-100/85">
               General [9:30 AM - 5:30 PM]
             </p>
           </div>
@@ -883,20 +883,20 @@ export function PunchCard({
           {/* Sidebar Body */}
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 sm:px-6">
             {/* Status Badge */}
-            <div className="space-y-4 rounded-[1.6rem] border border-mono-border/35 bg-mono-soft/70 p-5">
+            <div className="space-y-4 rounded-[1.6rem] border border-slate-200/35 dark:border-slate-800/35 bg-slate-50/70 dark:bg-slate-900/70 p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <span className="text-[0.95rem] font-medium tracking-[0.04em] text-mono-text">
+                <span className="text-[0.95rem] font-medium tracking-[0.04em] text-slate-900 dark:text-slate-100">
                   Attendance Status
                 </span>
                 {selectedDayMetrics.dayPunch?.inAt ? (
                   <span
-                    className={`inline-flex items-center gap-2 rounded-full border border-[var(--mnx-accent)]/20 bg-[var(--mnx-accent)]/10 px-4 py-2 text-base font-medium text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)] ${!selectedDayMetrics.dayPunch?.outAt && selectedDateStr === todayStr ? "animate-pulse" : ""}`}
+                    className={`inline-flex items-center gap-2 rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-4 py-2 text-base font-medium text-(--frappe-primary) dark:text-(--frappe-primary) ${!selectedDayMetrics.dayPunch?.outAt && selectedDateStr === todayStr ? "animate-pulse" : ""}`}
                   >
                     {!selectedDayMetrics.dayPunch?.outAt &&
                     selectedDateStr === todayStr ? (
                       <span className="relative flex size-2 shrink-0">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--mnx-accent)] opacity-75" />
-                        <span className="relative inline-flex rounded-full size-2 bg-[var(--mnx-accent)]" />
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--frappe-primary) opacity-75" />
+                        <span className="relative inline-flex rounded-full size-2 bg-(--frappe-primary)" />
                       </span>
                     ) : (
                       <CheckCircle className="size-3.5" />
@@ -904,39 +904,39 @@ export function PunchCard({
                     Present
                   </span>
                 ) : selectedDayMetrics.dayMeta?.isWeekend ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-mono-border/50 bg-mono-card px-4 py-2 text-base font-medium text-mono-muted">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 px-4 py-2 text-base font-medium text-slate-500 dark:text-slate-400">
                     Weekend
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--mnx-danger)]/20 bg-[var(--mnx-danger-bg)]/10 px-4 py-2 text-base font-medium text-[var(--mnx-danger)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-600/20 dark:border-rose-400/20 bg-rose-500/10 px-4 py-2 text-base font-medium text-rose-600 dark:text-rose-400">
                     Absent
                   </span>
                 )}
               </div>
-              <div className="overflow-hidden rounded-[1.25rem] border border-mono-border/20 bg-mono-card/70">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-mono-border/20 px-6 py-4">
-                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-mono-text">
+              <div className="overflow-hidden rounded-[1.25rem] border border-slate-200/20 dark:border-slate-800/20 bg-white/70 dark:bg-slate-900/70">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-slate-200/20 dark:border-slate-800/20 px-6 py-4">
+                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-slate-900 dark:text-slate-100">
                     First In
                   </p>
-                  <p className="text-[1.1rem] font-medium tabular-nums text-mono-text text-right">
+                  <p className="text-[1.1rem] font-medium tabular-nums text-slate-900 dark:text-slate-100 text-right">
                     {timelineSessions.length > 0
                       ? fmt(timelineSessions[0]!.in)
                       : "—"}
                   </p>
                 </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-mono-border/20 px-6 py-4">
-                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-mono-text">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-slate-200/20 dark:border-slate-800/20 px-6 py-4">
+                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-slate-900 dark:text-slate-100">
                     Last Out
                   </p>
-                  <p className="text-[1.1rem] font-medium tabular-nums text-mono-text text-right">
+                  <p className="text-[1.1rem] font-medium tabular-nums text-slate-900 dark:text-slate-100 text-right">
                     {lastProperOutTime ? fmt(lastProperOutTime) : "—"}
                   </p>
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 px-6 py-4">
-                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-mono-text">
+                  <p className="text-[0.98rem] font-medium uppercase tracking-[0.12em] text-slate-900 dark:text-slate-100">
                     Worked
                   </p>
-                  <p className="text-[1.1rem] font-medium tabular-nums text-mono-text text-right">
+                  <p className="text-[1.1rem] font-medium tabular-nums text-slate-900 dark:text-slate-100 text-right">
                     {totalWorkedSelectedDay > 0
                       ? formatHoursAndMins(totalWorkedSelectedDay)
                       : "—"}
@@ -947,21 +947,21 @@ export function PunchCard({
 
             {/* Paired Sessions List */}
             <div className="space-y-4">
-              <p className="text-[0.95rem] font-medium tracking-[0.04em] text-mono-text">
+              <p className="text-[0.95rem] font-medium tracking-[0.04em] text-slate-900 dark:text-slate-100">
                 Punch Sessions
               </p>
               {timelineError ? (
-                <div className="rounded-2xl border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/10 px-4 py-3 text-sm font-medium leading-6 tracking-[0.01em] text-[var(--mnx-warning)]">
+                <div className="rounded-2xl border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/10 px-4 py-3 text-sm font-medium leading-6 tracking-[0.01em] text-amber-600 dark:text-amber-400">
                   {timelineError}. Showing summary data where available.
                 </div>
               ) : null}
               {timelineLoading ? (
                 <div className="space-y-3">
-                  <div className="h-24 animate-pulse rounded-2xl border border-mono-border/30 bg-mono-soft" />
-                  <div className="h-24 animate-pulse rounded-2xl border border-mono-border/30 bg-mono-soft" />
+                  <div className="h-24 animate-pulse rounded-2xl border border-slate-200/30 dark:border-slate-800/30 bg-slate-50 dark:bg-slate-900" />
+                  <div className="h-24 animate-pulse rounded-2xl border border-slate-200/30 dark:border-slate-800/30 bg-slate-50 dark:bg-slate-900" />
                 </div>
               ) : timelineSessions.length === 0 ? (
-                <div className="select-none rounded-2xl border border-dashed border-mono-border/50 py-6 text-center text-xs font-medium text-mono-muted">
+                <div className="select-none rounded-2xl border border-dashed border-slate-200/50 dark:border-slate-800/50 py-6 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
                   No registered sessions
                 </div>
               ) : (
@@ -982,23 +982,23 @@ export function PunchCard({
                     return (
                       <div
                         key={idx}
-                        className="space-y-4 rounded-[1.6rem] border border-mono-border/30 bg-mono-soft/70 p-5 transition hover:border-mono-border/50"
+                        className="space-y-4 rounded-[1.6rem] border border-slate-200/30 dark:border-slate-800/30 bg-slate-50/70 dark:bg-slate-900/70 p-5 transition hover:border-slate-200/50 dark:border-slate-800/50"
                       >
                         <div className="grid gap-4 sm:grid-cols-2">
                           {/* Check In */}
                           <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
+                            <div className="flex items-center gap-2 text-(--frappe-primary) dark:text-(--frappe-primary)">
                               <ArrowRight className="size-3.5 -rotate-45 shrink-0" />
                               <span className="text-[0.78rem] font-medium tracking-[0.1em]">
                                 IN
                               </span>
                             </div>
                             <div className="space-y-1 pl-5.5">
-                              <p className="text-[1.05rem] font-medium leading-none text-mono-text">
+                              <p className="text-[1.05rem] font-medium leading-none text-slate-900 dark:text-slate-100">
                                 {fmt(session.in)}
                               </p>
                               <p
-                                className="break-words text-[0.95rem] font-medium leading-7 text-mono-text/80"
+                                className="break-words text-[0.95rem] font-medium leading-7 text-slate-900/80 dark:text-slate-100/80"
                                 title={session.inDevice || "Unknown Device"}
                               >
                                 {session.inDevice || "Unknown Device"}
@@ -1007,8 +1007,8 @@ export function PunchCard({
                           </div>
 
                           {/* Check Out */}
-                          <div className="space-y-2 border-t border-mono-border/30 pt-4 sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
-                            <div className="flex items-center gap-2 text-[var(--mnx-warning)]">
+                          <div className="space-y-2 border-t border-slate-200/30 dark:border-slate-800/30 pt-4 sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
+                            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
                               <ArrowRight className="size-3.5 rotate-45 shrink-0" />
                               <span className="text-[0.78rem] font-medium tracking-[0.1em]">
                                 OUT
@@ -1016,20 +1016,20 @@ export function PunchCard({
                             </div>
                             <div className="space-y-1 pl-5.5">
                               {session.out ? (
-                                <p className="text-[1.05rem] font-medium leading-none text-mono-text">
+                                <p className="text-[1.05rem] font-medium leading-none text-slate-900 dark:text-slate-100">
                                   {fmt(session.out)}
                                 </p>
                               ) : isLive ? (
-                                <span className="inline-flex w-fit select-none items-center gap-1 rounded-xl border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/10 px-3 py-1.5 text-[0.8rem] font-medium tracking-[0.08em] text-[var(--mnx-warning)] animate-pulse">
+                                <span className="inline-flex w-fit select-none items-center gap-1 rounded-xl border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/10 px-3 py-1.5 text-[0.8rem] font-medium tracking-[0.08em] text-amber-600 dark:text-amber-400 animate-pulse">
                                   STILL INSIDE
                                 </span>
                               ) : (
-                                <p className="text-[1.05rem] font-medium leading-none text-mono-muted">
+                                <p className="text-[1.05rem] font-medium leading-none text-slate-500 dark:text-slate-400">
                                   —
                                 </p>
                               )}
                               <p
-                                className="break-words text-[0.95rem] font-medium leading-7 text-mono-text/80"
+                                className="break-words text-[0.95rem] font-medium leading-7 text-slate-900/80 dark:text-slate-100/80"
                                 title={session.outDevice || "—"}
                               >
                                 {session.outDevice ||
@@ -1040,9 +1040,9 @@ export function PunchCard({
                         </div>
 
                         {/* Session Footer Details */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-mono-border/25 pt-3 text-[0.85rem] font-medium text-mono-muted">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/25 dark:border-slate-800/25 pt-3 text-[0.85rem] font-medium text-slate-500 dark:text-slate-400">
                           <span>Session {idx + 1}</span>
-                          <span className="inline-flex select-none items-center rounded-full border border-[var(--mnx-accent)]/20 bg-[var(--mnx-accent)]/10 px-3 py-1.5 font-mono text-[0.95rem] font-medium text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
+                          <span className="inline-flex select-none items-center rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-3 py-1.5 font-mono text-[0.95rem] font-medium text-(--frappe-primary) dark:text-(--frappe-primary)">
                             {durationText}
                           </span>
                         </div>
@@ -1054,34 +1054,34 @@ export function PunchCard({
             </div>
 
             {/* Overtime Section Card */}
-            <div className="space-y-3.5 rounded-[1.6rem] border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/4 p-5 select-none">
+            <div className="space-y-3.5 rounded-[1.6rem] border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/4 p-5 select-none">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm font-medium tracking-[0.08em] text-[var(--mnx-warning)]">
-                  <TrendingUp className="size-4 shrink-0 text-[var(--mnx-warning)]" />
+                <div className="flex items-center gap-2 text-sm font-medium tracking-[0.08em] text-amber-600 dark:text-amber-400">
+                  <TrendingUp className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span>OVERTIME</span>
                 </div>
                 {selectedDayOtMinutes > 0 ? (
-                  <span className="inline-flex items-center rounded-full border border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/12 px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--mnx-warning)]">
+                  <span className="inline-flex items-center rounded-full border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/12 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
                     +{selectedDayOtMinutes} min
                   </span>
                 ) : null}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <p className="text-[10px] font-medium tracking-[0.08em] text-mono-muted">
+                  <p className="text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     OT Hours
                   </p>
-                  <p className="font-mono text-xl font-medium text-[var(--mnx-warning)]">
+                  <p className="font-mono text-xl font-medium text-amber-600 dark:text-amber-400">
                     {selectedDayOtMinutes > 0
                       ? `${selectedDayOtMinutes} Mins`
                       : "0 Mins"}
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-medium tracking-[0.08em] text-mono-muted">
+                  <p className="text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     OT Amount
                   </p>
-                  <p className="font-mono text-xl font-medium text-[var(--mnx-warning)]">
+                  <p className="font-mono text-xl font-medium text-amber-600 dark:text-amber-400">
                     ₹
                     {selectedDayMetrics.dayOt &&
                     selectedDayMetrics.dayOt.otHours > 0
@@ -1093,23 +1093,23 @@ export function PunchCard({
             </div>
 
             {/* Summary Metrics at the bottom */}
-            <div className="space-y-3 border-t border-mono-border/30 pt-4 select-none">
-              <div className="space-y-2 rounded-xl border border-mono-border/20 bg-mono-soft/40 p-3">
-                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-mono-muted">
+            <div className="space-y-3 border-t border-slate-200/30 dark:border-slate-800/30 pt-4 select-none">
+              <div className="space-y-2 rounded-xl border border-slate-200/20 dark:border-slate-800/20 bg-slate-50/40 dark:bg-slate-900/40 p-3">
+                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   <span>First In</span>
-                  <span className="font-mono text-sm text-mono-text">
+                  <span className="font-mono text-sm text-slate-900 dark:text-slate-100">
                   {timelineSessions.length > 0
                     ? fmt(timelineSessions[0]!.in)
                     : "—"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-mono-muted">
+                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   <span>Last Out</span>
-                  <span className="font-mono text-sm text-mono-text">{lastProperOutTime ? fmt(lastProperOutTime) : "—"}</span>
+                  <span className="font-mono text-sm text-slate-900 dark:text-slate-100">{lastProperOutTime ? fmt(lastProperOutTime) : "—"}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-mono-muted">
+                <div className="flex items-center justify-between gap-3 text-[10px] font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   <span>Hours</span>
-                  <span className="font-mono text-sm text-mono-text">
+                  <span className="font-mono text-sm text-slate-900 dark:text-slate-100">
                   {totalWorkedSelectedDay > 0
                     ? formatHoursAndMins(totalWorkedSelectedDay)
                     : "—"}
@@ -1118,7 +1118,7 @@ export function PunchCard({
               </div>
 
               {selectedDayMetrics.dayPunch?.inAt && (
-                <div className="flex select-none items-center justify-center gap-1.5 rounded-xl border border-[var(--mnx-accent)]/15 bg-[var(--mnx-accent)]/6 py-2.5 text-[11px] font-medium tracking-[0.08em] text-[var(--mnx-accent)] dark:text-[var(--mnx-accent)]">
+                <div className="flex select-none items-center justify-center gap-1.5 rounded-xl border border-(--frappe-primary) bg-(--frappe-primary) py-2.5 text-[11px] font-medium tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
                   <CheckCircle className="size-3.5" />
                   <span>Approved</span>
                 </div>

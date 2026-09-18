@@ -10,9 +10,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Input } from "@/components/ui/input";
-import { PeopleControlButton as MnxAction } from "@/modules/people/components";
+import { Button } from "@/components/ui/button";
 
 type FieldType = "TEXT" | "TEXTAREA" | "NUMBER" | "DATE" | "SELECT" | "BOOLEAN";
 
@@ -54,6 +53,9 @@ const emptyField: FieldForm = {
   position: "0",
   active: true,
 };
+
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 function errorMessage(result: unknown, fallback: string) {
   if (
@@ -226,12 +228,12 @@ export function WorkReportSettings() {
   }
 
   return (
-    <section className="mnx-panel mnx-accent-edge border border-mono-border/40 bg-mono-card p-6 shadow-ambient">
+    <section className="border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
       <div className="mb-5 flex items-start gap-3">
-        <ClipboardCheck className="mt-0.5 size-5 text-mono-text" />
+        <ClipboardCheck className="mt-0.5 size-5 text-slate-800 dark:text-slate-100" />
         <div>
-          <h2 className="mnx-title-2 text-mono-text">Work report setup</h2>
-          <p className="mt-1 text-xs text-mono-muted">
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Work report setup</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Configure approvals, OT eligibility, and additional fields shown on
             every daily report.
           </p>
@@ -239,40 +241,33 @@ export function WorkReportSettings() {
       </div>
 
       {loading ? (
-        <p className="py-8 text-sm text-mono-muted">
+        <p className="py-8 text-sm text-slate-500 dark:text-slate-400">
           Loading work report configuration…
         </p>
       ) : (
         <>
           <div className="space-y-4">
             <SettingField label="Approval route">
-              <DropdownSelect
-                ariaLabel="Work report approval route"
+              <select
+                aria-label="Work report approval route"
                 value={String(settings.approvalLevels)}
-                onValueChange={(value) =>
+                onChange={(event) =>
                   setSettings((current) => ({
                     ...current,
-                    approvalLevels: value === "2" ? 2 : 1,
+                    approvalLevels: event.target.value === "2" ? 2 : 1,
                   }))
                 }
-                options={[
-                  {
-                    value: "1",
-                    label: "One level — primary manager",
-                  },
-                  {
-                    value: "2",
-                    label: "Two levels — primary, then secondary",
-                  },
-                ]}
-                triggerClassName="w-full"
-              />
+                className={selectClass}
+              >
+                <option value="1">One level — primary manager</option>
+                <option value="2">Two levels — primary, then secondary</option>
+              </select>
             </SettingField>
 
-            <label className="flex items-start gap-3 rounded-xl border border-mono-border/40 p-3 text-xs text-mono-text">
-              <Input
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3 text-xs text-slate-800 dark:text-slate-100">
+              <input
                 type="checkbox"
-                className="mt-0.5"
+                className="mt-0.5 size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                 checked={settings.requireApprovedReportForOt}
                 onChange={(event) =>
                   setSettings((current) => ({
@@ -285,31 +280,30 @@ export function WorkReportSettings() {
                 <span className="block font-semibold">
                   Require an approved report for daily OT
                 </span>
-                <span className="mt-1 block leading-relaxed text-mono-muted">
+                <span className="mt-1 block leading-relaxed text-slate-500 dark:text-slate-400">
                   OT is zero for that day until the report completes every
                   configured approval level.
                 </span>
               </span>
             </label>
 
-            <MnxAction
-              variant="primary"
+            <Button
               onClick={saveSettings}
               disabled={savingSettings}
             >
               <Save className="size-4" />
               {savingSettings ? "Saving…" : "Save workflow"}
-            </MnxAction>
+            </Button>
           </div>
 
-          <div className="mt-6 border-t border-mono-border/40 pt-5">
+          <div className="mt-6 border-t border-slate-200/90 dark:border-slate-800 pt-5">
             <div className="mb-4 flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 size-4 text-mono-accent" />
+              <CheckCircle2 className="mt-0.5 size-4 text-(--frappe-primary)" />
               <div>
-                <h3 className="mnx-title-3 text-mono-text">
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   Additional report fields
                 </h3>
-                <p className="mt-1 text-xs text-mono-muted">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Add fields such as client, vessel, quantity, or next action.
                 </p>
               </div>
@@ -329,25 +323,24 @@ export function WorkReportSettings() {
                 />
               </SettingField>
               <SettingField label="Field type">
-                <DropdownSelect
-                  ariaLabel="Work report field type"
+                <select
+                  aria-label="Work report field type"
                   value={fieldForm.type}
-                  onValueChange={(value) =>
+                  onChange={(event) =>
                     setFieldForm((current) => ({
                       ...current,
-                      type: value as FieldType,
+                      type: event.target.value as FieldType,
                     }))
                   }
-                  options={[
-                    { value: "TEXT", label: "Text" },
-                    { value: "TEXTAREA", label: "Long text" },
-                    { value: "NUMBER", label: "Number" },
-                    { value: "DATE", label: "Date" },
-                    { value: "SELECT", label: "Select" },
-                    { value: "BOOLEAN", label: "Yes / No" },
-                  ]}
-                  triggerClassName="w-full"
-                />
+                  className={selectClass}
+                >
+                  <option value="TEXT">Text</option>
+                  <option value="TEXTAREA">Long text</option>
+                  <option value="NUMBER">Number</option>
+                  <option value="DATE">Date</option>
+                  <option value="SELECT">Select</option>
+                  <option value="BOOLEAN">Yes / No</option>
+                </select>
               </SettingField>
               <SettingField label="Display order">
                 <Input
@@ -376,8 +369,8 @@ export function WorkReportSettings() {
                   />
                 </SettingField>
               ) : null}
-              <label className="flex items-center gap-2 text-xs text-mono-text">
-                <Input
+              <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
+                <input
                   type="checkbox"
                   checked={fieldForm.required}
                   onChange={(event) =>
@@ -386,11 +379,12 @@ export function WorkReportSettings() {
                       required: event.target.checked,
                     }))
                   }
+                  className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                 />
                 Required
               </label>
-              <label className="flex items-center gap-2 text-xs text-mono-text">
-                <Input
+              <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
+                <input
                   type="checkbox"
                   checked={fieldForm.active}
                   onChange={(event) =>
@@ -399,14 +393,14 @@ export function WorkReportSettings() {
                       active: event.target.checked,
                     }))
                   }
+                  className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                 />
                 Active
               </label>
             </div>
 
             <div className="mt-4 flex gap-2">
-              <MnxAction
-                variant="primary"
+              <Button
                 onClick={saveField}
                 disabled={savingField}
               >
@@ -416,57 +410,60 @@ export function WorkReportSettings() {
                   <Plus className="size-4" />
                 )}
                 {editingId ? "Update field" : "Add field"}
-              </MnxAction>
+              </Button>
               {editingId ? (
-                <MnxAction onClick={resetField}>Cancel</MnxAction>
+                <Button variant="outline" onClick={resetField}>Cancel</Button>
               ) : null}
             </div>
 
             <div className="mt-5 space-y-2">
               {fields.length === 0 ? (
-                <p className="text-sm text-mono-muted">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   No additional work report fields yet.
                 </p>
               ) : (
                 fields.map((field) => (
                   <div
                     key={field.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-mono-border/40 p-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-mono-text">
+                        <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
                           {field.label}
                         </span>
                         {field.required ? (
-                          <span className="mnx-badge mnx-badge-accent">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                             Required
                           </span>
                         ) : null}
                         {!field.active ? (
-                          <span className="mnx-badge mnx-badge-neutral">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                             Inactive
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-xs text-mono-muted">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {field.type.toLowerCase()} · key: {field.key}
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <MnxAction
+                      <Button
+                        size="icon"
+                        variant="outline"
                         aria-label={`Edit ${field.label}`}
                         onClick={() => editField(field)}
                       >
                         <Pencil className="size-4" />
-                      </MnxAction>
-                      <MnxAction
-                        aria-label={`Delete ${field.label}`}
+                      </Button>
+                      <Button
+                        size="icon"
                         variant="destructive"
+                        aria-label={`Delete ${field.label}`}
                         onClick={() => removeField(field)}
                       >
                         <Trash2 className="size-4" />
-                      </MnxAction>
+                      </Button>
                     </div>
                   </div>
                 ))
@@ -487,7 +484,7 @@ function SettingField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-mono-muted">
+    <label className="flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
       {label}
       {children}
     </label>

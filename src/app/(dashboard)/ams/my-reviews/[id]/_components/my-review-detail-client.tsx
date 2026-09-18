@@ -56,15 +56,15 @@ type MyReviewDetail = {
 };
 
 const ACCENT_CHIP =
-  "border-[var(--mnx-border)] bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]";
+  "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
 const NEUTRAL_CHIP =
-  "border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-text-muted)]";
+  "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400";
 const SUCCESS_CHIP =
-  "border-[var(--mnx-border)] bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]";
+  "border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300";
 const WARNING_CHIP =
-  "border-[var(--mnx-border)] bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]";
+  "border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300";
 const DANGER_CHIP =
-  "border-[var(--mnx-border)] bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]";
+  "border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300";
 
 const STAGE_COLOR: Record<string, string> = {
   DUE_NOTIFIED: WARNING_CHIP,
@@ -303,7 +303,7 @@ export function MyReviewDetailClient({
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-[var(--mnx-text-muted)]">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Reviewer workspace for this appraisal assignment.
       </p>
 
@@ -350,14 +350,14 @@ export function MyReviewDetailClient({
             <CardContent>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-[15px] font-semibold text-[var(--mnx-text-strong)]">
+                  <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
                     {appraisal.employee.name}
                   </p>
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     {appraisal.employee.designation ?? "No designation"} ·{" "}
                     {appraisal.cycle.name} {appraisal.cycle.year}
                   </p>
-                  <p className="text-xs text-[var(--mnx-text-muted)]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Self-assessment edited {appraisal.selfAssessmentEditCount}{" "}
                     time
                     {appraisal.selfAssessmentEditCount === 1 ? "" : "s"}.
@@ -380,11 +380,11 @@ export function MyReviewDetailClient({
                   </Chip>
                 </div>
               </div>
-              <div className="mt-4 border-t border-[var(--mnx-border)] pt-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--mnx-text-muted)]">
+              <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
                   Your role
                 </p>
-                <p className="mt-0.5 text-sm font-medium text-[var(--mnx-text-strong)]">
+                <p className="mt-0.5 text-sm font-medium text-slate-900 dark:text-slate-100">
                   {roleLabel}
                 </p>
               </div>
@@ -446,16 +446,16 @@ export function MyReviewDetailClient({
                 {appraisal.assignedReviewers.map((reviewer) => (
                   <div
                     key={reviewer.id}
-                    className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-soft)] p-4"
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[var(--mnx-text-strong)]">
+                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {reviewer.name ??
                             KIND_LABEL[reviewer.kind] ??
                             reviewer.kind}
                         </p>
-                        <p className="truncate text-xs text-[var(--mnx-text-muted)]">
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                           {reviewer.designation ??
                             KIND_LABEL[reviewer.kind] ??
                             reviewer.kind}
@@ -487,7 +487,7 @@ export function MyReviewDetailClient({
                       ) : null}
                     </div>
 
-                    <p className="mt-3 text-xs text-[var(--mnx-text-muted)]">
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                       {reviewer.submittedAt
                         ? `Submitted ${new Date(reviewer.submittedAt).toLocaleString("en-IN")}`
                         : "No rating submitted yet."}
@@ -511,22 +511,22 @@ export function MyReviewDetailClient({
               className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
             >
               <div>
-                <p className="text-sm font-semibold text-[var(--mnx-text-strong)]">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Latest submitted rating
                 </p>
-                <p className="text-xs text-[var(--mnx-text-muted)]">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Expand to review the last submitted answers and jump back to
                   any criterion.
                 </p>
               </div>
               <ChevronDown
-                className={`h-4 w-4 text-[var(--mnx-accent-text)] transition-transform duration-200 ${
+                className={`h-4 w-4 text-(--frappe-primary-strong) transition-transform duration-200 ${
                   latestSubmissionOpen ? "rotate-180" : "rotate-0"
                 }`}
               />
             </button>
             {latestSubmissionOpen ? (
-              <div className="border-t border-[var(--mnx-border)] px-5 py-4">
+              <div className="border-t border-slate-200 dark:border-slate-800 px-5 py-4">
                 <CriteriaPointsView
                   criteria={criteria}
                   supplementary={[]}
@@ -550,13 +550,13 @@ export function MyReviewDetailClient({
               appraisal.selfAssessmentAnswers ? (
                 <div className="space-y-2">
                   <Chip className={ACCENT_CHIP}>Self-assessment submitted</Chip>
-                  <p className="text-xs text-[var(--mnx-text-muted)]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     The self-assessment content is available after the
                     self-assessment deadline.
                   </p>
                 </div>
               ) : (
-                <p className="text-sm italic text-[var(--mnx-text-muted)]">
+                <p className="text-sm italic text-slate-500 dark:text-slate-400">
                   The appraisee has not submitted a self-assessment yet.
                 </p>
               )
@@ -569,7 +569,7 @@ export function MyReviewDetailClient({
                 selfTemplate={selfTemplate}
               />
             ) : (
-              <p className="text-sm italic text-[var(--mnx-text-muted)]">
+              <p className="text-sm italic text-slate-500 dark:text-slate-400">
                 The appraisee has not submitted a self-assessment yet.
               </p>
             )}
@@ -583,7 +583,7 @@ export function MyReviewDetailClient({
                 <CardTitle>Confirm availability</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-sm text-[var(--mnx-text-muted)]">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   Confirm whether you can take this review assignment.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -642,7 +642,7 @@ export function MyReviewDetailClient({
                   supplementary={[]}
                   answers={currentRating}
                 />
-                <div className="border-t border-[var(--mnx-border)] pt-4">
+                <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
                   <Button variant="outline" onClick={() => setIsEditing(true)}>
                     Edit rating
                   </Button>
@@ -672,7 +672,7 @@ export function MyReviewDetailClient({
                 <CardTitle>Review status</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-[var(--mnx-text-muted)]">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {getWaitingMessage(appraisal.stage)}
                 </p>
               </CardContent>
@@ -761,22 +761,22 @@ function RatingAccuracyCard({
         <CardTitle>Rating accuracy review</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-[var(--mnx-text-muted)]">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           All ratings are in and the aggregate is visible to management. Confirm whether your rating
           held up, or submit revised scores.
         </p>
 
         {submitted && !editing ? (
           <div className="space-y-2 text-sm">
-            <p className="font-semibold text-[var(--mnx-text-strong)]">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">
               {SELF_EVAL_OPTIONS.find((option) => option.value === selfEval)?.label}
             </p>
             {existing?.reason ? (
-              <p className="text-[var(--mnx-text-muted)]">{existing.reason}</p>
+              <p className="text-slate-500 dark:text-slate-400">{existing.reason}</p>
             ) : null}
             {existing?.revisedCategoryPoints &&
             Object.keys(existing.revisedCategoryPoints).length > 0 ? (
-              <ul className="text-[var(--mnx-text-muted)]">
+              <ul className="text-slate-500 dark:text-slate-400">
                 {criteria
                   .filter((criterion) => existing.revisedCategoryPoints?.[criterion.id] != null)
                   .map((criterion) => (
@@ -796,7 +796,7 @@ function RatingAccuracyCard({
               {SELF_EVAL_OPTIONS.map((option) => (
                 <label
                   key={option.value}
-                  className="flex items-start gap-3 rounded-xl border border-[var(--mnx-border)] p-3"
+                  className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 p-3"
                 >
                   {/* eslint-disable-next-line no-restricted-syntax -- native radio input */}
                   <input
@@ -807,10 +807,10 @@ function RatingAccuracyCard({
                     onChange={() => setSelfEval(option.value)}
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-[var(--mnx-text-strong)]">
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {option.label}
                     </span>
-                    <span className="block text-xs text-[var(--mnx-text-muted)]">{option.hint}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{option.hint}</span>
                   </span>
                 </label>
               ))}
@@ -819,22 +819,22 @@ function RatingAccuracyCard({
             {selfEval !== "AGREE" ? (
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-medium text-[var(--mnx-text-muted)]">Reason</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Reason</label>
                   <textarea
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                     rows={2}
-                    className="mt-1 w-full rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     placeholder="Explain what changed your assessment."
                   />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-[var(--mnx-text-muted)]">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Revised scores (leave blank to keep the original)
                   </p>
                   {criteria.map((criterion) => (
                     <div key={criterion.id} className="flex items-center justify-between gap-3">
-                      <span className="text-sm text-[var(--mnx-text-strong)]">{criterion.label}</span>
+                      <span className="text-sm text-slate-900 dark:text-slate-100">{criterion.label}</span>
                       {/* eslint-disable-next-line no-restricted-syntax -- compact numeric field */}
                       <input
                         type="number"
@@ -844,7 +844,7 @@ function RatingAccuracyCard({
                         onChange={(event) =>
                           setRevised((current) => ({ ...current, [criterion.id]: event.target.value }))
                         }
-                        className="h-9 w-24 rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-2 text-sm"
+                        className="h-9 w-24 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 text-sm"
                         placeholder={criterion.maxPoints ? `/ ${criterion.maxPoints}` : ""}
                       />
                     </div>

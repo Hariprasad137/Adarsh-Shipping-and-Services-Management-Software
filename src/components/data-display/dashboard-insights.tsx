@@ -1,12 +1,25 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { MonolithSpecLabel } from "@/components/ui/foundation";
+
+const TONE_CLASS: Record<string, string> = {
+  accent: "bg-(--frappe-primary)",
+  info: "bg-sky-500",
+  success: "bg-emerald-500",
+  warning: "bg-amber-500",
+  danger: "bg-rose-500",
+  neutral: "bg-slate-400 dark:bg-slate-600",
+};
 
 export function DashboardInsightGrid({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-dashboard-insight-grid", className)} {...props} />;
+  return (
+    <div
+      className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3", className)}
+      {...props}
+    />
+  );
 }
 
 export function DashboardInsightCard({
@@ -25,16 +38,32 @@ export function DashboardInsightCard({
   title: React.ReactNode;
 }) {
   return (
-    <article className={cn("mnx-dashboard-insight-card", className)} {...props}>
-      <header className="mnx-dashboard-insight-card-header">
+    <article
+      className={cn(
+        "flex flex-col gap-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs",
+        className,
+      )}
+      {...props}
+    >
+      <header>
         <div>
-          {eyebrow ? <MonolithSpecLabel>{eyebrow}</MonolithSpecLabel> : null}
-          <h3>{title}</h3>
-          {detail ? <p>{detail}</p> : null}
+          {eyebrow ? (
+            <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {eyebrow}
+            </span>
+          ) : null}
+          <h3 className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{title}</h3>
+          {detail ? (
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{detail}</p>
+          ) : null}
         </div>
       </header>
-      {chart ? <div className="mnx-dashboard-insight-chart">{chart}</div> : null}
-      {footer ? <div className="mnx-dashboard-insight-footer">{footer}</div> : null}
+      {chart ? <div>{chart}</div> : null}
+      {footer ? (
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400">
+          {footer}
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -51,19 +80,16 @@ export function DashboardMiniBarChart({
   const maxValue = Math.max(1, ...items.map((item) => item.value));
 
   return (
-    <div className="mnx-dashboard-bar-chart" role="img" aria-label="Bar chart summary">
+    <div className="space-y-2.5" role="img" aria-label="Bar chart summary">
       {items.map((item) => (
-        <div className="mnx-dashboard-bar-chart-row" key={item.label}>
-          <div className="mnx-dashboard-bar-chart-copy">
-            <span>{item.label}</span>
-            <strong>{item.value}</strong>
+        <div key={item.label} className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-500 dark:text-slate-400">{item.label}</span>
+            <strong className="font-bold text-slate-800 dark:text-slate-100">{item.value}</strong>
           </div>
-          <div className="mnx-dashboard-bar-chart-track" aria-hidden="true">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
             <span
-              className={cn(
-                "mnx-dashboard-bar-chart-fill",
-                item.tone ? `mnx-dashboard-tone-${item.tone}` : null,
-              )}
+              className={cn("block h-full rounded-full", TONE_CLASS[item.tone ?? "neutral"])}
               style={{ width: `${(item.value / maxValue) * 100}%` }}
             />
           </div>
@@ -84,21 +110,21 @@ export function DashboardTrend({
   const maxValue = Math.max(1, ...items.map((item) => item.value));
 
   return (
-    <div className="mnx-dashboard-trend" role="img" aria-label="Trend chart">
-      <div className="mnx-dashboard-trend-bars" aria-hidden="true">
+    <div role="img" aria-label="Trend chart">
+      <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
         {items.map((item) => (
           <span
-            className="mnx-dashboard-trend-bar"
             key={item.label}
+            className="block flex-1 rounded-t bg-(--frappe-primary)"
             style={{ height: `${Math.max(12, (item.value / maxValue) * 100)}%` }}
           />
         ))}
       </div>
-      <div className="mnx-dashboard-trend-labels">
+      <div className="mt-2 grid grid-flow-col auto-cols-fr gap-1.5 text-center">
         {items.map((item) => (
           <div key={item.label}>
-            <strong>{item.value}</strong>
-            <span>{item.label}</span>
+            <strong className="block text-xs font-bold text-slate-800 dark:text-slate-100">{item.value}</strong>
+            <span className="block text-[10px] text-slate-400 dark:text-slate-500">{item.label}</span>
           </div>
         ))}
       </div>
@@ -118,25 +144,22 @@ export function DashboardSegmentList({
   const total = items.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <div className="mnx-dashboard-segments">
-      <div className="mnx-dashboard-segments-track" aria-hidden="true">
+    <div className="space-y-3">
+      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
         {items.map((item) => (
           <span
-            className={cn(
-              "mnx-dashboard-segments-fill",
-              item.tone ? `mnx-dashboard-tone-${item.tone}` : null,
-            )}
             key={item.label}
+            className={TONE_CLASS[item.tone ?? "neutral"]}
             style={{ width: `${total === 0 ? 0 : (item.value / total) * 100}%` }}
           />
         ))}
       </div>
-      <div className="mnx-dashboard-segments-list">
+      <div className="space-y-1.5">
         {items.map((item) => (
-          <div key={item.label}>
-            <span className={cn("mnx-dashboard-segments-dot", item.tone ? `mnx-dashboard-tone-${item.tone}` : null)} />
-            <b>{item.label}</b>
-            <strong>{item.value}</strong>
+          <div key={item.label} className="flex items-center gap-2 text-xs">
+            <span className={cn("size-2 shrink-0 rounded-full", TONE_CLASS[item.tone ?? "neutral"])} />
+            <b className="flex-1 font-medium text-slate-600 dark:text-slate-300">{item.label}</b>
+            <strong className="font-bold text-slate-800 dark:text-slate-100">{item.value}</strong>
           </div>
         ))}
       </div>

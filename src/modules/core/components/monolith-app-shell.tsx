@@ -30,7 +30,6 @@ import {
 import { getPathLabel, segmentToLabel } from "@/lib/route-labels";
 import { MonolithAppSidebar } from "@/components/navigation/monolith-app-sidebar";
 import { MonolithSearchCommand } from "@/components/navigation/monolith-search-command";
-import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -177,21 +176,30 @@ export function MonolithThemePicker({
     : monolithThemes;
 
   return (
-    <div className="mnx-theme-picker" role="group" aria-label={ariaLabel}>
+    <div
+      className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-xs"
+      role="group"
+      aria-label={ariaLabel}
+    >
       {visibleThemes.map((item) => {
         const Icon = item.icon;
+        const isActive = themeContext.theme === item.id;
         return (
-          // eslint-disable-next-line no-restricted-syntax -- custom segmented theme toggle group remains a shell-specific control.
+          // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
           <button
             type="button"
             key={item.id}
-            className={themeContext.theme === item.id ? "is-active" : ""}
             onClick={() => themeContext.selectTheme(item.id)}
-            aria-pressed={themeContext.theme === item.id}
+            aria-pressed={isActive}
             title={`${item.label} theme`}
+            className={`flex items-center space-x-1 px-2.5 py-1 rounded-md transition-colors ${
+              isActive
+                ? "bg-white dark:bg-slate-700 shadow-xs font-medium text-(--frappe-primary)"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            }`}
           >
             <Icon size={13} />
-            <span>{item.label}</span>
+            <span className="text-sm">{item.label}</span>
           </button>
         );
       })}
@@ -207,22 +215,35 @@ function MonolithAccentPicker({
   const themeContext = useContext(MonolithThemeContext);
   if (!themeContext) return null;
 
+  const swatchClasses: Record<MonolithAccent, { active: string; idle: string }> = {
+    blue: { active: "bg-blue-500 ring-blue-300", idle: "bg-blue-500 ring-transparent hover:ring-blue-300" },
+    green: { active: "bg-emerald-500 ring-emerald-300", idle: "bg-emerald-500 ring-transparent hover:ring-emerald-300" },
+    amber: { active: "bg-amber-500 ring-amber-300", idle: "bg-amber-500 ring-transparent hover:ring-amber-300" },
+    violet: { active: "bg-indigo-600 ring-indigo-200", idle: "bg-indigo-600 ring-transparent hover:ring-indigo-200" },
+  };
+
   return (
-    <div className="mnx-accent-picker" role="group" aria-label={ariaLabel}>
-      {monolithAccentThemes.map((item) => (
-        // eslint-disable-next-line no-restricted-syntax -- custom segmented accent toggle group remains a shell-specific control.
-        <button
-          type="button"
-          key={item.id}
-          className={themeContext.accent === item.id ? "is-active" : ""}
-          onClick={() => themeContext.selectAccent(item.id)}
-          aria-pressed={themeContext.accent === item.id}
-          title={`${item.label} accent`}
-        >
-          <span className={`mnx-accent-swatch is-${item.id}`} aria-hidden="true" />
-          <span>{item.label}</span>
-        </button>
-      ))}
+    <div
+      className="hidden sm:flex items-center space-x-1.5 border-l border-slate-200 dark:border-slate-700 pl-3"
+      role="group"
+      aria-label={ariaLabel}
+    >
+      {monolithAccentThemes.map((item) => {
+        const isActive = themeContext.accent === item.id;
+        return (
+          // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+          <button
+            type="button"
+            key={item.id}
+            onClick={() => themeContext.selectAccent(item.id)}
+            aria-pressed={isActive}
+            title={`${item.label} accent`}
+            className={`w-2.5 h-2.5 rounded-full ring-2 transition-all ${
+              isActive ? swatchClasses[item.id].active : swatchClasses[item.id].idle
+            }`}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -501,40 +522,42 @@ function MonolithAppShellBody({
       />
 
       <SidebarInset className="mnx-dashboard-frame">
-        <header className="mnx-topbar">
-          <div className="mnx-topbar-context">
-            {isMobile ? <SidebarTrigger className="mnx-mobile-menu" /> : null}
-            <div>
-              <span>Monolith</span>
-              <i>/</i>
-              <b>{contextLabel}</b>
-            </div>
+        <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center space-x-2.5 text-xs font-medium">
+            {isMobile ? (
+              <SidebarTrigger className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" />
+            ) : null}
+            <span className="text-slate-400 dark:text-slate-500">Monolith</span>
+            <span className="text-slate-300 dark:text-slate-600">/</span>
+            <span className="text-slate-900 dark:text-white font-semibold tracking-wide">{contextLabel}</span>
           </div>
 
-          <div className="mnx-topbar-actions">
-            <Button
-              className="mnx-global-search"
+          <div className="flex items-center space-x-4">
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
               data-workpet-target="topbar-global-search"
               onClick={() => setSearchOpen(true)}
-              variant="ghost"
+              className="relative w-64 lg:w-72 flex items-center text-xs pl-9 pr-8 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 transition-colors"
             >
-              <Search size={15} />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
               <span>Search workspaces…</span>
-              <kbd>⌘ K</kbd>
-            </Button>
+              <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 px-1.5 py-0.5 rounded font-mono font-medium">
+                ⌘K
+              </kbd>
+            </button>
 
             <Link
-              className="mnx-topbar-icon"
+              className="relative p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               href="/notifications"
               aria-label="Notifications"
             >
-              <Bell size={17} />
-              <i />
+              <Bell size={16} />
+              <span className="w-1.5 h-1.5 rounded-full absolute top-2 right-2 bg-(--frappe-primary)" />
             </Link>
 
             <MonolithThemePicker />
             <MonolithAccentPicker />
-
           </div>
         </header>
 

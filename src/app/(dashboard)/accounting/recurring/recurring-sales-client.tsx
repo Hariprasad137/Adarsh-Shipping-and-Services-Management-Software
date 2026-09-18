@@ -2,9 +2,19 @@
 
 import { Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import { toast } from "@/modules/notifications/client";
-import { AccountingAction, AccountingDetail, AccountingDetailList, AccountingEmptyTableRow, AccountingField, AccountingInput, AccountingMetric, AccountingMetrics, AccountingSection, AccountingSelect, AccountingStatus, AccountingTable, AccountingTextarea, DateInput } from "@/components/monolith";
+import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/ui/date-input";
 import {
   cancelRecurringSalesInvoiceProfileAction,
   createRecurringSalesInvoiceProfileAction,
@@ -14,6 +24,205 @@ import {
   resumeRecurringSalesInvoiceProfileAction,
   skipRecurringSalesInvoiceOccurrenceAction,
 } from "@/modules/accounting/recurring-sales-invoice-actions";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  label,
+  required,
+  span,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+  required?: boolean;
+  span?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", span && "sm:col-span-2 lg:col-span-4")}>
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingMetrics({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">{children}</div>;
+}
+
+function AccountingMetric({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className={cn(cardClass, "p-4 space-y-1")}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+    </div>
+  );
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[960px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({ children, colSpan }: { children: ReactNode; colSpan: number }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{children}</div>
+      </td>
+    </tr>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("ACTIVE") || normalized.includes("GENERATED")
+      ? "success"
+      : normalized.includes("CANCEL") || normalized.includes("FAILED")
+        ? "danger"
+        : normalized.includes("PAUSED") || normalized.includes("SKIPPED")
+          ? "warning"
+          : "neutral";
+  return (
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", badgeTones[tone])}>
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingDetailList({ children }: { children: ReactNode }) {
+  return (
+    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3 [&>div>dt]:text-xs [&>div>dt]:font-medium [&>div>dt]:text-slate-500 dark:[&>div>dt]:text-slate-400 [&>div>dd]:text-sm [&>div>dd]:text-slate-900 dark:[&>div>dd]:text-slate-100 [&>div>dd]:mt-0.5">
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value ?? "—"}</dd>
+    </div>
+  );
+}
 
 type CustomerOption = { id: string; name: string; email: string | null };
 type BranchOption = { id: string; name: string };
@@ -202,7 +411,7 @@ export function RecurringSalesClient({
   }
 
   return (
-    <>
+    <div className="space-y-4">
       <AccountingMetrics>
         <AccountingMetric label="Profiles" value={summary.total} />
         <AccountingMetric label="Active" value={summary.active} />
@@ -217,6 +426,7 @@ export function RecurringSalesClient({
           description="Capture customer, cadence, optional auto-send metadata, and template lines for draft sales-invoice generation."
           actions={
             <AccountingAction
+              variant="primary"
               disabled={isPending && busyAction === "create-profile"}
               onClick={() => createProfile()}
             >
@@ -229,7 +439,7 @@ export function RecurringSalesClient({
             </AccountingAction>
           }
         >
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <AccountingField label="Profile name" required>
               <AccountingInput value={profileName} onChange={(event) => setProfileName(event.target.value)} />
             </AccountingField>
@@ -299,10 +509,10 @@ export function RecurringSalesClient({
                 <option value="NO">No</option>
               </AccountingSelect>
             </AccountingField>
-            <AccountingField label="Subject" className="mnx-accounting-field-span">
+            <AccountingField label="Subject" span>
               <AccountingInput value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Monthly managed services invoice" />
             </AccountingField>
-            <AccountingField label="Remarks" className="mnx-accounting-field-span">
+            <AccountingField label="Remarks" span>
               <AccountingTextarea value={remarks} onChange={(event) => setRemarks(event.target.value)} rows={3} />
             </AccountingField>
           </div>
@@ -331,7 +541,7 @@ export function RecurringSalesClient({
               ))}
             </tbody>
           </AccountingTable>
-          <div className="mnx-accounting-inline-actions">
+          <div className="flex items-center gap-2">
             <AccountingAction variant="secondary" onClick={() => setLines((current) => [...current, EMPTY_LINE()])}>
               Add template line
             </AccountingAction>
@@ -356,6 +566,7 @@ export function RecurringSalesClient({
         actions={
           canProcessOccurrences ? (
             <AccountingAction
+              variant="primary"
               disabled={isPending && busyAction === "process-due"}
               onClick={() => processDueProfiles()}
             >
@@ -382,20 +593,20 @@ export function RecurringSalesClient({
             {profiles.length ? profiles.map((profile) => (
               <tr key={profile.id}>
                 <td>
-                  <strong>{profile.profileName}</strong>
-                  <div className="mnx-table-subtext">
+                  <strong className="text-slate-900 dark:text-slate-100">{profile.profileName}</strong>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {profile.currencyCode} · {profile.lines.length} line(s)
                   </div>
                 </td>
                 <td>
-                  <strong>{profile.customer.name}</strong>
-                  <div className="mnx-table-subtext">
+                  <strong className="text-slate-900 dark:text-slate-100">{profile.customer.name}</strong>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {profile.customer.email || "No email"}
                   </div>
                 </td>
                 <td>
                   <div>{profile.frequency}</div>
-                  <div className="mnx-table-subtext">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     Next {formatDate(profile.nextInvoiceDate)}
                     {profile.endDate ? ` · Ends ${formatDate(profile.endDate)}` : ""}
                   </div>
@@ -403,20 +614,20 @@ export function RecurringSalesClient({
                 <td>
                   <AccountingStatus status={profile.status} />
                   {profile.lastFailureReason ? (
-                    <div className="mnx-table-subtext text-rose-600">
+                    <div className="mt-1 text-xs text-red-600 dark:text-red-400">
                       {profile.lastFailureReason}
                     </div>
                   ) : null}
                 </td>
                 <td>
                   {profile.runs.length ? profile.runs.map((run) => (
-                    <div key={run.id} className="mnx-table-subtext">
+                    <div key={run.id} className="text-xs text-slate-500 dark:text-slate-400">
                       {formatDate(run.dueDate)} · {run.runStatus}
                     </div>
                   )) : "—"}
                 </td>
                 <td>
-                  <div className="mnx-accounting-inline-actions">
+                  <div className="flex flex-wrap items-center gap-2">
                     {canProcessOccurrences && profile.status === "ACTIVE" ? (
                       <AccountingAction
                         variant="secondary"
@@ -503,7 +714,7 @@ export function RecurringSalesClient({
           </tbody>
         </AccountingTable>
       </AccountingSection>
-    </>
+    </div>
   );
 }
 

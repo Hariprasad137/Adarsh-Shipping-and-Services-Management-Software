@@ -16,10 +16,10 @@ const SALES_ACCOUNTS = [
 ];
 
 const inputCls =
-  "w-full px-3 py-1.5 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] focus:ring-1 focus:ring-[var(--mnx-accent)]/20 text-[var(--mnx-text-strong)] placeholder-[var(--mnx-text-muted)] h-[34px]";
+  "w-full px-3 py-1.5 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] focus:ring-1 focus:ring-[var(--frappe-primary)]/20 text-[var(--frappe-text)] placeholder-[var(--frappe-text-muted)] h-[34px]";
 
 const selectCls =
-  "w-full px-3 py-1.5 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] text-[var(--mnx-text-strong)] bg-mono-card h-[34px]";
+  "w-full px-3 py-1.5 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] text-[var(--frappe-text)] bg-[var(--frappe-surface)] h-[34px]";
 
 interface FieldRowProps {
   label: string;
@@ -32,14 +32,14 @@ interface FieldRowProps {
 function FieldRow({ label, required, id, error, children }: FieldRowProps) {
   return (
     <div className="flex items-start gap-4">
-      <label htmlFor={id} className="w-36 flex-shrink-0 text-xs font-medium text-[var(--mnx-text-strong)] pt-1.5">
+      <label htmlFor={id} className="w-36 flex-shrink-0 text-xs font-medium text-[var(--frappe-text)] pt-1.5">
         {label}
-        {required && <span className="text-[var(--mnx-danger)]"> *</span>}
+        {required && <span className="text-[var(--frappe-danger)]"> *</span>}
       </label>
       <div className="flex-1 min-w-0">
         {children}
         {error && (
-          <p className="mt-1 text-xs text-[var(--mnx-danger)]" role="alert">
+          <p className="mt-1 text-xs text-[var(--frappe-danger)]" role="alert">
             {error}
           </p>
         )}
@@ -60,13 +60,13 @@ export function ItemSalesInfoSection({ form }: ItemSalesInfoSectionProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xs font-semibold text-[var(--mnx-text-strong)] uppercase tracking-wide border-b border-[var(--mnx-border)] pb-2">
+      <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered">
         Sales Information
       </h3>
 
       <FieldRow label="Selling Price" id="item-selling-price" error={errors.sellingPrice?.message}>
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--mnx-text-muted)] font-medium select-none">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--frappe-text-muted)] font-medium select-none">
             ₹
           </span>
           <CrmInput
@@ -102,7 +102,7 @@ export function ItemSalesInfoSection({ form }: ItemSalesInfoSectionProps) {
           id="item-sales-desc"
           rows={3}
           placeholder="Add a description for sales..."
-          className="w-full px-3 py-2 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] focus:ring-1 focus:ring-[var(--mnx-accent)]/20 text-[var(--mnx-text-strong)] placeholder-[var(--mnx-text-muted)] resize-none"
+          className="w-full px-3 py-2 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] focus:ring-1 focus:ring-[var(--frappe-primary)]/20 text-[var(--frappe-text)] placeholder-[var(--frappe-text-muted)] resize-none"
           {...register("salesDescription")}
         />
       </FieldRow>

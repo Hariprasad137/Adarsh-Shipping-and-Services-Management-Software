@@ -20,29 +20,9 @@ import {
   UsersRound,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
-import { NativeSelect } from "@/components/ui/native-select";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeopleSection,
-  PeopleSectionHeader,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import {
-  WorkspaceAlert,
-  WorkspaceBadge,
-} from "@/components/layout/workspace";
 
 type DocumentCategory = "MY_SPACE" | "COMPANY_FILES" | "EMPLOYEE_SHARED";
 
@@ -119,6 +99,11 @@ const CATEGORY_DETAILS: Record<
       "The employee, their primary and secondary reporting managers, and HR can view these files. Other employees cannot.",
   },
 };
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 function formatBytes(size: number) {
   if (size < 1024) return `${size} B`;
@@ -258,39 +243,42 @@ export function FilesView() {
 
   if (loading && !data) {
     return (
-      <PeopleLoadingState description="Loading your authorised HR document folders." />
+      <div className={`${cardClass} p-10 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading your authorised HR document folders.
+      </div>
     );
   }
 
   if (error && !data) {
     return (
-      <PeopleErrorState
-        description={error}
-        onRetry={() => void loadDocuments()}
-      />
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={() => void loadDocuments()}>
+          Try again
+        </Button>
+      </div>
     );
   }
 
   return (
-    <PeopleSection>
-      <PeopleSectionHeader
-        eyebrow="Shared Drive"
-        title="Document access"
-        description="Files are stored in managed Shared Drive folders and shown according to employee reporting access."
-        actions={
-          data?.permissions.canUpload ? (
-            <MnxAction
-              variant="primary"
-              onClick={() => setShowUpload((value) => !value)}
-            >
-              <Upload aria-hidden="true" />
-              {showUpload ? "Close upload" : "Upload file"}
-            </MnxAction>
-          ) : null
-        }
-      />
+    <div className={cardClass}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Shared Drive</p>
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Document access</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Files are stored in managed Shared Drive folders and shown according to employee reporting access.
+          </p>
+        </div>
+        {data?.permissions.canUpload ? (
+          <Button onClick={() => setShowUpload((value) => !value)}>
+            <Upload className="size-4" aria-hidden="true" />
+            {showUpload ? "Close upload" : "Upload file"}
+          </Button>
+        ) : null}
+      </div>
 
-      <div className="grid gap-5 p-5 sm:p-6">
+      <div className="grid gap-4 p-6">
         <div
           className="flex flex-wrap gap-2"
           role="tablist"
@@ -300,51 +288,54 @@ export function FilesView() {
             const Icon = tab.icon;
             const active = category === tab.category;
             return (
-              <MnxAction
+              <Button
                 key={tab.category}
                 role="tab"
                 aria-selected={active}
-                variant={active ? "primary" : "secondary"}
+                variant={active ? "default" : "outline"}
                 onClick={() => changeCategory(tab.category)}
               >
-                <Icon aria-hidden="true" />
+                <Icon className="size-4" aria-hidden="true" />
                 {tab.label}
-              </MnxAction>
+              </Button>
             );
           })}
         </div>
 
-        <WorkspaceAlert variant="info">
-          <FolderLock aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
+          <FolderLock className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             <strong>{detail.title}.</strong> {detail.description}
           </span>
-        </WorkspaceAlert>
+        </div>
 
         {!data?.storage.configured ? (
-          <WorkspaceAlert variant="warning">
-            <ShieldCheck aria-hidden="true" />
+          <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+            <ShieldCheck className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
             The organisation Shared Drive or a Drive-enabled Google Workspace
             connection still needs to be configured before the first upload.
-          </WorkspaceAlert>
+          </div>
         ) : null}
 
         {category === "EMPLOYEE_SHARED" &&
         (data?.employeeTargets.length || 0) > 1 ? (
-          <div className="mnx-field max-w-xl">
-            <label htmlFor="hr-document-employee">Employee folder</label>
-            <NativeSelect
+          <div className="max-w-xl space-y-1.5">
+            <label htmlFor="hr-document-employee" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              Employee folder
+            </label>
+            <select
               id="hr-document-employee"
               value={selectedEmployeeId || ""}
               onChange={(event) => changeEmployee(event.target.value)}
+              className={selectClass}
             >
               {data?.employeeTargets.map((employee) => (
                 <option key={employee.id} value={employee.id}>
                   {employeeLabel(employee)}
                 </option>
               ))}
-            </NativeSelect>
-            <small>
+            </select>
+            <small className="block text-xs text-slate-500 dark:text-slate-400">
               Only employees within your HR or direct reporting access are
               listed.
             </small>
@@ -352,7 +343,7 @@ export function FilesView() {
         ) : null}
 
         {showUpload && data?.permissions.canUpload ? (
-          <div className="grid gap-4 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-soft)] p-4 sm:p-5">
+          <div className="grid gap-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5">
             <FileUploadField
               id="hr-document-upload"
               selectedFile={
@@ -373,8 +364,8 @@ export function FilesView() {
               helperText="PDF, image, spreadsheet, document, or other business file · maximum 25 MB"
             />
             <div className="flex justify-end gap-2">
-              <MnxAction
-                variant="secondary"
+              <Button
+                variant="outline"
                 disabled={uploading}
                 onClick={() => {
                   setShowUpload(false);
@@ -382,115 +373,112 @@ export function FilesView() {
                 }}
               >
                 Cancel
-              </MnxAction>
-              <MnxAction
-                variant="primary"
+              </Button>
+              <Button
                 disabled={!selectedFile || uploading}
                 onClick={() => void uploadSelectedFile()}
               >
-                <Upload aria-hidden="true" />
+                <Upload className="size-4" aria-hidden="true" />
                 {uploading ? "Saving…" : "Save to Shared Drive"}
-              </MnxAction>
+              </Button>
             </div>
           </div>
         ) : null}
 
-        <div className="mnx-search-field max-w-xl">
-          <Search aria-hidden="true" />
-          <MnxInput
+        <div className="relative max-w-xl">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+          <Input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search files in this folder"
             aria-label="Search files"
+            className="pl-9"
           />
         </div>
 
         {error ? (
-          <WorkspaceAlert variant="danger">{error}</WorkspaceAlert>
+          <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 px-3 py-2 text-sm">{error}</div>
         ) : null}
 
-        <PeopleTable aria-label={`${TABS.find((tab) => tab.category === category)?.label} files`}>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              <PeopleTableHead>File</PeopleTableHead>
-              <PeopleTableHead>
-                {category === "COMPANY_FILES" ? "Access" : "Employee"}
-              </PeopleTableHead>
-              <PeopleTableHead>Uploaded by</PeopleTableHead>
-              <PeopleTableHead>Uploaded on</PeopleTableHead>
-              <PeopleTableHead>Size</PeopleTableHead>
-              <PeopleTableHead className="text-right">Actions</PeopleTableHead>
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
-            {loading ? (
-              <PeopleTableEmpty colSpan={6} message="Refreshing files…" />
-            ) : filteredFiles.length === 0 ? (
-              <PeopleTableEmpty
-                colSpan={6}
-                message={
-                  search
-                    ? "No files match this search."
-                    : "No files have been uploaded to this folder."
-                }
-              />
-            ) : (
-              filteredFiles.map((file) => (
-                <PeopleTableRow key={file.id}>
-                  <PeopleTableCell>
-                    <span className="mnx-table-identity">
-                      <span className="mnx-icon-badge mnx-table-leading-icon">
-                        <FileText aria-hidden="true" />
-                      </span>
-                      <span>
-                        <b title={file.name}>{file.name}</b>
-                        <WorkspaceBadge variant="neutral">
-                          Protected
-                        </WorkspaceBadge>
-                      </span>
-                    </span>
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    {category === "COMPANY_FILES"
-                      ? "Everyone"
-                      : file.owner
-                        ? employeeLabel(file.owner)
-                        : "—"}
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    {file.uploadedBy?.name || "Employee"}
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    {new Date(file.createdAt).toLocaleString()}
-                  </PeopleTableCell>
-                  <PeopleTableCell>{formatBytes(file.sizeBytes)}</PeopleTableCell>
-                  <PeopleTableCell>
-                    <span className="mnx-table-cell-actions">
-                      <a
-                        className="mnx-button mnx-button-secondary mnx-button-compact"
-                        href={file.downloadUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <Eye aria-hidden="true" />
-                        Open
-                      </a>
-                      <a
-                        className="mnx-button mnx-button-secondary mnx-button-compact"
-                        href={`${file.downloadUrl}?download=true`}
-                      >
-                        <Download aria-hidden="true" />
-                        Download
-                      </a>
-                    </span>
-                  </PeopleTableCell>
-                </PeopleTableRow>
-              ))
-            )}
-          </PeopleTableBody>
-        </PeopleTable>
+        <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+          <table className="w-full text-sm" aria-label={`${TABS.find((tab) => tab.category === category)?.label} files`}>
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                <th className="px-4 py-2.5">File</th>
+                <th className="px-4 py-2.5">
+                  {category === "COMPANY_FILES" ? "Access" : "Employee"}
+                </th>
+                <th className="px-4 py-2.5">Uploaded by</th>
+                <th className="px-4 py-2.5">Uploaded on</th>
+                <th className="px-4 py-2.5">Size</th>
+                <th className="px-4 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                    Refreshing files…
+                  </td>
+                </tr>
+              ) : filteredFiles.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                    {search
+                      ? "No files match this search."
+                      : "No files have been uploaded to this folder."}
+                  </td>
+                </tr>
+              ) : (
+                filteredFiles.map((file) => (
+                  <tr key={file.id}>
+                    <td className="px-4 py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
+                          <FileText className="size-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-800 dark:text-slate-100 truncate" title={file.name}>{file.name}</p>
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mt-0.5">
+                            Protected
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                      {category === "COMPANY_FILES"
+                        ? "Everyone"
+                        : file.owner
+                          ? employeeLabel(file.owner)
+                          : "—"}
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                      {file.uploadedBy?.name || "Employee"}
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">
+                      {new Date(file.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{formatBytes(file.sizeBytes)}</td>
+                    <td className="px-4 py-2.5 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <ButtonLink variant="outline" size="sm" href={file.downloadUrl} target="_blank" rel="noreferrer">
+                          <Eye className="size-4" aria-hidden="true" />
+                          Open
+                        </ButtonLink>
+                        <ButtonLink variant="outline" size="sm" href={`${file.downloadUrl}?download=true`}>
+                          <Download className="size-4" aria-hidden="true" />
+                          Download
+                        </ButtonLink>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </PeopleSection>
+    </div>
   );
 }

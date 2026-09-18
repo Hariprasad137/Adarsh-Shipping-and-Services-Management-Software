@@ -294,3 +294,76 @@ export async function getMonthlyReport(orgId: string, year: number, month: numbe
 
   return [...byUser.values()];
 }
+
+// ─── Org-wide dashboard aggregates ─────────────────────────────────────────────
+
+function minutesOfDayInAttendanceTz(date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+  return hour * 60 + minute;
+}
+
+function formatMinutesOfDayAsClock(minutes: number): string {
+  const hour24 = Math.floor(minutes / 60) % 24;
+  const minute = Math.round(minutes % 60);
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+export async function getTodayAttendancePulse(orgId: string) {
+  const now = await getNow();
+  const today = toAttendanceDate(now);
+  const punches = await db.attendancePunch.findMany({
+    where: { date: today, user: { orgId }, inAt: { not: null } },
+    select: { inAt: true, lateMinutes: true },
+  });
+
+  if (punches.length === 0) {
+    return { averageCheckIn: null as string | null, onTimePercent: 0, checkedInCount: 0 };
+  }
+
+  const totalMinutes = punches.reduce((sum, p) => sum + minutesOfDayInAttendanceTz(p.inAt!), 0);
+  const onTimeCount = punches.filter((p) => (p.lateMinutes ?? 0) === 0).length;
+
+  return {
+    averageCheckIn: formatMinutesOfDayAsClock(totalMinutes / punches.length),
+    onTimePercent: Math.round((onTimeCount / punches.length) * 100),
+    checkedInCount: punches.length,
+  };
+}
+
+export async function getAttendanceTrend(orgId: string, days = 14) {
+  const now = await getNow();
+  const today = toAttendanceDate(now);
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+
+  const punches = await db.attendancePunch.findMany({
+    where: { date: { gte: start, lte: today }, user: { orgId }, inAt: { not: null } },
+    select: { date: true, lateMinutes: true },
+  });
+
+  const buckets = new Map<string, { date: string; onTime: number; late: number }>();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start);
+    d.setUTCDate(d.getUTCDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    buckets.set(key, { date: key, onTime: 0, late: 0 });
+  }
+  for (const punch of punches) {
+    const key = punch.date.toISOString().slice(0, 10);
+    const bucket = buckets.get(key);
+    if (!bucket) continue;
+    if ((punch.lateMinutes ?? 0) > 0) bucket.late += 1;
+    else bucket.onTime += 1;
+  }
+
+  return [...buckets.values()];
+}

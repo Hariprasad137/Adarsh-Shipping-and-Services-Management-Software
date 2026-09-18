@@ -66,14 +66,14 @@ export function PtSlabsClient({ slabs }: { slabs: PtSlab[] }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Professional Tax slabs vary by state and change by state government notification — enter your
         organisation&apos;s actual current slabs. Nothing is pre-filled. Matched against each employee&apos;s
         branch state.
       </p>
 
       {slabs.length === 0 ? (
-        <p className="text-sm text-[var(--mnx-muted)]">No PT slabs configured yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No PT slabs configured yet.</p>
       ) : (
         <PeopleTable>
           <PeopleTableHeader>
@@ -109,23 +109,23 @@ export function PtSlabsClient({ slabs }: { slabs: PtSlab[] }) {
         </PeopleTable>
       )}
 
-      <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-        <p className="mb-3 text-sm font-medium text-[var(--mnx-text)]">Add PT slab</p>
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+        <p className="mb-3 text-sm font-medium text-slate-900 dark:text-slate-100">Add PT slab</p>
         <div className="grid gap-3 sm:grid-cols-4">
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">State</span>
+            <span className="text-slate-500 dark:text-slate-400">State</span>
             <PeopleControlInput value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Min Gross (₹)</span>
+            <span className="text-slate-500 dark:text-slate-400">Min Gross (₹)</span>
             <PeopleControlInput type="number" value={form.minGross} onChange={(e) => setForm((f) => ({ ...f, minGross: e.target.value }))} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Max Gross (₹, blank = no limit)</span>
+            <span className="text-slate-500 dark:text-slate-400">Max Gross (₹, blank = no limit)</span>
             <PeopleControlInput type="number" value={form.maxGross} onChange={(e) => setForm((f) => ({ ...f, maxGross: e.target.value }))} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Monthly PT (₹)</span>
+            <span className="text-slate-500 dark:text-slate-400">Monthly PT (₹)</span>
             <PeopleControlInput type="number" value={form.monthlyAmount} onChange={(e) => setForm((f) => ({ ...f, monthlyAmount: e.target.value }))} />
           </label>
         </div>

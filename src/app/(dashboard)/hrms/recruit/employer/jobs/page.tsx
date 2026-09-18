@@ -1,8 +1,7 @@
 "use client";
 
-import { PeopleControlInput as MnxInput } from "@/modules/people/components/people-controls";
-
 import { NativeSelect } from "@/components/ui/native-select";
+import { ButtonLink } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Add, Search } from "@carbon/icons-react";
@@ -27,15 +26,19 @@ type JobOpening = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-mono-soft text-mono-muted border-mono-border",
-  OPEN: "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border-[var(--mnx-accent)]/20",
-  PAUSED:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  CLOSED: "bg-mono-soft text-mono-muted border-mono-border",
-  CANCELLED: "bg-mono-soft text-mono-muted border-mono-border",
-  FILLED:
-    "bg-[var(--mnx-success)]/10 text-[var(--mnx-success)] border-[var(--mnx-success)]/20",
+  DRAFT: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+  OPEN: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+  PAUSED: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800",
+  CLOSED: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+  CANCELLED: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+  FILLED: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800",
 };
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 export default function EmployerJobsPage() {
   const [jobs, setJobs] = useState<JobOpening[]>([]);
@@ -62,42 +65,39 @@ export default function EmployerJobsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mnx-title-1 text-mono-text">Job Openings</h1>
-          <p className="text-sm text-mono-muted">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            Job Openings
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Active requisitions and hiring pipeline
           </p>
         </div>
-        <Link
-          href="/hrms/recruit/employer/jobs/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] uppercase tracking-wide transition hover:bg-[var(--mnx-accent-soft)] hover:shadow-ambient-hover"
-        >
+        <ButtonLink href="/hrms/recruit/employer/jobs/new">
           <Add size={16} />
           Post Job
-        </Link>
+        </ButtonLink>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
+        <div className="relative min-w-48 flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
-          <MnxInput
+          <input
             type="search"
             placeholder="Search job titles..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+            className={`${inputClass} pl-9`}
           />
         </div>
         <NativeSelect
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl px-3 py-2 text-sm"
+          className={selectClass}
         >
           <option value="">All Statuses</option>
           <option value="OPEN">Open</option>
@@ -108,7 +108,6 @@ export default function EmployerJobsPage() {
         </NativeSelect>
       </div>
 
-      {/* Table */}
       <OperationalDataTable>
         <OperationalDataTableWrap>
           <OperationalTable>
@@ -135,31 +134,31 @@ export default function EmployerJobsPage() {
                     <OperationalTableCell>
                       <Link
                         href={`/hrms/recruit/employer/jobs/${job.id}`}
-                        className="font-medium text-mono-text hover:text-[var(--mnx-accent)]"
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary)"
                       >
                         {job.title}
                       </Link>
-                      <p className="mnx-dashboard-spec-label mt-0.5">
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                         {job.requisitionNumber}
                       </p>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {job.department ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {job.location ?? "—"}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <span
-                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[job.status] ?? ""}`}
+                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-bold ${STATUS_COLORS[job.status] ?? ""}`}
                       >
                         {job.status}
                       </span>
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-numeric text-mono-muted">
+                    <OperationalTableCell className="font-mono text-slate-500 dark:text-slate-400">
                       {job.applicationCount ?? 0}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(job.createdAt).toLocaleDateString()}
                     </OperationalTableCell>
                   </tr>

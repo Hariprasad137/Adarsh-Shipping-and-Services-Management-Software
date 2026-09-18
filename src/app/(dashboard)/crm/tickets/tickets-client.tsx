@@ -1,13 +1,8 @@
 "use client";
 
-import { CrmButton, CrmInput } from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { updateTicketStatusAction, assignTicketAction } from "./actions";
 import { MessageSquare, User, Calendar, ArrowRight, Shield } from "lucide-react";
 
@@ -32,17 +27,23 @@ type Ticket = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  OPEN: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)] dark:bg-[var(--mnx-accent-soft)] dark:text-[var(--mnx-accent-text)] border-[var(--mnx-accent)] dark:border-[var(--mnx-accent)]",
-  IN_PROGRESS: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)] border-[var(--mnx-warning)] dark:border-[var(--mnx-warning)]",
-  RESOLVED: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] dark:bg-[var(--mnx-success-bg)] dark:text-[var(--mnx-success)] border-[var(--mnx-success)] dark:border-[var(--mnx-success)]",
-  CLOSED: "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] dark:bg-[var(--mnx-soft)] dark:text-[var(--mnx-muted)] border-[var(--mnx-border)] dark:border-[var(--mnx-border)]",
+  OPEN: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+  IN_PROGRESS: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200/80 dark:border-amber-800",
+  RESOLVED: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800",
+  CLOSED: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  LOW: "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] dark:bg-[var(--mnx-soft)] dark:text-[var(--mnx-muted)]",
-  MEDIUM: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)]",
-  HIGH: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)]",
-  URGENT: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] dark:bg-[var(--mnx-danger-bg)] dark:text-[var(--mnx-danger)] border border-[var(--mnx-danger)] dark:border-[var(--mnx-danger)]",
+  LOW: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+  MEDIUM: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  HIGH: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  URGENT: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800",
+};
+
+const PRIORITY_BORDER: Record<string, string> = {
+  URGENT: "border-l-rose-500",
+  HIGH: "border-l-orange-500",
+  MEDIUM: "border-l-amber-500",
 };
 
 interface TicketsClientProps {
@@ -52,12 +53,10 @@ interface TicketsClientProps {
   isAdmin: boolean;
 }
 
-export function TicketsClient({
-  initialTickets,
-  admins,
-  currentUserId,
-  isAdmin,
-}: TicketsClientProps) {
+const fieldClass =
+  "rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors";
+
+export function TicketsClient({ initialTickets, admins, isAdmin }: TicketsClientProps) {
   const [tickets, setTickets] = useState<Ticket[]>(initialTickets);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
@@ -77,10 +76,7 @@ export function TicketsClient({
         return;
       }
       toast.success(`Ticket status updated to ${newStatus.replace("_", " ")}`);
-      // Update local state
-      setTickets((prev) =>
-        prev.map((t) => (t.id === ticketId ? { ...t, status: newStatus } : t))
-      );
+      setTickets((prev) => prev.map((t) => (t.id === ticketId ? { ...t, status: newStatus } : t)));
     });
   }
 
@@ -105,13 +101,12 @@ export function TicketsClient({
                 assignee: assignedUser ? { id: assignedUser.id, name: assignedUser.name } : null,
                 status: newAssigneeId ? "IN_PROGRESS" : "OPEN",
               }
-            : t
-        )
+            : t,
+        ),
       );
     });
   }
 
-  // Filter & Search logic
   const filteredTickets = tickets.filter((ticket) => {
     const matchesStatus = statusFilter === "ALL" || ticket.status === statusFilter;
     const matchesPriority = priorityFilter === "ALL" || ticket.priority === priorityFilter;
@@ -124,185 +119,172 @@ export function TicketsClient({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Search & Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[var(--mnx-soft)] dark:bg-[var(--mnx-soft)]/50 p-4 rounded-xl border border-[var(--mnx-border)]/40">
-        <div className="flex-1 min-w-[280px]">
-          <CrmInput
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+        <div className="flex-1 min-w-70">
+          <input
             type="text"
             placeholder="Search tickets by title, category, description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-4 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] transition"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 bg-[var(--mnx-surface)] rounded-lg p-0.5 border border-[var(--mnx-border)]/60">
+          <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
             {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].map((s) => {
               const count = s === "ALL" ? tickets.length : tickets.filter((t) => t.status === s).length;
               return (
-                <CrmButton
+                // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+                <button
+                  type="button"
                   key={s}
                   onClick={() => setStatusFilter(s)}
-                  className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase transition ${
+                  className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-colors ${
                     statusFilter === s
-                      ? "bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                      : "text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)] dark:hover:text-[var(--mnx-text-strong)]"
+                      ? "bg-(--frappe-primary) text-white"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
                   {s.replace("_", " ")} ({count})
-                </CrmButton>
+                </button>
               );
             })}
           </div>
 
-          <NativeSelect
+          <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-xs font-semibold text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] transition"
+            className={`${fieldClass} appearance-none font-semibold`}
           >
             <option value="ALL">All Priorities</option>
             <option value="LOW">Low</option>
             <option value="MEDIUM">Medium</option>
             <option value="HIGH">High</option>
             <option value="URGENT">Urgent</option>
-          </NativeSelect>
+          </select>
         </div>
       </div>
 
-      {/* Ticket Cards List */}
       {filteredTickets.length === 0 ? (
-        <Card className="border-0 shadow-sm bg-[var(--mnx-surface)]">
-          <CardContent className="py-16 text-center text-[var(--mnx-muted)] text-sm font-medium">
-            No support tickets match the current filters.
-          </CardContent>
-        </Card>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs py-16 text-center text-slate-500 dark:text-slate-400 text-sm font-medium">
+          No support tickets match the current filters.
+        </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredTickets.map((ticket) => (
-            <Card
+            <div
               key={ticket.id}
-              className={`border-0 shadow-sm border-l-4 bg-[var(--mnx-surface)] transition hover:shadow-md ${
-                ticket.priority === "URGENT"
-                  ? "border-l-rose-500"
-                  : ticket.priority === "HIGH"
-                  ? "border-l-orange-500"
-                  : ticket.priority === "MEDIUM"
-                  ? "border-l-amber-500"
-                  : "border-l-slate-400"
+              className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs border-l-4 transition-shadow hover:shadow-sm p-5 ${
+                PRIORITY_BORDER[ticket.priority] || "border-l-slate-300 dark:border-l-slate-700"
               }`}
             >
-              <CardContent className="p-5">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${PRIORITY_COLORS[ticket.priority]}`}>
-                        {ticket.priority}
-                      </span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded border font-bold uppercase ${STATUS_COLORS[ticket.status]}`}>
-                        {ticket.status.replace("_", " ")}
-                      </span>
-                      <span className="text-[10px] text-[var(--mnx-muted)] font-bold uppercase tracking-wider">
-                        {ticket.category}
-                      </span>
-                    </div>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${PRIORITY_COLORS[ticket.priority]}`}>
+                      {ticket.priority}
+                    </span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase ${STATUS_COLORS[ticket.status]}`}>
+                      {ticket.status.replace("_", " ")}
+                    </span>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider">
+                      {ticket.category}
+                    </span>
+                  </div>
 
-                    <h3 className="text-base font-bold text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] truncate">
-                      {ticket.title}
-                    </h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 truncate">{ticket.title}</h3>
 
-                    <p className="text-xs text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] line-clamp-1">
-                      {ticket.description}
-                    </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{ticket.description}</p>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--mnx-muted)] font-semibold">
-                      <span className="flex items-center gap-1">
-                        <User className="size-3.5" />
-                        Raised by: <span className="text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] font-bold">{ticket.raisedBy.name}</span>
-                        {ticket.raisedBy.designation && ` (${ticket.raisedBy.designation})`}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="size-3.5" />
-                        <span suppressHydrationWarning>{new Date(ticket.createdAt).toLocaleDateString("en-IN", {
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <span className="flex items-center gap-1">
+                      <User size={14} />
+                      Raised by: <span className="text-slate-700 dark:text-slate-300 font-semibold">{ticket.raisedBy.name}</span>
+                      {ticket.raisedBy.designation && ` (${ticket.raisedBy.designation})`}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Calendar size={14} />
+                      <span suppressHydrationWarning>
+                        {new Date(ticket.createdAt).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
                           year: "numeric",
                           hour: "2-digit",
                           minute: "2-digit",
-                        })}</span>
+                        })}
                       </span>
-                      {ticket.comments.length > 0 && (
-                        <span className="flex items-center gap-1 text-[var(--mnx-accent)]">
-                          <MessageSquare className="size-3.5" />
-                          {ticket.comments.length} reply{ticket.comments.length > 1 ? "ies" : ""}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right side actions */}
-                  <div className="flex flex-wrap items-center gap-4 shrink-0 md:border-l md:border-[var(--mnx-border)]/30 md:pl-5">
-                    {/* Admin Status/Assign controls */}
-                    {isAdmin ? (
-                      <div className="flex flex-col gap-2 min-w-[140px]">
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                            Assignee
-                          </label>
-                          <NativeSelect
-                            value={ticket.assignee?.id || ""}
-                            onChange={(e) => handleAssigneeChange(ticket.id, e.target.value)}
-                            disabled={assignPending}
-                            className="w-full rounded border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-2.5 py-1 text-xs text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                          >
-                            <option value="">Unassigned</option>
-                            {admins.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.name}
-                              </option>
-                            ))}
-                          </NativeSelect>
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                            Status
-                          </label>
-                          <NativeSelect
-                            value={ticket.status}
-                            onChange={(e) => handleStatusChange(ticket.id, e.target.value)}
-                            disabled={statusPending}
-                            className="w-full rounded border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-2.5 py-1 text-xs text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                          >
-                            <option value="OPEN">Open</option>
-                            <option value="IN_PROGRESS">In Progress</option>
-                            <option value="RESOLVED">Resolved</option>
-                            <option value="CLOSED">Closed</option>
-                          </NativeSelect>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col gap-1 min-w-[130px] text-xs text-[var(--mnx-muted)] font-semibold">
-                        <span className="flex items-center gap-1.5">
-                          <Shield className="size-3.5 text-[var(--mnx-accent)]" />
-                          Assignee:
-                        </span>
-                        <span className="text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] font-bold ml-5">
-                          {ticket.assignee ? ticket.assignee.name : "Unassigned"}
-                        </span>
-                      </div>
-                    )}
-
-                    <Link href={`/crm/tickets/${ticket.id}`} passHref>
-                      <Button size="sm" variant="outline" className="h-9 gap-1 text-xs">
-                        View Thread <ArrowRight className="size-3.5" />
-                      </Button>
-                    </Link>
+                    </span>
+                    {ticket.comments.length > 0 ? (
+                      <span className="flex items-center gap-1 text-(--frappe-primary)">
+                        <MessageSquare size={14} />
+                        {ticket.comments.length} reply{ticket.comments.length > 1 ? "ies" : ""}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+
+                <div className="flex flex-wrap items-center gap-4 shrink-0 md:border-l md:border-slate-100 dark:md:border-slate-800 md:pl-5">
+                  {isAdmin ? (
+                    <div className="flex flex-col gap-2 min-w-35">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                          Assignee
+                        </label>
+                        <select
+                          value={ticket.assignee?.id || ""}
+                          onChange={(e) => handleAssigneeChange(ticket.id, e.target.value)}
+                          disabled={assignPending}
+                          className={`${fieldClass} appearance-none w-full`}
+                        >
+                          <option value="">Unassigned</option>
+                          {admins.map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                          Status
+                        </label>
+                        <select
+                          value={ticket.status}
+                          onChange={(e) => handleStatusChange(ticket.id, e.target.value)}
+                          disabled={statusPending}
+                          className={`${fieldClass} appearance-none w-full`}
+                        >
+                          <option value="OPEN">Open</option>
+                          <option value="IN_PROGRESS">In Progress</option>
+                          <option value="RESOLVED">Resolved</option>
+                          <option value="CLOSED">Closed</option>
+                        </select>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1 min-w-32 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="flex items-center gap-1.5">
+                        <Shield size={14} className="text-(--frappe-primary)" />
+                        Assignee:
+                      </span>
+                      <span className="text-slate-700 dark:text-slate-300 font-semibold ml-5">
+                        {ticket.assignee ? ticket.assignee.name : "Unassigned"}
+                      </span>
+                    </div>
+                  )}
+
+                  <Link
+                    href={`/crm/tickets/${ticket.id}`}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors"
+                  >
+                    View Thread <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -59,7 +59,9 @@ export function WarningIndicatorPopover({
   }, [isOpen]);
 
   const toneClass =
-    tone === "destructive" ? "mnx-tone-danger" : "mnx-tone-warning";
+    tone === "destructive"
+      ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800"
+      : "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800";
 
   return (
     <>
@@ -69,7 +71,10 @@ export function WarningIndicatorPopover({
         aria-label={ariaLabel}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className={cn("mnx-icon-badge", toneClass)}
+        className={cn(
+          "flex size-8 items-center justify-center rounded-full border",
+          toneClass,
+        )}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -92,25 +97,25 @@ export function WarningIndicatorPopover({
             >
               <div
                 className={cn(
-                  "mnx-floating-surface mnx-warning-popover p-4",
+                  "rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-lg",
                   surfaceClassName,
                 )}
               >
                 <p
                   className={cn(
-                    "mnx-label",
+                    "text-[10px] font-bold uppercase tracking-wide",
                     tone === "destructive"
-                      ? "mnx-tone-danger-text"
-                      : "mnx-tone-warning-text",
+                      ? "text-rose-600 dark:text-rose-400"
+                      : "text-amber-600 dark:text-amber-400",
                   )}
                 >
                   {eyebrow}
                 </p>
-                <p className="mnx-text-strong mt-2 text-sm leading-relaxed">
+                <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-800 dark:text-slate-100">
                   {description}
                 </p>
                 {meta ? (
-                  <p className="mnx-text-muted mt-2 text-xs leading-relaxed">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {meta}
                   </p>
                 ) : null}

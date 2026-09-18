@@ -109,7 +109,7 @@ export const MODULE_REGISTRY: readonly ModuleManifest[] = [
     kind: "business",
     dependsOn: [],
     routePrefixes: ["/ams"],
-    permissionGroups: ["AMS"],
+    permissionGroups: ["AMS", "KPI"],
   },
   {
     id: "lms",

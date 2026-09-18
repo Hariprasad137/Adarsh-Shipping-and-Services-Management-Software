@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Boxes,
   ChevronRight,
   LogOut,
   PanelLeftClose,
@@ -57,9 +58,8 @@ function MonolithSidebarBrand() {
         "group flex min-h-12 min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-xl px-2 py-1.5 transition-colors hover:bg-sidebar-accent/50",
       )}
     >
-      <span className="mnx-brand-mark flex size-8 shrink-0 items-center justify-center">
-        <i />
-        <i />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-400 shadow-md shadow-indigo-950/40">
+        <Boxes size={16} className="text-white" />
       </span>
       <span
         className={cn(
@@ -333,39 +333,48 @@ function MonolithSidebarUserMenu({
       {open ? (
         <section
           className={cn(
-            "mnx-sidebar-account-menu",
-            collapsed ? "mnx-sidebar-account-menu-flyout" : "mnx-sidebar-account-menu-inline",
+            "z-30 rounded-xl border border-slate-800 bg-slate-900 shadow-xl shadow-black/40 overflow-hidden",
+            collapsed
+              ? "absolute left-full bottom-0 ml-2 w-64"
+              : "absolute left-0 right-0 bottom-full mb-2",
           )}
           role="menu"
         >
-          <header>
-            <span>{initials(userName)}</span>
-            <div>
-              <em>USER PROFILE</em>
-              <b>{userName}</b>
-              <small>{userEmail}</small>
+          <header className="flex items-center gap-2.5 p-3 border-b border-slate-800">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-700 text-xs font-bold text-white">
+              {initials(userName)}
+            </span>
+            <div className="min-w-0">
+              <em className="not-italic block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                User profile
+              </em>
+              <b className="block truncate text-xs font-semibold text-white">{userName}</b>
+              <small className="block truncate text-[11px] text-slate-400">{userEmail}</small>
             </div>
           </header>
-          <div className="mnx-sidebar-account-context">
-            <span>
+          <div className="flex items-center gap-2.5 px-3 py-2.5 border-b border-slate-800">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-800 text-slate-300">
               <UserRound size={14} />
             </span>
-            <div>
-              <b>{isPlatformAdmin ? "Platform administrator" : "Workspace member"}</b>
-              <small>Adarsh Shipping &amp; Services</small>
+            <div className="min-w-0">
+              <b className="block truncate text-xs font-medium text-slate-200">
+                {isPlatformAdmin ? "Platform administrator" : "Workspace member"}
+              </b>
+              <small className="block truncate text-[11px] text-slate-500">Adarsh Shipping &amp; Services</small>
             </div>
           </div>
-          <nav>
+          <nav className="p-1.5">
             {caps["hrms.employee.read"] ? (
               <Link
                 href={`/hrms/employees/${userId}`}
                 role="menuitem"
                 onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
               >
                 <UserRound size={16} />
-                <span>
-                  <b>My employee profile</b>
-                  <small>Complete personal and KYC details</small>
+                <span className="min-w-0">
+                  <b className="block text-xs font-semibold">My employee profile</b>
+                  <small className="block text-[11px] text-slate-500">Complete personal and KYC details</small>
                 </span>
               </Link>
             ) : null}
@@ -373,13 +382,15 @@ function MonolithSidebarUserMenu({
               href="/account/security"
               role="menuitem"
               onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             >
               <ShieldCheck size={16} />
-              <span>
-                <b>Security &amp; sessions</b>
-                <small>Review signed-in devices</small>
+              <span className="min-w-0">
+                <b className="block text-xs font-semibold">Security &amp; sessions</b>
+                <small className="block text-[11px] text-slate-500">Review signed-in devices</small>
               </span>
             </Link>
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
             <button
               type="button"
               role="menuitem"
@@ -387,11 +398,12 @@ function MonolithSidebarUserMenu({
                 setOpen(false);
                 performLogout();
               }}
+              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors text-left"
             >
               <LogOut size={16} />
-              <span>
-                <b>Sign out</b>
-                <small>End this workspace session</small>
+              <span className="min-w-0">
+                <b className="block text-xs font-semibold">Sign out</b>
+                <small className="block text-[11px] text-slate-500">End this workspace session</small>
               </span>
             </button>
           </nav>

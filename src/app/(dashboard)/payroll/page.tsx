@@ -11,16 +11,83 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import {
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspacePanel,
-  WorkspaceSectionHeading,
-} from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
 import { getPayrollModuleSnapshot, formatPayrollMoney, formatPayrollDate } from "@/modules/payroll/service";
 import { listOffCyclePayrollBatches } from "@/modules/hrms/off-cycle-payroll";
 import { listTerminationPayrollBatches } from "@/modules/hrms/termination-payroll";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+  actions,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+function Badge({
+  variant = "neutral",
+  children,
+}: {
+  variant?: "neutral" | "warning";
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
+        variant === "warning"
+          ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+          : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Alert({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+    >
+      {children}
+    </div>
+  );
+}
+
+const primaryButtonClass =
+  "inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)";
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+const tileClass = "rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4";
 
 // Phase 3, tightened for visual parity with the captured Zoho Payroll home
 // dashboard (docs/payroll/ZOHO_PAYROLL_REFERENCE_MANIFEST.md, page 00001):
@@ -79,88 +146,88 @@ export default async function PayrollDashboardPage() {
   return (
     <div className="space-y-6">
       {!workspace.settingsConfigured ? (
-        <WorkspaceAlert variant="warning">
+        <Alert>
           Accounting defaults are still incomplete. Payroll can review and approve
           data, but posting needs salary expense, salary payable, and bank defaults.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
         {/* Upcoming Payrun */}
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="" title="Upcoming Payrun" />
+        <Panel>
+          <SectionHeading title="Upcoming Payrun" />
           {regularPending ? (
-            <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
+            <div className={tileClass}>
               <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-base font-semibold text-[var(--mnx-text)]">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Process Pay Run for <strong>{workspace.period.label}</strong>
                 </h3>
-                <WorkspaceBadge variant={isOverdue ? "warning" : "neutral"}>
+                <Badge variant={isOverdue ? "warning" : "neutral"}>
                   {isOverdue ? "PAYMENT DUE" : "DRAFT"}
-                </WorkspaceBadge>
+                </Badge>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">Employees&apos; Net Pay</div>
-                  <div className="mt-1 text-lg font-semibold text-[var(--mnx-text)]">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Employees&apos; Net Pay</div>
+                  <div className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {formatPayrollMoney(workspace.summary.netPayroll)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">Payment Date</div>
-                  <div className="mt-1 text-lg font-semibold text-[var(--mnx-text)]">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Payment Date</div>
+                  <div className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {formatPayrollDate(workspace.period.end)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">No. of Employees</div>
-                  <div className="mt-1 text-lg font-semibold text-[var(--mnx-text)]">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">No. of Employees</div>
+                  <div className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {workspace.summary.employeesInPayroll}
                   </div>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
-                <p className="text-xs text-[var(--mnx-muted)]">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isOverdue
                     ? `This payment is overdue by ${overdueDays} day${overdueDays === 1 ? "" : "s"}.`
                     : `Please approve this payroll on or before ${formatPayrollDate(workspace.period.end)}.`}
                 </p>
-                <Link className="mnx-button mnx-button-primary" href={`/payroll/pay-runs/regular?period=${workspace.period.key}`}>
+                <Link className={primaryButtonClass} href={`/payroll/pay-runs/regular?period=${workspace.period.key}`}>
                   View Details
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4 text-sm text-[var(--mnx-muted)]">
-              <CheckCircle2 className="size-4 text-[var(--mnx-success)]" aria-hidden="true" />
+            <div className={cn(tileClass, "flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400")}>
+              <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
               {workspace.period.label} payroll is already {workspace.hasPostedBatch ? "posted" : "approved"}.
             </div>
           )}
           {totalPending > 1 ? (
-            <Link href="/payroll/pay-runs" className="inline-flex items-center gap-1 text-sm font-medium text-[var(--mnx-accent-strong)] hover:underline">
+            <Link href="/payroll/pay-runs" className="inline-flex items-center gap-1 text-sm font-medium text-(--frappe-primary-strong) hover:underline">
               View {totalPending - 1} More <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : null}
-        </WorkspacePanel>
+        </Panel>
 
         {/* To Do Tasks */}
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="" title="To Do Tasks" />
+        <Panel>
+          <SectionHeading title="To Do Tasks" />
           {todos.length === 0 ? (
-            <div className="flex items-center gap-2 text-sm text-[var(--mnx-muted)]">
-              <CheckCircle2 className="size-4 text-[var(--mnx-success)]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
               No open payroll tasks for this period.
             </div>
           ) : (
             <ul className="space-y-3">
               {todos.map((todo) => (
                 <li key={todo.label} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)]">
-                    <ListChecks className="size-4 text-[var(--mnx-warning)]" aria-hidden="true" />
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+                    <ListChecks className="size-4 text-amber-500" aria-hidden="true" />
                   </span>
                   <div className="text-sm">
-                    <p className="text-[var(--mnx-text)]">{todo.label}</p>
-                    <Link href={todo.href} className="mt-1 inline-block font-medium text-[var(--mnx-accent-strong)] hover:underline">
+                    <p className="text-slate-900 dark:text-slate-100">{todo.label}</p>
+                    <Link href={todo.href} className="mt-1 inline-block font-medium text-(--frappe-primary-strong) hover:underline">
                       Resolve
                     </Link>
                   </div>
@@ -168,63 +235,55 @@ export default async function PayrollDashboardPage() {
               ))}
             </ul>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
         {/* Benefits and Deductions */}
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
-            index=""
-            title="Benefits and Deductions"
-            description={workspace.period.label}
-          />
+        <Panel>
+          <SectionHeading title="Benefits and Deductions" description={workspace.period.label} />
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               { label: "EPF", value: workspace.summary.epfLiability, href: "/payroll/compliance" },
               { label: "ESI", value: workspace.summary.esiLiability, href: "/payroll/compliance" },
               { label: "TDS", value: workspace.summary.tdsLiability, href: "/payroll/taxes-and-forms" },
             ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text)]">
-                  <ShieldCheck className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
+              <div key={item.label} className={tileClass}>
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <ShieldCheck className="size-4 text-(--frappe-primary)" aria-hidden="true" />
                   {item.label}
                 </div>
-                <div className="mt-2 text-lg font-semibold text-[var(--mnx-text)]">
+                <div className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {formatPayrollMoney(item.value)}
                 </div>
-                <Link className="mt-2 inline-block text-xs font-medium text-[var(--mnx-accent-strong)]" href={item.href}>
+                <Link className="mt-2 inline-block text-xs font-medium text-(--frappe-primary-strong)" href={item.href}>
                   View Details
                 </Link>
               </div>
             ))}
           </div>
-        </WorkspacePanel>
+        </Panel>
 
         {/* Employee Summary */}
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="" title="Employee Summary" />
+        <Panel>
+          <SectionHeading title="Employee Summary" />
           <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Active Employees
             </div>
-            <div className="mt-1 text-3xl font-semibold text-[var(--mnx-text)]">
+            <div className="mt-1 text-3xl font-semibold text-slate-900 dark:text-slate-100">
               {currentMonth.activeEmployeeCount}
             </div>
           </div>
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/employees">
+          <Link className={secondaryButtonClass} href="/payroll/employees">
             View Employees
           </Link>
-        </WorkspacePanel>
+        </Panel>
       </div>
 
       {/* Payroll Cost Summary */}
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index=""
+      <Panel>
+        <SectionHeading
           title="Payroll Cost Summary"
           description="Net Pay, Taxes, Benefits, and Deductions over the last 6 months"
         />
@@ -233,45 +292,44 @@ export default async function PayrollDashboardPage() {
             <div key={point.monthKey} className="flex min-w-[64px] flex-col items-center gap-1">
               <div className="flex h-32 items-end gap-0.5">
                 <div
-                  className="w-2.5 rounded-t bg-[var(--mnx-accent)]"
+                  className="w-2.5 rounded-t bg-(--frappe-primary)"
                   style={{ height: `${Math.max(2, (point.netPay / trendMax) * 100)}%` }}
                   title={`Net pay ${formatPayrollMoney(point.netPay)}`}
                 />
                 <div
-                  className="w-2.5 rounded-t bg-[var(--mnx-warning)]"
+                  className="w-2.5 rounded-t bg-amber-500"
                   style={{ height: `${Math.max(2, (point.tds / trendMax) * 100)}%` }}
                   title={`Taxes ${formatPayrollMoney(point.tds)}`}
                 />
                 <div
-                  className="w-2.5 rounded-t bg-[var(--mnx-success)]"
+                  className="w-2.5 rounded-t bg-emerald-500"
                   style={{ height: `${Math.max(2, (point.benefits / trendMax) * 100)}%` }}
                   title={`Benefits ${formatPayrollMoney(point.benefits)}`}
                 />
                 <div
-                  className="w-2.5 rounded-t bg-[var(--mnx-muted)]"
+                  className="w-2.5 rounded-t bg-slate-400"
                   style={{ height: `${Math.max(2, (point.deductions / trendMax) * 100)}%` }}
                   title={`Deductions ${formatPayrollMoney(point.deductions)}`}
                 />
               </div>
-              <span className="text-xs text-[var(--mnx-muted)]">{point.label}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{point.label}</span>
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-4 text-xs text-[var(--mnx-muted)]">
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--mnx-accent)]" /> Net Pay</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--mnx-warning)]" /> Taxes</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--mnx-success)]" /> Benefits</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--mnx-muted)]" /> Deductions</span>
+        <div className="flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-(--frappe-primary)" /> Net Pay</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-amber-500" /> Taxes</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-emerald-500" /> Benefits</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-slate-400" /> Deductions</span>
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="06"
+      <Panel>
+        <SectionHeading
           title="Payroll command center"
           description="Quick access to the areas that mirror the standalone payroll IA from the reference corpus."
           actions={
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/pay-runs">
+            <Link className={secondaryButtonClass} href="/payroll/pay-runs">
               Open pay runs
             </Link>
           }
@@ -306,87 +364,85 @@ export default async function PayrollDashboardPage() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4 transition-colors hover:border-[var(--mnx-accent)]/40 hover:bg-[var(--mnx-surface)]"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 transition-colors hover:border-(--frappe-primary)/40 hover:bg-white dark:hover:bg-slate-900"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-[var(--mnx-text)]">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-sm text-[var(--mnx-muted)]">{item.detail}</p>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{item.detail}</p>
                 </div>
-                <ArrowRight className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
+                <ArrowRight className="size-4 text-(--frappe-primary)" aria-hidden="true" />
               </div>
             </Link>
           ))}
         </div>
-      </WorkspacePanel>
+      </Panel>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
-            index="07"
+        <Panel>
+          <SectionHeading
             title={`Current period health: ${workspace.period.label}`}
             description="This period rolls up live HRMS and attendance signals instead of maintaining a duplicate payroll employee database."
           />
           <div className="space-y-3">
-            <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text)]">
-                <CheckCircle2 className="size-4 text-[var(--mnx-success)]" aria-hidden="true" />
+            <div className={tileClass}>
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
                 Ready employees
               </div>
-              <p className="mt-2 text-sm text-[var(--mnx-muted)]">
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 {workspace.summary.readyEmployees} employees are clean enough
                 for payroll approval in the current period.
               </p>
             </div>
-            <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text)]">
-                <AlertTriangle className="size-4 text-[var(--mnx-warning)]" aria-hidden="true" />
+            <div className={tileClass}>
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <AlertTriangle className="size-4 text-amber-500" aria-hidden="true" />
                 Review queue
               </div>
-              <p className="mt-2 text-sm text-[var(--mnx-muted)]">
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 {currentMonth.employeesMissingPaymentSetup} employees are missing
                 payment setup and {currentMonth.employeesMissingSalarySetup} are
                 missing salary configuration.
               </p>
             </div>
-            <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text)]">
-                <Building2 className="size-4 text-[var(--mnx-accent)]" aria-hidden="true" />
+            <div className={tileClass}>
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <Building2 className="size-4 text-(--frappe-primary)" aria-hidden="true" />
                 Cross-module ownership
               </div>
-              <p className="mt-2 text-sm text-[var(--mnx-muted)]">
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 HRMS owns employees and compensation. Attendance owns punches, leave,
                 OT, and LOP contracts. Accounting owns journal posting and banking.
               </p>
             </div>
           </div>
-        </WorkspacePanel>
+        </Panel>
 
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
-            index="08"
+        <Panel>
+          <SectionHeading
             title="Reference-guided rollout"
             description="The local scrape corpus was mined to mirror standalone payroll information architecture without copying competitor code or branding."
           />
-          <ul className="space-y-3 text-sm text-[var(--mnx-muted)]">
+          <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li>Pay Runs and off-cycle processing patterns informed the dedicated pay-run route.</li>
             <li>Employee salary details, investments, payslips, and loans informed the standalone employee and payroll domain split.</li>
             <li>Pay schedule, tax/forms, and payroll settings pages informed the settings and compliance areas.</li>
           </ul>
           <div className="flex flex-wrap gap-2">
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/settings">
+            <Link className={secondaryButtonClass} href="/payroll/settings">
               Open settings
             </Link>
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/compliance">
+            <Link className={secondaryButtonClass} href="/payroll/compliance">
               Open compliance
             </Link>
-            <Link className="mnx-button mnx-button-secondary" href="/my-payroll">
+            <Link className={secondaryButtonClass} href="/my-payroll">
               Access My Portal
             </Link>
           </div>
-        </WorkspacePanel>
+        </Panel>
       </div>
     </div>
   );

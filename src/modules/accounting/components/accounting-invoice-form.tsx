@@ -2,21 +2,19 @@
 
 import { Loader2, Plus, Trash2, HelpCircle, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { toast } from "@/modules/notifications/client";
-import { DateInput } from "@/components/ui/date-input";
-import { Button } from "@/components/ui/button";
-import { AccountingNoteReasonSelect, AccountingOptionalInvoiceLink } from "@/components/monolith";
 import {
-  AccountingAction,
-  AccountingField,
-  AccountingInput,
-  AccountingMetric,
-  AccountingMetrics,
-  AccountingSection,
-  AccountingSelect,
-  AccountingTextarea,
-} from "@/modules/accounting/components/accounting-workspace";
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useState,
+  useEffect,
+} from "react";
+import { toast } from "@/modules/notifications/client";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AccountingNoteReasonSelect, AccountingOptionalInvoiceLink } from "@/components/monolith";
 import {
   createPurchaseInvoiceAction,
   createSalesInvoiceAction,
@@ -35,6 +33,149 @@ import {
 } from "@/modules/accounting/operational-helpers";
 import { fetchAccountingItems } from "@/lib/items/accounting-item-client";
 import type { ItemListItem } from "@/lib/items/types";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  className,
+  htmlFor,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  className?: string;
+  htmlFor?: string;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label ? (
+        <label htmlFor={htmlFor} className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingMetrics({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {children}
+    </div>
+  );
+}
+
+function AccountingMetric({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className={cn(cardClass, "p-4 space-y-1")}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+    </div>
+  );
+}
 
 type InvoiceKind =
   | "sales"
@@ -596,14 +737,14 @@ export function AccountingInvoiceForm({
   const partyLabel = kind.startsWith("sales") ? "Customer" : "Supplier";
 
   return (
-    <form className="mnx-accounting-form space-y-6" onSubmit={handleSubmit}>
+    <form className="space-y-6" onSubmit={handleSubmit}>
       <AccountingSection
         eyebrow="01"
         title="Parties and ownership"
         description="Set the customer addresses, supply locations, billing parameters, and references."
       >
         <div className="space-y-4">
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label={`${partyLabel} Name`} required>
               <div className="flex gap-2">
                 <AccountingSelect
@@ -619,7 +760,7 @@ export function AccountingInvoiceForm({
                     </option>
                   ))}
                 </AccountingSelect>
-                <div className="flex items-center justify-center px-3 bg-[var(--mnx-surface-nav)] border border-[var(--mnx-border)] rounded text-xs font-semibold text-[var(--mnx-text-muted)] uppercase">
+                <div className="flex items-center justify-center px-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
                   INR
                 </div>
               </div>
@@ -642,12 +783,12 @@ export function AccountingInvoiceForm({
 
           {/* Dynamic Billing/Delivery Addresses and GST details */}
           {selectedParty && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-[var(--mnx-border)] rounded bg-[var(--mnx-surface-nav)] text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-slate-200/90 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/40 text-sm">
               <div>
-                <h4 className="text-xs font-bold text-[var(--mnx-text-muted)] tracking-wider uppercase mb-1">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                   Billing Address
                 </h4>
-                <p className="text-[var(--mnx-text)] whitespace-pre-wrap">
+                <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
                   {selectedParty.billingAddress || "No billing address configured"}
                 </p>
                 <Button type="button" variant="outline" size="sm" className="mt-1">
@@ -656,10 +797,10 @@ export function AccountingInvoiceForm({
               </div>
 
               <div>
-                <h4 className="text-xs font-bold text-[var(--mnx-text-muted)] tracking-wider uppercase mb-1">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                   Shipping Address (Delivery)
                 </h4>
-                <p className="text-[var(--mnx-text)] whitespace-pre-wrap">
+                <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
                   {selectedParty.shippingAddress || "No shipping address configured"}
                 </p>
                 <div className="flex gap-3 mt-1">
@@ -668,33 +809,33 @@ export function AccountingInvoiceForm({
                 </div>
               </div>
 
-              <div className="border-t border-[var(--mnx-border)] pt-3 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+              <div className="border-t border-slate-200/90 dark:border-slate-800 pt-3 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                 <div>
-                  <h4 className="text-xs font-bold text-[var(--mnx-text-muted)] tracking-wider uppercase mb-1">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                     Billing Recipient GST Details
                   </h4>
                   <p className="text-xs">
-                    <span className="font-semibold text-[var(--mnx-text-muted)]">GST Treatment:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">GST Treatment:</span>{" "}
                     {selectedParty.gstTreatment || "Consumer"}
                   </p>
                   {selectedParty.gstin && (
                     <p className="text-xs mt-0.5">
-                      <span className="font-semibold text-[var(--mnx-text-muted)]">GSTIN:</span>{" "}
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">GSTIN:</span>{" "}
                       {selectedParty.gstin}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-[var(--mnx-text-muted)] tracking-wider uppercase mb-1">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                     Shipping Recipient GST Details
                   </h4>
                   <p className="text-xs">
-                    <span className="font-semibold text-[var(--mnx-text-muted)]">GSTIN:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">GSTIN:</span>{" "}
                     {selectedParty.gstin || "URP"}
                   </p>
                   <p className="text-xs mt-0.5">
-                    <span className="font-semibold text-[var(--mnx-text-muted)]">Business Legal Name:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Business Legal Name:</span>{" "}
                     {selectedParty.name}
                   </p>
                 </div>
@@ -702,7 +843,7 @@ export function AccountingInvoiceForm({
             </div>
           )}
 
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Place of Supply*" required>
               <AccountingSelect
                 value={placeOfSupply}
@@ -774,7 +915,8 @@ export function AccountingInvoiceForm({
             )}
 
             <AccountingField label="Invoice Date (Posting Date)*" required>
-              <DateInput
+              <AccountingInput
+                type="date"
                 required
                 value={postingDate}
                 onChange={(event) => setPostingDate(event.target.value)}
@@ -795,7 +937,8 @@ export function AccountingInvoiceForm({
             </AccountingField>
 
             <AccountingField label="Due Date*" required>
-              <DateInput
+              <AccountingInput
+                type="date"
                 required
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
@@ -838,10 +981,10 @@ export function AccountingInvoiceForm({
         title="Item Table"
         description="Add billable services or goods in table lines instead of cards."
       >
-        <div className="overflow-x-auto border border-[var(--mnx-border)] rounded bg-[var(--mnx-surface)]">
+        <div className="overflow-x-auto border border-slate-200/90 dark:border-slate-800 rounded bg-white dark:bg-slate-900">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[var(--mnx-surface-nav)] border-b border-[var(--mnx-border)] text-left text-xs font-bold text-[var(--mnx-text-muted)] uppercase">
+              <tr className="bg-slate-50 dark:bg-slate-800/40 border-b border-slate-200/90 dark:border-slate-800 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">
                 <th className="p-3 min-w-[280px] whitespace-nowrap">Item Details</th>
                 <th className="p-3 min-w-[110px] whitespace-nowrap">Currency</th>
                 <th className="p-3 min-w-[132px] whitespace-nowrap text-right">Exchange Rate</th>
@@ -856,7 +999,7 @@ export function AccountingInvoiceForm({
             </thead>
             <tbody>
               {items.map((item, index) => (
-                <tr key={index} className="border-b border-[var(--mnx-border)] hover:bg-[var(--mnx-surface-hover)] align-top">
+                <tr key={index} className="border-b border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 align-top">
                   <td className="p-3 min-w-[280px]">
                     <AccountingInput
                       required
@@ -978,7 +1121,7 @@ export function AccountingInvoiceForm({
                       <option value="10">TDS [10%]</option>
                     </AccountingSelect>
                   </td>
-                  <td className="p-3 min-w-[120px] whitespace-nowrap text-right font-medium text-[var(--mnx-text)]">
+                  <td className="p-3 min-w-[120px] whitespace-nowrap text-right font-medium text-slate-700 dark:text-slate-300">
                     {formatAccountingMoney(lineTotal(item), "INR")}
                   </td>
                   <td className="p-3 whitespace-nowrap text-center">
@@ -992,7 +1135,7 @@ export function AccountingInvoiceForm({
                         }
                         setItems((current) => current.filter((_, i) => i !== index));
                       }}
-                      className="text-[var(--mnx-destructive)] hover:text-red-700 transition"
+                      className="text-red-600 hover:text-red-700 transition"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -1035,7 +1178,7 @@ export function AccountingInvoiceForm({
                 onChange={(event) => setManualNotes(event.target.value)}
                 placeholder="Thanks for your business."
               />
-              <span className="text-xs text-[var(--mnx-text-muted)] block mt-0.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                 Will be displayed on the invoice
               </span>
             </AccountingField>
@@ -1049,8 +1192,8 @@ export function AccountingInvoiceForm({
               />
             </AccountingField>
 
-            <div className="pt-4 border-t border-[var(--mnx-border)]">
-              <h4 className="text-xs font-bold text-[var(--mnx-text-muted)] tracking-wider uppercase mb-2">
+            <div className="pt-4 border-t border-slate-200/90 dark:border-slate-800">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
                 Attach File(s) to Invoice
               </h4>
               <div className="flex items-center gap-3">
@@ -1063,7 +1206,7 @@ export function AccountingInvoiceForm({
                   <Upload size={14} />
                   Upload File
                 </Button>
-                <span className="text-[10px] text-[var(--mnx-text-muted)]">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">
                   You can upload a maximum of 10 files, 10MB each
                 </span>
               </div>
@@ -1071,16 +1214,16 @@ export function AccountingInvoiceForm({
           </div>
 
           {/* Dynamic Totals Table */}
-          <div className="bg-[var(--mnx-surface-nav)] border border-[var(--mnx-border)] rounded p-4 space-y-3">
+          <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded p-4 space-y-3">
             <div className="flex justify-between items-center text-sm">
-              <span className="font-semibold text-[var(--mnx-text-muted)]">Sub Total</span>
+              <span className="font-semibold text-slate-500 dark:text-slate-400">Sub Total</span>
               <span className="font-bold">{formatAccountingMoney(subtotal, "INR")}</span>
             </div>
 
             <div className="flex justify-between items-center text-sm gap-4">
-              <span className="font-semibold text-[var(--mnx-text-muted)]">Discount</span>
+              <span className="font-semibold text-slate-500 dark:text-slate-400">Discount</span>
               <div className="flex items-center gap-2">
-                <div className="flex items-center border border-[var(--mnx-border)] rounded bg-[var(--mnx-surface)] w-24">
+                <div className="flex items-center border border-slate-200/90 dark:border-slate-800 rounded bg-white dark:bg-slate-900 w-24">
                   <input
                     type="number"
                     min="0"
@@ -1090,16 +1233,16 @@ export function AccountingInvoiceForm({
                     onChange={(event) => setDiscountPercent(event.target.value)}
                     className="w-full text-right bg-transparent border-0 px-2 py-1 text-xs focus:ring-0 focus:outline-none"
                   />
-                  <span className="px-1 text-xs text-[var(--mnx-text-muted)] font-semibold border-l border-[var(--mnx-border)]">%</span>
+                  <span className="px-1 text-xs text-slate-500 dark:text-slate-400 font-semibold border-l border-slate-200/90 dark:border-slate-800">%</span>
                 </div>
                 <span className="font-bold w-20 text-right">{formatAccountingMoney(discountAmount, "INR")}</span>
               </div>
             </div>
 
             <div className="flex justify-between items-center text-sm gap-4">
-              <span className="font-semibold text-[var(--mnx-text-muted)] flex items-center gap-1">
+              <span className="font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 Adjustment
-                <span title="Add manual adjustment (e.g. freight, rounded value)"><HelpCircle size={14} className="text-[var(--mnx-text-muted)] cursor-help" /></span>
+                <span title="Add manual adjustment (e.g. freight, rounded value)"><HelpCircle size={14} className="text-slate-500 dark:text-slate-400 cursor-help" /></span>
               </span>
               <div className="flex items-center gap-2">
                 <AccountingInput
@@ -1115,24 +1258,24 @@ export function AccountingInvoiceForm({
 
             {/* Dynamic CGST + SGST vs IGST split labels and values */}
             {compareDecimalStrings(taxAmount, "0") > 0 && (
-              <div className="pt-2 border-t border-[var(--mnx-border)] space-y-2">
+              <div className="pt-2 border-t border-slate-200/90 dark:border-slate-800 space-y-2">
                 <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">
                   GST Classification: {isIntraState ? "Intrastate (CGST & SGST)" : "Interstate (IGST)"}
                 </div>
                 {isIntraState ? (
                   <>
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-[var(--mnx-text-muted)]">CGST</span>
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">CGST</span>
                       <span className="font-bold">{formatAccountingMoney(divideDecimalStrings(taxAmount, "2", 8), "INR")}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-[var(--mnx-text-muted)]">SGST</span>
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">SGST</span>
                       <span className="font-bold">{formatAccountingMoney(divideDecimalStrings(taxAmount, "2", 8), "INR")}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between items-center text-sm">
-                    <span className="font-semibold text-[var(--mnx-text-muted)]">IGST</span>
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">IGST</span>
                     <span className="font-bold">{formatAccountingMoney(taxAmount, "INR")}</span>
                   </div>
                 )}
@@ -1140,9 +1283,9 @@ export function AccountingInvoiceForm({
             )}
 
             <div className="flex justify-between items-center text-sm gap-4">
-              <span className="font-semibold text-[var(--mnx-text-muted)] flex items-center gap-1">
+              <span className="font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 TCS
-                <span title="Tax Collected at Source (TCS) rate selection"><HelpCircle size={14} className="text-[var(--mnx-text-muted)] cursor-help" /></span>
+                <span title="Tax Collected at Source (TCS) rate selection"><HelpCircle size={14} className="text-slate-500 dark:text-slate-400 cursor-help" /></span>
               </span>
               <div className="flex items-center gap-2">
                 <AccountingSelect
@@ -1159,21 +1302,21 @@ export function AccountingInvoiceForm({
               </div>
             </div>
 
-            <div className="flex justify-between items-center text-sm pt-2 border-t border-[var(--mnx-border)]">
-              <span className="font-semibold text-[var(--mnx-text-muted)]">Round Off</span>
+            <div className="flex justify-between items-center text-sm pt-2 border-t border-slate-200/90 dark:border-slate-800">
+              <span className="font-semibold text-slate-500 dark:text-slate-400">Round Off</span>
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={roundOff}
                   onChange={(event) => setRoundOff(event.target.checked)}
-                  className="h-4 w-4 rounded border-[var(--mnx-border)] text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-slate-200/90 dark:border-slate-800 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="font-bold text-xs text-[var(--mnx-text-muted)]">({roundOffAmount})</span>
+                <span className="font-bold text-xs text-slate-500 dark:text-slate-400">({roundOffAmount})</span>
               </div>
             </div>
 
-            <div className="flex justify-between items-center text-base pt-3 border-t border-double border-[var(--mnx-border)]">
-              <span className="font-bold text-[var(--mnx-text-muted)]">Total ( ₹ )</span>
+            <div className="flex justify-between items-center text-base pt-3 border-t border-double border-slate-200/90 dark:border-slate-800">
+              <span className="font-bold text-slate-500 dark:text-slate-400">Total ( ₹ )</span>
               <span className="font-extrabold text-lg text-blue-600">
                 {formatAccountingMoney(grandTotal, "INR")}
               </span>
@@ -1201,7 +1344,7 @@ export function AccountingInvoiceForm({
         />
       </AccountingMetrics>
 
-      <div className="mnx-accounting-form-actions flex justify-end">
+      <div className="flex justify-end">
         <AccountingAction disabled={isSaving} type="submit" className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold transition flex items-center gap-2">
           {isSaving ? <Loader2 aria-hidden="true" className="animate-spin" size={16} /> : null}
           {isSaving ? "Saving…" : `Create ${

@@ -1,4 +1,9 @@
-import { AccountingRoutePageHeader, AccountingSection, CanonicalDocumentRegister, CanonicalJournalRegister, CanonicalPaymentRegister, resolveCanonicalDocumentQueueHref } from "@/components/monolith";
+import {
+  CanonicalDocumentRegister,
+  CanonicalJournalRegister,
+  CanonicalPaymentRegister,
+  resolveCanonicalDocumentQueueHref,
+} from "@/modules/accounting/components/accounting-operational-views";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import {
   listCanonicalAccountingDocuments,
@@ -6,6 +11,38 @@ import {
   listCanonicalJournals,
 } from "@/modules/accounting/operational-queries";
 import { getAccountingApprovalWorkflowSummary } from "@/modules/accounting/phase9-workspaces";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function Section({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`${cardClass} p-5 space-y-4`}>
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+          {eyebrow}
+        </p>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {title}
+        </h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {description}
+        </p>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default async function AccountingApprovalsPage() {
   const { caps, orgId } =
@@ -33,9 +70,8 @@ export default async function AccountingApprovalsPage() {
     getAccountingApprovalWorkflowSummary(orgId),
   ]);
   return (
-    <>
-      <AccountingRoutePageHeader />
-      <AccountingSection
+    <div className="space-y-4">
+      <Section
         eyebrow="Workflow coverage"
         title="Approval policy and queue summary"
         description={`${summary.activePolicyCount} active approval policies currently govern ${summary.pendingDocuments.length} document queues, ${summary.pendingPayments.length} payment queues, and ${summary.submittedJournals} submitted journals.`}
@@ -77,8 +113,8 @@ export default async function AccountingApprovalsPage() {
           emptyMessage="No document-type queues currently require approval."
           resolveHref={resolveCanonicalDocumentQueueHref}
         />
-      </AccountingSection>
-      <AccountingSection
+      </Section>
+      <Section
         eyebrow="Documents"
         title="Documents awaiting independent review"
         description={`${documents.total} canonical document versions require review. Open a record before acting; bulk approval is unavailable.`}
@@ -88,8 +124,8 @@ export default async function AccountingApprovalsPage() {
           data={documents}
           emptyMessage="No documents are awaiting approval."
         />
-      </AccountingSection>
-      <AccountingSection
+      </Section>
+      <Section
         eyebrow="Payments"
         title="Payments awaiting independent review"
         description={`${payments.total} canonical payment versions require review. Accounting posting does not imply external transfer.`}
@@ -99,14 +135,14 @@ export default async function AccountingApprovalsPage() {
           data={payments}
           emptyMessage="No payments are awaiting approval."
         />
-      </AccountingSection>
-      <AccountingSection
+      </Section>
+      <Section
         eyebrow="Manual journals"
         title="Submitted journals awaiting independent review"
         description={`${journals.total} submitted manual journals require a separate approver. Open a submitted journal to approve it for posting or reject it as cancelled.`}
       >
         <CanonicalJournalRegister data={journals} />
-      </AccountingSection>
-    </>
+      </Section>
+    </div>
   );
 }

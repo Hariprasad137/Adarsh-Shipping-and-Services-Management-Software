@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminButton, AdminInput, AdminPanel, AdminPanelHeader } from "@/modules/admin/components/admin-workspace";
-import { WorkspaceState } from "@/components/layout/workspace";
 
 type Permission = { id: string; key: string; label: string; group: string };
 type RolePermission = { permission: Permission };
@@ -103,13 +102,14 @@ export function RolesManager({
 
       <AdminPanel>
         {!selected ? (
-          <WorkspaceState
-            variant="empty"
-            eyebrow="Permissions"
-            title="Select a role"
-            description="Choose an access profile to review and edit its assigned permissions."
-            icon={<span aria-hidden="true">—</span>}
-          />
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400" aria-hidden="true">
+              —
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Permissions</span>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Select a role</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">Choose an access profile to review and edit its assigned permissions.</p>
+          </div>
         ) : (
           <>
             <AdminPanelHeader

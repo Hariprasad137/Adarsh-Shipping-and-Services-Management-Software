@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmPanel,
-  CrmSection,
-  CrmStatus,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
@@ -37,6 +30,23 @@ import { ButtonLink } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { saveQuoteAction } from "@/modules/crm/actions";
 import { isQuotePricingGovernanceBlocked } from "@/modules/crm/services/quote-pricing-governance.service";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5";
+
+const BADGE_STYLE: Record<string, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+};
+
+function StatusBadge({ variant, children }: { variant: "success" | "warning" | "neutral"; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${BADGE_STYLE[variant]}`}>
+      {children}
+    </span>
+  );
+}
 
 export function NewQuotePage({
   initialData,
@@ -271,199 +281,200 @@ export function NewQuotePage({
     }
   }
 
-
   return (
     <>
-      <div className="space-y-6 pb-8 text-[var(--mnx-text-strong)]">
-      <CrmSection
-        title={initialData ? "Edit quote workspace" : "Prepare quote workspace"}
-        description={
-          initialData
-            ? "Review the commercial context, adjust line items, and keep the approval trail intact."
-            : "Build a customer proposal with operational, pricing, tax, and delivery context."
-        }
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/crm/quotes" variant="inverse" size="sm">
-              Back to quotes
-            </ButtonLink>
-            {!initialData ? (
-              <CrmButton
-                type="button"
-                onClick={fillDemo}
-                variant="outline"
-                size="compact"
-                className="inline-flex items-center gap-1.5"
-              >
-                <Wand2 className="size-3.5" />
-                Demo fill
-              </CrmButton>
-            ) : null}
-          </div>
-        }
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="space-y-2 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-            <CrmStatus variant="success">
-              {initialData ? "Editing existing quote" : "New draft quote"}
-            </CrmStatus>
-            <div className="text-sm font-semibold text-[var(--mnx-text-strong)]">
-              {form.getValues("quoteNumber") || "Quote number pending"}
-            </div>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              Customer-facing document control and approval-ready pricing stay in the shared CRM workflow.
-            </p>
-            {workflowContext?.latestQuoteVersion ? (
-              <p className="text-xs text-[var(--mnx-text-muted)]">
-                Next saved revision will continue from V{workflowContext.latestQuoteVersion}.
+      <div className="space-y-4 pb-8">
+        <div className={cardClass}>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {initialData ? "Edit quote workspace" : "Prepare quote workspace"}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                {initialData
+                  ? "Review the commercial context, adjust line items, and keep the approval trail intact."
+                  : "Build a customer proposal with operational, pricing, tax, and delivery context."}
               </p>
-            ) : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href="/crm/quotes" variant="inverse" size="sm">
+                Back to quotes
+              </ButtonLink>
+              {!initialData ? (
+                <button
+                  type="button"
+                  onClick={fillDemo}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                >
+                  <Wand2 className="size-3.5" />
+                  Demo fill
+                </button>
+              ) : null}
+            </div>
           </div>
-          <div className="space-y-2 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-              Selected customer
-            </div>
-            <div className="text-sm font-semibold text-[var(--mnx-text-strong)]">
-              {selectedCustomer?.label || "Choose a customer"}
-            </div>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              Billing, tax jurisdiction, and project options will adapt once the customer is set.
-            </p>
-          </div>
-          <div className="space-y-2 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-              Workflow context
-            </div>
-            <div className="text-sm font-semibold text-[var(--mnx-text-strong)]">
-              {linkedLeadId ? "Linked to CRM enquiry flow" : "Standalone commercial draft"}
-            </div>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              {linkedLeadId
-                ? "This quote remains connected to the originating lead so follow-up and conversion stay traceable."
-                : "Use this mode to prepare a proposal directly from the quotes workspace."}
-            </p>
-            {workflowContext ? (
-              <p className="text-xs text-[var(--mnx-text-muted)]">
-                Mode: {workflowContext.mode.replace(/-/g, " ")}. Included departments:{" "}
-                {workflowContext.includedDepartments.length
-                  ? workflowContext.includedDepartments
-                      .map((item) =>
-                        item === "FREIGHT_FORWARDING"
-                          ? "Freight Forwarding"
-                          : "Customs Clearance",
-                      )
-                      .join(", ")
-                  : "none"}.
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="space-y-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+              <StatusBadge variant="success">
+                {initialData ? "Editing existing quote" : "New draft quote"}
+              </StatusBadge>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {form.getValues("quoteNumber") || "Quote number pending"}
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Customer-facing document control and approval-ready pricing stay in the shared CRM workflow.
               </p>
-            ) : null}
+              {workflowContext?.latestQuoteVersion ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Next saved revision will continue from V{workflowContext.latestQuoteVersion}.
+                </p>
+              ) : null}
+            </div>
+            <div className="space-y-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Selected customer
+              </div>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {selectedCustomer?.label || "Choose a customer"}
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Billing, tax jurisdiction, and project options will adapt once the customer is set.
+              </p>
+            </div>
+            <div className="space-y-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Workflow context
+              </div>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {linkedLeadId ? "Linked to CRM enquiry flow" : "Standalone commercial draft"}
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {linkedLeadId
+                  ? "This quote remains connected to the originating lead so follow-up and conversion stay traceable."
+                  : "Use this mode to prepare a proposal directly from the quotes workspace."}
+              </p>
+              {workflowContext ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Mode: {workflowContext.mode.replace(/-/g, " ")}. Included departments:{" "}
+                  {workflowContext.includedDepartments.length
+                    ? workflowContext.includedDepartments
+                        .map((item) =>
+                          item === "FREIGHT_FORWARDING"
+                            ? "Freight Forwarding"
+                            : "Customs Clearance",
+                        )
+                        .join(", ")
+                    : "none"}.
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
-      </CrmSection>
 
-      {workflowContext?.pendingDepartments?.length ? (
-        <CrmPanel className="border-[var(--mnx-warning)]/30 bg-[var(--mnx-warning-bg)]/25 p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <CrmStatus variant="warning">Pending department rates</CrmStatus>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              {workflowContext.pendingDepartments
-                .map((item) =>
-                  item === "FREIGHT_FORWARDING"
-                    ? "Freight Forwarding"
-                    : "Customs Clearance",
-                )
-                .join(" and ")}{" "}
-              rates are still pending. You can still save or submit this partial quotation.
-            </p>
+        {workflowContext?.pendingDepartments?.length ? (
+          <div className={`${cardClass} border-amber-200/80 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/20`}>
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusBadge variant="warning">Pending department rates</StatusBadge>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {workflowContext.pendingDepartments
+                  .map((item) =>
+                    item === "FREIGHT_FORWARDING"
+                      ? "Freight Forwarding"
+                      : "Customs Clearance",
+                  )
+                  .join(" and ")}{" "}
+                rates are still pending. You can still save or submit this partial quotation.
+              </p>
+            </div>
           </div>
-        </CrmPanel>
-      ) : null}
+        ) : null}
 
-      {pricingTrace ? (
-        <CrmPanel
-          className={
-            pricingGovernanceBlocked
-              ? "border-[var(--mnx-warning)]/30 bg-[var(--mnx-warning-bg)]/25 p-4"
-              : "p-4"
-          }
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <CrmStatus variant={getPricingTraceVariant(pricingTrace)}>
-              Pricing {pricingTrace.status.toLowerCase()}
-            </CrmStatus>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              {pricingTrace.message}
-            </p>
+        {pricingTrace ? (
+          <div
+            className={
+              pricingGovernanceBlocked
+                ? `${cardClass} border-amber-200/80 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/20`
+                : cardClass
+            }
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusBadge variant={getPricingTraceVariant(pricingTrace)}>
+                Pricing {pricingTrace.status.toLowerCase()}
+              </StatusBadge>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {pricingTrace.message}
+              </p>
+            </div>
           </div>
-        </CrmPanel>
-      ) : null}
+        ) : null}
 
-      <CrmPanel>
-        <CustomerSection
-          form={form}
-          customers={effectiveAccounts}
-          locations={locations}
-          sourceOfSupply={sourceOfSupplyByLocation[location as keyof typeof sourceOfSupplyByLocation] ?? "Tamil Nadu"}
-          selectedCustomer={selectedCustomer}
-        />
-      </CrmPanel>
+        <div className={cardClass}>
+          <CustomerSection
+            form={form}
+            customers={effectiveAccounts}
+            locations={locations}
+            sourceOfSupply={sourceOfSupplyByLocation[location as keyof typeof sourceOfSupplyByLocation] ?? "Tamil Nadu"}
+            selectedCustomer={selectedCustomer}
+          />
+        </div>
 
-      <CrmPanel>
-        <QuoteMetaSection
-          form={form}
-          salespersons={effectiveSalespersons}
-          projectOptions={projectOptions}
-          hasCustomer={!!selectedCustomer}
-        />
-      </CrmPanel>
+        <div className={cardClass}>
+          <QuoteMetaSection
+            form={form}
+            salespersons={effectiveSalespersons}
+            projectOptions={projectOptions}
+            hasCustomer={!!selectedCustomer}
+          />
+        </div>
 
-      <CrmPanel>
-        <ShippingDetailsSection form={form} incoterms={incoterms} containerTypes={containerTypes} />
-      </CrmPanel>
+        <div className={cardClass}>
+          <ShippingDetailsSection form={form} incoterms={incoterms} containerTypes={containerTypes} />
+        </div>
 
-      <CrmPanel>
-        <LineItemsTable form={form} />
-      </CrmPanel>
+        <div className={cardClass}>
+          <LineItemsTable form={form} />
+        </div>
 
-      <CrmPanel>
-        <NotesAndTermsSection
-          form={form}
-          files={files}
-          onFilesChange={setFiles}
-          discountAmount={calculations.discountAmount}
-          cgst={calculations.cgst}
-          sgst={calculations.sgst}
-          igst={calculations.igst}
-        />
-      </CrmPanel>
+        <div className={cardClass}>
+          <NotesAndTermsSection
+            form={form}
+            files={files}
+            onFilesChange={setFiles}
+            discountAmount={calculations.discountAmount}
+            cgst={calculations.cgst}
+            sgst={calculations.sgst}
+            igst={calculations.igst}
+          />
+        </div>
 
-      <CrmPanel>
-        <FixedActionBar
-          onSaveDraft={() => handlePersist("draft")}
-          onSaveSend={async () => {
-            const isValid = await form.trigger();
-            if (!isValid) {
-              toast.error("Please correct the highlighted fields before sending.");
-              return;
-            }
-            setSendDialogOpen(true);
-          }}
-          onCancel={() => {
-            if (form.formState.isDirty || files.length) {
-              setCancelDialogOpen(true);
-              return;
-            }
-            window.history.back();
-          }}
-          template={template}
-          templateOptions={pdfTemplates}
-          templateMenuOpen={templateMenuOpen}
-          onToggleTemplateMenu={() => setTemplateMenuOpen((current) => !current)}
-          onTemplateChange={(nextTemplate) => {
-            setTemplate(nextTemplate);
-            setTemplateMenuOpen(false);
-          }}
-        />
-      </CrmPanel>
+        <div className={cardClass}>
+          <FixedActionBar
+            onSaveDraft={() => handlePersist("draft")}
+            onSaveSend={async () => {
+              const isValid = await form.trigger();
+              if (!isValid) {
+                toast.error("Please correct the highlighted fields before sending.");
+                return;
+              }
+              setSendDialogOpen(true);
+            }}
+            onCancel={() => {
+              if (form.formState.isDirty || files.length) {
+                setCancelDialogOpen(true);
+                return;
+              }
+              window.history.back();
+            }}
+            template={template}
+            templateOptions={pdfTemplates}
+            templateMenuOpen={templateMenuOpen}
+            onToggleTemplateMenu={() => setTemplateMenuOpen((current) => !current)}
+            onTemplateChange={(nextTemplate) => {
+              setTemplate(nextTemplate);
+              setTemplateMenuOpen(false);
+            }}
+          />
+        </div>
       </div>
       <ConfirmDialog
         open={sendDialogOpen}

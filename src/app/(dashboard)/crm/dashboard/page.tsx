@@ -1,10 +1,3 @@
-import {
-  CrmActionLink,
-  CrmConfigurationState,
-  CrmMetric,
-  CrmMetrics,
-  CrmPermissionState,
-} from "@/modules/crm/components/workspace/crm-workspace";
 import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -46,14 +39,79 @@ function inr(value: number): string {
   return `₹${Math.round(value).toLocaleString("en-IN")}`;
 }
 
+function GuardState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <AlertTriangle size={22} className="text-rose-500 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
+}
+
+function ActionLink({
+  href,
+  primary,
+  children,
+}: {
+  href: string;
+  primary?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={
+        primary
+          ? "inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-xl bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm transition-colors"
+          : "inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shadow-sm transition-colors"
+      }
+    >
+      {children}
+    </Link>
+  );
+}
+
+function MetricTile({
+  href,
+  label,
+  value,
+  detail,
+  icon,
+}: {
+  href: string;
+  label: string;
+  value: React.ReactNode;
+  detail: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4 hover:border-(--frappe-primary-soft-border) transition-colors block"
+    >
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
+          {label}
+        </span>
+      </div>
+      <p className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </Link>
+  );
+}
+
 const panelClass =
-  "p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4";
+  "p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4";
 const panelHeaderClass =
-  "flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3";
+  "flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3";
 const panelTitleClass =
-  "font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider";
+  "font-semibold text-sm text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center";
 const linkClass =
-  "text-xs text-[var(--mnx-accent)] hover:underline flex items-center gap-1 font-semibold cursor-pointer";
+  "text-xs text-(--frappe-primary) hover:underline flex items-center gap-1 font-semibold";
+const rowBorder = "border-b border-slate-200/90 dark:border-slate-800";
+const rowDivider = "divide-y divide-slate-100 dark:divide-slate-800";
 
 export default async function CrmDashboardPage() {
   const session = await getSession();
@@ -61,13 +119,13 @@ export default async function CrmDashboardPage() {
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return <CrmConfigurationState description="Missing organisation context for the current user session." />;
+    return <GuardState title="Configuration required" description="Missing organisation context for the current user session." />;
   }
 
   try {
     await requirePermission(session.user.id, "crm.access");
   } catch {
-    return <CrmPermissionState description="You do not have the required permissions to view the CRM module." />;
+    return <GuardState title="Access restricted" description="You do not have the required permissions to view the CRM module." />;
   }
 
   const now = new Date();
@@ -183,92 +241,92 @@ export default async function CrmDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <DemoDataButton />
-        <CrmActionLink href="/crm/leads/new" primary>
+        <ActionLink href="/crm/leads/new" primary>
           <span>+ New Lead</span>
-        </CrmActionLink>
-        <CrmActionLink href="/crm/enquiries/new">
+        </ActionLink>
+        <ActionLink href="/crm/enquiries/new">
           <span>+ New Enquiry</span>
-        </CrmActionLink>
-        <CrmActionLink href="/crm/quotes/new">
+        </ActionLink>
+        <ActionLink href="/crm/quotes/new">
           <span>+ New Quote</span>
-        </CrmActionLink>
-        <CrmActionLink href="/crm/deals">
+        </ActionLink>
+        <ActionLink href="/crm/deals">
           <span>Pipeline</span>
-        </CrmActionLink>
+        </ActionLink>
       </div>
 
       {/* ─── KPI ROW ─────────────────────────────────────────────────── */}
-      <CrmMetrics>
-        <CrmMetric
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <MetricTile
           href="/crm/leads"
           label="Open leads"
           value={totalLeads}
           detail={`+${newLeadsThisMonth} new · ${convertedLeadsThisMonth} converted this month`}
-          icon={<UserCheck aria-hidden="true" />}
+          icon={<UserCheck size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/enquiries"
           label="Open enquiries"
           value={openEnquiryCount}
           detail={`${totalEnquiries} logged all-time`}
-          icon={<Ship aria-hidden="true" />}
+          icon={<Ship size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/deals"
           label="Pipeline value"
           value={inr(pipelineValue)}
           detail={`${openDeals.length} open deals`}
-          icon={<Target aria-hidden="true" />}
+          icon={<Target size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/forecasts"
           label="Weighted forecast"
           value={inr(forecastValue)}
           detail="Probability-weighted open revenue"
-          icon={<TrendingUp aria-hidden="true" />}
+          icon={<TrendingUp size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/deals"
           label="Win rate"
           value={`${winRate}%`}
           detail={`${wonDeals.length} won · ${lostDeals.length} lost`}
-          icon={<Percent aria-hidden="true" />}
+          icon={<Percent size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/deals"
           label="Revenue won (YTD)"
           value={inr(revenueWonYtd)}
           detail={`${wonThisYear.length} deals closed this year`}
-          icon={<DollarSign aria-hidden="true" />}
+          icon={<DollarSign size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/quotes"
           label="Quotes accepted"
           value={quotesAccepted}
           detail={`${quotesSent} sent to customers`}
-          icon={<CheckSquare aria-hidden="true" />}
+          icon={<CheckSquare size={16} aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
           href="/crm/tasks"
           label="Overdue activities"
           value={overdueCount}
           detail={`${dueThisWeek} due within 7 days`}
-          icon={<Clock aria-hidden="true" />}
+          icon={<Clock size={16} aria-hidden="true" />}
         />
-      </CrmMetrics>
+      </div>
 
       {/* ─── ROW 2: pipeline + top deals | glance + activities ──────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 space-y-4">
           {/* Pipeline by stage */}
           <div className={panelClass}>
             <div className={panelHeaderClass}>
               <h3 className={panelTitleClass}>Sales Pipeline by Stage</h3>
-              <span className="text-xs text-[var(--mnx-muted)]">{deals.length} deals · {inr(deals.reduce((s, d) => s + d.amount, 0))} total</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{deals.length} deals · {inr(deals.reduce((s, d) => s + d.amount, 0))} total</span>
             </div>
             <div className="space-y-3">
               {STAGE_LIST.map((stage) => {
@@ -277,22 +335,22 @@ export default async function CrmDashboardPage() {
                 return (
                   <div key={stage} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-[var(--mnx-muted)] uppercase tracking-wide text-[11px]">
+                      <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px]">
                         {stage.replace("_", " ")}
                       </span>
-                      <span className="text-[var(--mnx-muted)]">
+                      <span className="text-slate-500 dark:text-slate-400">
                         {s.count} {s.count === 1 ? "deal" : "deals"} · {inr(s.value)}
                       </span>
                     </div>
-                    <div className="h-3 bg-[var(--mnx-surface)] rounded-full overflow-hidden border border-[var(--mnx-border)]/40">
+                    <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         style={{ width: `${pct}%` }}
                         className={`h-full rounded-full transition-all duration-500 ${
                           stage === "WON"
-                            ? "bg-[var(--mnx-success-bg)]"
+                            ? "bg-emerald-500"
                             : stage === "LOST"
-                            ? "bg-[var(--mnx-danger-bg)]"
-                            : "bg-[var(--mnx-accent)]"
+                            ? "bg-rose-500"
+                            : "bg-(--frappe-primary)"
                         }`}
                       />
                     </div>
@@ -312,12 +370,12 @@ export default async function CrmDashboardPage() {
               </Link>
             </div>
             {topOpenDeals.length === 0 ? (
-              <div className="p-8 text-center text-[var(--mnx-muted)] text-sm">No open deals in the pipeline</div>
+              <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">No open deals in the pipeline</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-[var(--mnx-muted)] border-b border-[var(--mnx-border)]/30">
+                    <tr className={`text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 ${rowBorder}`}>
                       <th className="text-left font-semibold py-2">Deal</th>
                       <th className="text-left font-semibold py-2">Customer</th>
                       <th className="text-left font-semibold py-2">Stage</th>
@@ -325,25 +383,25 @@ export default async function CrmDashboardPage() {
                       <th className="text-right font-semibold py-2">Close</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--mnx-border)]/20">
+                  <tbody className={rowDivider}>
                     {topOpenDeals.map((d) => (
                       <tr key={d.id}>
                         <td className="py-2.5 pr-3">
                           <Link
                             href={`/crm/deals/${d.id}`}
-                            className="font-semibold text-[var(--mnx-text-strong)] hover:text-[var(--mnx-accent)]"
+                            className="font-semibold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary)"
                           >
                             {d.name}
                           </Link>
                         </td>
-                        <td className="py-2.5 pr-3 text-[var(--mnx-muted)]">{d.account?.name ?? "—"}</td>
+                        <td className="py-2.5 pr-3 text-slate-500 dark:text-slate-400">{d.account?.name ?? "—"}</td>
                         <td className="py-2.5 pr-3">
-                          <span className="px-2 py-0.5 text-[10px] font-bold bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)] rounded uppercase tracking-wider">
+                          <span className="px-2 py-0.5 text-[10px] font-bold bg-(--frappe-primary-soft) text-(--frappe-primary-strong) rounded uppercase tracking-wider">
                             {d.stage.replace("_", " ")}
                           </span>
                         </td>
-                        <td className="py-2.5 pr-3 text-right font-semibold text-[var(--mnx-text-strong)]">{inr(d.amount)}</td>
-                        <td className="py-2.5 text-right text-[var(--mnx-muted)] text-xs">
+                        <td className="py-2.5 pr-3 text-right font-semibold text-slate-800 dark:text-slate-100">{inr(d.amount)}</td>
+                        <td className="py-2.5 text-right text-slate-500 dark:text-slate-400 text-xs">
                           {d.expectedCloseDate ? new Date(d.expectedCloseDate).toLocaleDateString("en-IN") : "—"}
                         </td>
                       </tr>
@@ -358,28 +416,28 @@ export default async function CrmDashboardPage() {
           <div className={panelClass}>
             <div className={panelHeaderClass}>
               <h3 className={panelTitleClass}>Stuck Deals · no update in 14+ days</h3>
-              <span className="text-xs text-[var(--mnx-warning)] font-bold">{agingDeals.length} flagged</span>
+              <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">{agingDeals.length} flagged</span>
             </div>
             {agingDeals.length === 0 ? (
-              <div className="p-6 text-center text-[var(--mnx-muted)] text-sm">Every open deal has recent activity — nice.</div>
+              <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-sm">Every open deal has recent activity — nice.</div>
             ) : (
-              <div className="divide-y divide-[var(--mnx-border)]/20">
+              <div className={rowDivider}>
                 {agingDeals.map((d) => (
                   <div key={d.id} className="py-2.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <Link
                         href={`/crm/deals/${d.id}`}
-                        className="font-semibold text-[var(--mnx-text-strong)] hover:text-[var(--mnx-accent)] text-sm block truncate"
+                        className="font-semibold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary) text-sm block truncate"
                       >
                         {d.name}
                       </Link>
-                      <span className="text-xs text-[var(--mnx-muted)]">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         {d.account?.name ?? "No customer"} · {d.owner?.name ?? "Unassigned"}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-sm font-semibold text-[var(--mnx-text-strong)]">{inr(d.amount)}</span>
-                      <span className="px-2 py-0.5 text-[10px] font-bold bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] rounded uppercase tracking-wider">
+                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{inr(d.amount)}</span>
+                      <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded uppercase tracking-wider">
                         {differenceInCalendarDays(now, d.updatedAt)}d idle
                       </span>
                     </div>
@@ -391,7 +449,7 @@ export default async function CrmDashboardPage() {
         </div>
 
         {/* Right column */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Month at a glance */}
           <div className={panelClass}>
             <div className={panelHeaderClass}>
@@ -402,10 +460,10 @@ export default async function CrmDashboardPage() {
                 <Link
                   key={g.label}
                   href={g.href}
-                  className="p-3 rounded-lg border border-[var(--mnx-border)]/40 hover:border-[var(--mnx-accent)]/50 transition-colors block"
+                  className="p-3 rounded-lg border border-slate-200/90 dark:border-slate-800 hover:border-(--frappe-primary-soft-border) transition-colors block"
                 >
-                  <span className="text-xl font-bold text-[var(--mnx-text-strong)] block leading-none">{g.value}</span>
-                  <span className="text-[10px] text-[var(--mnx-muted)] uppercase tracking-wider font-semibold mt-1.5 block">
+                  <span className="text-xl font-bold text-slate-800 dark:text-slate-100 block leading-none">{g.value}</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold mt-1.5 block">
                     {g.label}
                   </span>
                 </Link>
@@ -426,7 +484,7 @@ export default async function CrmDashboardPage() {
               </Link>
             </div>
             {totalEnquiries === 0 ? (
-              <div className="p-6 text-center text-[var(--mnx-muted)] text-sm">No service enquiries logged yet</div>
+              <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-sm">No service enquiries logged yet</div>
             ) : (
               <div className="space-y-2">
                 {ENQUIRY_STAGES.map((st) => {
@@ -434,11 +492,11 @@ export default async function CrmDashboardPage() {
                   const pct = totalEnquiries > 0 ? (c / totalEnquiries) * 100 : 0;
                   return (
                     <div key={st.key} className="flex items-center gap-3">
-                      <span className="text-[11px] text-[var(--mnx-muted)] w-24 shrink-0 uppercase tracking-wide">{st.label}</span>
-                      <div className="flex-1 h-2 bg-[var(--mnx-surface)] rounded-full overflow-hidden border border-[var(--mnx-border)]/40">
-                        <div className="h-full bg-[var(--mnx-accent)] rounded-full" style={{ width: `${pct}%` }} />
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 w-24 shrink-0 uppercase tracking-wide">{st.label}</span>
+                      <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-(--frappe-primary) rounded-full" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="text-xs font-semibold text-[var(--mnx-text-strong)] w-6 text-right">{c}</span>
+                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 w-6 text-right">{c}</span>
                     </div>
                   );
                 })}
@@ -450,22 +508,22 @@ export default async function CrmDashboardPage() {
           <div className={panelClass}>
             <div className={panelHeaderClass}>
               <h3 className={panelTitleClass}>Signals &amp; Reminders</h3>
-              <span className="text-xs text-[var(--mnx-warning)] font-bold">{activities.length} pending</span>
+              <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">{activities.length} pending</span>
             </div>
             {activities.length === 0 ? (
-              <div className="p-8 text-center text-[var(--mnx-muted)] text-sm">No pending activities scheduled</div>
+              <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">No pending activities scheduled</div>
             ) : (
               <div className="space-y-3">
                 {activities.map((a) => (
                   <div
                     key={a.id}
-                    className="p-3 bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/40 rounded-lg flex gap-3 items-start"
+                    className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-lg flex gap-3 items-start"
                   >
                     <div
                       className={`p-2 rounded-lg shrink-0 ${
                         a.type === "CALL"
-                          ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                          : "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]"
+                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                          : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
                       }`}
                     >
                       {a.type === "TASK" ? (
@@ -477,8 +535,8 @@ export default async function CrmDashboardPage() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="font-bold text-[var(--mnx-text-strong)] text-xs block truncate leading-tight">{a.title}</span>
-                      <span className="text-[10px] text-[var(--mnx-muted)] block mt-1 uppercase tracking-wider font-semibold">
+                      <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block truncate leading-tight">{a.title}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-1 uppercase tracking-wider font-semibold">
                         Due {a.dueAt ? new Date(a.dueAt).toLocaleDateString("en-IN") : "—"} · {a.priority}
                       </span>
                     </div>
@@ -486,9 +544,9 @@ export default async function CrmDashboardPage() {
                 ))}
               </div>
             )}
-            <div className="pt-3 border-t border-[var(--mnx-border)]/30 flex items-center justify-between text-xs text-[var(--mnx-muted)]">
+            <div className="pt-3 border-t border-slate-200/90 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
-                <AlertTriangle className="size-3.5 text-[var(--mnx-warning)]" />
+                <AlertTriangle className="size-3.5 text-amber-500" />
                 {overdueCount} overdue
               </span>
               <Link href="/crm/tasks" className={linkClass}>
@@ -501,32 +559,32 @@ export default async function CrmDashboardPage() {
       </div>
 
       {/* ─── ROW 3: leaderboard + recent leads ─────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={panelClass}>
           <div className={panelHeaderClass}>
             <h3 className={panelTitleClass}>Sales Owner Leaderboard</h3>
-            <span className="text-xs text-[var(--mnx-muted)]">Open pipeline · won YTD</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Open pipeline · won YTD</span>
           </div>
           {leaderboard.length === 0 ? (
-            <div className="p-6 text-center text-[var(--mnx-muted)] text-sm">No deals assigned yet</div>
+            <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-sm">No deals assigned yet</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider text-[var(--mnx-muted)] border-b border-[var(--mnx-border)]/30">
+                  <tr className={`text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 ${rowBorder}`}>
                     <th className="text-left font-semibold py-2">Owner</th>
                     <th className="text-right font-semibold py-2">Open</th>
                     <th className="text-right font-semibold py-2">Pipeline</th>
                     <th className="text-right font-semibold py-2">Won YTD</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--mnx-border)]/20">
+                <tbody className={rowDivider}>
                   {leaderboard.map((o) => (
                     <tr key={o.name}>
-                      <td className="py-2.5 font-semibold text-[var(--mnx-text-strong)]">{o.name}</td>
-                      <td className="py-2.5 text-right text-[var(--mnx-muted)]">{o.open}</td>
-                      <td className="py-2.5 text-right font-semibold text-[var(--mnx-text-strong)]">{inr(o.pipeline)}</td>
-                      <td className="py-2.5 text-right text-[var(--mnx-success)]">{inr(o.won)}</td>
+                      <td className="py-2.5 font-semibold text-slate-800 dark:text-slate-100">{o.name}</td>
+                      <td className="py-2.5 text-right text-slate-500 dark:text-slate-400">{o.open}</td>
+                      <td className="py-2.5 text-right font-semibold text-slate-800 dark:text-slate-100">{inr(o.pipeline)}</td>
+                      <td className="py-2.5 text-right text-emerald-600 dark:text-emerald-400">{inr(o.won)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -544,24 +602,24 @@ export default async function CrmDashboardPage() {
             </Link>
           </div>
           {recentLeads.length === 0 ? (
-            <div className="p-8 text-center text-[var(--mnx-muted)] text-sm">No new leads available</div>
+            <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">No new leads available</div>
           ) : (
-            <div className="divide-y divide-[var(--mnx-border)]/30">
+            <div className={rowDivider}>
               {recentLeads.map((lead) => (
                 <div key={lead.id} className="py-3 flex items-center justify-between">
                   <div className="min-w-0">
                     <Link
                       href={`/crm/leads/${lead.id}`}
-                      className="font-bold text-[var(--mnx-text-strong)] hover:text-[var(--mnx-accent)] transition-colors block text-sm truncate"
+                      className="font-bold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary) transition-colors block text-sm truncate"
                     >
                       {lead.firstName ? `${lead.firstName} ` : ""}
                       {lead.lastName}
                     </Link>
-                    <span className="text-xs text-[var(--mnx-muted)]">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {lead.company} · Owner: {lead.owner.name}
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 text-[10px] font-bold bg-[var(--mnx-surface)] text-[var(--mnx-muted)] rounded uppercase tracking-wider shrink-0">
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded uppercase tracking-wider shrink-0">
                     {lead.status}
                   </span>
                 </div>

@@ -16,28 +16,13 @@ import {
 } from "lucide-react";
 import { startTransition, useState } from "react";
 import { Tabs } from "@/components/ui/tabs";
-import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-  WorkspaceSelect,
-  WorkspaceState,
-} from "@/components/layout/workspace";
-import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import {
   EmployeeTreeExplorer,
   OrganisationTreeExplorer,
 } from "@/modules/hrms/components/organisation-tree-explorers";
-import {
-  PeopleSection,
-  PeopleSummary,
-  PeopleSummaryGrid,
-} from "@/components/monolith";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
@@ -58,6 +43,7 @@ type Org = {
 
 type FilterMode = "all" | "branches" | "departments" | "attention";
 type StructureView = "control-centre" | "organisation-tree" | "employee-tree";
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
 
 type FormState =
   | {
@@ -96,6 +82,80 @@ type FeedbackState =
   | { tone: "error"; message: string }
   | null;
 
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${BADGE_CLASS[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`${cardClass} p-5 space-y-4 ${className}`}>{children}</div>;
+}
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        {eyebrow ? <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{eyebrow}</p> : null}
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h3>
+        {description ? <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+function FieldWrap({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function MetricTile({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: React.ReactNode; detail: string }) {
+  return (
+    <div className={`${cardClass} p-4`}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
+
+function Alert({ tone, children }: { tone: "success" | "danger"; children: React.ReactNode }) {
+  const cls = tone === "success"
+    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+    : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400";
+  return <div className={`rounded-lg px-3 py-2 text-sm leading-relaxed ${cls}`}>{children}</div>;
+}
+
 export function OrganisationStructureWorkspace({
   employees,
   org,
@@ -117,13 +177,13 @@ export function OrganisationStructureWorkspace({
 
   if (!org) {
     return (
-      <WorkspaceState
-        variant="empty"
-        eyebrow="Organisation"
-        title="No organisation record is available"
-        description="Create the parent organisation first so branches, departments, and divisions can be managed here."
-        icon={<Building2 aria-hidden="true" />}
-      />
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <Building2 className="size-8 text-slate-400" aria-hidden="true" />
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">No organisation record is available</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Create the parent organisation first so branches, departments, and divisions can be managed here.</p>
+        </div>
+      </div>
     );
   }
 
@@ -373,45 +433,41 @@ export function OrganisationStructureWorkspace({
   }
 
   return (
-    <div className="mnx-org-structure-workspace">
-      <PeopleSummaryGrid>
-        <PeopleSummary
-          icon={<Building2Icon aria-hidden="true" />}
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <MetricTile
+          icon={<Building2Icon className="size-4" aria-hidden="true" />}
           label="Branches"
           value={branches.length}
           detail={`${branchCountShown} in current view`}
         />
-        <PeopleSummary
-          icon={<Network aria-hidden="true" />}
+        <MetricTile
+          icon={<Network className="size-4" aria-hidden="true" />}
           label="Departments"
           value={departments.length}
           detail={`${departmentCountShown} in current view`}
         />
-        <PeopleSummary
-          icon={<GitBranch aria-hidden="true" />}
+        <MetricTile
+          icon={<GitBranch className="size-4" aria-hidden="true" />}
           label="Divisions"
           value={totalDivisions}
           detail="Operational layers inside departments"
         />
-        <PeopleSummary
-          icon={<ShieldCheck aria-hidden="true" />}
+        <MetricTile
+          icon={<ShieldCheck className="size-4" aria-hidden="true" />}
           label="Needs design attention"
           value={departmentsWithoutDivisions.length}
           detail="Departments without at least one division"
         />
-      </PeopleSummaryGrid>
+      </div>
 
       {feedback ? (
-        <WorkspaceAlert
-          className="mnx-org-structure-alert"
-          variant={feedback.tone === "error" ? "danger" : "success"}
-        >
+        <Alert tone={feedback.tone === "error" ? "danger" : "success"}>
           {feedback.message}
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       <Tabs
-        className="mnx-org-structure-tabs"
         items={structureTabs}
         value={activeView}
         onChange={(value) => setActiveView(value as StructureView)}
@@ -419,90 +475,86 @@ export function OrganisationStructureWorkspace({
 
       {activeView === "control-centre" ? (
         <>
-          <WorkspaceSectionHeading
-            index="01"
-            title="Structure control centre"
-            description="Search the current hierarchy, shape departments into working divisions, and keep branch and reporting foundations tidy from one surface."
-            actions={
-              <div className="mnx-org-structure-heading-actions">
-                <WorkspaceAction variant="outline" onClick={openCreateBranch}>
-                  <Plus aria-hidden="true" />
-                  Add branch
-                </WorkspaceAction>
-                <WorkspaceAction onClick={openCreateDepartment}>
-                  <Plus aria-hidden="true" />
-                  Add department
-                </WorkspaceAction>
-              </div>
-            }
-          />
+          <Section>
+            <SectionHeader
+              eyebrow="Structure control centre"
+              title="Structure control centre"
+              description="Search the current hierarchy, shape departments into working divisions, and keep branch and reporting foundations tidy from one surface."
+              actions={
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={openCreateBranch}>
+                    <Plus className="size-4" aria-hidden="true" />
+                    Add branch
+                  </Button>
+                  <Button onClick={openCreateDepartment}>
+                    <Plus className="size-4" aria-hidden="true" />
+                    Add department
+                  </Button>
+                </div>
+              }
+            />
+          </Section>
 
-          <div className="mnx-org-structure-shell">
-            <div className="mnx-org-structure-primary">
-              <PeopleSection>
-                <WorkspacePanelHeader
-                  className="mnx-people-section-header"
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
+            <div>
+              <Section>
+                <SectionHeader
                   eyebrow="Explorer"
                   title="Organisation map"
                   description="Inspired by modern ERP structure workspaces: one searchable registry for branches, departments, and subordinate divisions."
                   actions={
-                    <div className="mnx-org-structure-panel-actions">
-                      <WorkspaceAction
-                        variant="outline"
-                        onClick={() =>
-                          selectedDepartment
-                            ? openCreateDivision(selectedDepartment)
-                            : openCreateDepartment()
-                        }
-                      >
-                        <Plus aria-hidden="true" />
-                        {selectedDepartment ? "Add division" : "Add department"}
-                      </WorkspaceAction>
-                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        selectedDepartment
+                          ? openCreateDivision(selectedDepartment)
+                          : openCreateDepartment()
+                      }
+                    >
+                      <Plus className="size-4" aria-hidden="true" />
+                      {selectedDepartment ? "Add division" : "Add department"}
+                    </Button>
                   }
                 />
 
-                <div className="mnx-people-toolbar mnx-org-structure-toolbar">
-                  <div className="mnx-org-structure-search">
-                    <Search aria-hidden="true" />
-                    <WorkspaceInput
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+                    <Input
                       aria-label="Search organisation structure"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search branches, departments, divisions, or codes"
+                      className="pl-9"
                     />
                   </div>
 
-                  <div className="mnx-org-structure-toolbar-controls">
-                    <WorkspaceField
-                      className="mnx-org-structure-toolbar-field"
-                      label="Scope"
+                  <FieldWrap label="Scope">
+                    <select
+                      value={filter}
+                      onChange={(event) =>
+                        setFilter(event.target.value as FilterMode)
+                      }
+                      className="h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
                     >
-                      <WorkspaceSelect
-                        value={filter}
-                        onChange={(event) =>
-                          setFilter(event.target.value as FilterMode)
-                        }
-                      >
-                        <option value="all">All entities</option>
-                        <option value="departments">Departments only</option>
-                        <option value="branches">Branches only</option>
-                        <option value="attention">Needs attention</option>
-                      </WorkspaceSelect>
-                    </WorkspaceField>
-                  </div>
+                      <option value="all">All entities</option>
+                      <option value="departments">Departments only</option>
+                      <option value="branches">Branches only</option>
+                      <option value="attention">Needs attention</option>
+                    </select>
+                  </FieldWrap>
                 </div>
 
                 {filter !== "branches" ? (
-                  <section className="mnx-org-structure-stack">
+                  <section className="space-y-3">
                     {filteredDepartments.length === 0 ? (
                       <EmptyStateCard
                         title="No departments match this view"
                         description="Try a different search or create a new department to start shaping the hierarchy."
                         action={
-                          <WorkspaceAction onClick={openCreateDepartment}>
+                          <Button onClick={openCreateDepartment}>
                             Add department
-                          </WorkspaceAction>
+                          </Button>
                         }
                       />
                     ) : (
@@ -513,22 +565,23 @@ export function OrganisationStructureWorkspace({
                           <article
                             key={department.id}
                             className={cn(
-                              "mnx-org-structure-card",
-                              active && "is-active",
+                              "rounded-xl border p-4",
+                              active
+                                ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft)"
+                                : "border-slate-200/90 dark:border-slate-800",
                             )}
                           >
-                            {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional full-card selection control, not a button-styled action. */}
                             <button
                               type="button"
-                              className="mnx-org-structure-card-main"
+                              className="w-full flex items-center justify-between gap-3 text-left"
                               onClick={() => setSelectedDepartmentId(department.id)}
                             >
-                              <div className="mnx-org-structure-card-copy">
-                                <div className="mnx-org-structure-card-title-row">
-                                  <strong>{department.name}</strong>
-                                  <span>{department.code}</span>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <strong className="text-slate-800 dark:text-slate-100">{department.name}</strong>
+                                  <span className="text-xs text-slate-500 dark:text-slate-400">{department.code}</span>
                                 </div>
-                                <p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                   {department.divisions.length === 0
                                     ? "No divisions have been framed for this department yet."
                                     : `${department.divisions.length} division${
@@ -536,56 +589,50 @@ export function OrganisationStructureWorkspace({
                                       } active inside this department.`}
                                 </p>
                               </div>
-                              <div className="mnx-org-structure-card-badges">
-                                <WorkspaceBadge
-                                  variant={
-                                    department.divisions.length === 0
-                                      ? "warning"
-                                      : "accent"
-                                  }
-                                >
+                              <div className="flex items-center gap-2 shrink-0">
+                                <Badge tone={department.divisions.length === 0 ? "warning" : "accent"}>
                                   {department.divisions.length === 0
                                     ? "Needs division"
                                     : `${department.divisions.length} divisions`}
-                                </WorkspaceBadge>
-                                <ChevronRight aria-hidden="true" />
+                                </Badge>
+                                <ChevronRight className="size-4 text-slate-400" aria-hidden="true" />
                               </div>
                             </button>
 
-                            <div className="mnx-org-structure-card-actions">
-                              <WorkspaceAction
-                                size="compact"
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              <Button
+                                size="sm"
                                 variant="outline"
                                 onClick={() => openEditDepartment(department)}
                               >
-                                <PencilLine aria-hidden="true" />
+                                <PencilLine className="size-4" aria-hidden="true" />
                                 Edit
-                              </WorkspaceAction>
-                              <WorkspaceAction
-                                size="compact"
+                              </Button>
+                              <Button
+                                size="sm"
                                 variant="outline"
                                 onClick={() => openCreateDivision(department)}
                               >
-                                <Plus aria-hidden="true" />
+                                <Plus className="size-4" aria-hidden="true" />
                                 Add division
-                              </WorkspaceAction>
-                              <WorkspaceAction
-                                size="compact"
+                              </Button>
+                              <Button
+                                size="sm"
                                 variant="destructive"
                                 onClick={() => requestDeleteDepartment(department)}
                               >
-                                <Trash2 aria-hidden="true" />
+                                <Trash2 className="size-4" aria-hidden="true" />
                                 Delete
-                              </WorkspaceAction>
+                              </Button>
                             </div>
 
-                            <div className="mnx-org-structure-division-list">
+                            <div className="mt-3 space-y-2">
                               {department.divisions.length === 0 ? (
-                                <div className="mnx-org-structure-inline-empty">
-                                  <Workflow aria-hidden="true" />
+                                <div className="flex items-start gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 p-3">
+                                  <Workflow className="size-5 text-slate-400 shrink-0" aria-hidden="true" />
                                   <div>
-                                    <strong>Build the first division</strong>
-                                    <p>
+                                    <strong className="text-sm text-slate-800 dark:text-slate-100">Build the first division</strong>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
                                       Create subdivisions for teams, desks, service
                                       lines, or reporting clusters.
                                     </p>
@@ -595,33 +642,33 @@ export function OrganisationStructureWorkspace({
                                 department.divisions.map((division) => (
                                   <div
                                     key={division.id}
-                                    className="mnx-org-structure-division-item"
+                                    className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2"
                                   >
                                     <div>
-                                      <strong>{division.name}</strong>
-                                      <p>{department.name}</p>
+                                      <strong className="text-sm text-slate-800 dark:text-slate-100">{division.name}</strong>
+                                      <p className="text-xs text-slate-500 dark:text-slate-400">{department.name}</p>
                                     </div>
-                                    <div className="mnx-org-structure-division-actions">
-                                      <WorkspaceAction
-                                        size="compact"
+                                    <div className="flex gap-2">
+                                      <Button
+                                        size="sm"
                                         variant="outline"
                                         onClick={() =>
                                           openEditDivision(department, division)
                                         }
                                       >
-                                        <PencilLine aria-hidden="true" />
+                                        <PencilLine className="size-4" aria-hidden="true" />
                                         Edit
-                                      </WorkspaceAction>
-                                      <WorkspaceAction
-                                        size="compact"
+                                      </Button>
+                                      <Button
+                                        size="sm"
                                         variant="destructive"
                                         onClick={() =>
                                           requestDeleteDivision(division)
                                         }
                                       >
-                                        <Trash2 aria-hidden="true" />
+                                        <Trash2 className="size-4" aria-hidden="true" />
                                         Delete
-                                      </WorkspaceAction>
+                                      </Button>
                                     </div>
                                   </div>
                                 ))
@@ -635,60 +682,60 @@ export function OrganisationStructureWorkspace({
                 ) : null}
 
                 {filter !== "departments" && filter !== "attention" ? (
-                  <section className="mnx-org-structure-branch-grid">
+                  <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {filteredBranches.length === 0 ? (
                       <EmptyStateCard
                         title="No branches match this search"
                         description="Search by branch name or code, or add a new operating location."
                         action={
-                          <WorkspaceAction
+                          <Button
                             variant="outline"
                             onClick={openCreateBranch}
                           >
                             Add branch
-                          </WorkspaceAction>
+                          </Button>
                         }
                       />
                     ) : (
                       filteredBranches.map((branch) => (
                         <article
                           key={branch.id}
-                          className="mnx-org-structure-branch-card"
+                          className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4"
                         >
-                          <div className="mnx-org-structure-branch-card-copy">
-                            <span>{branch.code}</span>
-                            <strong>{branch.name}</strong>
-                            <p>Available for assignment across HR and operations.</p>
+                          <div>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">{branch.code}</span>
+                            <strong className="block text-slate-800 dark:text-slate-100">{branch.name}</strong>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Available for assignment across HR and operations.</p>
                           </div>
-                          <div className="mnx-org-structure-branch-card-actions">
-                            <WorkspaceAction
-                              size="compact"
+                          <div className="flex gap-2 mt-3">
+                            <Button
+                              size="sm"
                               variant="outline"
                               onClick={() => openEditBranch(branch)}
                             >
-                              <PencilLine aria-hidden="true" />
+                              <PencilLine className="size-4" aria-hidden="true" />
                               Edit
-                            </WorkspaceAction>
-                            <WorkspaceAction
-                              size="compact"
+                            </Button>
+                            <Button
+                              size="sm"
                               variant="destructive"
                               onClick={() => requestDeleteBranch(branch)}
                             >
-                              <Trash2 aria-hidden="true" />
+                              <Trash2 className="size-4" aria-hidden="true" />
                               Delete
-                            </WorkspaceAction>
+                            </Button>
                           </div>
                         </article>
                       ))
                     )}
                   </section>
                 ) : null}
-              </PeopleSection>
+              </Section>
             </div>
 
-            <aside className="mnx-org-structure-aside">
-              <WorkspacePanel className="mnx-org-structure-aside-panel">
-                <WorkspacePanelHeader
+            <aside className="space-y-4">
+              <Section>
+                <SectionHeader
                   eyebrow="Blueprint"
                   title={
                     selectedDepartment
@@ -703,14 +750,14 @@ export function OrganisationStructureWorkspace({
                 />
 
                 {selectedDepartment ? (
-                  <div className="mnx-org-structure-blueprint">
-                    <div className="mnx-org-structure-blueprint-hero">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="mnx-org-structure-blueprint-code">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           {selectedDepartment.code}
                         </span>
-                        <strong>{selectedDepartment.name}</strong>
-                        <p>
+                        <strong className="block text-slate-800 dark:text-slate-100">{selectedDepartment.name}</strong>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                           {selectedDepartment.divisions.length === 0
                             ? "No subordinate divisions exist yet."
                             : `${selectedDepartment.divisions.length} operating division${
@@ -718,42 +765,36 @@ export function OrganisationStructureWorkspace({
                               } defined.`}
                         </p>
                       </div>
-                      <WorkspaceBadge
-                        variant={
-                          selectedDepartment.divisions.length === 0
-                            ? "warning"
-                            : "success"
-                        }
-                      >
+                      <Badge tone={selectedDepartment.divisions.length === 0 ? "warning" : "success"}>
                         {selectedDepartment.divisions.length === 0
                           ? "Draft structure"
                           : "Structured"}
-                      </WorkspaceBadge>
+                      </Badge>
                     </div>
 
-                    <div className="mnx-org-structure-blueprint-actions">
-                      <WorkspaceAction
+                    <div className="flex gap-2">
+                      <Button
                         variant="outline"
                         onClick={() => openEditDepartment(selectedDepartment)}
                       >
-                        <PencilLine aria-hidden="true" />
+                        <PencilLine className="size-4" aria-hidden="true" />
                         Edit department
-                      </WorkspaceAction>
-                      <WorkspaceAction
+                      </Button>
+                      <Button
                         onClick={() => openCreateDivision(selectedDepartment)}
                       >
-                        <Plus aria-hidden="true" />
+                        <Plus className="size-4" aria-hidden="true" />
                         Add division
-                      </WorkspaceAction>
+                      </Button>
                     </div>
 
-                    <div className="mnx-org-structure-blueprint-list">
+                    <div className="space-y-2">
                       {selectedDepartment.divisions.length === 0 ? (
-                        <div className="mnx-org-structure-inline-empty">
-                          <Layers3 aria-hidden="true" />
+                        <div className="flex items-start gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 p-3">
+                          <Layers3 className="size-5 text-slate-400 shrink-0" aria-hidden="true" />
                           <div>
-                            <strong>Division framing is pending</strong>
-                            <p>
+                            <strong className="text-sm text-slate-800 dark:text-slate-100">Division framing is pending</strong>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Add units for specialist teams, management cells, or
                               service lines to complete this department.
                             </p>
@@ -763,12 +804,12 @@ export function OrganisationStructureWorkspace({
                         selectedDepartment.divisions.map((division, index) => (
                           <div
                             key={division.id}
-                            className="mnx-org-structure-blueprint-step"
+                            className="flex gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2"
                           >
-                            <span>{String(index + 1).padStart(2, "0")}</span>
+                            <span className="text-xs font-semibold text-(--frappe-primary) shrink-0">{String(index + 1).padStart(2, "0")}</span>
                             <div>
-                              <strong>{division.name}</strong>
-                              <p>Division under {selectedDepartment.name}</p>
+                              <strong className="text-sm text-slate-800 dark:text-slate-100">{division.name}</strong>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">Division under {selectedDepartment.name}</p>
                             </div>
                           </div>
                         ))
@@ -776,27 +817,27 @@ export function OrganisationStructureWorkspace({
                     </div>
                   </div>
                 ) : (
-                  <div className="mnx-org-structure-inline-empty">
-                    <Network aria-hidden="true" />
+                  <div className="flex items-start gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 p-3">
+                    <Network className="size-5 text-slate-400 shrink-0" aria-hidden="true" />
                     <div>
-                      <strong>No department selected</strong>
-                      <p>
+                      <strong className="text-sm text-slate-800 dark:text-slate-100">No department selected</strong>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Create or select a department from the explorer to start
                         shaping its internal hierarchy.
                       </p>
                     </div>
                   </div>
                 )}
-              </WorkspacePanel>
+              </Section>
 
-              <WorkspacePanel className="mnx-org-structure-aside-panel">
-                <WorkspacePanelHeader
+              <Section>
+                <SectionHeader
                   eyebrow="Governance"
                   title="Structure health"
                   description="Quick checks modeled after advanced ERP setup workspaces."
                 />
 
-                <div className="mnx-org-structure-health-list">
+                <div className="space-y-3">
                   <HealthRow
                     label="Branch footprint"
                     value={`${branches.length} locations`}
@@ -820,22 +861,22 @@ export function OrganisationStructureWorkspace({
                     detail="Departments without divisions are the main design gaps in the current structure."
                   />
                 </div>
-              </WorkspacePanel>
+              </Section>
             </aside>
           </div>
         </>
       ) : null}
 
       {activeView === "organisation-tree" ? (
-        <PeopleSection>
+        <Section>
           <OrganisationTreeExplorer org={org} />
-        </PeopleSection>
+        </Section>
       ) : null}
 
       {activeView === "employee-tree" ? (
-        <PeopleSection>
+        <Section>
           <EmployeeTreeExplorer employees={employees} />
-        </PeopleSection>
+        </Section>
       ) : null}
 
       <StructureEntityDialog
@@ -872,10 +913,10 @@ function EmptyStateCard({
   title: string;
 }) {
   return (
-    <div className="mnx-org-structure-empty-card">
-      <strong>{title}</strong>
-      <p>{description}</p>
-      {action ? <div>{action}</div> : null}
+    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center space-y-2">
+      <strong className="text-sm text-slate-800 dark:text-slate-100">{title}</strong>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      {action ? <div className="flex justify-center pt-1">{action}</div> : null}
     </div>
   );
 }
@@ -892,12 +933,12 @@ function HealthRow({
   value: string;
 }) {
   return (
-    <div className="mnx-org-structure-health-row">
-      <div className="mnx-org-structure-health-row-top">
-        <strong>{label}</strong>
-        <WorkspaceBadge variant={tone}>{value}</WorkspaceBadge>
+    <div className="rounded-lg bg-slate-50/70 dark:bg-slate-800/40 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-sm text-slate-800 dark:text-slate-100">{label}</strong>
+        <Badge tone={tone}>{value}</Badge>
       </div>
-      <p>{detail}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
     </div>
   );
 }
@@ -929,23 +970,65 @@ function StructureEntityDialog({
     : "Keep the name and code clean so downstream workspaces remain consistent.";
 
   return (
-    <WorkspaceDialog
-      open={open}
-      onClose={onClose}
-      eyebrow="Organisation structure"
-      title={title}
-      description={description}
-      className="mnx-people-dialog-compact"
-      footer={
-        <div className="mnx-org-structure-dialog-footer">
-          <WorkspaceAction
+    <WorkspaceDialogLayer open={open} onClose={onClose}>
+      <div className="p-6 space-y-4">
+        <div>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Organisation structure</p>
+          <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+        </div>
+
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <FieldWrap label="Name">
+            <Input
+              id="org-structure-name"
+              autoFocus
+              value={state.name}
+              onChange={(event) =>
+                onChange({
+                  ...state,
+                  name: event.target.value,
+                })
+              }
+              placeholder={
+                isDivision ? "Enter division name" : "Enter display name"
+              }
+            />
+          </FieldWrap>
+
+          {!isDivision ? (
+            <FieldWrap label="Code">
+              <Input
+                id="org-structure-code"
+                value={state.code}
+                onChange={(event) =>
+                  onChange({
+                    ...state,
+                    code: event.target.value.toUpperCase(),
+                  })
+                }
+                maxLength={12}
+                placeholder="Short code"
+              />
+            </FieldWrap>
+          ) : null}
+        </form>
+
+        <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
+          <Button
             variant="outline"
             onClick={onClose}
             disabled={loading}
           >
             Cancel
-          </WorkspaceAction>
-          <WorkspaceAction
+          </Button>
+          <Button
             onClick={onSubmit}
             disabled={
               loading ||
@@ -960,52 +1043,10 @@ function StructureEntityDialog({
               : state.mode === "create"
                 ? "Create"
                 : "Save changes"}
-          </WorkspaceAction>
+          </Button>
         </div>
-      }
-    >
-      <form
-        className="mnx-org-structure-dialog-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSubmit();
-        }}
-      >
-        <WorkspaceField label="Name" htmlFor="org-structure-name" required>
-          <WorkspaceInput
-            id="org-structure-name"
-            autoFocus
-            value={state.name}
-            onChange={(event) =>
-              onChange({
-                ...state,
-                name: event.target.value,
-              })
-            }
-            placeholder={
-              isDivision ? "Enter division name" : "Enter display name"
-            }
-          />
-        </WorkspaceField>
-
-        {!isDivision ? (
-          <WorkspaceField label="Code" htmlFor="org-structure-code" required>
-            <WorkspaceInput
-              id="org-structure-code"
-              value={state.code}
-              onChange={(event) =>
-                onChange({
-                  ...state,
-                  code: event.target.value.toUpperCase(),
-                })
-              }
-              maxLength={12}
-              placeholder="Short code"
-            />
-          </WorkspaceField>
-        ) : null}
-      </form>
-    </WorkspaceDialog>
+      </div>
+    </WorkspaceDialogLayer>
   );
 }
 
@@ -1025,36 +1066,34 @@ function DeleteDialog({
   if (!state) return null;
 
   return (
-    <WorkspaceDialog
-      open={open}
-      onClose={onClose}
-      eyebrow="Organisation structure"
-      title={`Delete ${getEntityLabel(state.entity)}`}
-      description={`You are about to delete "${state.name}".`}
-      className="mnx-people-dialog-compact"
-      footer={
-        <div className="mnx-org-structure-dialog-footer">
-          <WorkspaceAction
+    <WorkspaceDialogLayer open={open} onClose={onClose}>
+      <div className="p-6 space-y-4">
+        <div>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Organisation structure</p>
+          <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{`Delete ${getEntityLabel(state.entity)}`}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{`You are about to delete "${state.name}".`}</p>
+        </div>
+
+        <p className="text-sm text-slate-600 dark:text-slate-300">{state.description}</p>
+
+        <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
+          <Button
             variant="outline"
             onClick={onClose}
             disabled={loading}
           >
             Cancel
-          </WorkspaceAction>
-          <WorkspaceAction
+          </Button>
+          <Button
             variant="destructive"
             onClick={onConfirm}
             disabled={loading}
           >
             {loading ? "Deleting..." : "Delete"}
-          </WorkspaceAction>
+          </Button>
         </div>
-      }
-    >
-      <div className="mnx-org-structure-delete-copy">
-        <p>{state.description}</p>
       </div>
-    </WorkspaceDialog>
+    </WorkspaceDialogLayer>
   );
 }
 

@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-  PeopleControlTextarea as MnxTextarea,
-} from "@/modules/people/components";
-
-import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import React, { useState, useEffect } from "react";
 import {
   CheckSquare,
@@ -21,12 +15,26 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 
+type Task = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: "PENDING" | "COMPLETED";
+  dueDate: string;
+  assignee: { name: string };
+};
+
+type Colleague = { id: string; name: string };
+
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+
 export function TasksView() {
-  const [tasks, setTasks] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [colleagues, setColleagues] = useState<any[]>([]);
+  const [colleagues, setColleagues] = useState<Colleague[]>([]);
 
   // Form fields
   const [title, setTitle] = useState("");
@@ -50,7 +58,7 @@ export function TasksView() {
         setColleagues(colJson.data);
         if (colJson.data.length > 0) setAssigneeId(colJson.data[0].id);
       }
-    } catch (e) {
+    } catch {
       toast.error("Failed to load tasks");
     } finally {
       setLoading(false);
@@ -86,7 +94,7 @@ export function TasksView() {
         setShowForm(false);
         fetchTasks();
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to create task");
     } finally {
       setSubmitting(false);
@@ -116,15 +124,15 @@ export function TasksView() {
             : "Task marked pending",
         );
       }
-    } catch (e) {
+    } catch {
       toast.error("Failed to update task status");
     }
   };
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3 text-[var(--mnx-muted)]">
-        <Loader2 className="size-8 animate-spin text-[var(--mnx-accent)]" />
+      <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-500 dark:text-slate-400">
+        <Loader2 className="size-8 animate-spin text-(--frappe-primary)" />
         <p className="text-xs font-semibold tracking-wider">
           Syncing task checklist...
         </p>
@@ -136,178 +144,169 @@ export function TasksView() {
   const completedTasks = tasks.filter((t) => t.status === "COMPLETED");
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-[var(--mnx-border)] pb-6">
+    <div className="space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex size-12 items-center justify-center rounded-[var(--frappe-radius-md)] border border-[var(--mnx-border)] bg-[var(--mnx-bg-subtle)] text-[var(--mnx-accent)]">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
               <CheckSquare className="size-5" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-accent)]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-(--frappe-primary-strong)">
                 Assignment board
               </p>
-              <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Create tasks, assign owners, and monitor pending versus completed checklist work.
               </p>
             </div>
           </div>
 
-          <MnxAction
-            type="button"
-            onClick={() => setShowForm(true)}
-            variant="primary"
-          >
+          <Button type="button" onClick={() => setShowForm(true)}>
             <Plus className="size-4" />
             <span>Create Task</span>
-          </MnxAction>
+          </Button>
         </div>
       </div>
 
-      <WorkspaceDialog
+      <WorkspaceDialogLayer
         open={showForm}
         onClose={() => setShowForm(false)}
-        eyebrow="Checklist task"
-        title="Create Checklist Task"
-        description="Add a new checklist item, assign the owner, and set the delivery expectation."
         size="wide"
       >
-        <form
-          onSubmit={handleCreateTask}
-          className="space-y-5"
-        >
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-[var(--mnx-text-muted)]">
-              Task Title
-            </label>
-            <MnxInput
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              placeholder="e.g. Verify custom clearing clearance sheet"
-            />
+        <div className="p-6 space-y-5">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Checklist task</p>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Create Checklist Task</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Add a new checklist item, assign the owner, and set the delivery expectation.
+            </p>
           </div>
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-[var(--mnx-text-muted)]">
-              Task Description
-            </label>
-            <MnxTextarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Provide context and notes regarding checklist requirements."
-              className="resize-none"
-            />
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--mnx-text-muted)]">
-                Assignee
+
+          <form onSubmit={handleCreateTask} className="space-y-5">
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Task Title
               </label>
-              <NativeSelect
-                value={assigneeId}
-                onChange={(e) => setAssigneeId(e.target.value)}
-                className="w-full"
-              >
-                {colleagues.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--mnx-text-muted)]">
-                Due Date
-              </label>
-              <DateInput
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
+              <Input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full"
+                placeholder="e.g. Verify custom clearing clearance sheet"
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--mnx-text-muted)]">
-                Priority
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                Task Description
               </label>
-              <NativeSelect
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full"
-              >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-              </NativeSelect>
+              <textarea
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Provide context and notes regarding checklist requirements."
+                className="w-full resize-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
+              />
             </div>
-          </div>
-          <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--mnx-border)] pt-4">
-            <MnxAction
-              type="button"
-              onClick={() => setShowForm(false)}
-              variant="secondary"
-            >
-              Cancel
-            </MnxAction>
-            <MnxAction
-              type="submit"
-              disabled={submitting}
-              variant="primary"
-            >
-              {submitting ? "Saving..." : "Create Task"}
-            </MnxAction>
-          </div>
-        </form>
-      </WorkspaceDialog>
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Assignee
+                </label>
+                <select
+                  value={assigneeId}
+                  onChange={(e) => setAssigneeId(e.target.value)}
+                  className={selectClass}
+                >
+                  {colleagues.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Due Date
+                </label>
+                <Input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Priority
+                </label>
+                <select
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as "LOW" | "MEDIUM" | "HIGH")}
+                  className={selectClass}
+                >
+                  <option value="LOW">Low</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HIGH">High</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200/90 dark:border-slate-800 pt-4">
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "Saving..." : "Create Task"}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </WorkspaceDialogLayer>
 
       {/* Task Checklist grids */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {/* Pending tasks */}
         <div className="space-y-3">
-          <div className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+          <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Pending Tasks ({pendingTasks.length})
           </div>
           {pendingTasks.length === 0 ? (
-            <div className="border border-dashed border-[var(--mnx-border)] px-4 py-10 text-center text-sm text-[var(--mnx-text-muted)]">
+            <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
               All tasks cleared!
             </div>
           ) : (
-            <div className="border border-[var(--mnx-border)] bg-[var(--mnx-surface)]">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
               {pendingTasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-start gap-3 border-b border-[var(--mnx-border)] px-4 py-4 transition-colors last:border-b-0 hover:bg-[var(--mnx-bg-subtle)]"
+                  className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-4 transition-colors last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 >
-                  <MnxAction
+                  <button
                     type="button"
                     onClick={() => handleToggleTask(t.id, t.status)}
-                    variant="secondary"
-                    className="mt-0.5 h-auto min-h-0 border-0 px-0 py-0 text-[var(--mnx-accent)] hover:bg-transparent"
+                    className="mt-0.5 text-(--frappe-primary) hover:opacity-70 transition-opacity"
                   >
                     <Square className="size-4.5" />
-                  </MnxAction>
+                  </button>
 
                   <div className="flex-1 space-y-2 min-w-0">
                     <div>
-                      <p className="truncate text-sm font-medium leading-tight text-[var(--mnx-text)]">
+                      <p className="truncate text-sm font-medium leading-tight text-slate-800 dark:text-slate-100">
                         {t.title}
                       </p>
                       {t.description && (
-                        <p className="mt-1 line-clamp-2 text-sm leading-normal text-[var(--mnx-text-muted)]">
+                        <p className="mt-1 line-clamp-2 text-sm leading-normal text-slate-500 dark:text-slate-400">
                           {t.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--mnx-border)] pt-2 text-xs text-[var(--mnx-text-muted)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1">
-                        <User className="size-3 text-[var(--mnx-text-soft)]" />
+                        <User className="size-3 text-slate-400" />
                         <span>Assignee: {t.assignee.name}</span>
                       </span>
                       <span className="flex items-center gap-1">
-                        <Calendar className="size-3 text-[var(--mnx-text-soft)]" />
+                        <Calendar className="size-3 text-slate-400" />
                         <span>
                           Due: {new Date(t.dueDate).toLocaleDateString()}
                         </span>
@@ -322,34 +321,33 @@ export function TasksView() {
 
         {/* Completed tasks */}
         <div className="space-y-3">
-          <div className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+          <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Completed Tasks ({completedTasks.length})
           </div>
           {completedTasks.length === 0 ? (
-            <div className="border border-dashed border-[var(--mnx-border)] px-4 py-10 text-center text-sm text-[var(--mnx-text-muted)]">
+            <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
               No completed tasks found in log.
             </div>
           ) : (
-            <div className="border border-[var(--mnx-border)] bg-[var(--mnx-surface)]">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
               {completedTasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-start gap-3 border-b border-[var(--mnx-border)] px-4 py-4 opacity-75 transition-colors last:border-b-0 hover:bg-[var(--mnx-bg-subtle)]"
+                  className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-4 opacity-75 transition-colors last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 >
-                  <MnxAction
+                  <button
                     type="button"
                     onClick={() => handleToggleTask(t.id, t.status)}
-                    variant="secondary"
-                    className="mt-0.5 h-auto min-h-0 border-0 px-0 py-0 text-[var(--mnx-success)] hover:bg-transparent"
+                    className="mt-0.5 text-emerald-600 dark:text-emerald-400 hover:opacity-70 transition-opacity"
                   >
                     <CheckCircle className="size-4.5" />
-                  </MnxAction>
+                  </button>
 
                   <div className="flex-1 space-y-1 min-w-0">
-                    <p className="truncate text-sm font-medium leading-tight text-[var(--mnx-text-muted)] line-through">
+                    <p className="truncate text-sm font-medium leading-tight text-slate-500 dark:text-slate-400 line-through">
                       {t.title}
                     </p>
-                    <p className="text-xs text-[var(--mnx-text-muted)]">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Assigned to: {t.assignee.name}
                     </p>
                   </div>

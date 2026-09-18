@@ -34,11 +34,14 @@ type Enroll =
 
 function RecoveryCodes({ codes }: { codes: string[] }) {
   return (
-    <div className="mnx-recovery-codes">
-      <p className="mnx-text-muted">
+    <div className="space-y-3">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Store these somewhere safe. Each code works once. They are shown only now.
       </p>
-      <pre className="mnx-code-block" aria-label="Recovery codes">
+      <pre
+        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs font-mono text-slate-700 dark:text-slate-200 whitespace-pre-wrap"
+        aria-label="Recovery codes"
+      >
         {codes.join("\n")}
       </pre>
       <Button
@@ -136,9 +139,12 @@ export function SecurityCenterClient({
     });
 
   return (
-    <div className="mnx-stack-lg">
+    <div className="space-y-6">
       {error ? (
-        <div role="alert" className="mnx-alert mnx-alert-danger">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+        >
           {error}
         </div>
       ) : null}
@@ -146,13 +152,13 @@ export function SecurityCenterClient({
       {/* ── Multi-factor authentication ─────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>
-            {mfaOn ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}{" "}
+          <CardTitle className="flex items-center gap-2">
+            {mfaOn ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
             Two-factor authentication (TOTP)
           </CardTitle>
         </CardHeader>
-        <CardContent className="mnx-stack">
-          <p className="mnx-text-muted">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {mfaOn
               ? `Enabled. ${codesLeft} recovery code${codesLeft === 1 ? "" : "s"} left.`
               : "Not enabled. Protect your account with an authenticator app."}
@@ -175,8 +181,8 @@ export function SecurityCenterClient({
           ) : null}
 
           {!mfaOn && enroll.step === "password" ? (
-            <div className="mnx-stack">
-              <label>
+            <div className="space-y-3">
+              <label className="block space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
                 Confirm your password to continue
                 <Input
                   type="password"
@@ -185,7 +191,7 @@ export function SecurityCenterClient({
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </label>
-              <div className="mnx-row">
+              <div className="flex items-center gap-2">
                 <Button onClick={beginEnroll} disabled={pending || !password}>
                   Continue
                 </Button>
@@ -197,8 +203,10 @@ export function SecurityCenterClient({
           ) : null}
 
           {enroll.step === "confirm" ? (
-            <div className="mnx-stack">
-              <p>Scan this in your authenticator app, or enter the code manually:</p>
+            <div className="space-y-3">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Scan this in your authenticator app, or enter the code manually:
+              </p>
               <Image
                 src={enroll.qrDataUrl}
                 alt="TOTP QR code"
@@ -206,8 +214,10 @@ export function SecurityCenterClient({
                 height={220}
                 unoptimized
               />
-              <code className="mnx-code-inline">{enroll.secret}</code>
-              <label>
+              <code className="inline-block rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-mono text-slate-700 dark:text-slate-200">
+                {enroll.secret}
+              </code>
+              <label className="block space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
                 Enter the 6-digit code from the app
                 <Input
                   inputMode="numeric"
@@ -216,7 +226,7 @@ export function SecurityCenterClient({
                   onChange={(e) => setOtp(e.target.value)}
                 />
               </label>
-              <div className="mnx-row">
+              <div className="flex items-center gap-2">
                 <Button onClick={finishEnroll} disabled={pending || otp.length < 6}>
                   Verify &amp; enable
                 </Button>
@@ -237,8 +247,8 @@ export function SecurityCenterClient({
           ) : null}
 
           {mfaOn && enroll.step === "idle" ? (
-            <div className="mnx-stack">
-              <label>
+            <div className="space-y-3">
+              <label className="block space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
                 Confirm your password for a sensitive change
                 <Input
                   type="password"
@@ -247,7 +257,7 @@ export function SecurityCenterClient({
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </label>
-              <div className="mnx-row">
+              <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={regen} disabled={pending || !password}>
                   <RefreshCw size={14} /> Regenerate recovery codes
                 </Button>
@@ -263,31 +273,31 @@ export function SecurityCenterClient({
       {/* ── Authentication methods ─────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle className="flex items-center gap-2">
             <KeyRound size={16} /> Sign-in methods
           </CardTitle>
         </CardHeader>
-        <CardContent className="mnx-stack">
-          <div className="mnx-row mnx-row-between">
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between text-sm text-slate-700 dark:text-slate-300">
             <span>Password</span>
-            <span className="mnx-text-muted">
+            <span className="text-slate-500 dark:text-slate-400">
               {passwordIsLocal ? "Set" : "Not used (external identity)"}
             </span>
           </div>
-          <div className="mnx-row mnx-row-between">
+          <div className="flex items-center justify-between text-sm text-slate-700 dark:text-slate-300">
             <span>Google</span>
-            <span className="mnx-text-muted">
+            <span className="text-slate-500 dark:text-slate-400">
               {hasGoogleIdentity ? "Linked" : "Not linked"}
             </span>
           </div>
-          <div className="mnx-row mnx-row-between">
+          <div className="flex items-center justify-between text-sm text-slate-700 dark:text-slate-300">
             <span>Passkey / security key</span>
-            <span className="mnx-text-muted">
+            <span className="text-slate-500 dark:text-slate-400">
               {passkeyOn ? "Registered" : "Not registered"}
             </span>
           </div>
-          <div className="mnx-stack">
-            <label>
+          <div className="space-y-3 pt-1">
+            <label className="block space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
               Confirm your password to add or remove a passkey
               <Input
                 type="password"
@@ -296,7 +306,7 @@ export function SecurityCenterClient({
                 onChange={(e) => setPasskeyPw(e.target.value)}
               />
             </label>
-            <div className="mnx-row">
+            <div className="flex items-center gap-2">
               {passkeyOn ? (
                 <Button
                   variant="destructive"

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ChaModal as Modal,
-  ChaNativeSelect as NativeSelect,
-  ChaTable,
-  ChaWarningIndicatorPopover as WarningIndicatorPopover,
-} from "@/modules/cha/components/workspace/cha-workspace";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { DateInput } from "@/components/ui/date-input";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,14 +12,15 @@ import {
   MessageSquare,
   ChevronDown,
   Plus,
+  X,
+  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
 import * as actions from "@/modules/cha/actions";
 import Link from "next/link";
 import { formatChaBadgeLabel } from "@/lib/cha-badges";
-import { ChaPageHeader } from "@/modules/cha/components/workspace/cha-operations-shared";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
 interface ExpensesClientProps {
   initialExpenses: any[];
@@ -46,6 +40,51 @@ interface ExpensesClientProps {
     customer?: { name: string } | null;
   }[];
   basePath?: string;
+}
+
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+const inputClass =
+  "h-11 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+const textareaClass =
+  "w-full min-h-24 resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-11 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800",
+  danger:
+    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800",
+  warning:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800",
+  accent:
+    "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+  neutral:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+};
+
+function Badge({ tone, className = "", children }: { tone: BadgeTone; className?: string; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap uppercase ${BADGE_TONE_CLASS[tone]} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function FieldLabel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500 ${className}`}>
+      {children}
+    </span>
+  );
 }
 
 function getPaymentProofLinks(paymentProofKey?: string | null) {
@@ -80,23 +119,23 @@ function getReceiptLinks(receiptKey?: string | null) {
   return [receiptKey];
 }
 
-function getExpenseStatusBadgeVariant(status?: string | null): BadgeVariant {
+function getExpenseStatusBadgeTone(status?: string | null): BadgeTone {
   switch (status) {
     case "PAID":
     case "RECEIPT_ACKNOWLEDGED":
       return "success";
     case "APPROVED":
     case "READY_FOR_DISBURSEMENT":
-      return "default";
+      return "accent";
     case "UNDER_REVIEW":
     case "ACCOUNTS_REVIEW":
     case "CLARIFICATION_REQUIRED":
       return "warning";
     case "URGENT_PAYMENT_REQUIRED":
     case "REJECTED":
-      return "destructive";
+      return "danger";
     default:
-      return "secondary";
+      return "neutral";
   }
 }
 
@@ -246,14 +285,14 @@ function createRouteSnapshotFile(row: FuelExpenseRow, fileName: string) {
       })[char] || char,
   );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="100%" height="100%" fill="var(--mnx-accent)"/>
-  <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="18" fill="var(--mnx-surface)" stroke="var(--mnx-accent)"/>
-  <polyline points="${points}" fill="none" stroke="var(--mnx-accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="${points.split(" ")[0].split(",")[0]}" cy="${points.split(" ")[0].split(",")[1]}" r="12" fill="var(--mnx-success)"/>
-  <circle cx="${points.split(" ").at(-1)?.split(",")[0]}" cy="${points.split(" ").at(-1)?.split(",")[1]}" r="12" fill="var(--mnx-danger)"/>
-  <text x="36" y="52" font-family="var(--mn-font-sans)" font-size="18" fill="var(--mnx-accent)">Fuel route snapshot</text>
-  <text x="36" y="${height - 62}" font-family="var(--mn-font-sans)" font-size="14" fill="var(--mnx-text)">From: ${escapedFrom}</text>
-  <text x="36" y="${height - 38}" font-family="var(--mn-font-sans)" font-size="14" fill="var(--mnx-text)">To: ${escapedTo}</text>
+  <rect width="100%" height="100%" fill="#16a34a"/>
+  <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="18" fill="#ffffff" stroke="#16a34a"/>
+  <polyline points="${points}" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="${points.split(" ")[0].split(",")[0]}" cy="${points.split(" ")[0].split(",")[1]}" r="12" fill="#10b981"/>
+  <circle cx="${points.split(" ").at(-1)?.split(",")[0]}" cy="${points.split(" ").at(-1)?.split(",")[1]}" r="12" fill="#ef4444"/>
+  <text x="36" y="52" font-family="sans-serif" font-size="18" fill="#16a34a">Fuel route snapshot</text>
+  <text x="36" y="${height - 62}" font-family="sans-serif" font-size="14" fill="#111827">From: ${escapedFrom}</text>
+  <text x="36" y="${height - 38}" font-family="sans-serif" font-size="14" fill="#111827">To: ${escapedTo}</text>
 </svg>`;
   return new File([new Blob([svg], { type: "image/svg+xml" })], fileName, {
     type: "image/svg+xml",
@@ -318,38 +357,38 @@ function LocationSearchInput({
 
   return (
     <div className="relative space-y-1">
-      <label htmlFor={id} className="mnx-label">
-        {label}
+      <label htmlFor={id} className="block">
+        <FieldLabel>{label}</FieldLabel>
       </label>
-      <Input
+      <input
         id={id}
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full text-sm"
+        className={inputClass}
         autoComplete="off"
         required={required}
       />
       {searching ? (
-        <p className="text-xs mnx-text-muted">Searching OpenStreetMap...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Searching OpenStreetMap...</p>
       ) : null}
       {searchError ? (
-        <p className="text-xs text-destructive">{searchError}</p>
+        <p className="text-xs text-rose-600 dark:text-rose-400">{searchError}</p>
       ) : null}
       {suggestions.length ? (
-        <div className="mnx-floating-surface mnx-cha-menu mnx-cha-autocomplete absolute left-0 right-0 top-full z-20 mt-2 max-h-56 overflow-y-auto p-1">
+        <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-56 space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
           {suggestions.map((suggestion) => (
-            <Button
+            <button
               key={`${suggestion.lat}-${suggestion.lon}-${suggestion.displayName}`}
               type="button"
-              className="mnx-cha-menu-option text-xs"
+              className="block w-full rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               onClick={() => {
                 onPlaceSelected(suggestion);
                 setSuggestions([]);
               }}
             >
               {suggestion.displayName}
-            </Button>
+            </button>
           ))}
         </div>
       ) : null}
@@ -603,11 +642,11 @@ export function ExpensesClient({
 
   const renderRoutePlanner = (row: FuelExpenseRow) => (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border mnx-border mnx-bg-surface p-3">
+      <div className={`space-y-3 p-3 ${cardClass}`}>
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="mnx-label">Route Details</p>
-            <p className="text-xs mnx-text-muted">
+            <FieldLabel>Route Details</FieldLabel>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Add start, optional stops, and destination before capturing KM.
             </p>
           </div>
@@ -711,24 +750,24 @@ export function ExpensesClient({
             updateFuelRow(row.id, { toAddress: suggestion.displayName })
           }
         />
-        <div className="rounded-xl border mnx-border mnx-bg-soft p-3">
-          <p className="mnx-label">Captured Distance</p>
-          <p className="text-sm mnx-text-primary">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3">
+          <FieldLabel>Captured Distance</FieldLabel>
+          <p className="text-sm text-slate-800 dark:text-slate-100">
             {row.routeDistanceKm
               ? `${row.routeDistanceKm.toLocaleString("en-IN")} one-way KM`
               : "Not captured"}
           </p>
           {row.routeDistanceStatus ? (
-            <p className="mt-1 text-xs mnx-text-muted">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {row.routeDistanceStatus}
             </p>
           ) : null}
         </div>
-        <div className="rounded-xl border mnx-border mnx-bg-surface p-3">
+        <div className={`p-3 ${cardClass}`}>
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="mnx-label">Free Automatic KM</p>
-              <p className="mt-1 text-xs mnx-text-muted">
+              <FieldLabel>Free Automatic KM</FieldLabel>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Uses OpenStreetMap address search and free OSRM driving
                 distance. It does not require a billing account.
               </p>
@@ -746,16 +785,18 @@ export function ExpensesClient({
             </Button>
           </div>
         </div>
-        <div className="rounded-xl border mnx-border mnx-bg-surface p-3">
-          <p className="mnx-label">Google Maps Manual Capture</p>
-          <p className="mt-1 text-xs mnx-text-muted">
+        <div className={`p-3 ${cardClass}`}>
+          <FieldLabel>Google Maps Manual Capture</FieldLabel>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Opens Google Maps without using paid APIs. Enter the one-way KM
             shown by Google Maps here.
           </p>
           <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <div className="space-y-1">
-              <label className="mnx-label">One-way KM from Google Maps</label>
-              <Input
+              <label className="block">
+                <FieldLabel>One-way KM from Google Maps</FieldLabel>
+              </label>
+              <input
                 type="number"
                 min="0"
                 step="0.1"
@@ -777,7 +818,7 @@ export function ExpensesClient({
                   });
                 }}
                 placeholder="e.g. 12.4"
-                className="h-11 w-full text-sm mnx-numeric"
+                className={`${inputClass} font-mono`}
               />
             </div>
             <Button
@@ -823,9 +864,9 @@ export function ExpensesClient({
           </div>
         </div>
         {row.mapSnapshotFile ? (
-          <div className="rounded-xl border mnx-border mnx-bg-soft p-3">
-            <p className="mnx-label">Route Evidence</p>
-            <p className="mt-1 text-xs mnx-text-primary">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3">
+            <FieldLabel>Route Evidence</FieldLabel>
+            <p className="mt-1 text-xs text-slate-800 dark:text-slate-100">
               {row.mapSnapshotFile.type === "image/svg+xml"
                 ? "Generated route snapshot"
                 : "Uploaded route evidence"}
@@ -1050,7 +1091,6 @@ export function ExpensesClient({
     }
   };
 
-  // Post payment disburse submit
   const handlePostPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
@@ -1097,7 +1137,6 @@ export function ExpensesClient({
     }
   };
 
-  // Resolve query submit
   const handleResolveQuery = async () => {
     if (!resolutionText.trim() || !resolveQueryId) {
       toast.error("Resolution note text is required.");
@@ -1131,54 +1170,46 @@ export function ExpensesClient({
   return (
     <>
       <div className="space-y-8">
-        {/* Page Header */}
-        <ChaPageHeader
-          eyebrow={null}
-          title="Expenses"
-          description="Track and process expense disbursement requests across active custom clearance jobs."
-          icon={<CreditCard size={20} />}
-        />
-
         <div className="grid gap-3 md:grid-cols-4">
-          <div className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl border mnx-border mnx-bg-surface p-4">
-            <p className="mnx-label">Visible Records</p>
-            <p className="mt-2 text-xl mnx-text-primary mnx-numeric">
+          <div className={`p-4 ${cardClass}`}>
+            <FieldLabel>Visible Records</FieldLabel>
+            <p className="mt-2 font-mono text-xl text-slate-800 dark:text-slate-100">
               {initialExpenses.length}
             </p>
           </div>
-          <div className="rounded-xl border mnx-border mnx-bg-surface p-4">
-            <p className="mnx-label">Pending Review</p>
-            <p className="mt-2 text-xl mnx-text-primary mnx-numeric">
+          <div className={`p-4 ${cardClass}`}>
+            <FieldLabel>Pending Review</FieldLabel>
+            <p className="mt-2 font-mono text-xl text-slate-800 dark:text-slate-100">
               {pendingCount}
             </p>
           </div>
-          <div className="rounded-xl border mnx-border mnx-bg-surface p-4">
-            <p className="mnx-label">Approved</p>
-            <p className="mt-2 text-xl mnx-text-primary mnx-numeric">
+          <div className={`p-4 ${cardClass}`}>
+            <FieldLabel>Approved</FieldLabel>
+            <p className="mt-2 font-mono text-xl text-slate-800 dark:text-slate-100">
               {approvedCount}
             </p>
           </div>
-          <div className="rounded-xl border mnx-border mnx-bg-surface p-4">
-            <p className="mnx-label">Processed</p>
-            <p className="mt-2 text-xl mnx-text-primary mnx-numeric">
+          <div className={`p-4 ${cardClass}`}>
+            <FieldLabel>Processed</FieldLabel>
+            <p className="mt-2 font-mono text-xl text-slate-800 dark:text-slate-100">
               {processedCount}
             </p>
           </div>
         </div>
 
         {canCreateExpenses && showDirectRequestForm ? (
-          <section className="rounded-xl border mnx-border mnx-bg-surface shadow-sm">
+          <section className={`overflow-hidden ${cardClass}`}>
             <div className="flex items-center justify-between gap-3 p-5">
               <div className="grid min-w-0 grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
                 <span
-                  className="h-8 w-1 rounded-sm mnx-bg-accent-soft"
+                  className="h-8 w-1 rounded-sm bg-(--frappe-primary)"
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <h2 className="mnx-heading-2 mnx-text-primary">
+                  <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
                     Raise Expense Request
                   </h2>
-                  <p className="text-xs mnx-text-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Submit against a CHA job or choose Other for office
                     expenses.
                   </p>
@@ -1188,14 +1219,14 @@ export function ExpensesClient({
 
             <form
               onSubmit={handleCreateDirectExpense}
-              className="border-t mnx-border p-5"
+              className="border-t border-slate-200 dark:border-slate-800 p-5"
             >
               <div className="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
                 <div className="space-y-4">
-                  <div className="inline-flex rounded-xl border mnx-border mnx-bg-surface p-1">
+                  <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1">
                     <Button
                       type="button"
-                      variant={raiseView === "GENERAL" ? "default" : "outline"}
+                      variant={raiseView === "GENERAL" ? undefined : "outline"}
                       size="sm"
                       onClick={() => setRaiseView("GENERAL")}
                     >
@@ -1203,7 +1234,7 @@ export function ExpensesClient({
                     </Button>
                     <Button
                       type="button"
-                      variant={raiseView === "FUEL" ? "default" : "outline"}
+                      variant={raiseView === "FUEL" ? undefined : "outline"}
                       size="sm"
                       onClick={() => setRaiseView("FUEL")}
                     >
@@ -1214,7 +1245,7 @@ export function ExpensesClient({
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
-                      variant={directScope === "JOB" ? "default" : "outline"}
+                      variant={directScope === "JOB" ? undefined : "outline"}
                       size="sm"
                       onClick={() => setDirectScope("JOB")}
                     >
@@ -1222,7 +1253,7 @@ export function ExpensesClient({
                     </Button>
                     <Button
                       type="button"
-                      variant={directScope === "OTHER" ? "default" : "outline"}
+                      variant={directScope === "OTHER" ? undefined : "outline"}
                       size="sm"
                       onClick={() => setDirectScope("OTHER")}
                     >
@@ -1232,13 +1263,15 @@ export function ExpensesClient({
 
                   {directScope === "JOB" ? (
                     <div className="space-y-1">
-                      <label className="mnx-label">Job Number *</label>
-                      <Input
+                      <label className="block">
+                        <FieldLabel>Job Number *</FieldLabel>
+                      </label>
+                      <input
                         list="expense-job-suggestions"
                         value={directJobQuery}
                         onChange={(e) => setDirectJobQuery(e.target.value)}
                         placeholder="Type job number..."
-                        className="h-11 w-full text-sm"
+                        className={inputClass}
                         required
                       />
                       <datalist id="expense-job-suggestions">
@@ -1251,21 +1284,21 @@ export function ExpensesClient({
                         ))}
                       </datalist>
                       {directJobQuery && !selectedDirectJob ? (
-                        <p className="text-xs text-tertiary">
+                        <p className="text-xs text-amber-600 dark:text-amber-400">
                           Select an existing job number from the suggestions.
                         </p>
                       ) : null}
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <label className="mnx-label">
-                        Other Expense Purpose *
+                      <label className="block">
+                        <FieldLabel>Other Expense Purpose *</FieldLabel>
                       </label>
-                      <Input
+                      <input
                         value={directOtherPurpose}
                         onChange={(e) => setDirectOtherPurpose(e.target.value)}
                         placeholder="e.g. Office stationery, pantry supplies, local conveyance"
-                        className="h-11 w-full text-sm"
+                        className={inputClass}
                         required
                       />
                     </div>
@@ -1274,45 +1307,53 @@ export function ExpensesClient({
                   {raiseView === "GENERAL" ? (
                     <div className="grid gap-3 md:grid-cols-2">
                       <div className="space-y-1">
-                        <label className="mnx-label">Category *</label>
-                        <Input
+                        <label className="block">
+                          <FieldLabel>Category *</FieldLabel>
+                        </label>
+                        <input
                           value={directCategory}
                           onChange={(e) => setDirectCategory(e.target.value)}
                           placeholder="Miscellaneous"
-                          className="h-11 w-full text-sm"
+                          className={inputClass}
                           required
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="mnx-label">Purpose *</label>
-                        <Input
+                        <label className="block">
+                          <FieldLabel>Purpose *</FieldLabel>
+                        </label>
+                        <input
                           value={directPurpose}
                           onChange={(e) => setDirectPurpose(e.target.value)}
                           placeholder="Reason for payment"
-                          className="h-11 w-full text-sm"
+                          className={inputClass}
                           required
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="mnx-label">Amount (INR) *</label>
-                        <Input
+                        <label className="block">
+                          <FieldLabel>Amount (INR) *</FieldLabel>
+                        </label>
+                        <input
                           type="number"
                           min="1"
                           value={directAmount}
                           onChange={(e) => setDirectAmount(e.target.value)}
                           placeholder="Amount"
-                          className="h-11 w-full text-sm mnx-numeric"
+                          className={`${inputClass} font-mono`}
                           required
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="mnx-label">Required Date</label>
+                        <label className="block">
+                          <FieldLabel>Required Date</FieldLabel>
+                        </label>
                         <DateInput
                           value={directRequiredDate}
                           onChange={(e) =>
                             setDirectRequiredDate(e.target.value)
                           }
-                          className="h-11 w-full text-sm"
+                          className="w-full"
                         />
                       </div>
                       <div className="md:col-span-2">
@@ -1347,23 +1388,23 @@ export function ExpensesClient({
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="rounded-xl border mnx-border mnx-bg-soft p-3">
+                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3">
                         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                           <div>
-                            <p className="mnx-label">Fuel Policy</p>
-                            <p className="text-sm mnx-text-primary">
+                            <FieldLabel>Fuel Policy</FieldLabel>
+                            <p className="text-sm text-slate-800 dark:text-slate-100">
                               INR {FUEL_POLICY_RATE_PER_KM.toFixed(2)} per KM
                             </p>
-                            <p className="mt-1 text-xs mnx-text-muted">
+                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                               Free KM capture uses OSRM routing. Google Maps
                               remains available as a manual evidence fallback.
                             </p>
                           </div>
-                          <div className="flex gap-4 text-xs mnx-text-muted">
-                            <span className="mnx-numeric">
+                          <div className="flex gap-4 text-xs text-slate-500 dark:text-slate-400">
+                            <span className="font-mono">
                               {fuelTotalKm.toLocaleString("en-IN")} KM
                             </span>
-                            <span className="mnx-numeric">
+                            <span className="font-mono">
                               INR {fuelTotalAmount.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1374,16 +1415,11 @@ export function ExpensesClient({
                         const distanceKm = getFuelRowDistanceKm(row);
                         const amount = getFuelRowAmount(row);
                         return (
-                          <div
-                            key={row.id}
-                            className="rounded-xl border mnx-border mnx-bg-surface p-4"
-                          >
+                          <div key={row.id} className={`p-4 ${cardClass}`}>
                             <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                               <div>
-                                <p className="mnx-label">
-                                  Fuel Expense {index + 1}
-                                </p>
-                                <p className="text-xs mnx-text-muted">
+                                <FieldLabel>Fuel Expense {index + 1}</FieldLabel>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                   Distance {distanceKm.toLocaleString("en-IN")}{" "}
                                   KM • Amount INR{" "}
                                   {amount.toLocaleString("en-IN")}
@@ -1392,9 +1428,7 @@ export function ExpensesClient({
                               <div className="flex flex-wrap gap-2">
                                 <Button
                                   type="button"
-                                  variant={
-                                    row.mode === "KM" ? "default" : "outline"
-                                  }
+                                  variant={row.mode === "KM" ? undefined : "outline"}
                                   size="sm"
                                   onClick={() =>
                                     updateFuelRow(row.id, { mode: "KM" })
@@ -1404,9 +1438,7 @@ export function ExpensesClient({
                                 </Button>
                                 <Button
                                   type="button"
-                                  variant={
-                                    row.mode === "ROUTE" ? "default" : "outline"
-                                  }
+                                  variant={row.mode === "ROUTE" ? undefined : "outline"}
                                   size="sm"
                                   onClick={() =>
                                     updateFuelRow(row.id, { mode: "ROUTE" })
@@ -1435,8 +1467,10 @@ export function ExpensesClient({
 
                             <div className="grid gap-3 md:grid-cols-2">
                               <div className="space-y-1">
-                                <label className="mnx-label">Purpose *</label>
-                                <Input
+                                <label className="block">
+                                  <FieldLabel>Purpose *</FieldLabel>
+                                </label>
+                                <input
                                   value={row.purpose}
                                   onChange={(e) =>
                                     updateFuelRow(row.id, {
@@ -1444,13 +1478,13 @@ export function ExpensesClient({
                                     })
                                   }
                                   placeholder="Client visit, customs run, document pickup..."
-                                  className="h-11 w-full text-sm"
+                                  className={inputClass}
                                   required
                                 />
                               </div>
                               <div className="space-y-1">
-                                <label className="mnx-label">
-                                  Travel Date *
+                                <label className="block">
+                                  <FieldLabel>Travel Date *</FieldLabel>
                                 </label>
                                 <DateInput
                                   required
@@ -1460,15 +1494,15 @@ export function ExpensesClient({
                                       requiredDate: e.target.value,
                                     })
                                   }
-                                  className="h-11 w-full text-sm"
+                                  className="w-full"
                                 />
                               </div>
                               {row.mode === "KM" ? (
                                 <div className="space-y-1">
-                                  <label className="mnx-label">
-                                    KM Travelled *
+                                  <label className="block">
+                                    <FieldLabel>KM Travelled *</FieldLabel>
                                   </label>
-                                  <Input
+                                  <input
                                     type="number"
                                     min="0"
                                     step="0.1"
@@ -1479,16 +1513,16 @@ export function ExpensesClient({
                                       })
                                     }
                                     placeholder="Enter distance"
-                                    className="h-11 w-full text-sm mnx-numeric"
+                                    className={`${inputClass} font-mono`}
                                     required
                                   />
                                 </div>
                               ) : (
-                                <div className="md:col-span-2 rounded-xl border mnx-border mnx-bg-surface p-3">
+                                <div className={`md:col-span-2 p-3 ${cardClass}`}>
                                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                     <div className="min-w-0 space-y-1">
-                                      <p className="mnx-label">Route Planner</p>
-                                      <p className="truncate text-sm mnx-text-primary">
+                                      <FieldLabel>Route Planner</FieldLabel>
+                                      <p className="truncate text-sm text-slate-800 dark:text-slate-100">
                                         {[
                                           row.fromAddress.trim() ||
                                             "From address not set",
@@ -1503,13 +1537,13 @@ export function ExpensesClient({
                                             "To address not set",
                                         ].join(" -> ")}
                                       </p>
-                                      <p className="text-xs mnx-text-muted">
+                                      <p className="text-xs text-slate-500 dark:text-slate-400">
                                         {row.routeDistanceKm
                                           ? `${row.routeDistanceKm.toLocaleString("en-IN")} one-way KM captured`
                                           : "Open the planner to enter route, stops, capture KM, and attach map snapshot."}
                                       </p>
                                       {row.mapSnapshotFile ? (
-                                        <p className="text-xs font-medium uppercase tracking-[0.08em] mnx-text-accent">
+                                        <p className="text-xs font-bold uppercase tracking-wide text-(--frappe-primary)">
                                           Map snapshot ready
                                         </p>
                                       ) : null}
@@ -1525,8 +1559,8 @@ export function ExpensesClient({
                                   </div>
                                 </div>
                               )}
-                              <label className="flex cursor-pointer items-center gap-3 rounded-xl border mnx-border mnx-bg-surface p-3">
-                                <Input
+                              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                                <input
                                   type="checkbox"
                                   checked={row.roundTrip}
                                   onChange={(e) =>
@@ -1534,12 +1568,13 @@ export function ExpensesClient({
                                       roundTrip: e.target.checked,
                                     })
                                   }
+                                  className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                                 />
                                 <span>
-                                  <span className="block text-sm font-medium mnx-text-primary">
+                                  <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">
                                     Round trip
                                   </span>
-                                  <span className="text-xs mnx-text-muted">
+                                  <span className="text-xs text-slate-500 dark:text-slate-400">
                                     Doubles the captured one-way KM.
                                   </span>
                                 </span>
@@ -1602,31 +1637,35 @@ export function ExpensesClient({
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="space-y-1">
-                      <label className="mnx-label">UPI Number</label>
-                      <Input
+                      <label className="block">
+                        <FieldLabel>UPI Number</FieldLabel>
+                      </label>
+                      <input
                         value={directUpiNumber}
                         onChange={(e) => setDirectUpiNumber(e.target.value)}
                         placeholder="Payee mobile number"
-                        className="h-11 w-full text-sm mnx-numeric"
+                        className={`${inputClass} font-mono`}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="mnx-label">UPI ID</label>
-                      <Input
+                      <label className="block">
+                        <FieldLabel>UPI ID</FieldLabel>
+                      </label>
+                      <input
                         value={directUpiId}
                         onChange={(e) => setDirectUpiId(e.target.value)}
                         placeholder="name@bank"
-                        className="h-11 w-full text-sm"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                 </div>
 
-                <aside className="space-y-4 mnx-border xl:border-l xl:pl-5">
+                <aside className="space-y-4 xl:border-l xl:border-slate-200 xl:dark:border-slate-800 xl:pl-5">
                   <div className="space-y-2">
-                    <p className="mnx-label">Approval Route</p>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border mnx-border mnx-bg-surface p-3">
-                      <Input
+                    <FieldLabel>Approval Route</FieldLabel>
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                      <input
                         type="radio"
                         name="directApprovalRoute"
                         value="MANAGER_THEN_ACCOUNTS"
@@ -1636,19 +1675,19 @@ export function ExpensesClient({
                         onChange={() =>
                           setDirectApprovalRoute("MANAGER_THEN_ACCOUNTS")
                         }
-                        className="mt-1"
+                        className="mt-1 accent-(--frappe-primary)"
                       />
                       <span>
-                        <span className="block text-sm font-medium mnx-text-primary">
+                        <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">
                           Via manager, then Accounts
                         </span>
-                        <span className="text-xs mnx-text-muted">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           Manager approves first; Accounts handles disbursement.
                         </span>
                       </span>
                     </label>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border mnx-border mnx-bg-surface p-3">
-                      <Input
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                      <input
                         type="radio"
                         name="directApprovalRoute"
                         value="DIRECT_ACCOUNTS"
@@ -1656,31 +1695,31 @@ export function ExpensesClient({
                         onChange={() =>
                           setDirectApprovalRoute("DIRECT_ACCOUNTS")
                         }
-                        className="mt-1"
+                        className="mt-1 accent-(--frappe-primary)"
                       />
                       <span>
-                        <span className="block text-sm font-medium mnx-text-primary">
+                        <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">
                           Direct to Accounts
                         </span>
-                        <span className="text-xs mnx-text-muted">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           Accounts can approve or send it to the manager.
                         </span>
                       </span>
                     </label>
                   </div>
 
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border mnx-border mnx-bg-surface p-3">
-                    <Input
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                    <input
                       type="checkbox"
                       checked={directUrgent}
                       onChange={(e) => setDirectUrgent(e.target.checked)}
-                      className="mt-1"
+                      className="mt-1 size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                     />
                     <span>
-                      <span className="block text-sm font-medium mnx-text-primary">
+                      <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">
                         Mark urgent
                       </span>
-                      <span className="text-xs mnx-text-muted">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         Flags priority without bypassing approval.
                       </span>
                     </span>
@@ -1688,14 +1727,16 @@ export function ExpensesClient({
 
                   {directUrgent ? (
                     <div className="space-y-1">
-                      <label className="mnx-label text-tertiary">
-                        Urgency Reason *
+                      <label className="block">
+                        <FieldLabel className="text-amber-600 dark:text-amber-400">
+                          Urgency Reason *
+                        </FieldLabel>
                       </label>
-                      <Input
+                      <input
                         value={directUrgencyReason}
                         onChange={(e) => setDirectUrgencyReason(e.target.value)}
                         placeholder="Why is this urgent?"
-                        className="h-11 w-full text-sm"
+                        className={inputClass}
                         required
                       />
                     </div>
@@ -1720,18 +1761,18 @@ export function ExpensesClient({
         ) : null}
 
         {/* Expenses queue */}
-        <div className="w-full overflow-hidden rounded-xl border mnx-border mnx-bg-surface shadow-sm">
+        <div className={`w-full overflow-hidden ${cardClass}`}>
           <div className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <span
-                className="h-8 w-1 rounded-sm mnx-bg-accent-soft"
+                className="h-8 w-1 rounded-sm bg-(--frappe-primary)"
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <h2 className="mnx-heading-2 mnx-text-primary">
+                <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
                   Expenses Queue
                 </h2>
-                <p className="text-xs mnx-text-muted">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {initialExpenses.length} records visible
                 </p>
               </div>
@@ -1742,9 +1783,9 @@ export function ExpensesClient({
                 <Search
                   size={16}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 mnx-text-muted"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-                <Input
+                <input
                   type="text"
                   placeholder="Search job #, customer, requester..."
                   value={search}
@@ -1752,28 +1793,28 @@ export function ExpensesClient({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") applyFilters();
                   }}
-                  className="h-10 w-full pr-4 text-sm font-sans"
+                  className={`${inputClass} h-10 pl-3`}
                 />
               </div>
 
               <div className="relative">
-                <Button
+                <button
                   type="button"
                   aria-label="Open queue filters"
                   title="Queue filters"
                   onClick={() => setShowQueueFilters((value) => !value)}
-                  className="flex size-10 items-center justify-center rounded-xl border mnx-border mnx-bg-surface mnx-text-accent transition-all mnx-shadow-panel"
+                  className="flex size-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-(--frappe-primary) shadow-xs transition-all"
                 >
                   <Filter size={17} />
-                </Button>
+                </button>
 
                 {showQueueFilters ? (
-                  <div className="mnx-floating-surface mnx-cha-menu mnx-cha-filter-popover absolute right-0 z-20 mt-2 w-[min(92vw,360px)] space-y-3 p-4">
+                  <div className="absolute right-0 z-20 mt-2 w-[min(92vw,360px)] space-y-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-lg">
                     <div className="grid gap-3">
                       <NativeSelect
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
-                        className="h-10 w-full text-sm font-sans"
+                        className={`${selectClass} h-10`}
                       >
                         <option value="">All Statuses</option>
                         <option value="ACCOUNTS_REVIEW">ACCOUNTS REVIEW</option>
@@ -1795,7 +1836,7 @@ export function ExpensesClient({
                       <NativeSelect
                         value={isUrgent}
                         onChange={(e) => setIsUrgent(e.target.value)}
-                        className="h-10 w-full text-sm font-sans"
+                        className={`${selectClass} h-10`}
                       >
                         <option value="">All Urgency levels</option>
                         <option value="true">Urgent Escalated Only</option>
@@ -1833,7 +1874,7 @@ export function ExpensesClient({
               {canCreateExpenses ? (
                 <Button
                   type="button"
-                  variant={showDirectRequestForm ? "outline" : "default"}
+                  variant={showDirectRequestForm ? "outline" : undefined}
                   onClick={() => setShowDirectRequestForm((value) => !value)}
                   className="h-10 shrink-0 px-4 text-xs"
                 >
@@ -1844,11 +1885,8 @@ export function ExpensesClient({
           </div>
 
           {initialExpenses.length === 0 ? (
-            <div className="m-5 rounded-xl border mnx-border mnx-bg-surface p-12 text-center mnx-text-muted shadow-sm">
-              <CreditCard
-                size={48}
-                className="mx-auto mb-3 text-outline-variant"
-              />
+            <div className={`m-5 p-12 text-center text-slate-500 dark:text-slate-400 ${cardClass}`}>
+              <CreditCard size={48} className="mx-auto mb-3 text-slate-300 dark:text-slate-700" />
               <p className="text-sm font-semibold">
                 Disbursement queue is currently empty.
               </p>
@@ -1857,17 +1895,17 @@ export function ExpensesClient({
               </p>
             </div>
           ) : (
-            <div className="w-full mnx-bg-surface">
-              <div className="hidden w-full grid-cols-[minmax(320px,1.8fr)_44px_minmax(170px,0.8fr)_minmax(130px,0.7fr)_minmax(220px,0.9fr)] items-center mnx-bg-soft px-5 py-4 mnx-text-primary md:grid">
-                <span className="mnx-label">Request</span>
+            <div className="w-full">
+              <div className="hidden w-full grid-cols-[minmax(320px,1.8fr)_44px_minmax(170px,0.8fr)_minmax(130px,0.7fr)_minmax(220px,0.9fr)] items-center bg-slate-50 dark:bg-slate-800/40 px-5 py-4 md:grid">
+                <FieldLabel>Request</FieldLabel>
                 <span aria-hidden="true" />
-                <span className="mnx-label text-center">Status</span>
-                <span className="mnx-label text-right">Amount</span>
-                <span className="mnx-label text-right">Actions</span>
+                <FieldLabel className="text-center">Status</FieldLabel>
+                <FieldLabel className="text-right">Amount</FieldLabel>
+                <FieldLabel className="text-right">Actions</FieldLabel>
               </div>
 
               {initialExpenses.map((req) => {
-                const isUrgent = req.isUrgent;
+                const isUrgentReq = req.isUrgent;
                 const sum = req.lines.reduce(
                   (tot: number, l: any) => tot + Number(l.amount),
                   0,
@@ -1927,22 +1965,22 @@ export function ExpensesClient({
                 return (
                   <div
                     key={req.id}
-                    className={`cha-expense-row mnx-expense-queue-record${isExpanded ? " is-highlighted" : ""} border-t mnx-border first:border-t-0`}
-                    data-urgent={isUrgent ? "true" : "false"}
+                    className={`border-t border-slate-200 dark:border-slate-800 first:border-t-0 transition-colors ${isExpanded ? "bg-(--frappe-primary-soft)" : ""}`}
+                    data-urgent={isUrgentReq ? "true" : "false"}
                   >
-                    <div className="mnx-expense-queue-summary grid w-full gap-4 bg-transparent px-5 py-4 md:grid-cols-[minmax(320px,1.7fr)_40px_minmax(180px,0.85fr)_minmax(140px,0.7fr)_minmax(240px,0.95fr)] md:items-center">
+                    <div className="grid w-full items-start gap-4 px-5 py-4 md:grid-cols-[minmax(320px,1.7fr)_40px_minmax(180px,0.85fr)_minmax(140px,0.7fr)_minmax(240px,0.95fr)] md:items-center">
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedExpenseId(isExpanded ? null : req.id)
                         }
-                        className="mnx-plain mnx-expense-queue-trigger flex w-full min-w-0 items-start gap-3 text-left"
+                        className="flex w-full min-w-0 items-start gap-3 text-left"
                       >
                         <span
-                          className={`mnx-expense-queue-toggle mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border ${
+                          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border ${
                             isExpanded
-                              ? "mnx-border-accent mnx-text-accent-contrast"
-                              : "mnx-border mnx-bg-surface mnx-text-muted"
+                              ? "border-(--frappe-primary) bg-(--frappe-primary) text-white"
+                              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400"
                           }`}
                         >
                           <ChevronDown
@@ -1950,23 +1988,23 @@ export function ExpensesClient({
                             className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
                           />
                         </span>
-                        <span className="mnx-expense-queue-primary min-w-0">
+                        <span className="min-w-0">
                           <span className="flex min-w-0 items-center gap-3">
                             {req.jobId && req.job ? (
                               <Link
                                 href={`/cha/jobs/${req.jobId}`}
-                                className="cha-expense-request-title truncate text-sm font-medium mnx-text-accent hover:underline"
+                                className="truncate text-sm font-bold text-(--frappe-primary) hover:underline"
                                 onClick={(event) => event.stopPropagation()}
                               >
                                 {req.job.jobNumber}
                               </Link>
                             ) : (
-                              <span className="cha-expense-request-title truncate text-sm font-medium mnx-text-primary">
+                              <span className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
                                 {req.directPurpose ?? "Other Expense"}
                               </span>
                             )}
                           </span>
-                          <span className="block truncate text-xs mnx-text-muted">
+                          <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
                             {req.job?.customer?.name ??
                               req.directPurpose ??
                               "Other expense"}{" "}
@@ -1975,44 +2013,32 @@ export function ExpensesClient({
                         </span>
                       </button>
 
-                      <div className="mnx-expense-queue-flag flex items-center justify-start">
-                        {isUrgent ? (
-                          <WarningIndicatorPopover
-                            ariaLabel="Urgent expense action needed"
-                            tone="warning"
-                            eyebrow="URGENT EXPENSE"
-                            description="This expense was marked urgent and needs priority attention from the assigned approver or Accounts user."
-                            meta={
-                              req.urgencyReason
-                                ? `Reason: ${req.urgencyReason}`
-                                : undefined
-                            }
-                            childrenLayout="stack"
-                            childrenClassName="hidden"
+                      <div className="flex items-center justify-start">
+                        {isUrgentReq ? (
+                          <span
+                            className="flex size-8 items-center justify-center rounded-full border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
+                            title={req.urgencyReason ? `Urgent: ${req.urgencyReason}` : "Urgent expense action needed"}
                           >
-                            <span />
-                          </WarningIndicatorPopover>
+                            <AlertTriangle className="size-4" />
+                          </span>
                         ) : null}
                       </div>
 
-                      <div className="mnx-expense-queue-status flex items-center justify-between gap-3 md:justify-center">
-                        <span className="mnx-label md:hidden">Status</span>
-                        <Badge
-                          variant={getExpenseStatusBadgeVariant(req.status)}
-                          className="uppercase"
-                        >
+                      <div className="flex items-center justify-between gap-3 md:justify-center">
+                        <FieldLabel className="md:hidden">Status</FieldLabel>
+                        <Badge tone={getExpenseStatusBadgeTone(req.status)}>
                           {formatChaBadgeLabel(req.status)}
                         </Badge>
                       </div>
 
-                      <div className="mnx-expense-queue-amount flex items-center justify-between gap-3 md:block md:text-right">
-                        <span className="mnx-label md:hidden">Amount</span>
-                        <span className="text-lg mnx-text-accent mnx-numeric">
+                      <div className="flex items-center justify-between gap-3 md:block md:text-right">
+                        <FieldLabel className="md:hidden">Amount</FieldLabel>
+                        <span className="font-mono text-lg text-(--frappe-primary)">
                           ₹{sum.toLocaleString("en-IN")}
                         </span>
                       </div>
 
-                      <div className="mnx-expense-queue-actions flex flex-wrap items-center justify-end gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         {canAccountsReviewThisExpense ? (
                           <>
                             <Button
@@ -2107,7 +2133,7 @@ export function ExpensesClient({
                         !canClarifyThisExpense &&
                         !canMarkReadyThisExpense &&
                         !canPayThisExpense ? (
-                          <span className="text-xs mnx-text-muted">
+                          <span className="text-xs text-slate-400 dark:text-slate-500">
                             View-only
                           </span>
                         ) : null}
@@ -2115,44 +2141,44 @@ export function ExpensesClient({
                     </div>
 
                     {isExpanded ? (
-                      <div className="mnx-expense-queue-detail border-t mnx-border mnx-bg-surface p-5">
-                        <div className="mnx-expense-queue-detail-layout grid w-full gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.7fr)] xl:items-start">
+                      <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 pl-18">
+                        <div className="grid w-full items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.7fr)]">
                           <div className="min-w-0 space-y-4">
                             <section className="space-y-3">
                               <div className="flex items-center justify-between">
-                                <h3 className="mnx-heading-3 mnx-text-primary">
+                                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                   Expense Lines
                                 </h3>
-                                <span className="text-xs mnx-text-muted mnx-numeric">
+                                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                                   {req.lines.length} lines
                                 </span>
                               </div>
-                              <div className="w-full overflow-hidden border-y mnx-border mnx-bg-surface rounded-none">
-                                <ChaTable className="mnx-cha-table mnx-cha-table w-full">
+                              <div className="w-full overflow-hidden overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                                <table className="w-full text-left text-xs">
                                   <thead>
-                                    <tr>
-                                      <th>Category</th>
-                                      <th>Purpose</th>
-                                      <th>Required Date</th>
-                                      <th>Receipt</th>
-                                      <th className="text-right">Amount</th>
+                                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                      <th className="px-3 py-2">Category</th>
+                                      <th className="px-3 py-2">Purpose</th>
+                                      <th className="px-3 py-2">Required Date</th>
+                                      <th className="px-3 py-2">Receipt</th>
+                                      <th className="px-3 py-2 text-right">Amount</th>
                                     </tr>
                                   </thead>
-                                  <tbody>
+                                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                     {req.lines.map((line: any) => (
                                       <tr key={line.id}>
-                                        <td className="mnx-label">
+                                        <td className="px-3 py-2.5 font-bold text-slate-700 dark:text-slate-200">
                                           {line.category}
                                         </td>
-                                        <td>{line.purpose}</td>
-                                        <td className="mnx-numeric">
+                                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200">{line.purpose}</td>
+                                        <td className="px-3 py-2.5 font-mono text-slate-600 dark:text-slate-300">
                                           {line.requiredDate
                                             ? new Date(
                                                 line.requiredDate,
                                               ).toLocaleDateString("en-IN")
                                             : "Not recorded"}
                                         </td>
-                                        <td>
+                                        <td className="px-3 py-2.5">
                                           {getReceiptLinks(
                                             line.supportingDocumentKey,
                                           ).length ? (
@@ -2166,7 +2192,7 @@ export function ExpensesClient({
                                                     href={receiptLink}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="text-xs font-medium mnx-text-accent hover:underline"
+                                                    className="text-xs font-bold text-(--frappe-primary) hover:underline"
                                                   >
                                                     Receipt {receiptIndex + 1}
                                                   </a>
@@ -2174,12 +2200,12 @@ export function ExpensesClient({
                                               )}
                                             </div>
                                           ) : (
-                                            <span className="text-xs mnx-text-muted">
+                                            <span className="text-xs text-slate-400 dark:text-slate-500">
                                               Not attached
                                             </span>
                                           )}
                                         </td>
-                                        <td className="text-right mnx-numeric">
+                                        <td className="px-3 py-2.5 text-right font-mono text-slate-700 dark:text-slate-200">
                                           ₹
                                           {Number(line.amount).toLocaleString(
                                             "en-IN",
@@ -2188,24 +2214,24 @@ export function ExpensesClient({
                                       </tr>
                                     ))}
                                   </tbody>
-                                </ChaTable>
+                                </table>
                               </div>
                             </section>
 
                             {req.upiNumber || req.upiId ? (
                               <section className="grid gap-3 md:grid-cols-2">
                                 {req.upiNumber ? (
-                                  <div className="rounded-xl border mnx-border mnx-bg-surface p-4">
-                                    <p className="mnx-label">UPI Number</p>
-                                    <p className="mt-1 text-sm mnx-text-primary mnx-numeric">
+                                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                                    <FieldLabel>UPI Number</FieldLabel>
+                                    <p className="mt-1 font-mono text-sm text-slate-800 dark:text-slate-100">
                                       {req.upiNumber}
                                     </p>
                                   </div>
                                 ) : null}
                                 {req.upiId ? (
-                                  <div className="rounded-xl border mnx-border mnx-bg-surface p-4">
-                                    <p className="mnx-label">UPI ID</p>
-                                    <p className="mt-1 text-sm mnx-text-primary">
+                                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                                    <FieldLabel>UPI ID</FieldLabel>
+                                    <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">
                                       {req.upiId}
                                     </p>
                                   </div>
@@ -2213,12 +2239,12 @@ export function ExpensesClient({
                               </section>
                             ) : null}
 
-                            {isUrgent && req.urgencyReason ? (
-                              <section className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border border-tertiary/35 mnx-bg-surface p-4 text-xs leading-relaxed">
-                                <p className="mnx-label text-tertiary">
+                            {isUrgentReq && req.urgencyReason ? (
+                              <section className="rounded-xl border border-amber-300/60 bg-amber-50 dark:bg-amber-950/20 p-4 text-xs leading-relaxed">
+                                <FieldLabel className="text-amber-600 dark:text-amber-400">
                                   Urgency Justification
-                                </p>
-                                <p className="mt-2 mnx-text-primary">
+                                </FieldLabel>
+                                <p className="mt-2 text-slate-800 dark:text-slate-100">
                                   {req.urgencyReason}
                                 </p>
                               </section>
@@ -2226,57 +2252,52 @@ export function ExpensesClient({
 
                             {req.queries?.length ? (
                               <section className="space-y-3">
-                                <h3 className="mnx-heading-3 mnx-text-primary">
+                                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                   Queries
                                 </h3>
                                 {req.queries.map((q: any) => (
                                   <div
                                     key={q.id}
-                                    className="rounded-xl border border-tertiary/35 mnx-bg-surface p-4 text-xs"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs"
                                   >
                                     <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                                       <div>
-                                        <p className="mnx-label text-tertiary">
+                                        <FieldLabel className="text-amber-600 dark:text-amber-400">
                                           Disbursement Query
-                                        </p>
-                                        <p className="mt-1 mnx-text-primary">
+                                        </FieldLabel>
+                                        <p className="mt-1 text-slate-800 dark:text-slate-100">
                                           {q.queryText}
                                         </p>
-                                        <p className="mt-1 text-[10px] mnx-text-muted">
+                                        <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
                                           Raised by {q.author?.name}
                                         </p>
                                       </div>
-                                      <Badge
-                                        variant={
-                                          q.resolved ? "success" : "warning"
-                                        }
-                                        className="uppercase"
-                                      >
+                                      <Badge tone={q.resolved ? "success" : "warning"}>
                                         {q.resolved ? "Resolved" : "Open"}
                                       </Badge>
                                     </div>
 
                                     {q.resolved ? (
-                                      <div className="mt-3 border-t mnx-border pt-3">
-                                        <p className="mnx-text-primary">
+                                      <div className="mt-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+                                        <p className="text-slate-800 dark:text-slate-100">
                                           {q.resolutionText ||
                                             "No resolution note recorded."}
                                         </p>
-                                        <p className="mt-1 text-[10px] mnx-text-muted">
+                                        <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
                                           Resolved by {q.resolvedBy?.name}
                                         </p>
                                       </div>
                                     ) : canPayThisExpense &&
                                       resolveQueryId === q.id ? (
-                                      <div className="mt-3 space-y-2 border-t mnx-border pt-3">
-                                        <Input
+                                      <div className="mt-3 space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+                                        <input
                                           type="text"
                                           placeholder="Enter query resolution note details..."
                                           value={resolutionText}
                                           onChange={(e) =>
                                             setResolutionText(e.target.value)
                                           }
-                                          className="w-full text-xs font-sans"
+                                          className={`${inputClass} h-9 text-xs`}
                                         />
                                         <div className="flex justify-end gap-2">
                                           <Button
@@ -2298,16 +2319,17 @@ export function ExpensesClient({
                                         </div>
                                       </div>
                                     ) : canPayThisExpense ? (
-                                      <Button
+                                      <button
+                                        type="button"
                                         onClick={() => {
                                           setResolveQueryId(q.id);
                                           setResolutionText("");
                                         }}
-                                        className="mnx-plain mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-tertiary hover:underline"
+                                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:underline dark:text-amber-400"
                                       >
                                         <MessageSquare size={12} /> Post
                                         Resolution Reply
-                                      </Button>
+                                      </button>
                                     ) : null}
                                   </div>
                                 ))}
@@ -2316,21 +2338,21 @@ export function ExpensesClient({
 
                             {req.payments?.length ? (
                               <section className="space-y-3">
-                                <h3 className="mnx-heading-3 mnx-text-primary">
+                                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                   Payouts
                                 </h3>
                                 {req.payments.map((payment: any) => (
                                   <div
                                     key={payment.id}
-                                    className="rounded-xl border mnx-border mnx-bg-surface p-4 text-xs"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs"
                                   >
                                     <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                                       <div>
-                                        <p className="font-medium mnx-text-primary">
+                                        <p className="font-medium text-slate-800 dark:text-slate-100">
                                           Payout completed via{" "}
                                           {payment.paymentMethod}
                                         </p>
-                                        <p className="mt-1 text-[10px] mnx-text-muted">
+                                        <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
                                           Txn ID: {payment.transactionReference}{" "}
                                           • Paid by {payment.paidBy?.name}
                                         </p>
@@ -2346,7 +2368,7 @@ export function ExpensesClient({
                                                 href={proofLink}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="inline-flex text-xs font-medium mnx-text-accent hover:underline"
+                                                className="inline-flex text-xs font-bold text-(--frappe-primary) hover:underline"
                                               >
                                                 View payment proof {index + 1}
                                               </a>
@@ -2354,7 +2376,7 @@ export function ExpensesClient({
                                           </div>
                                         ) : null}
                                       </div>
-                                      <span className="mnx-text-muted mnx-numeric">
+                                      <span className="font-mono text-slate-500 dark:text-slate-400">
                                         {new Date(
                                           payment.paymentDate,
                                         ).toLocaleDateString("en-IN")}
@@ -2366,32 +2388,32 @@ export function ExpensesClient({
                             ) : null}
                           </div>
 
-                          <aside className="mnx-expense-queue-sidebar">
-                            <section className="mnx-expense-queue-sidebar-card mnx-expense-queue-sidebar-panel">
-                              <div className="mnx-expense-queue-sidebar-section">
-                                <div className="mnx-expense-queue-sidebar-heading">
-                                  <h3 className="mnx-heading-3 mnx-text-primary">
+                          <aside>
+                            <section className={`space-y-4 p-5 ${cardClass}`}>
+                              <div className="space-y-3.5">
+                                <div className="space-y-1">
+                                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                     Audit Trail
                                   </h3>
-                                  <p className="mnx-expense-queue-sidebar-caption">
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Review the latest approval movement and recorded notes.
                                   </p>
                                 </div>
                                 {req.statusHistory?.length ? (
-                                  <div className="mnx-expense-queue-audit-list max-h-72 overflow-y-auto pr-2">
+                                  <div className="max-h-72 space-y-3 overflow-y-auto pr-2">
                                     {req.statusHistory.map((entry: any) => (
                                       <div
                                         key={entry.id}
-                                        className="mnx-expense-queue-audit-entry"
+                                        className="space-y-1 border-l-2 border-slate-200 dark:border-slate-800 py-0.5 pl-3.5"
                                       >
-                                        <p className="mnx-expense-queue-audit-status font-medium mnx-text-primary">
+                                        <p className="font-medium text-slate-800 dark:text-slate-100">
                                           {formatChaBadgeLabel(entry.status)}
                                         </p>
-                                        <p className="mnx-expense-queue-audit-remark mnx-text-muted">
+                                        <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                                           {entry.remarks ||
                                             "No remarks recorded."}
                                         </p>
-                                        <p className="mnx-expense-queue-audit-time text-[10px] mnx-text-muted mnx-numeric">
+                                        <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
                                           {new Date(
                                             entry.createdAt,
                                           ).toLocaleString("en-IN")}
@@ -2400,30 +2422,30 @@ export function ExpensesClient({
                                     ))}
                                   </div>
                                 ) : (
-                                  <p className="text-xs mnx-text-muted">
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">
                                     No audit entries recorded yet.
                                   </p>
                                 )}
                               </div>
 
-                              <div className="mnx-expense-queue-sidebar-divider" />
+                              <div className="h-px bg-slate-200 dark:bg-slate-800" />
 
-                              <div className="mnx-expense-queue-sidebar-section">
+                              <div className="space-y-3.5">
                                 {canAccountsReviewThisExpense ||
                                 canReviewThisExpense ||
                                 canClarifyThisExpense ||
                                 canMarkReadyThisExpense ||
                                 canPayThisExpense ? (
                                   <section className="space-y-3">
-                                    <div className="mnx-expense-queue-sidebar-heading">
-                                      <h3 className="mnx-heading-3 mnx-text-primary">
+                                    <div className="space-y-1">
+                                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                         Permitted Actions
                                       </h3>
-                                      <p className="mnx-expense-queue-sidebar-caption">
+                                      <p className="text-xs text-slate-500 dark:text-slate-400">
                                         Use the next valid workflow actions for this request.
                                       </p>
                                     </div>
-                                    <div className="mnx-expense-queue-action-grid">
+                                    <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
                                       {canAccountsReviewThisExpense ? (
                                         <>
                                           <Button
@@ -2432,7 +2454,7 @@ export function ExpensesClient({
                                             onClick={() =>
                                               handleRouteToManager(req.id)
                                             }
-                                            className="text-xs"
+                                            className="w-full justify-center text-xs"
                                             disabled={loading !== null}
                                           >
                                             Route to Manager
@@ -2442,7 +2464,7 @@ export function ExpensesClient({
                                             onClick={() =>
                                               handleAccountsApprove(req.id)
                                             }
-                                            className="text-xs"
+                                            className="w-full justify-center text-xs"
                                             disabled={loading !== null}
                                           >
                                             Approve from Accounts
@@ -2459,7 +2481,7 @@ export function ExpensesClient({
                                                 "CLARIFICATION_REQUIRED",
                                               )
                                             }
-                                            className="text-xs"
+                                            className="w-full justify-center text-xs"
                                           >
                                             Require Clarification
                                           </Button>
@@ -2469,7 +2491,7 @@ export function ExpensesClient({
                                             onClick={() =>
                                               openReviewForm("REJECTED")
                                             }
-                                            className="text-xs"
+                                            className="w-full justify-center text-xs"
                                           >
                                             Reject
                                           </Button>
@@ -2481,7 +2503,7 @@ export function ExpensesClient({
                                                 "APPROVED",
                                               )
                                             }
-                                            className="text-xs"
+                                            className="w-full justify-center text-xs"
                                             disabled={loading !== null}
                                           >
                                             Approve
@@ -2498,7 +2520,7 @@ export function ExpensesClient({
                                               req.clarificationResponse || "",
                                             );
                                           }}
-                                          className="text-xs"
+                                          className="w-full justify-center text-xs"
                                         >
                                           Submit Clarification
                                         </Button>
@@ -2510,7 +2532,7 @@ export function ExpensesClient({
                                           onClick={() =>
                                             handleReadyForDisbursement(req.id)
                                           }
-                                          className="text-xs"
+                                          className="w-full justify-center text-xs"
                                           disabled={loading !== null}
                                         >
                                           Ready for Disbursement
@@ -2520,7 +2542,7 @@ export function ExpensesClient({
                                         <Button
                                           size="sm"
                                           onClick={openPaymentForm}
-                                          className="text-xs"
+                                          className="w-full justify-center text-xs"
                                         >
                                           Register Payout
                                         </Button>
@@ -2528,7 +2550,7 @@ export function ExpensesClient({
                                     </div>
                                   </section>
                                 ) : (
-                                  <p className="text-xs mnx-text-muted">
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">
                                     You have view-only access for this expense.
                                   </p>
                                 )}
@@ -2536,13 +2558,13 @@ export function ExpensesClient({
 
                               {canReviewThisExpense &&
                               reviewRequestId === req.id ? (
-                                <section className="space-y-3 rounded-xl border mnx-border mnx-bg-surface p-4">
-                                  <h3 className="mnx-heading-3 mnx-text-primary">
+                                <section className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4">
+                                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                     {reviewStatus === "REJECTED"
                                       ? "Reject Expense"
                                       : "Require Clarification"}
                                   </h3>
-                                  <Input
+                                  <input
                                     type="text"
                                     placeholder={
                                       reviewStatus === "REJECTED"
@@ -2553,7 +2575,7 @@ export function ExpensesClient({
                                     onChange={(e) =>
                                       setReviewRemarks(e.target.value)
                                     }
-                                    className="w-full text-xs font-sans"
+                                    className={`${inputClass} h-9 text-xs`}
                                   />
                                   <div className="flex justify-end gap-2">
                                     <Button
@@ -2568,7 +2590,7 @@ export function ExpensesClient({
                                       variant={
                                         reviewStatus === "REJECTED"
                                           ? "destructive"
-                                          : "default"
+                                          : undefined
                                       }
                                       onClick={() =>
                                         handleReviewDecision(
@@ -2589,17 +2611,17 @@ export function ExpensesClient({
 
                               {canClarifyThisExpense &&
                               clarificationRequestId === req.id ? (
-                                <section className="space-y-3 rounded-xl border mnx-border mnx-bg-surface p-4">
-                                  <h3 className="mnx-heading-3 mnx-text-primary">
+                                <section className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4">
+                                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                     Clarification Response
                                   </h3>
-                                  <Textarea
+                                  <textarea
                                     placeholder="Enter the clarification requested by the reviewer..."
                                     value={clarificationText}
                                     onChange={(e) =>
                                       setClarificationText(e.target.value)
                                     }
-                                    className="min-h-24 w-full text-xs font-sans"
+                                    className={`${textareaClass} min-h-24 text-xs`}
                                   />
                                   <div className="flex justify-end gap-2">
                                     <Button
@@ -2625,29 +2647,29 @@ export function ExpensesClient({
                               {canPayThisExpense && payRequestId === req.id ? (
                                 <form
                                   onSubmit={handlePostPayment}
-                                  className="space-y-4 rounded-xl border mnx-border-accent mnx-bg-surface p-4"
+                                  className="space-y-4 rounded-xl border border-(--frappe-primary) bg-white dark:bg-slate-900 p-4"
                                 >
-                                  <h3 className="mnx-heading-3 mnx-text-primary">
+                                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                     Payout Details
                                   </h3>
                                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                     <div>
-                                      <label className="mnx-label block">
-                                        Amount Paid (₹) *
+                                      <label className="block">
+                                        <FieldLabel>Amount Paid (₹) *</FieldLabel>
                                       </label>
-                                      <Input
+                                      <input
                                         type="number"
                                         required
                                         value={payAmount}
                                         onChange={(e) =>
                                           setPayAmount(e.target.value)
                                         }
-                                        className="h-11 w-full text-xs font-mono mnx-numeric"
+                                        className={`${inputClass} h-9 font-mono text-xs`}
                                       />
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">
-                                        Payment Date *
+                                      <label className="block">
+                                        <FieldLabel>Payment Date *</FieldLabel>
                                       </label>
                                       <DateInput
                                         required
@@ -2655,19 +2677,19 @@ export function ExpensesClient({
                                         onChange={(e) =>
                                           setPayDate(e.target.value)
                                         }
-                                        className="h-11 w-full text-xs"
+                                        className="w-full"
                                       />
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">
-                                        Disbursement Method *
+                                      <label className="block">
+                                        <FieldLabel>Disbursement Method *</FieldLabel>
                                       </label>
                                       <NativeSelect
                                         value={payMethod}
                                         onChange={(e) =>
                                           setPayMethod(e.target.value)
                                         }
-                                        className="h-11 w-full text-xs"
+                                        className={`${selectClass} h-9 text-xs`}
                                       >
                                         <option value="BANK_TRANSFER">
                                           IMPS / Bank Transfer
@@ -2682,10 +2704,10 @@ export function ExpensesClient({
                                       </NativeSelect>
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">
-                                        Txn Reference ID *
+                                      <label className="block">
+                                        <FieldLabel>Txn Reference ID *</FieldLabel>
                                       </label>
-                                      <Input
+                                      <input
                                         type="text"
                                         required
                                         placeholder="Reference ref code"
@@ -2693,7 +2715,7 @@ export function ExpensesClient({
                                         onChange={(e) =>
                                           setPayRef(e.target.value)
                                         }
-                                        className="h-11 w-full text-xs"
+                                        className={`${inputClass} h-9 text-xs`}
                                       />
                                     </div>
                                     <div className="md:col-span-2">
@@ -2762,17 +2784,37 @@ export function ExpensesClient({
           )}
         </div>
       </div>
-      <Modal
+
+      <WorkspaceDialogLayer
         open={Boolean(activeRoutePlannerRow)}
-        title="Route Planner"
-        description="Enter From, To, and optional stops. Capture KM with free OSRM routing, or open Google Maps for manual KM evidence."
         onClose={() => setRoutePlannerRowId(null)}
-        className="max-w-7xl"
+        size="workspace"
+        labelledBy="route-planner-title"
       >
-        {activeRoutePlannerRow
-          ? renderRoutePlanner(activeRoutePlannerRow)
-          : null}
-      </Modal>
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div>
+            <h2 id="route-planner-title" className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              Route Planner
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Enter From, To, and optional stops. Capture KM with free OSRM routing, or open Google Maps for manual KM evidence.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRoutePlannerRowId(null)}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="p-4 sm:p-6">
+          {activeRoutePlannerRow
+            ? renderRoutePlanner(activeRoutePlannerRow)
+            : null}
+        </div>
+      </WorkspaceDialogLayer>
     </>
   );
 }

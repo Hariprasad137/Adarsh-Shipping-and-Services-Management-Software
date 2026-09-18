@@ -4,10 +4,29 @@ import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { WorkspaceBadge } from "@/components/layout/workspace";
 import { PeopleControlInput } from "@/modules/people/components";
 import { PeopleTableCell, PeopleTableRow } from "@/modules/people/components";
 import { markForm16GeneratedAction, markForm16FiledAction } from "@/modules/payroll/form16-filing-actions";
+
+function Badge({
+  children,
+  variant = "neutral",
+}: {
+  children: React.ReactNode;
+  variant?: "neutral" | "accent" | "success";
+}) {
+  const tone =
+    variant === "success"
+      ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60"
+      : variant === "accent"
+        ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
+        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {children}
+    </span>
+  );
+}
 
 export function Form16EmployeeRow({
   employeeId,
@@ -63,9 +82,9 @@ export function Form16EmployeeRow({
     <PeopleTableRow>
       <PeopleTableCell>{employeeName} (#{employeeNumber})</PeopleTableCell>
       <PeopleTableCell>
-        <WorkspaceBadge variant={status === "FILED" ? "success" : status === "GENERATED" ? "accent" : "neutral"}>
+        <Badge variant={status === "FILED" ? "success" : status === "GENERATED" ? "accent" : "neutral"}>
           {status === "FILED" ? "Filed" : status === "GENERATED" ? "Generated" : "Not Filed"}
-        </WorkspaceBadge>
+        </Badge>
       </PeopleTableCell>
       <PeopleTableCell>
         <div className="flex flex-wrap items-center gap-2">

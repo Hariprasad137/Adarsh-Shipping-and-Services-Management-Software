@@ -105,7 +105,7 @@ export function ActivitiesPanel({ relatedToType, relatedToId, initialActivities 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--mnx-border)]/30 pb-3">
         <div className="flex items-center gap-2">
           <CheckSquare className="size-4.5 text-[var(--mnx-accent)]" />
-          <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Scheduled Activities</h3>
+          <h3 className="mnx-form-section-heading">Scheduled Activities</h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <CrmButton

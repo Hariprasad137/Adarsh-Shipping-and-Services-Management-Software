@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import { ChaTable } from "@/modules/cha/components/workspace/cha-workspace";
 import { DateInput } from "@/components/ui/date-input";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
@@ -187,7 +188,7 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
               <History size={12} />
               Extension History
             </span>
-            <div className="mnx-bg-surface mnx-border overflow-hidden rounded-xl border mnx-border mnx-bg-surface shadow-sm">
+            <Card className="overflow-hidden">
               <div className="overflow-x-auto">
                 <ChaTable className="mnx-cha-table">
                   <thead>
@@ -230,7 +231,7 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
                   </tbody>
                 </ChaTable>
               </div>
-            </div>
+            </Card>
           </div>
         ) : null}
       </div>

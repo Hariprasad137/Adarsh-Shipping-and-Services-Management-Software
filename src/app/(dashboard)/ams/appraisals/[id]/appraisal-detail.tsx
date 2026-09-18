@@ -156,25 +156,25 @@ type SlimUser = { id: string; name: string };
 
 const STAGE_COLOR: Record<string, string> = {
   DUE_NOTIFIED:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border-mono-border",
-  REVIEWERS_ASSIGNED: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  SELF_ASSESSMENT_OPEN: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  REVIEWER_RATING: "bg-mono-accent/10 text-mono-accent border-mono-border",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-slate-200 dark:border-slate-800",
+  REVIEWERS_ASSIGNED: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  SELF_ASSESSMENT_OPEN: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  REVIEWER_RATING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
   MANAGEMENT_REVIEW:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border-mono-border",
-  DATE_VOTING: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  MEETING_PENDING: "bg-mono-accent/10 text-mono-accent border-mono-border",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-slate-200 dark:border-slate-800",
+  DATE_VOTING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  MEETING_PENDING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
   MEETING_LIVE:
-    "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] border-mono-border",
-  HIKE_FINALISATION: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  CLOSED: "bg-mono-soft text-mono-muted border-mono-border",
+    "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-slate-200 dark:border-slate-800",
+  HIKE_FINALISATION: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  CLOSED: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800",
 };
 
 const STATUS_BADGE: Record<string, string> = {
-  PENDING: "bg-mono-soft text-mono-muted",
-  AVAILABLE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  UNAVAILABLE: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
-  FORCED: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
+  PENDING: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400",
+  AVAILABLE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  UNAVAILABLE: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300",
+  FORCED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -274,7 +274,7 @@ export function AppraisalDetail({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="border-mono-border bg-mono-card text-mono-accent hover:bg-mono-accent/8"
+                  className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)/8"
                   onClick={() => setFormPreviewOpen(true)}
                 >
                   View Forms
@@ -399,16 +399,16 @@ export function AppraisalDetail({
                 )}
               </dl>
 
-              <div className="mt-3 flex flex-wrap gap-3 border-t border-mono-border/40 pt-3 text-xs font-semibold">
+              <div className="mt-3 flex flex-wrap gap-3 border-t border-slate-200/40 dark:border-slate-800/40 pt-3 text-xs font-semibold">
                 <a
                   href={`/api/ams/appraisals/${appraisal.id}/letter?type=outcome`}
-                  className="text-mono-accent hover:underline"
+                  className="text-(--frappe-primary-strong) hover:underline"
                 >
                   Outcome letter (PDF)
                 </a>
                 <a
                   href={`/api/ams/appraisals/${appraisal.id}/letter?type=increment`}
-                  className="text-mono-accent hover:underline"
+                  className="text-(--frappe-primary-strong) hover:underline"
                 >
                   Increment letter (PDF)
                 </a>
@@ -416,7 +416,7 @@ export function AppraisalDetail({
 
               <div className="mt-3">
                 {appraisal.outcomeAckedAt ? (
-                  <p className="text-xs text-mono-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Acknowledged by employee on{" "}
                     {new Date(appraisal.outcomeAckedAt).toLocaleDateString("en-IN")}.
                   </p>
@@ -429,7 +429,7 @@ export function AppraisalDetail({
                     Acknowledge outcome
                   </Button>
                 ) : (
-                  <p className="text-xs text-mono-muted">Awaiting employee acknowledgement.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Awaiting employee acknowledgement.</p>
                 )}
               </div>
             </Card>
@@ -453,7 +453,7 @@ export function AppraisalDetail({
               {caps["ams.hike.finalise"] && (
                 <Link
                   href="/ams/arrears"
-                  className="mt-3 inline-block text-xs font-semibold text-mono-accent hover:underline"
+                  className="mt-3 inline-block text-xs font-semibold text-(--frappe-primary-strong) hover:underline"
                 >
                   Manage in Arrears →
                 </Link>
@@ -466,9 +466,9 @@ export function AppraisalDetail({
               {appraisal.auditLog.map((log) => (
                 <div
                   key={log.id}
-                  className="text-xs text-mono-muted border-l-2 border-mono-border pl-3"
+                  className="text-xs text-slate-500 dark:text-slate-400 border-l-2 border-slate-200 dark:border-slate-800 pl-3"
                 >
-                  <p className="font-medium text-mono-text">
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {humanizeAuditLabel(log)}
                   </p>
                   {log.note && <p>{log.note}</p>}
@@ -573,18 +573,18 @@ function UpdateReviewersCard({
   }
 
   return (
-    <div className="mnx-performance-surface mnx-accent-edge mnx-content-wide border border-mono-border/40 bg-mono-card p-5 shadow-sm sm:p-6">
+    <div className="border border-slate-200/40 dark:border-slate-800/40 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
       <div className="space-y-5">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-mono-accent/10 text-mono-accent">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
             <Users className="size-4.5" />
           </span>
           <div>
-            <h2 className="mnx-title-2 text-mono-text">Assign Reviewers</h2>
+            <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">Assign Reviewers</h2>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-mono-border bg-[var(--mnx-success-bg)] px-4 py-3 text-sm text-[var(--mnx-success)]">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           <span className="inline-flex items-center gap-2">
             <Info className="size-4 shrink-0" />
             <span>
@@ -623,8 +623,8 @@ function UpdateReviewersCard({
 
         <div className="space-y-5">
           <div className="space-y-2">
-            <span className="flex items-center gap-2 text-sm font-medium text-mono-text">
-              <span className="inline-flex h-3.5 w-3.5 rounded-full bg-[var(--mnx-success-bg)]" />
+            <span className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+              <span className="inline-flex h-3.5 w-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40" />
               HR Reviewer
             </span>
             <DropdownSelect
@@ -643,8 +643,8 @@ function UpdateReviewersCard({
 
           {includeTL ? (
             <div className="space-y-2">
-              <span className="flex items-center gap-2 text-sm font-medium text-mono-text">
-                <span className="inline-flex h-3.5 w-3.5 rounded-full bg-[var(--mnx-success-bg)]" />
+              <span className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="inline-flex h-3.5 w-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40" />
                 TL Reviewer
               </span>
               <DropdownSelect
@@ -664,8 +664,8 @@ function UpdateReviewersCard({
 
           {includeManager ? (
             <div className="space-y-2">
-              <span className="flex items-center gap-2 text-sm font-medium text-mono-text">
-                <span className="inline-flex h-3.5 w-3.5 rounded-full bg-[var(--mnx-success-bg)]" />
+              <span className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="inline-flex h-3.5 w-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40" />
                 Manager Reviewer
               </span>
               <DropdownSelect
@@ -685,12 +685,12 @@ function UpdateReviewersCard({
         </div>
 
         {canForceReviewer ? (
-          <div className="space-y-3 rounded-2xl border border-mono-border/35 bg-mono-soft px-4 py-4">
+          <div className="space-y-3 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-slate-50 dark:bg-slate-900/60 px-4 py-4">
             <div>
-              <p className="text-sm font-medium text-mono-text">
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 Reviewer Availability Controls
               </p>
-              <p className="mt-1 text-xs text-mono-muted">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Force a reviewer to available if you need to unblock the
                 appraisal.
               </p>
@@ -705,13 +705,13 @@ function UpdateReviewersCard({
                   return (
                     <div
                       key={reviewer.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-mono-border/35 bg-mono-card px-4 py-3 md:flex-row md:items-center md:justify-between"
+                      className="flex flex-col gap-3 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-white dark:bg-slate-900 px-4 py-3 md:flex-row md:items-center md:justify-between"
                     >
                       <div>
-                        <p className="text-sm font-medium text-mono-text">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                           {reviewer.user.name}
                         </p>
-                        <p className="mt-1 text-xs text-mono-muted">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {KIND_LABEL[reviewer.kind] ?? reviewer.kind} - current
                           status {reviewer.availabilityStatus}
                         </p>
@@ -735,7 +735,7 @@ function UpdateReviewersCard({
           </div>
         ) : null}
 
-        <p className="rounded-xl border border-mono-border bg-[var(--mnx-warning-bg)] px-3 py-2 text-xs text-[var(--mnx-warning)]">
+        <p className="rounded-xl border border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
           Re-assigning will reset all reviewer availability. The original
           deadline is kept.
         </p>
@@ -748,8 +748,8 @@ function UpdateReviewersCard({
             size="sm"
             className={
               selectedHR
-                ? "rounded-2xl border-0 bg-mono-accent/10 px-5 py-3 text-sm font-medium text-mono-text hover:bg-mono-accent/10"
-                : "rounded-2xl bg-outline-variant px-5 py-3 text-sm font-medium text-mono-muted transition disabled:cursor-not-allowed"
+                ? "rounded-2xl border-0 bg-(--frappe-primary-soft)/10 px-5 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary-soft)/10"
+                : "rounded-2xl bg-outline-variant px-5 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 transition disabled:cursor-not-allowed"
             }
           >
             Update Reviewers
@@ -844,18 +844,18 @@ function StageActions({
       {false &&
         stage === "REVIEWERS_ASSIGNED" &&
         caps["ams.appraisal.assign_reviewers"] && (
-          <div className="rounded-2xl border border-mono-border bg-mono-card p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="mnx-title-2 text-mono-text">Update Reviewers</h2>
-                <p className="text-sm text-mono-muted">
+                <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">Update Reviewers</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   Adjust the reviewer chain after assignment if a reviewer needs
                   to change.
                 </p>
               </div>
 
               <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <span className="text-sm font-semibold text-mono-muted md:w-28">
+                <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 md:w-28">
                   HR *
                 </span>
                 <DropdownSelect
@@ -887,7 +887,7 @@ function StageActions({
                 />
                 {includeTL && (
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:pl-6">
-                    <span className="text-xs font-semibold text-mono-muted md:w-22">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 md:w-22">
                       TL
                     </span>
                     <DropdownSelect
@@ -924,7 +924,7 @@ function StageActions({
                 />
                 {includeManager && (
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:pl-6">
-                    <span className="text-xs font-semibold text-mono-muted md:w-22">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 md:w-22">
                       Manager
                     </span>
                     <DropdownSelect
@@ -948,13 +948,13 @@ function StageActions({
               </div>
 
               {stage === "REVIEWERS_ASSIGNED" && (
-                <p className="rounded-xl border border-mono-border bg-[var(--mnx-warning-bg)] px-3 py-2 text-xs text-[var(--mnx-warning)]">
+                <p className="rounded-xl border border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
                   Re-assigning will reset all reviewer availability. The
                   original deadline is kept.
                 </p>
               )}
 
-              <div className="border-t border-mono-border pt-6">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-6">
                 <div className="flex items-center justify-end gap-3">
                   <Button
                     variant="outline"
@@ -989,7 +989,7 @@ function StageActions({
         <Card title="Confirm Your Availability">
           {myReviewer.availabilityStatus === "PENDING" ? (
             <div className="space-y-3">
-              <p className="text-sm text-mono-muted">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Can you attend the appraisal review for{" "}
                 <strong>{appraisal.employee.name}</strong>?
               </p>
@@ -1016,7 +1016,7 @@ function StageActions({
               >
                 {myReviewer.availabilityStatus}
               </span>
-              <span className="text-sm text-mono-muted">
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 Response recorded.
               </span>
             </div>
@@ -1041,7 +1041,7 @@ function StageActions({
                   >
                     <span>
                       {r.user.name}{" "}
-                      <span className="text-mono-muted/60">({r.kind})</span>
+                      <span className="text-slate-500/60 dark:text-slate-400/60">({r.kind})</span>
                     </span>
                     <Button
                       variant="outline"
@@ -1072,7 +1072,7 @@ function StageActions({
         ) &&
         appraisal.availabilityDeadline &&
         new Date(serverNow) < new Date(appraisal.availabilityDeadline) && (
-          <div className="rounded-xl border border-mono-border bg-mono-accent/10 px-4 py-3 text-sm text-mono-accent">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 px-4 py-3 text-sm text-(--frappe-primary-strong)">
             All reviewers confirmed. Self-assessment will open automatically on{" "}
             <strong>
               {new Date(appraisal.availabilityDeadline).toLocaleDateString(
@@ -1094,14 +1094,14 @@ function StageActions({
             />
           )}
           {appraisal.selfAssessment ? (
-            <p className="text-sm text-[var(--mnx-success)] mb-3">
+            <p className="text-sm text-emerald-700 dark:text-emerald-300 mb-3">
               Draft saved — edited {appraisal.selfAssessment.editCount ?? 0}{" "}
               time{(appraisal.selfAssessment.editCount ?? 0) !== 1 ? "s" : ""}
             </p>
           ) : null}
           <Link
             href={`/ams/my-appraisal/${appraisal.id}/self-assessment`}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-mono-accent/10 text-mono-text text-sm font-medium rounded-lg hover:bg-mono-accent/10"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100 text-sm font-medium rounded-lg hover:bg-(--frappe-primary-soft)/10"
           >
             {appraisal.selfAssessment
               ? "Edit Self-Assessment →"
@@ -1117,11 +1117,11 @@ function StageActions({
           <Card title="Self Assessment">
             {appraisal.selfAssessment ? (
               <div className="space-y-1">
-                <p className="text-sm font-medium text-[var(--mnx-success)]">
+                <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
                   Self-assessment submitted
                 </p>
                 {appraisal.selfAssessment.submittedAt && (
-                  <p className="text-xs text-mono-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Submitted{" "}
                     {new Date(
                       appraisal.selfAssessment.submittedAt,
@@ -1134,7 +1134,7 @@ function StageActions({
                 )}
               </div>
             ) : (
-              <p className="text-sm text-mono-muted/60 italic">
+              <p className="text-sm text-slate-500/60 dark:text-slate-400/60 italic">
                 Employee has not yet submitted their self-assessment.
               </p>
             )}
@@ -1147,7 +1147,7 @@ function StageActions({
         stage === "HIKE_FINALISATION" ||
         stage === "CLOSED") && (
         <Card title="Forms Access">
-          <p className="text-sm text-mono-muted">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             The self-assessment and reviewer forms are available in the popup
             window. Use <strong>View Forms</strong> to open them.
           </p>
@@ -1159,7 +1159,7 @@ function StageActions({
         <>
           {canClaimManagement && (
             <Card title="Management Review">
-              <p className="text-sm text-mono-muted mb-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
                 No management reviewer has claimed this appraisal yet.
               </p>
               <Button
@@ -1174,21 +1174,21 @@ function StageActions({
           {managementClaim &&
             !isClaimant &&
             caps["ams.appraisal.management_review"] && (
-              <div className="rounded-xl border border-mono-border bg-[var(--mnx-warning-bg)] px-4 py-3 text-sm text-[var(--mnx-warning)]">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
                 Claimed by <strong>{managementClaim.user.name}</strong>.
               </div>
             )}
 
           {isClaimant && (
             <Card title="Management Review">
-              <p className="text-sm text-mono-muted mb-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
                 Your management review is handled on a dedicated page so
                 self-assessment, reviewer ratings, and management scoring stay
                 separate.
               </p>
               <Link
                 href={`/ams/appraisals/${appraisal.id}/management-review`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--mnx-warning-bg)] text-mono-text text-sm font-medium rounded-lg hover:bg-[var(--mnx-warning-bg)]"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-950/40 text-slate-900 dark:text-slate-100 text-sm font-medium rounded-lg hover:bg-amber-50"
               >
                 Open Management Review →
               </Link>
@@ -1204,7 +1204,7 @@ function StageActions({
           <Card title="Confirm Meeting Date">
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-mono-muted">
+                <label className="text-xs text-slate-500 dark:text-slate-400">
                   Final Meeting Date & Time
                 </label>
                 {proposedMeetingDates.length > 0 ? (
@@ -1221,18 +1221,10 @@ function StageActions({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setMeetingDate(isoValue)}
-                          style={{
-                            borderColor: active
-                              ? "var(--frappe-primary)"
-                              : "var(--mnx-border)",
-                            background: active
-                              ? "var(--mnx-accent-soft)"
-                              : "var(--mnx-surface)",
-                          }}
                           className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                             active
-                              ? "text-[var(--mnx-accent-text)]"
-                              : "text-[var(--mnx-text)] hover:border-[var(--mnx-border-strong)]"
+                              ? "border-(--frappe-primary) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700"
                           }`}
                         >
                           {new Date(value).toLocaleString("en-IN")}
@@ -1264,11 +1256,11 @@ function StageActions({
             </div>
             {proposedMeetingDates.length > 0 && (
               <div className="mt-3">
-                <p className="text-xs text-mono-muted">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Proposed dates from management:
                 </p>
                 {proposedMeetingDates.map((d, i) => (
-                  <p key={i} className="text-sm text-mono-text">
+                  <p key={i} className="text-sm text-slate-900 dark:text-slate-100">
                     {new Date(d).toLocaleString("en-IN")}
                   </p>
                 ))}
@@ -1281,7 +1273,7 @@ function StageActions({
         caps["ams.meeting.confirm"] &&
         appraisal.meeting?.status === "SCHEDULED" && (
           <Card title="Meeting Scheduled">
-            <p className="text-sm text-mono-muted">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {new Date(appraisal.meeting.scheduledAt).toLocaleString("en-IN")}
             </p>
             <Button
@@ -1308,7 +1300,7 @@ function StageActions({
               Close Meeting
             </Button>
             {!hasManagementMinute && (
-              <p className="text-xs text-mono-muted">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Record the Management meeting minutes before closing the meeting.
               </p>
             )}
@@ -1322,9 +1314,9 @@ function StageActions({
         !appraisal.hikeDecision && (
           <Card title="Negotiation / Finalize Hike">
             {scoreData && (
-              <div className="rounded-lg bg-mono-accent/10 border border-mono-border px-4 py-3 text-sm mb-4 space-y-1">
-                <p className="font-semibold text-mono-accent">Computed Score</p>
-                <div className="grid grid-cols-2 gap-x-6 text-xs text-mono-accent">
+              <div className="rounded-lg bg-(--frappe-primary-soft)/10 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm mb-4 space-y-1">
+                <p className="font-semibold text-(--frappe-primary-strong)">Computed Score</p>
+                <div className="grid grid-cols-2 gap-x-6 text-xs text-(--frappe-primary-strong)">
                   {scoreData.selfNormalized !== null && (
                     <p>Self (20%): {scoreData.selfNormalized.toFixed(1)}</p>
                   )}
@@ -1393,7 +1385,7 @@ function StageActions({
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-mono-muted">Final Hike %</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Final Hike %</label>
                 <Input
                   type="number"
                   value={hikePercent}
@@ -1402,7 +1394,7 @@ function StageActions({
                 />
               </div>
               <div className="col-span-2">
-                <label className="text-xs text-mono-muted">
+                <label className="text-xs text-slate-500 dark:text-slate-400">
                   Effective From
                 </label>
                 <Input
@@ -1413,14 +1405,14 @@ function StageActions({
                 />
               </div>
               <div className="col-span-2">
-                <label className="text-xs text-mono-muted">
+                <label className="text-xs text-slate-500 dark:text-slate-400">
                   Negotiation Remarks
                 </label>
                 <PerformanceControlTextarea
                   value={negotiationRemarks}
                   onChange={(e) => setNegotiationRemarks(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-xl border border-mono-border/35 bg-mono-card px-3 py-2 text-sm text-mono-text"
+                  className="mt-1 w-full rounded-xl border border-slate-200/35 dark:border-slate-800/35 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
                   placeholder="Explain whether you accepted the suggested hike or negotiated a different final number."
                 />
               </div>
@@ -1463,7 +1455,7 @@ function DeadlineBanner({
   const passed = new Date(serverNow) >= new Date(deadline);
   return (
     <div
-      className={`rounded-lg px-3 py-2 text-xs mb-3 ${passed ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] border border-mono-border" : "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border border-mono-border"}`}
+      className={`rounded-lg px-3 py-2 text-xs mb-3 ${passed ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-slate-200 dark:border-slate-800" : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-slate-200 dark:border-slate-800"}`}
     >
       {label}: <strong>{new Date(deadline).toLocaleDateString("en-IN")}</strong>
       {passed ? " — deadline has passed" : ""}
@@ -1498,7 +1490,7 @@ function ReviewersPanel({
   return (
     <Card title="Reviewers">
       {reviewers.length === 0 ? (
-        <p className="text-sm text-mono-muted/60">Not assigned yet.</p>
+        <p className="text-sm text-slate-500/60 dark:text-slate-400/60">Not assigned yet.</p>
       ) : (
         <div className="space-y-2">
           {reviewers.map((r) => (
@@ -1507,15 +1499,15 @@ function ReviewersPanel({
               className="flex items-center justify-between text-sm"
             >
               <div>
-                <span className="font-medium text-mono-text">
+                <span className="font-medium text-slate-900 dark:text-slate-100">
                   {r.user.name}
                 </span>
-                <span className="ml-2 text-xs text-mono-muted/60 uppercase">
+                <span className="ml-2 text-xs text-slate-500/60 dark:text-slate-400/60 uppercase">
                   {r.kind}
                 </span>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE[r.availabilityStatus] ?? "bg-mono-soft text-mono-muted"}`}
+                className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE[r.availabilityStatus] ?? "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"}`}
               >
                 {r.availabilityStatus}
               </span>
@@ -1526,7 +1518,7 @@ function ReviewersPanel({
 
       {stage === "REVIEWERS_ASSIGNED" && availabilityDeadline && (
         <div
-          className={`mt-3 pt-3 border-t border-mono-border/40 text-xs ${deadlinePassed ? "text-[var(--mnx-success)]" : "text-mono-muted"}`}
+          className={`mt-3 pt-3 border-t border-slate-200/40 dark:border-slate-800/40 text-xs ${deadlinePassed ? "text-emerald-700 dark:text-emerald-300" : "text-slate-500 dark:text-slate-400"}`}
         >
           {deadlinePassed ? (
             <span>Availability deadline passed.</span>
@@ -1539,7 +1531,7 @@ function ReviewersPanel({
             </span>
           )}
           {pendingCount > 0 && (
-            <span className="ml-2 text-[var(--mnx-warning)]">
+            <span className="ml-2 text-amber-700 dark:text-amber-300">
               ({pendingCount} pending)
             </span>
           )}
@@ -1547,7 +1539,7 @@ function ReviewersPanel({
       )}
 
       {stage === "SELF_ASSESSMENT_OPEN" && selfAssessmentDeadline && (
-        <div className="mt-3 pt-3 border-t border-mono-border/40 text-xs text-mono-accent">
+        <div className="mt-3 pt-3 border-t border-slate-200/40 dark:border-slate-800/40 text-xs text-(--frappe-primary-strong)">
           Self-assessment deadline:{" "}
           <strong>
             {new Date(selfAssessmentDeadline).toLocaleDateString("en-IN")}
@@ -1556,7 +1548,7 @@ function ReviewersPanel({
       )}
 
       {stage === "REVIEWER_RATING" && reviewerRatingDeadline && (
-        <div className="mt-3 pt-3 border-t border-mono-border/40 text-xs text-mono-accent">
+        <div className="mt-3 pt-3 border-t border-slate-200/40 dark:border-slate-800/40 text-xs text-(--frappe-primary-strong)">
           Reviewer rating deadline:{" "}
           <strong>
             {new Date(reviewerRatingDeadline).toLocaleDateString("en-IN")}
@@ -1601,7 +1593,7 @@ function DateVotingCard({
 
   return (
     <Card title="Meeting Date Voting">
-      <p className="text-sm text-mono-muted">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         Management proposed these meeting dates. Cast your preferred option — HR confirms the final date.
       </p>
       <div className="mt-3 space-y-2">
@@ -1610,7 +1602,7 @@ function DateVotingCard({
           return (
             <label
               key={iso}
-              className="flex items-center justify-between gap-3 rounded-xl border border-mono-border bg-mono-card px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
             >
               <span className="flex items-center gap-2">
                 {canVote && (
@@ -1618,15 +1610,15 @@ function DateVotingCard({
                   <input
                     type="radio"
                     name="dateVote"
-                    className="h-4 w-4 accent-mono-accent"
+                    className="h-4 w-4 accent-(--frappe-primary)"
                     checked={selected === iso}
                     onChange={() => setSelected(iso)}
                   />
                 )}
-                <span className="text-mono-text">{new Date(iso).toLocaleString("en-IN")}</span>
+                <span className="text-slate-900 dark:text-slate-100">{new Date(iso).toLocaleString("en-IN")}</span>
               </span>
               {canSeeTally && (
-                <span className="text-xs text-mono-muted">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   {count} vote{count === 1 ? "" : "s"}
                 </span>
               )}
@@ -1645,10 +1637,10 @@ function DateVotingCard({
         </Button>
       )}
       {canSeeTally && votes.length > 0 && (
-        <div className="mt-3 border-t border-mono-border/40 pt-3">
-          <p className="text-xs text-mono-muted">Votes cast</p>
+        <div className="mt-3 border-t border-slate-200/40 dark:border-slate-800/40 pt-3">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Votes cast</p>
           {votes.map((vote, index) => (
-            <p key={`${vote.reviewerName}:${index}`} className="text-xs text-mono-text">
+            <p key={`${vote.reviewerName}:${index}`} className="text-xs text-slate-900 dark:text-slate-100">
               {vote.reviewerName} ({MINUTE_ROLE_LABELS[vote.reviewerKind] ?? vote.reviewerKind}) →{" "}
               {new Date(vote.votedDate).toLocaleString("en-IN")}
             </p>
@@ -1685,17 +1677,17 @@ function RescheduleCard({
   return (
     <Card title="Meeting Reschedule">
       {rows.length === 0 ? (
-        <p className="text-sm text-mono-muted/60">No reschedule requests.</p>
+        <p className="text-sm text-slate-500/60 dark:text-slate-400/60">No reschedule requests.</p>
       ) : (
         <div className="space-y-2">
           {rows.map((row) => (
-            <div key={row.id} className="rounded-xl border border-mono-border bg-mono-card p-3 text-sm">
-              <p className="text-mono-text">
+            <div key={row.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-sm">
+              <p className="text-slate-900 dark:text-slate-100">
                 {new Date(row.originalDate).toLocaleString("en-IN")} →{" "}
                 {new Date(row.newDate).toLocaleString("en-IN")}
               </p>
-              <p className="text-xs text-mono-muted">{row.reason}</p>
-              <p className="mt-1 text-xs font-medium text-mono-accent">
+              <p className="text-xs text-slate-500 dark:text-slate-400">{row.reason}</p>
+              <p className="mt-1 text-xs font-medium text-(--frappe-primary-strong)">
                 {statusLabel[row.status] ?? row.status}
               </p>
               {canDecide && row.status === "PENDING" && (
@@ -1719,8 +1711,8 @@ function RescheduleCard({
       )}
 
       {canRequest && (
-        <div className="mt-3 space-y-2 border-t border-mono-border/40 pt-3">
-          <label className="text-xs text-mono-muted">Proposed new date &amp; time</label>
+        <div className="mt-3 space-y-2 border-t border-slate-200/40 dark:border-slate-800/40 pt-3">
+          <label className="text-xs text-slate-500 dark:text-slate-400">Proposed new date &amp; time</label>
           <Input
             type="datetime-local"
             value={newDate}
@@ -1732,7 +1724,7 @@ function RescheduleCard({
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason for the reschedule…"
             rows={2}
-            className="w-full border border-mono-border rounded-lg px-3 py-2 text-sm resize-none"
+            className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm resize-none"
           />
           <Button
             size="sm"
@@ -1791,7 +1783,7 @@ function MeetingSection({
   return (
     <Card title="Meeting Minutes">
       {isClosed && (
-        <p className="mb-3 text-xs text-mono-muted">
+        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
           Meeting closed — minutes are final.
         </p>
       )}
@@ -1804,8 +1796,8 @@ function MeetingSection({
               key={role}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
                 author
-                  ? "border-mono-border bg-mono-accent/10 text-mono-accent"
-                  : "border-mono-border/60 bg-mono-card text-mono-muted"
+                  ? "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
+                  : "border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
               }`}
             >
               {MINUTE_ROLE_LABELS[role]}: {author ? "Recorded" : "Pending"}
@@ -1817,33 +1809,33 @@ function MeetingSection({
 
       <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
         {meeting.minutes.length === 0 ? (
-          <p className="text-sm text-mono-muted/60">No minutes yet.</p>
+          <p className="text-sm text-slate-500/60 dark:text-slate-400/60">No minutes yet.</p>
         ) : (
           meeting.minutes.map((m) => (
-            <div key={m.id} className="border-l-2 border-mono-border pl-3">
-              <p className="text-xs font-semibold text-mono-accent">
+            <div key={m.id} className="border-l-2 border-slate-200 dark:border-slate-800 pl-3">
+              <p className="text-xs font-semibold text-(--frappe-primary-strong)">
                 {MINUTE_ROLE_LABELS[m.role] ?? m.role} — {m.author.name}
               </p>
-              <p className="text-sm text-mono-text whitespace-pre-wrap">{m.content}</p>
+              <p className="text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap">{m.content}</p>
             </div>
           ))
         )}
       </div>
 
       {!isClosed && Boolean(caps["ams.meeting.minutes"]) && !windowOpen && (
-        <p className="text-xs text-mono-muted pt-3 border-t border-mono-border/40">
+        <p className="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200/40 dark:border-slate-800/40">
           Minutes open on {new Date(meeting.scheduledAt).toLocaleString("en-IN")}.
         </p>
       )}
 
       {!isClosed && Boolean(caps["ams.meeting.minutes"]) && windowOpen && ownedRoles.length === 0 && (
-        <p className="text-xs text-mono-muted pt-3 border-t border-mono-border/40">
+        <p className="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200/40 dark:border-slate-800/40">
           You do not have a minutes role for this meeting.
         </p>
       )}
 
       {canEdit && (
-        <div className="space-y-2 pt-3 border-t border-mono-border/40">
+        <div className="space-y-2 pt-3 border-t border-slate-200/40 dark:border-slate-800/40">
           {ownedRoles.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {ownedRoles.map((r) => {
@@ -1855,15 +1847,11 @@ function MeetingSection({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setMinuteRole(r)}
-                    style={{
-                      background: active
-                        ? "var(--mnx-accent-soft)"
-                        : "var(--mnx-soft)",
-                      color: active
-                        ? "var(--mnx-accent-text)"
-                        : "var(--mnx-text-muted)",
-                    }}
-                    className="rounded-full border border-mono-border px-3 py-1 text-xs font-medium"
+                    className={`rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1 text-xs font-medium ${
+                      active
+                        ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                        : "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"
+                    }`}
                   >
                     {MINUTE_ROLE_LABELS[r]}
                   </button>
@@ -1871,7 +1859,7 @@ function MeetingSection({
               })}
             </div>
           )}
-          <p className="text-xs text-mono-muted">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Recording as {MINUTE_ROLE_LABELS[minuteRole] ?? minuteRole}
             {submittedByRole.has(minuteRole) ? " — this replaces your existing note." : ""}
           </p>
@@ -1880,7 +1868,7 @@ function MeetingSection({
             onChange={(e) => setMinuteContent(e.target.value)}
             placeholder="Add minute…"
             rows={2}
-            className="w-full border border-mono-border rounded-lg px-3 py-2 text-sm resize-none"
+            className="w-full border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm resize-none"
           />
           <Button
             size="sm"
@@ -1918,29 +1906,26 @@ function ToggleCard({
       role="switch"
       aria-checked={active}
       onClick={onToggle}
-      style={{
-        borderColor: active ? "var(--frappe-primary)" : "var(--mnx-border)",
-        background: "var(--mnx-surface)",
-      }}
-      className="flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition hover:border-[var(--mnx-border-strong)]"
+      className={`flex w-full items-center justify-between gap-4 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 text-left transition hover:border-slate-300 dark:hover:border-slate-700 ${
+        active ? "border-(--frappe-primary)" : "border-slate-200 dark:border-slate-800"
+      }`}
     >
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-[var(--mnx-text-strong)]">
+        <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
           {label}
         </span>
-        <span className="mt-0.5 block text-xs text-[var(--mnx-text-muted)]">
+        <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
           {description}
         </span>
       </span>
       <span
         aria-hidden="true"
         style={{
-          background: active
-            ? "var(--frappe-primary)"
-            : "var(--mnx-border-strong)",
           justifyContent: active ? "flex-end" : "flex-start",
         }}
-        className="flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors"
+        className={`flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${
+          active ? "bg-(--frappe-primary)" : "bg-slate-300 dark:bg-slate-700"
+        }`}
       >
         <span
           // eslint-disable-next-line no-restricted-syntax -- knob stays white on both track colours
@@ -1960,8 +1945,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mnx-performance-surface mnx-accent-edge bg-mono-card rounded-xl border border-mono-border p-5 shadow-sm space-y-3 sm:p-6">
-      {title && <h2 className="mnx-title-3 text-mono-text">{title}</h2>}
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 sm:p-6">
+      {title && <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">{title}</h2>}
       {children}
     </div>
   );
@@ -1985,26 +1970,23 @@ function ReviewerToggleRow({
       role="switch"
       aria-checked={active}
       onClick={onToggle}
-      style={{
-        borderColor: active ? "var(--frappe-primary)" : "var(--mnx-border)",
-        background: "var(--mnx-surface)",
-      }}
-      className={`flex ${compact ? "w-auto min-w-[190px]" : "w-full"} items-center justify-between gap-3 rounded-xl border ${compact ? "px-3 py-2.5" : "px-4 py-3.5"} text-left transition hover:border-[var(--mnx-border-strong)]`}
+      className={`flex ${compact ? "w-auto min-w-[190px]" : "w-full"} items-center justify-between gap-3 rounded-xl border bg-white dark:bg-slate-900 ${compact ? "px-3 py-2.5" : "px-4 py-3.5"} text-left transition hover:border-slate-300 dark:hover:border-slate-700 ${
+        active ? "border-(--frappe-primary)" : "border-slate-200 dark:border-slate-800"
+      }`}
     >
       <span
-        className={`${compact ? "text-xs uppercase tracking-[0.14em]" : "text-sm"} font-medium text-[var(--mnx-text-strong)]`}
+        className={`${compact ? "text-xs uppercase tracking-[0.14em]" : "text-sm"} font-medium text-slate-900 dark:text-slate-100`}
       >
         {label}
       </span>
       <span
         aria-hidden="true"
         style={{
-          background: active
-            ? "var(--frappe-primary)"
-            : "var(--mnx-border-strong)",
           justifyContent: active ? "flex-end" : "flex-start",
         }}
-        className="flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors"
+        className={`flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${
+          active ? "bg-(--frappe-primary)" : "bg-slate-300 dark:bg-slate-700"
+        }`}
       >
         <span
           // eslint-disable-next-line no-restricted-syntax -- knob stays white on both track colours
@@ -2019,8 +2001,8 @@ function ReviewerToggleRow({
 function Dt({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-2">
-      <dt className="text-mono-muted/60 min-w-20">{label}</dt>
-      <dd className="text-mono-text">{children}</dd>
+      <dt className="text-slate-500/60 dark:text-slate-400/60 min-w-20">{label}</dt>
+      <dd className="text-slate-900 dark:text-slate-100">{children}</dd>
     </div>
   );
 }

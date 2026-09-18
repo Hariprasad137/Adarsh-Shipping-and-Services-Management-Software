@@ -1,8 +1,3 @@
-import {
-  CrmTable,
-  CrmConfigurationState,
-  CrmPermissionState,
-} from "@/modules/crm/components/workspace/crm-workspace";
 import React from "react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -20,24 +15,32 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+function GuardState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <AlertTriangle size={22} className="text-rose-500 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
+}
+
+const panelClass = "rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4";
+
 export default async function CrmCallsPage() {
   const session = await getSession();
   if (!session?.user) redirect("/login");
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return (
-      <CrmConfigurationState description="Missing organisation context." />
-    );
+    return <GuardState title="Configuration required" description="Missing organisation context." />;
   }
 
   // Gated access check
   try {
     await requirePermission(session.user.id, "crm.lead.read");
-  } catch (e) {
-    return (
-      <CrmPermissionState description="You do not have permission to view call logs." />
-    );
+  } catch {
+    return <GuardState title="Access restricted" description="You do not have permission to view call logs." />;
   }
 
   // Parallelize all independent queries
@@ -159,42 +162,27 @@ export default async function CrmCallsPage() {
     .sort((a, b) => b.calls - a.calls);
 
   return (
-    <main className="w-full animate-in space-y-8 fade-in duration-200 text-[var(--mnx-muted)]">
-      {/* Page Heading */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="mnx-title-1 text-[var(--mnx-text-strong)]">Call Quality Center</h2>
-          <p className="text-xs text-[var(--mnx-muted)] mt-1 uppercase tracking-wider">
-            Monitor calling activity, listen to voice uploads, and review AI
-            transcription audits
-          </p>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="mnx-crm-panel-surface  rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-5 space-y-2">
-          <div className="flex items-center justify-between text-[var(--mnx-muted)] uppercase tracking-widest text-[9px] font-extrabold">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className={panelClass}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
             <span>Call Attempts</span>
-            <Phone className="size-4 text-[var(--mnx-accent)]" />
+            <Phone className="size-4 text-(--frappe-primary)" />
           </div>
-          <p className="mnx-numeric text-[var(--mnx-text-strong)] text-3xl font-black">
-            {attemptsCount}
-          </p>
-          <div className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{attemptsCount}</p>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             Initiated via mobile client
           </div>
         </div>
 
-        <div className="mnx-crm-panel-surface  rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-5 space-y-2">
-          <div className="flex items-center justify-between text-[var(--mnx-muted)] uppercase tracking-widest text-[9px] font-extrabold">
+        <div className={panelClass}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
             <span>Audio Synced</span>
-            <Play className="size-4 text-[var(--mnx-accent)]" />
+            <Play className="size-4 text-(--frappe-primary)" />
           </div>
-          <p className="mnx-numeric text-[var(--mnx-text-strong)] text-3xl font-black">
-            {recordingsCount}
-          </p>
-          <div className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{recordingsCount}</p>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             {attemptsCount > 0
               ? Math.round((recordingsCount / attemptsCount) * 100)
               : 0}
@@ -202,61 +190,55 @@ export default async function CrmCallsPage() {
           </div>
         </div>
 
-        <div className="mnx-crm-panel-surface  rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-5 space-y-2">
-          <div className="flex items-center justify-between text-[var(--mnx-muted)] uppercase tracking-widest text-[9px] font-extrabold">
+        <div className={panelClass}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
             <span>AI Quality Score</span>
-            <Sparkles className="size-4 text-[var(--mnx-accent)]" />
+            <Sparkles className="size-4 text-(--frappe-primary)" />
           </div>
-          <p className="mnx-numeric text-[var(--mnx-text-strong)] text-3xl font-black">
-            {avgQuality}%
-          </p>
-          <div className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{avgQuality}%</p>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             Average based on Whisper audits
           </div>
         </div>
 
-        <div
-          className={`mnx-crm-panel-surface ${pendingReviewsCount > 0 ? "mnx-tone-warning" : ""} rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-5 space-y-2`}
-        >
-          <div className="flex items-center justify-between text-[var(--mnx-muted)] uppercase tracking-widest text-[9px] font-extrabold">
+        <div className={panelClass}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold">
             <span>Pending Audit</span>
             <AlertTriangle
-              className={`size-4 ${pendingReviewsCount > 0 ? "text-[var(--mnx-accent)]" : "text-[var(--mnx-muted)]"}`}
+              className={`size-4 ${pendingReviewsCount > 0 ? "text-amber-500" : "text-slate-400"}`}
             />
           </div>
-          <p className="mnx-numeric text-[var(--mnx-text-strong)] text-3xl font-black">
-            {pendingReviewsCount}
-          </p>
-          <div className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{pendingReviewsCount}</p>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             Recordings requiring manager review
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Salesperson Performance Table */}
-        <div className="lg:col-span-2 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-6 space-y-4">
-          <h3 className="mnx-title-3 text-[var(--mnx-text-strong)] flex items-center gap-2">
-            <Activity className="size-4 text-[var(--mnx-accent)]" />
+        <div className={`lg:col-span-2 ${panelClass}`}>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <Activity className="size-4 text-(--frappe-primary)" />
             Sales Representatives Standings
           </h3>
           <div className="overflow-x-auto">
-            <CrmTable className="mnx-crm-table">
+            <table className="w-full text-sm">
               <thead>
-                <tr>
-                  <th>Representative</th>
-                  <th>Calls Clicked</th>
-                  <th>Calls Reached</th>
-                  <th>Avg Manager Rating</th>
-                  <th>Conversion rate</th>
+                <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                  <th className="pb-2 pr-3">Representative</th>
+                  <th className="pb-2 pr-3">Calls Clicked</th>
+                  <th className="pb-2 pr-3">Calls Reached</th>
+                  <th className="pb-2 pr-3">Avg Manager Rating</th>
+                  <th className="pb-2">Conversion rate</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {salespersonRankings.length === 0 ? (
                   <tr>
                     <td
                       colSpan={5}
-                      className="text-center py-6 text-[var(--mnx-muted)] italic"
+                      className="text-center py-6 text-slate-500 dark:text-slate-400 italic"
                     >
                       No call records logged for active representatives.
                     </td>
@@ -264,43 +246,43 @@ export default async function CrmCallsPage() {
                 ) : (
                   salespersonRankings.map((sp) => (
                     <tr key={sp.id}>
-                      <td className="font-bold text-[var(--mnx-text-strong)] flex items-center gap-2">
-                        <User className="size-3.5 text-[var(--mnx-accent)]" />
+                      <td className="py-2.5 pr-3 font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <User className="size-3.5 text-(--frappe-primary)" />
                         {sp.name}
                       </td>
-                      <td className="mnx-numeric font-medium">{sp.calls}</td>
-                      <td className="mnx-numeric font-medium">
+                      <td className="py-2.5 pr-3 font-medium text-slate-600 dark:text-slate-300">{sp.calls}</td>
+                      <td className="py-2.5 pr-3 font-medium text-slate-600 dark:text-slate-300">
                         {sp.completedCalls}
                       </td>
-                      <td className="mnx-numeric text-[var(--mnx-muted)]">
+                      <td className="py-2.5 pr-3 text-slate-500 dark:text-slate-400">
                         {sp.avgReviewRating === "N/A" ? (
-                          <span className="text-[var(--mnx-muted)]">-</span>
+                          <span className="text-slate-400">-</span>
                         ) : (
-                          <span className="text-[var(--mnx-accent)] font-black">
+                          <span className="text-(--frappe-primary-strong) font-bold">
                             {sp.avgReviewRating} / 5.0
                           </span>
                         )}
                       </td>
-                      <td className="mnx-numeric text-[var(--mnx-text-strong)] font-bold">
+                      <td className="py-2.5 text-slate-800 dark:text-slate-100 font-bold">
                         {sp.conversionRate}%
                       </td>
                     </tr>
                   ))
                 )}
               </tbody>
-            </CrmTable>
+            </table>
           </div>
         </div>
 
         {/* Low Quality Call Audits */}
-        <div className="rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-6 space-y-4">
-          <h3 className="mnx-title-3 text-[var(--mnx-accent)] flex items-center gap-2">
-            <AlertTriangle className="size-4 text-[var(--mnx-accent)]" />
+        <div className={panelClass}>
+          <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+            <AlertTriangle className="size-4" />
             Low Quality Call Alerts
           </h3>
           <div className="space-y-3">
             {lowQualityList.length === 0 ? (
-              <div className="p-8 text-center text-[var(--mnx-muted)] italic">
+              <div className="p-8 text-center text-slate-500 dark:text-slate-400 italic text-sm">
                 No low quality alerts generated. Excellent!
               </div>
             ) : (
@@ -310,28 +292,28 @@ export default async function CrmCallsPage() {
                 return (
                   <div
                     key={rec.id}
-                    className="p-3 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-danger)] hover:border-[var(--mnx-danger)] rounded-lg space-y-2 transition-colors"
+                    className="p-3 bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900 rounded-lg space-y-2"
                   >
                     <div className="flex justify-between items-center text-[10px]">
-                      <span className="font-bold text-[var(--mnx-muted)] uppercase">
+                      <span className="font-bold text-slate-500 dark:text-slate-400 uppercase">
                         {rec.callAttempt.salesperson.name}
                       </span>
-                      <span className="font-black text-[var(--mnx-danger)] uppercase tracking-widest font-mono">
+                      <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider font-mono">
                         Score {rec.transcript?.qualityScore || 0}%
                       </span>
                     </div>
-                    <p className="font-semibold text-[var(--mnx-muted)] text-xs">
+                    <p className="font-semibold text-slate-600 dark:text-slate-300 text-xs">
                       Call with: {leadName}
                     </p>
                     {rec.transcript?.summary && (
-                      <p className="text-[10px] text-[var(--mnx-muted)] line-clamp-2 italic">
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 italic">
                         &quot;{rec.transcript.summary}&quot;
                       </p>
                     )}
                     <div className="flex justify-end pt-1">
                       <Link
                         href={`/crm/leads/${rec.leadId}`}
-                        className="text-[9px] text-[var(--mnx-accent)] font-bold uppercase tracking-wider flex items-center gap-1 hover:underline cursor-pointer"
+                        className="text-[10px] text-(--frappe-primary) font-bold uppercase tracking-wider flex items-center gap-1 hover:underline"
                       >
                         Inspect Lead <ArrowUpRight className="size-3" />
                       </Link>
@@ -344,16 +326,16 @@ export default async function CrmCallsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Pending Quality Audits */}
-        <div className="rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-6 space-y-4">
-          <h3 className="mnx-title-3 text-[var(--mnx-text-strong)] flex items-center gap-2">
-            <CheckSquare className="size-4 text-[var(--mnx-accent)]" />
+        <div className={panelClass}>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <CheckSquare className="size-4 text-(--frappe-primary)" />
             Pending Manager Review Registry
           </h3>
           <div className="space-y-3">
             {pendingReviewList.length === 0 ? (
-              <div className="p-6 text-center text-[var(--mnx-muted)] italic">
+              <div className="p-6 text-center text-slate-500 dark:text-slate-400 italic text-sm">
                 All uploaded call recordings have been audited.
               </div>
             ) : (
@@ -363,15 +345,15 @@ export default async function CrmCallsPage() {
                 return (
                   <div
                     key={rec.id}
-                    className="p-3 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/40 rounded-lg flex items-center justify-between gap-4"
+                    className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-lg flex items-center justify-between gap-4"
                   >
                     <div className="space-y-1 min-w-0 flex-1">
-                      <p className="font-bold text-[var(--mnx-text-strong)] text-xs truncate">
+                      <p className="font-bold text-slate-800 dark:text-slate-100 text-xs truncate">
                         Call: {leadName}
                       </p>
-                      <div className="text-[10px] text-[var(--mnx-muted)]">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         Agent:{" "}
-                        <span className="text-[var(--mnx-muted)] font-semibold">
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
                           {rec.callAttempt.salesperson.name}
                         </span>{" "}
                         • Synced:{" "}
@@ -379,12 +361,12 @@ export default async function CrmCallsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="mnx-numeric font-extrabold text-[var(--mnx-accent)] text-xs">
+                      <span className="font-bold text-(--frappe-primary-strong) text-xs">
                         AI {rec.transcript?.qualityScore || 0}%
                       </span>
                       <Link
                         href={`/crm/leads/${rec.leadId}`}
-                        className="bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)]  px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+                        className="bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors"
                       >
                         Audit
                       </Link>
@@ -397,14 +379,14 @@ export default async function CrmCallsPage() {
         </div>
 
         {/* Calls Missing Audio Uploads */}
-        <div className="rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 p-6 space-y-4">
-          <h3 className="mnx-title-3 text-[var(--mnx-muted)] flex items-center gap-2">
-            <AlertTriangle className="size-4 text-[var(--mnx-muted)]" />
+        <div className={panelClass}>
+          <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <AlertTriangle className="size-4" />
             Calls Missing Audio Uploads
           </h3>
           <div className="space-y-3">
             {callsWithoutRecording.length === 0 ? (
-              <div className="p-6 text-center text-[var(--mnx-muted)] italic">
+              <div className="p-6 text-center text-slate-500 dark:text-slate-400 italic text-sm">
                 All logged call attempts have synced audio recordings.
               </div>
             ) : (
@@ -414,28 +396,28 @@ export default async function CrmCallsPage() {
                 return (
                   <div
                     key={call.id}
-                    className="p-3 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/40 rounded-lg flex items-center justify-between gap-4"
+                    className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-lg flex items-center justify-between gap-4"
                   >
                     <div className="space-y-1 min-w-0 flex-1">
-                      <p className="font-bold text-[var(--mnx-text-strong)] text-xs truncate">
+                      <p className="font-bold text-slate-800 dark:text-slate-100 text-xs truncate">
                         Call: {leadName}
                       </p>
-                      <div className="text-[10px] text-[var(--mnx-muted)]">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         Agent:{" "}
-                        <span className="text-[var(--mnx-muted)] font-semibold">
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
                           {call.salesperson.name}
                         </span>{" "}
                         • Number:{" "}
-                        <span className="font-mono text-[var(--mnx-muted)]">
+                        <span className="font-mono text-slate-500 dark:text-slate-400">
                           {call.customerPhone}
                         </span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--mnx-muted)] block">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                         Status
                       </span>
-                      <span className="text-[10px] font-extrabold uppercase text-[var(--mnx-accent)]">
+                      <span className="text-[10px] font-bold uppercase text-(--frappe-primary)">
                         {call.status}
                       </span>
                     </div>
@@ -446,6 +428,6 @@ export default async function CrmCallsPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

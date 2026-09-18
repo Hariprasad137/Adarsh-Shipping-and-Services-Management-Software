@@ -1,10 +1,14 @@
+import Link from "next/link";
+import type { HTMLAttributes, ReactNode, TableHTMLAttributes } from "react";
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import type { Caps } from "@/lib/rbac";
 import { resolveAccountingDocumentQueuePath } from "@/modules/accounting/legacy-record-type-routes";
 import type { AccountingCapabilityReadiness } from "@/modules/accounting/capability-policies";
 import {
   deriveAccountingActionState,
+  formatAccountingMoney,
   formatDecimalString,
 } from "@/modules/accounting/operational-helpers";
 import type {
@@ -22,21 +26,265 @@ import type {
   listLegacyAccountingDrafts,
 } from "@/modules/accounting/operational-queries";
 import {
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingBadge,
-  AccountingDetail,
-  AccountingDetailList,
-  AccountingEmptyTableRow,
-  AccountingMoney,
-  AccountingSection,
-  AccountingStatus,
-  AccountingTable,
-} from "./accounting-workspace";
-import {
   AccountingFinancialActions,
   AccountingOutboxActions,
 } from "./accounting-operational-actions";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingTable({
+  className,
+  scrollLabel,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement> & { scrollLabel?: string }) {
+  return (
+    <div
+      className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800"
+      role={scrollLabel ? "region" : undefined}
+      aria-label={scrollLabel}
+      tabIndex={scrollLabel ? 0 : undefined}
+    >
+      <table
+        className={cn(
+          "w-full min-w-[720px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          "[&_tbody_tr:hover]:bg-slate-50/60 dark:[&_tbody_tr:hover]:bg-slate-800/30",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning:
+    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  info: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingBadge({
+  className,
+  variant = "neutral",
+  ...props
+}: HTMLAttributes<HTMLSpanElement> & { variant?: keyof typeof badgeTones }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[variant] ?? badgeTones.neutral,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingAlert({
+  className,
+  variant = "info",
+  ...props
+}: HTMLAttributes<HTMLDivElement> & {
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex items-start gap-2 rounded-xl border px-4 py-3 text-sm",
+        tone[variant] ?? tone.info,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const variant =
+    normalized.includes("PAID") ||
+    normalized.includes("POSTED") ||
+    normalized.includes("SUBMITTED") ||
+    normalized.includes("ACTIVE") ||
+    normalized.includes("OPEN") ||
+    normalized.includes("APPROVED")
+      ? "success"
+      : normalized.includes("CANCEL") ||
+          normalized.includes("REJECT") ||
+          normalized.includes("INACTIVE") ||
+          normalized.includes("OVERDUE")
+        ? "danger"
+        : normalized.includes("DRAFT") ||
+            normalized.includes("PENDING") ||
+            normalized.includes("PART")
+          ? "warning"
+          : "neutral";
+
+  return (
+    <AccountingBadge variant={variant}>
+      {normalized.replaceAll("_", " ")}
+    </AccountingBadge>
+  );
+}
+
+function AccountingMoney({
+  amount,
+  currencyCode,
+  className,
+}: {
+  amount: string;
+  currencyCode: string;
+  className?: string;
+}) {
+  return (
+    <span className={cn("font-mono tabular-nums", className)}>
+      {formatAccountingMoney(amount, currencyCode)}
+    </span>
+  );
+}
+
+function AccountingActionLink({
+  children,
+  className,
+  href,
+  variant = "secondary",
+}: {
+  children: ReactNode;
+  className?: string;
+  href: string;
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium",
+        tone,
+        className,
+      )}
+    >
+      <span className="whitespace-nowrap">{children}</span>
+    </Link>
+  );
+}
+
+function AccountingDetailList({
+  children,
+  className,
+  ...props
+}: HTMLAttributes<HTMLDListElement>) {
+  return (
+    <dl
+      className={cn("grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3", className)}
+      {...props}
+    >
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({
+  label,
+  value,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        {label}
+      </dt>
+      <dd className="text-sm text-slate-800 dark:text-slate-200 mt-0.5">
+        {value ?? "—"}
+      </dd>
+    </div>
+  );
+}
 
 type DocumentList = Awaited<
   ReturnType<typeof listCanonicalAccountingDocuments>
@@ -106,14 +354,14 @@ export function AccountingPagination({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
   return (
-    <nav className="mnx-accounting-pagination" aria-label="Pagination">
+    <nav className="flex items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-slate-400" aria-label="Pagination">
       <span>
         Page {page} of {pages} · {total} records
       </span>
       <div>
         {page > 1 ? (
           <AccountingActionLink
-            className="mnx-button-compact"
+            className="!px-2.5 !py-1"
             href={`${basePath}?page=${page - 1}`}
           >
             Previous
@@ -121,7 +369,7 @@ export function AccountingPagination({
         ) : null}
         {page < pages ? (
           <AccountingActionLink
-            className="mnx-button-compact"
+            className="!px-2.5 !py-1"
             href={`${basePath}?page=${page + 1}`}
           >
             Next
@@ -196,7 +444,7 @@ export function CanonicalDocumentRegister({
                 <td>
                   {href ? (
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="!px-2.5 !py-1"
                       href={href}
                     >
                       {actionLabel}
@@ -278,7 +526,7 @@ export function LegacyAccountingDraftRegister({
               </td>
               <td>
                 <AccountingActionLink
-                  className="mnx-button-compact"
+                  className="!px-2.5 !py-1"
                   href={`${detailPath}/${draft.id}`}
                 >
                   Prepare
@@ -352,7 +600,7 @@ export function CanonicalPaymentRegister({
                 </td>
                 <td>
                   <AccountingActionLink
-                    className="mnx-button-compact"
+                    className="!px-2.5 !py-1"
                     href={`/accounting/payments/${payment.id}`}
                   >
                     Review
@@ -407,7 +655,7 @@ export function AccountingAllocationRegister({
               <tr key={allocation.id}>
                 <td>
                   <a
-                    className="mnx-accounting-record-link"
+                    className="font-medium text-(--frappe-primary) hover:underline"
                     href={`/accounting/payments/${allocation.payment.id}`}
                   >
                     {allocation.payment.paymentType.replaceAll("_", " ")}
@@ -417,7 +665,7 @@ export function AccountingAllocationRegister({
                 <td>
                   {allocation.targetDocument ? (
                     <a
-                      className="mnx-accounting-record-link"
+                      className="font-medium text-(--frappe-primary) hover:underline"
                       href={`/accounting/documents/${allocation.targetDocument.id}`}
                     >
                       {allocation.targetDocument.documentType.replaceAll("_", " ")}
@@ -495,7 +743,7 @@ export function CanonicalJournalRegister({
                   <td>{journal.branchName ?? "Organisation-wide"}</td>
                   <td>
                     <a
-                      className="mnx-accounting-record-link"
+                      className="font-medium text-(--frappe-primary) hover:underline"
                       href={`/accounting/journal-entries/${journal.id}`}
                     >
                       <strong>{journal.voucherNo}</strong>
@@ -557,7 +805,7 @@ export function CanonicalJournalRegister({
               <tr key={journal.id}>
                 <td>
                   <a
-                    className="mnx-accounting-record-link"
+                    className="font-medium text-(--frappe-primary) hover:underline"
                     href={`/accounting/journal-entries/${journal.id}`}
                   >
                     {journal.voucherNo}
@@ -636,7 +884,7 @@ export function OperationalLedgerTable({ data }: { data: LedgerView }) {
                 <td>
                   {entry.journal ? (
                     <a
-                      className="mnx-accounting-record-link"
+                      className="font-medium text-(--frappe-primary) hover:underline"
                       href={`/accounting/journal-entries/${entry.journal.id}`}
                     >
                       {entry.journal.voucherNo}
@@ -646,13 +894,13 @@ export function OperationalLedgerTable({ data }: { data: LedgerView }) {
                   )}
                 </td>
                 <td>{entry.remarks ?? "—"}</td>
-                <td className="mnx-accounting-amount">
+                <td className="font-mono tabular-nums text-right">
                   {formatDecimalString(entry.debit)}
                 </td>
-                <td className="mnx-accounting-amount">
+                <td className="font-mono tabular-nums text-right">
                   {formatDecimalString(entry.credit)}
                 </td>
-                <td className="mnx-accounting-amount">
+                <td className="font-mono tabular-nums text-right">
                   {formatDecimalString(entry.runningBalance)}
                 </td>
               </tr>
@@ -887,9 +1135,9 @@ export function AccountingPolicyGate({
         )}
         {summary}
       </AccountingAlert>
-      <ul className="mnx-accounting-list">
+      <ul className="divide-y divide-slate-200/90 dark:divide-slate-800">
         {allRows.map((row) => (
-          <li className="mnx-accounting-list-row" key={row.key}>
+          <li className="flex items-center justify-between gap-4 py-2.5 text-sm" key={row.key}>
             <span>{row.label}</span>
             <AccountingStatus status={row.status} />
           </li>
@@ -1055,7 +1303,7 @@ export function AccountingConfigurationView({
         title="Document controls"
         description={`${configuration.accountControlCount} accounts have canonical posting controls.`}
       >
-        <div className="mnx-accounting-split-grid">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <AccountingTable>
             <thead>
               <tr>
@@ -1255,7 +1503,7 @@ export function CanonicalDocumentDetailView({
           <AccountingDetail label="Active allocations" value={document.allocations.length} />
         </AccountingDetailList>
         {document.corrections.map((correction) => (
-          <a className="mnx-accounting-record-link" href={`/accounting/documents/${correction.id}`} key={correction.id}>
+          <a className="font-medium text-(--frappe-primary) hover:underline" href={`/accounting/documents/${correction.id}`} key={correction.id}>
             <strong>{correction.documentType.replaceAll("_", " ")}</strong>
             <span>{correction.correctionReason ?? "Correction document"} · {correction.status}</span>
           </a>
@@ -1266,9 +1514,9 @@ export function CanonicalDocumentDetailView({
         title="Activity history"
         description="Immutable Accounting audit events for this document and its journal."
       >
-        <ul className="mnx-accounting-list">
+        <ul className="divide-y divide-slate-200/90 dark:divide-slate-800">
           {document.audit.length ? document.audit.map((event) => (
-            <li className="mnx-accounting-list-row" key={event.id}>
+            <li className="flex items-center justify-between gap-4 py-2.5 text-sm" key={event.id}>
               <div><b>{event.action.replaceAll("_", " ")}</b><small>{event.actor}</small></div>
               <span>{formatDateTime(event.occurredAt)}</span>
             </li>
@@ -1350,7 +1598,7 @@ export function CanonicalPaymentDetailView({
               <tr key={allocation.id}>
                 <td>
                   {allocation.targetDocument ? (
-                    <a className="mnx-accounting-record-link" href={`/accounting/documents/${allocation.targetDocument.id}`}>
+                    <a className="font-medium text-(--frappe-primary) hover:underline" href={`/accounting/documents/${allocation.targetDocument.id}`}>
                       {allocation.targetDocument.documentType.replaceAll("_", " ")}
                     </a>
                   ) : "Approved source snapshot"}
@@ -1387,9 +1635,9 @@ export function CanonicalPaymentDetailView({
         title="Activity history"
         description="Canonical payment and journal audit events."
       >
-        <ul className="mnx-accounting-list">
+        <ul className="divide-y divide-slate-200/90 dark:divide-slate-800">
           {payment.audit.length ? payment.audit.map((event) => (
-            <li className="mnx-accounting-list-row" key={event.id}>
+            <li className="flex items-center justify-between gap-4 py-2.5 text-sm" key={event.id}>
               <div><b>{event.action.replaceAll("_", " ")}</b><small>{event.actor}</small></div>
               <span>{formatDateTime(event.occurredAt)}</span>
             </li>
@@ -1541,7 +1789,7 @@ export function CanonicalJournalDetailView({
           const isDocument = "documentType" in source;
           return (
             <a
-              className="mnx-accounting-record-link"
+              className="font-medium text-(--frappe-primary) hover:underline"
               href={
                 isDocument
                   ? `/accounting/documents/${source.id}`
@@ -1564,10 +1812,10 @@ export function CanonicalJournalDetailView({
         title="Journal activity"
         description="Canonical audit events for this immutable journal."
       >
-        <ul className="mnx-accounting-list">
+        <ul className="divide-y divide-slate-200/90 dark:divide-slate-800">
           {journal.audit.length ? (
             journal.audit.map((event) => (
-              <li className="mnx-accounting-list-row" key={event.id}>
+              <li className="flex items-center justify-between gap-4 py-2.5 text-sm" key={event.id}>
                 <div>
                   <b>{event.action.replaceAll("_", " ")}</b>
                   <small>{event.actor}</small>

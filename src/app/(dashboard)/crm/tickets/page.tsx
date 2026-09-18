@@ -2,9 +2,9 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { redirect } from "next/navigation";
+import { AlertTriangle } from "lucide-react";
 import { TicketForm } from "./ticket-form";
 import { TicketsClient } from "./tickets-client";
-import { CrmConfigurationState } from "@/modules/crm/components/workspace/crm-workspace";
 
 export const metadata = {
   title: "Support Tickets | CRM | Adarsh Shipping",
@@ -27,7 +27,13 @@ export default async function TicketsPage() {
   const orgId = session.user.orgId;
 
   if (!orgId) {
-    return <CrmConfigurationState description="Organisation configuration is missing." />;
+    return (
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-rose-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Configuration required</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Organisation configuration is missing.</p>
+      </div>
+    );
   }
 
   const isAdmin = await checkIsAdmin(session.user.id);
@@ -89,7 +95,7 @@ export default async function TicketsPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex justify-end">
         <TicketForm />
       </div>

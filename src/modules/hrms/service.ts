@@ -49,6 +49,12 @@ export async function getMe(userId: string) {
         manager: { select: { id: true, name: true } },
         department: { select: { id: true, name: true } },
         branch: { select: { id: true, name: true } },
+        hrmsShiftAssignments: {
+          orderBy: { startDate: "desc" },
+          take: 1,
+          include: { shift: true },
+        },
+        _count: { select: { reports: true } },
       },
     }),
     db.attendancePunch.findUnique({
@@ -100,6 +106,17 @@ export async function getMe(userId: string) {
       { key: "ENPS_SURVEY", visible: true, order: 4, width: "sm" },
     ];
 
+  const activeShiftAssignment = user.hrmsShiftAssignments[0];
+  const shiftSchedule = activeShiftAssignment
+    ? {
+        shiftName: activeShiftAssignment.shift.name,
+        startTime: activeShiftAssignment.shift.startTime,
+        endTime: activeShiftAssignment.shift.endTime,
+        graceBeforeStartMins: activeShiftAssignment.shift.graceBeforeStartMins,
+        graceAfterEndMins: activeShiftAssignment.shift.graceAfterEndMins,
+      }
+    : null;
+
   return {
     user: {
       id: user.id,
@@ -112,6 +129,8 @@ export async function getMe(userId: string) {
       manager: user.manager?.name ?? "",
       photo: user.photo,
     },
+    shiftSchedule,
+    reporteeCount: user._count.reports,
     permissions: Array.from(permsSet),
       // Reads remain side-effect free. User/bootstrap flows or an explicit
       // preference update persist this default when a row does not yet exist.

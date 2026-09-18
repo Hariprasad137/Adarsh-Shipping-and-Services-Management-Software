@@ -1,14 +1,5 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmInput,
-  CrmMetric,
-  CrmMetrics,
-  CrmTable,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
@@ -32,14 +23,7 @@ interface DealsClientProps {
   initialDeals: Deal[];
 }
 
-const STAGES = [
-  "PROSPECTING",
-  "QUALIFICATION",
-  "PROPOSAL",
-  "NEGOTIATION",
-  "WON",
-  "LOST",
-];
+const STAGES = ["PROSPECTING", "QUALIFICATION", "PROPOSAL", "NEGOTIATION", "WON", "LOST"];
 const STAGE_PROBABILITIES: Record<string, number> = {
   PROSPECTING: 10,
   QUALIFICATION: 20,
@@ -49,41 +33,38 @@ const STAGE_PROBABILITIES: Record<string, number> = {
   LOST: 0,
 };
 
+function MetricTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+      <div className="text-[10px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+        {label}
+      </div>
+      <div className="mt-1.5 text-xl font-bold text-slate-900 dark:text-slate-100">{value}</div>
+    </div>
+  );
+}
+
 export function DealsClient({ initialDeals }: DealsClientProps) {
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [viewMode, setViewMode] = useState<"KANBAN" | "LIST">("KANBAN");
   const [searchQuery, setSearchQuery] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  // Filter deals based on search
   const filteredDeals = useMemo(() => {
     return deals.filter((d) => {
       const matchesSearch =
         d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (d.account?.name || "")
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
+        (d.account?.name || "").toLowerCase().includes(searchQuery.toLowerCase());
       return matchesSearch;
     });
   }, [deals, searchQuery]);
 
-  // Aggregate stats
   const stats = useMemo(() => {
-    const openDeals = deals.filter(
-      (d) => d.stage !== "WON" && d.stage !== "LOST",
-    );
+    const openDeals = deals.filter((d) => d.stage !== "WON" && d.stage !== "LOST");
     const totalPipeline = openDeals.reduce((sum, d) => sum + d.amount, 0);
-    const totalForecast = openDeals.reduce(
-      (sum, d) => sum + d.amount * (d.probability / 100),
-      0,
-    );
+    const totalForecast = openDeals.reduce((sum, d) => sum + d.amount * (d.probability / 100), 0);
     const wonCount = deals.filter((d) => d.stage === "WON").length;
-    return {
-      totalPipeline,
-      totalForecast,
-      openCount: openDeals.length,
-      wonCount,
-    };
+    return { totalPipeline, totalForecast, openCount: openDeals.length, wonCount };
   }, [deals]);
 
   const handleStageChange = async (dealId: string, newStage: string) => {
@@ -95,9 +76,7 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
     if (res.ok) {
       toast.success(`Deal stage updated to ${newStage.replace("_", " ")}`);
       setDeals((prev) =>
-        prev.map((d) =>
-          d.id === dealId ? { ...d, stage: newStage, probability: prob } : d,
-        ),
+        prev.map((d) => (d.id === dealId ? { ...d, stage: newStage, probability: prob } : d)),
       );
     } else {
       toast.error(res.error);
@@ -117,69 +96,64 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Mini Stats Summary Bar */}
-      <CrmMetrics>
-        <CrmMetric
-          label="Open Pipeline"
-          value={`₹${stats.totalPipeline.toLocaleString("en-IN")}`}
-        />
-        <CrmMetric
-          label="Weighted Forecast"
-          value={`₹${stats.totalForecast.toLocaleString("en-IN")}`}
-        />
-        <CrmMetric label="Active Enquiries" value={`${stats.openCount} Deals`} />
-        <CrmMetric label="Negotiations Won" value={`${stats.wonCount} Closed`} />
-      </CrmMetrics>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricTile label="Open Pipeline" value={`₹${stats.totalPipeline.toLocaleString("en-IN")}`} />
+        <MetricTile label="Weighted Forecast" value={`₹${stats.totalForecast.toLocaleString("en-IN")}`} />
+        <MetricTile label="Active Enquiries" value={`${stats.openCount} Deals`} />
+        <MetricTile label="Negotiations Won" value={`${stats.wonCount} Closed`} />
+      </div>
 
-      {/* Search Filter bar */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-2.5 size-4 text-[var(--mnx-muted)]" />
-          <CrmInput
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
             type="text"
             placeholder="Filter deals by name or account..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
           />
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-0.5 rounded-lg">
-            <CrmButton
+          <div className="flex border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 rounded-xl">
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
               onClick={() => setViewMode("KANBAN")}
-              className={`p-1.5 rounded-md cursor-pointer ${
+              className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === "KANBAN"
-                  ? "bg-[var(--mnx-surface)] text-[var(--mnx-accent)]"
-                  : "text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
+                  ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                  : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
               title="Pipeline Kanban Grid"
             >
-              <Kanban className="size-4" />
-            </CrmButton>
-            <CrmButton
+              <Kanban size={16} />
+            </button>
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
               onClick={() => setViewMode("LIST")}
-              className={`p-1.5 rounded-md cursor-pointer ${
+              className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === "LIST"
-                  ? "bg-[var(--mnx-surface)] text-[var(--mnx-accent)]"
-                  : "text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
+                  ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                  : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               }`}
               title="Table List View"
             >
-              <List className="size-4" />
-            </CrmButton>
+              <List size={16} />
+            </button>
           </div>
           <Link
             href="/crm/deals/new"
-            className="flex items-center gap-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] px-3 py-1.5 rounded-lg text-xs font-bold transition-all mnx-shadow-panel cursor-pointer"
+            className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white font-semibold text-sm rounded-xl shadow-sm transition-colors"
           >
-            <Plus className="size-3.5" />
+            <Plus size={14} />
             <span>Create Deal</span>
           </Link>
         </div>
       </div>
 
-      {/* ─── KANBAN VIEW ────────────────────────────────────────────────── */}
       {viewMode === "KANBAN" ? (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-start select-none overflow-x-auto pb-4">
           {STAGES.map((stage) => {
@@ -189,76 +163,68 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
             return (
               <div
                 key={stage}
-                className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 rounded-xl p-3 space-y-3 shrink-0 min-w-[240px]"
+                className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 space-y-3 shrink-0 min-w-60"
               >
-                {/* Column Header */}
-                <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-2">
-                  <span className="text-xs font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider">
+                <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-700 pb-2">
+                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                     {stage.replace("_", " ")}
                   </span>
-                  <span className="text-[10px] font-bold text-[var(--mnx-muted)] bg-[var(--mnx-surface)] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full">
                     {stageDeals.length}
                   </span>
                 </div>
-                <div className="text-[10px] font-bold text-[var(--mnx-accent)]">
+                <div className="text-[10px] font-bold text-(--frappe-primary)">
                   ₹{stageSum.toLocaleString("en-IN")}
                 </div>
 
-                {/* Cards List */}
-                <div className="space-y-2.5 min-h-[300px] overflow-y-auto max-h-[500px] custom-scrollbar">
+                <div className="space-y-2.5 min-h-75 overflow-y-auto max-h-125">
                   {stageDeals.length === 0 ? (
-                    <div className="py-8 text-center text-[var(--mnx-muted)] text-xs italic">
-                      No deals
-                    </div>
+                    <div className="py-8 text-center text-slate-400 text-xs italic">No deals</div>
                   ) : (
                     stageDeals.map((deal) => (
                       <div
                         key={deal.id}
-                        className={`p-3 bg-[var(--mnx-surface)]/90 border border-[var(--mnx-border)]/70 rounded-lg hover:border-[var(--mnx-accent)]/60 transition-all space-y-2 relative ${
+                        className={`p-3 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl hover:border-(--frappe-primary) transition-all space-y-2 ${
                           updatingId === deal.id ? "opacity-50" : ""
                         }`}
                       >
-                        {/* Title & Amount */}
                         <div className="space-y-1">
                           <Link
                             href={`/crm/deals/${deal.id}`}
-                            className="font-bold text-[var(--mnx-text-strong)] text-xs block hover:underline hover:text-[var(--mnx-accent)] truncate pr-4"
+                            className="font-semibold text-slate-900 dark:text-slate-100 text-xs block hover:underline hover:text-(--frappe-primary) truncate pr-4"
                           >
                             {deal.name}
                           </Link>
-                          {deal.account && (
-                            <span className="text-[10px] text-[var(--mnx-muted)] block truncate">
+                          {deal.account ? (
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
                               {deal.account.name}
                             </span>
-                          )}
+                          ) : null}
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[var(--mnx-accent)]">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-(--frappe-primary)">
                           <span>₹{deal.amount.toLocaleString("en-IN")}</span>
-                          <span className="text-[9px] text-[var(--mnx-muted)] uppercase tracking-wide bg-[var(--mnx-soft)] px-1.5 py-0.5 rounded">
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wide bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                             {deal.probability}%
                           </span>
                         </div>
 
-                        {/* Dropdown to quick shift stage */}
-                        <div className="pt-2 border-t border-[var(--mnx-border)]/30 flex items-center justify-between gap-1.5">
-                          <span className="min-w-0 flex-1 truncate text-[9px] text-[var(--mnx-muted)]">
+                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5">
+                          <span className="min-w-0 flex-1 truncate text-[9px] text-slate-500 dark:text-slate-400">
                             Owner: {deal.owner.name.split(" ")[0]}
                           </span>
-                          <NativeSelect
+                          <select
                             value={deal.stage}
-                            onChange={(e) =>
-                              handleStageChange(deal.id, e.target.value)
-                            }
+                            onChange={(e) => handleStageChange(deal.id, e.target.value)}
                             disabled={updatingId === deal.id}
-                            className="shrink-0 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] text-[9.5px] font-semibold text-[var(--mnx-muted)] rounded px-1 py-0.5 focus:outline-none focus:border-[var(--mnx-accent)] cursor-pointer"
+                            className="shrink-0 appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[9.5px] font-semibold text-slate-600 dark:text-slate-300 rounded px-1 py-0.5 focus:outline-none focus:border-(--frappe-primary) cursor-pointer"
                           >
                             {STAGES.map((st) => (
                               <option key={st} value={st}>
                                 {st.replace("_", " ")}
                               </option>
                             ))}
-                          </NativeSelect>
+                          </select>
                         </div>
                       </div>
                     ))
@@ -269,101 +235,114 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
           })}
         </div>
       ) : (
-        /* ─── LIST VIEW ─── */
-        <div className="overflow-hidden rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] shadow-sm">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
           {filteredDeals.length === 0 ? (
-            <div className="p-8 text-center text-[var(--mnx-muted)]">
+            <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">
               No deals matched search criteria
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <CrmTable className="mnx-crm-table">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr>
-                    <th className="px-6 py-3">Deal Name</th>
-                    <th className="px-6 py-3">Account Name</th>
-                    <th className="px-6 py-3">Deal Stage</th>
-                    <th className="px-6 py-3">Value</th>
-                    <th className="px-6 py-3">Close Date</th>
-                    <th className="px-6 py-3">Owner</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
+                  <tr className="border-b border-slate-100 dark:border-slate-800">
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Deal Name
+                    </th>
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Account Name
+                    </th>
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Deal Stage
+                    </th>
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Value
+                    </th>
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Close Date
+                    </th>
+                    <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Owner
+                    </th>
+                    <th className="text-right px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDeals.map((deal) => (
-                    <tr key={deal.id} className="mnx-row-link">
-                      <td className="px-6 py-4 font-medium">
+                    <tr
+                      key={deal.id}
+                      className="border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                    >
+                      <td className="px-4 py-3">
                         <Link
                           href={`/crm/deals/${deal.id}`}
-                          className="hover:text-[var(--mnx-accent)] transition-colors"
+                          className="font-semibold text-slate-900 dark:text-slate-100 hover:text-(--frappe-primary) transition-colors"
                         >
                           {deal.name}
                         </Link>
-                        {deal.serviceType && (
-                          <span className="mnx-label block mt-0.5 font-normal">
-                            {deal.serviceType} •{" "}
-                            {deal.logisticsCategory || "CHA"}
+                        {deal.serviceType ? (
+                          <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
+                            {deal.serviceType} • {deal.logisticsCategory || "CHA"}
                           </span>
-                        )}
+                        ) : null}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         {deal.account ? (
                           <Link
                             href={`/crm/customers/${deal.account.id}`}
-                            className="hover:underline text-[var(--mnx-accent)]"
+                            className="hover:underline text-(--frappe-primary)"
                           >
                             {deal.account.name}
                           </Link>
                         ) : (
-                          <span className="text-[var(--mnx-muted)] italic">
-                            No account
-                          </span>
+                          <span className="text-slate-400 italic text-xs">No account</span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                             deal.stage === "WON"
-                              ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
+                              ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
                               : deal.stage === "LOST"
-                                ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
-                                : "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)]"
+                                ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+                                : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
                           }`}
                         >
                           {deal.stage.replace("_", " ")}
                         </span>
                       </td>
-                      <td className="px-6 py-4 font-medium text-[var(--mnx-accent)]">
+                      <td className="px-4 py-3 font-semibold text-(--frappe-primary)">
                         ₹{deal.amount.toLocaleString("en-IN")}
                       </td>
-                      <td className="px-6 py-4 text-[var(--mnx-muted)] text-xs">
+                      <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">
                         {deal.expectedCloseDate
-                          ? new Date(deal.expectedCloseDate).toLocaleDateString(
-                              "en-IN",
-                            )
+                          ? new Date(deal.expectedCloseDate).toLocaleDateString("en-IN")
                           : "No Close Date"}
                       </td>
-                      <td className="px-6 py-4 text-xs">{deal.owner.name}</td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">{deal.owner.name}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           <Link
                             href={`/crm/deals/${deal.id}`}
-                            className="p-1.5 text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)] rounded hover:bg-[var(--mnx-soft)] cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                           >
-                            <Eye className="size-4" />
+                            <Eye size={16} />
                           </Link>
-                          <CrmButton
+                          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+                          <button
+                            type="button"
                             onClick={() => handleDelete(deal.id)}
-                            className="p-1.5 text-[var(--mnx-muted)] hover:text-[var(--mnx-danger)] rounded hover:bg-[var(--mnx-danger-bg)] cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors"
                           >
-                            <Trash2 className="size-4" />
-                          </CrmButton>
+                            <Trash2 size={16} />
+                          </button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </CrmTable>
+              </table>
             </div>
           )}
         </div>

@@ -31,25 +31,25 @@ type ReviewEntry = {
 };
 
 const STAGE_COLOR: Record<string, string> = {
-  DUE_NOTIFIED: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  REVIEWERS_ASSIGNED: "bg-mono-accent/10 text-mono-accent",
-  SELF_ASSESSMENT_OPEN: "bg-mono-accent/10 text-mono-accent",
-  REVIEWER_RATING: "bg-mono-accent/10 text-mono-accent",
-  MANAGEMENT_REVIEW: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  DATE_VOTING: "bg-mono-accent/10 text-mono-accent",
-  MEETING_PENDING: "bg-mono-accent/10 text-mono-accent",
-  MEETING_LIVE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  HIKE_FINALISATION: "bg-mono-accent/10 text-mono-accent",
-  CLOSED: "bg-mono-soft text-mono-muted",
+  DUE_NOTIFIED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  REVIEWERS_ASSIGNED: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  SELF_ASSESSMENT_OPEN: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  REVIEWER_RATING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  MANAGEMENT_REVIEW: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  DATE_VOTING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  MEETING_PENDING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  MEETING_LIVE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  HIKE_FINALISATION: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  CLOSED: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400",
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  PENDING: "bg-mono-soft text-mono-muted",
-  AVAILABLE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  UNAVAILABLE: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
-  FORCED: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  CLAIMABLE: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  CLAIMED: "bg-mono-accent/10 text-mono-accent",
+  PENDING: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400",
+  AVAILABLE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  UNAVAILABLE: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300",
+  FORCED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  CLAIMABLE: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  CLAIMED: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -145,31 +145,31 @@ export function MyReviewsClient({ appraisals }: { appraisals: ReviewEntry[] }) {
                       </span>
                     </span>
                   </OperationalTableCell>
-                  <OperationalTableCell className="text-mono-muted">
+                  <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                     {a.cycle.name} {a.cycle.year}
                   </OperationalTableCell>
                   <OperationalTableCell>
                     <Badge
                       className={
-                        STAGE_COLOR[a.stage] ?? "bg-mono-soft text-mono-muted"
+                        STAGE_COLOR[a.stage] ?? "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"
                       }
                     >
                       {a.stage.replace(/_/g, " ")}
                     </Badge>
                   </OperationalTableCell>
-                  <OperationalTableCell className="text-mono-muted">
+                  <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                     {KIND_LABEL[a.myRole] ?? a.myRole}
                   </OperationalTableCell>
                   <OperationalTableCell>
                     <Badge
                       className={
-                        STATUS_COLOR[a.myStatus] ?? "bg-mono-soft text-mono-muted"
+                        STATUS_COLOR[a.myStatus] ?? "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"
                       }
                     >
                       {a.myStatus}
                     </Badge>
                   </OperationalTableCell>
-                  <OperationalTableCell className="text-xs text-mono-muted">
+                  <OperationalTableCell className="text-xs text-slate-500 dark:text-slate-400">
                     {getDeadlineLabel(a)}
                   </OperationalTableCell>
                   <OperationalTableCell>
@@ -178,14 +178,14 @@ export function MyReviewsClient({ appraisals }: { appraisals: ReviewEntry[] }) {
                         <PerformanceControlButton
                           onClick={() => setAvailability(a.id, true)}
                           disabled={loading !== null}
-                          className="rounded-lg bg-[var(--mnx-success-bg)] px-3 py-1 text-xs font-medium text-mono-text hover:bg-[var(--mnx-success-bg)] disabled:opacity-50"
+                          className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-medium text-slate-900 dark:text-slate-100 hover:bg-emerald-50 disabled:opacity-50"
                         >
                           {loading === a.id + "_yes" ? "..." : "Available"}
                         </PerformanceControlButton>
                         <PerformanceControlButton
                           onClick={() => setAvailability(a.id, false)}
                           disabled={loading !== null}
-                          className="rounded-lg bg-[var(--mnx-danger-bg)] px-3 py-1 text-xs font-medium text-mono-text hover:bg-[var(--mnx-danger-bg)] disabled:opacity-50"
+                          className="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-3 py-1 text-xs font-medium text-slate-900 dark:text-slate-100 hover:bg-rose-50 disabled:opacity-50"
                         >
                           {loading === a.id + "_no" ? "..." : "Unavailable"}
                         </PerformanceControlButton>
@@ -193,7 +193,7 @@ export function MyReviewsClient({ appraisals }: { appraisals: ReviewEntry[] }) {
                     ) : (
                       <Link
                         href={a.detailHref}
-                        className="text-xs text-mono-accent hover:underline"
+                        className="text-xs text-(--frappe-primary-strong) hover:underline"
                       >
                         {getActionLabel(a.stage)} →
                       </Link>

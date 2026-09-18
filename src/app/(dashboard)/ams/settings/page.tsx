@@ -1,5 +1,4 @@
 import { CalendarClock, FileText, Layers3, Target } from "lucide-react";
-import { WorkspacePanel, WorkspacePanelHeader } from "@/components/layout/workspace";
 import {
   PerformanceActionLink,
   PerformanceGrid,
@@ -78,19 +77,28 @@ export default async function AmsSettingsPage() {
           {linkedControls.map((area) => {
             const Icon = area.icon;
             return (
-              <WorkspacePanel key={area.href} className="h-full">
-                <WorkspacePanelHeader
-                  eyebrow="Linked control"
-                  title={area.title}
-                  description={area.description}
-                  actions={<PerformanceActionLink href={area.href}>Open</PerformanceActionLink>}
-                />
-                <div className="px-5 pb-5">
-                  <span className="mnx-icon-badge">
-                    <Icon aria-hidden="true" />
-                  </span>
+              <div
+                key={area.href}
+                className="h-full flex flex-col gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-(--frappe-primary-strong)">
+                      Linked control
+                    </p>
+                    <h3 className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {area.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {area.description}
+                    </p>
+                  </div>
+                  <PerformanceActionLink href={area.href}>Open</PerformanceActionLink>
                 </div>
-              </WorkspacePanel>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
+                  <Icon aria-hidden="true" size={18} />
+                </span>
+              </div>
             );
           })}
         </PerformanceGrid>

@@ -124,14 +124,14 @@ export function InProgressFilterMenu({
           <PerformanceControlButton
             type="button"
             onClick={clearFilters}
-            className="rounded-xl border border-mono-border/40 px-3 py-2 text-sm text-mono-muted transition hover:border-mono-border hover:text-mono-text"
+            className="rounded-xl border border-slate-200/40 dark:border-slate-800/40 px-3 py-2 text-sm text-slate-500 dark:text-slate-400 transition hover:border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:text-slate-100"
           >
             Clear
           </PerformanceControlButton>
           <PerformanceControlButton
             type="button"
             onClick={applyFilters}
-            className="rounded-xl bg-mono-accent/10 px-3 py-2 text-sm font-medium text-mono-text transition hover:bg-mono-accent/10"
+            className="rounded-xl bg-(--frappe-primary-soft)/10 px-3 py-2 text-sm font-medium text-slate-900 dark:text-slate-100 transition hover:bg-(--frappe-primary-soft)/10"
           >
             Apply filters
           </PerformanceControlButton>
@@ -190,14 +190,14 @@ export function EligibleAppraisalFilterMenu() {
             <PerformanceControlButton
               type="button"
               onClick={clearFilters}
-              className="rounded-xl border border-mono-border/40 px-3 py-2 text-sm text-mono-muted transition hover:border-mono-border hover:text-mono-text"
+              className="rounded-xl border border-slate-200/40 dark:border-slate-800/40 px-3 py-2 text-sm text-slate-500 dark:text-slate-400 transition hover:border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:text-slate-100"
             >
               Clear
             </PerformanceControlButton>
             <PerformanceControlButton
               type="button"
               onClick={applyFilters}
-              className="rounded-xl bg-mono-accent/10 px-3 py-2 text-sm font-medium text-mono-text transition hover:bg-mono-accent/10"
+              className="rounded-xl bg-(--frappe-primary-soft)/10 px-3 py-2 text-sm font-medium text-slate-900 dark:text-slate-100 transition hover:bg-(--frappe-primary-soft)/10"
             >
               Apply filters
             </PerformanceControlButton>
@@ -215,7 +215,7 @@ export function EligibleAppraisalFilterMenu() {
                 }).toString()}`
               : ""
           }`}
-          className="rounded-lg border border-mono-border/40 px-3 py-1.5 text-sm text-mono-muted transition hover:border-mono-border hover:text-mono-text"
+          className="rounded-lg border border-slate-200/40 dark:border-slate-800/40 px-3 py-1.5 text-sm text-slate-500 dark:text-slate-400 transition hover:border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:text-slate-100"
         >
           Clear Filter
         </Link>

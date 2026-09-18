@@ -68,11 +68,11 @@ export function OffCycleCreateModal({
     <Modal open={open} title="New Off-Cycle Payment" onClose={onClose}>
       <div className="space-y-4">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Pay date</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Pay date</span>
           <PeopleControlInput type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Reason</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Reason</span>
           <NativeSelect value={reason} onChange={(e) => setReason(e.target.value)}>
             {COMPONENT_LABELS.map((label) => (
               <option key={label} value={label}>{label}</option>
@@ -80,7 +80,7 @@ export function OffCycleCreateModal({
           </NativeSelect>
         </label>
         <div className="space-y-2">
-          <span className="text-sm font-medium text-[var(--mnx-text)]">Employees</span>
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Employees</span>
           {rows.map((row, index) => (
             <div key={index} className="flex items-center gap-2">
               <NativeSelect
@@ -127,7 +127,7 @@ export function OffCycleCreateModal({
             Add employee
           </Button>
         </div>
-        <div className="flex justify-between border-t border-[var(--mnx-border)] pt-3 text-sm font-semibold text-[var(--mnx-text)]">
+        <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
           <span>Total</span>
           <span>{formatMoney(total)}</span>
         </div>

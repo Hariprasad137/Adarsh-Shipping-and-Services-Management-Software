@@ -1,18 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import {
-  AccountingAction,
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingField,
-  AccountingInput,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingSelect,
-  AccountingStatus,
-  AccountingTable,
-  AccountingTextarea,
-} from "@/components/monolith";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TableHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
+import { cn } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/button";
 import {
   approveAccountingExchangeRateAction,
   approveAccountingPeriodLockAction,
@@ -72,6 +69,222 @@ function formatDateTime(value: string) {
     dateStyle: "medium",
     timeStyle: "short",
   });
+}
+
+// Stitch design system local helpers — drop-in replacements for the legacy
+// Accounting* components from @/components/monolith, matching their prop
+// contracts 1:1 so the ~7800 lines of JSX call sites below needed zero changes.
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  hint,
+  htmlFor,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  hint?: ReactNode;
+  htmlFor?: string;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label htmlFor={htmlFor} className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+      {hint ? <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p> : null}
+    </div>
+  );
+}
+
+function AccountingInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "primary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingActionLink({
+  children,
+  className,
+  href,
+  variant = "secondary",
+}: {
+  children: ReactNode;
+  className?: string;
+  href: string;
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  return (
+    <ButtonLink
+      href={href}
+      className={className}
+      variant={
+        variant === "primary" ? "default" : variant === "destructive" ? "destructive" : "inverse"
+      }
+    >
+      {children}
+    </ButtonLink>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("PAID") ||
+    normalized.includes("POSTED") ||
+    normalized.includes("SUBMITTED") ||
+    normalized.includes("ACTIVE") ||
+    normalized.includes("OPEN") ||
+    normalized.includes("APPROVED")
+      ? "success"
+      : normalized.includes("CANCEL") ||
+          normalized.includes("REJECT") ||
+          normalized.includes("INACTIVE") ||
+          normalized.includes("OVERDUE")
+        ? "danger"
+        : normalized.includes("DRAFT") ||
+            normalized.includes("PENDING") ||
+            normalized.includes("PART")
+          ? "warning"
+          : "neutral";
+  return (
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", badgeTones[tone])}>
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingTable({
+  className,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement> & { scrollLabel?: string }) {
+  const { scrollLabel: _scrollLabel, ...tableProps } = props as TableHTMLAttributes<HTMLTableElement> & {
+    scrollLabel?: string;
+  };
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[960px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          className,
+        )}
+        {...tableProps}
+      />
+    </div>
+  );
+}
+
+function AccountingAlert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-4 text-sm text-slate-700 dark:text-slate-200"
+    >
+      {children}
+    </div>
+  );
 }
 
 export default async function AccountingConfigurationAdminPage({
@@ -566,19 +779,15 @@ export default async function AccountingConfigurationAdminPage({
   }
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        actions={
-          <>
-            <AccountingActionLink href="/accounting/configuration">
-              Back to configuration
-            </AccountingActionLink>
-            <AccountingActionLink href="/accounting/capabilities">
-              Capability policies
-            </AccountingActionLink>
-          </>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <AccountingActionLink href="/accounting/configuration">
+          Back to configuration
+        </AccountingActionLink>
+        <AccountingActionLink href="/accounting/capabilities">
+          Capability policies
+        </AccountingActionLink>
+      </div>
 
       <AccountingAlert>
         This admin hub is the Slice 9.2 control plane batch for organisation
@@ -594,13 +803,13 @@ export default async function AccountingConfigurationAdminPage({
         title="Functional accounting profile"
         description="Update fiscal-year anchors, precision, inventory mode, and optional correction-policy JSON with optimistic concurrency and audit reason capture."
       >
-        <form action={saveProfile} className="mnx-accounting-form">
+        <form action={saveProfile} className="grid gap-5">
           <input
             type="hidden"
             name="expectedVersion"
             value={snapshot.profile?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField
               label="Functional currency"
               htmlFor="functionalCurrencyCode"
@@ -722,7 +931,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="profile-reason">
             <AccountingTextarea id="profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               Save organisation profile
             </AccountingAction>
@@ -735,7 +944,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Fiscal years"
         description="Maintain explicit Accounting financial-year boundaries and closure status with optimistic concurrency."
       >
-        <form action={saveFiscalYear} className="mnx-accounting-form">
+        <form action={saveFiscalYear} className="grid gap-5">
           <input
             type="hidden"
             name="fiscalYearId"
@@ -746,7 +955,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingFiscalYear?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Name" htmlFor="fiscal-year-name">
               <AccountingInput
                 id="fiscal-year-name"
@@ -784,7 +993,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="fiscal-year-reason">
             <AccountingTextarea id="fiscal-year-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingFiscalYear ? "Update fiscal year" : "Create fiscal year"}
             </AccountingAction>
@@ -822,7 +1031,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editFiscalYear=${year.id}`}
                     >
                       Edit
@@ -840,14 +1049,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Accounting periods"
         description="Manage explicit period boundaries and operational lock status."
       >
-        <form action={savePeriod} className="mnx-accounting-form">
+        <form action={savePeriod} className="grid gap-5">
           <input type="hidden" name="periodId" value={editingPeriod?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingPeriod?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Fiscal year" htmlFor="period-fiscal-year">
               <AccountingSelect
                 id="period-fiscal-year"
@@ -912,7 +1121,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="period-reason">
             <AccountingTextarea id="period-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingPeriod ? "Update period" : "Create period"}
             </AccountingAction>
@@ -958,7 +1167,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{period.hardLockedAt ? formatDateTime(period.hardLockedAt) : "—"}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editPeriod=${period.id}`}
                     >
                       Edit
@@ -976,8 +1185,8 @@ export default async function AccountingConfigurationAdminPage({
         title="Request and decide period locks"
         description="Requests stay maker-checker controlled. Approval updates the period state with audited lineage."
       >
-        <form action={requestPeriodLock} className="mnx-accounting-form">
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+        <form action={requestPeriodLock} className="grid gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Period" htmlFor="lock-periodId">
               <AccountingSelect id="lock-periodId" name="periodId" defaultValue={snapshot.periods[0]?.id ?? ""}>
                 {snapshot.periods.map((period: any) => (
@@ -997,7 +1206,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="lock-reason">
             <AccountingTextarea id="lock-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               Submit lock / reopen request
             </AccountingAction>
@@ -1042,13 +1251,13 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     {request.status === "PENDING" ? (
-                      <div className="mnx-accounting-form-actions">
+                      <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
                         <form action={approvePeriodLock.bind(null, request.id, request.rowVersion)}>
                           <AccountingAction type="submit" variant="secondary">
                             Approve
                           </AccountingAction>
                         </form>
-                        <form action={rejectPeriodLock.bind(null, request.id, request.rowVersion)} className="mnx-accounting-form">
+                        <form action={rejectPeriodLock.bind(null, request.id, request.rowVersion)} className="grid gap-5">
                           <AccountingField label="Reject reason" htmlFor={`reject-${request.id}`}>
                             <AccountingTextarea id={`reject-${request.id}`} name="reason" rows={2} />
                           </AccountingField>
@@ -1073,14 +1282,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Legal entities"
         description="Maintain explicit legal-entity scope and default-entity designation without code defaults."
       >
-        <form action={saveEntity} className="mnx-accounting-form">
+        <form action={saveEntity} className="grid gap-5">
           <input type="hidden" name="entityId" value={editingEntity?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingEntity?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="entity-code">
               <AccountingInput
                 id="entity-code"
@@ -1154,7 +1363,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="entity-reason">
             <AccountingTextarea id="entity-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingEntity ? "Update legal entity" : "Create legal entity"}
             </AccountingAction>
@@ -1191,7 +1400,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{entity.registrations.length}</td>
                 <td>
                   <AccountingActionLink
-                    className="mnx-button-compact"
+                    className="px-2.5 py-1 text-xs"
                     href={`/accounting/configuration/admin?editEntity=${entity.id}`}
                   >
                     Edit
@@ -1210,7 +1419,7 @@ export default async function AccountingConfigurationAdminPage({
         title="GST registrations"
         description="Capture legal-entity registrations explicitly, including active-window evidence."
       >
-        <form action={saveRegistration} className="mnx-accounting-form">
+        <form action={saveRegistration} className="grid gap-5">
           <input
             type="hidden"
             name="registrationId"
@@ -1221,7 +1430,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingRegistration?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="registration-entity">
               <AccountingSelect
                 id="registration-entity"
@@ -1337,7 +1546,7 @@ export default async function AccountingConfigurationAdminPage({
               rows={3}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingRegistration
                 ? "Update registration"
@@ -1386,7 +1595,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editRegistration=${registration.id}`}
                     >
                       Edit
@@ -1404,14 +1613,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Currencies"
         description="Manage enabled currencies and the single functional-currency designation explicitly."
       >
-        <form action={saveCurrency} className="mnx-accounting-form">
+        <form action={saveCurrency} className="grid gap-5">
           <input type="hidden" name="currencyId" value={editingCurrency?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingCurrency?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Code" htmlFor="currency-code">
               <AccountingInput
                 id="currency-code"
@@ -1470,7 +1679,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="currency-reason">
             <AccountingTextarea id="currency-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingCurrency ? "Update currency" : "Create currency"}
             </AccountingAction>
@@ -1507,7 +1716,7 @@ export default async function AccountingConfigurationAdminPage({
                 </td>
                 <td>
                   <AccountingActionLink
-                    className="mnx-button-compact"
+                    className="px-2.5 py-1 text-xs"
                     href={`/accounting/configuration/admin?editCurrency=${currency.id}`}
                   >
                     Edit
@@ -1526,7 +1735,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Accounting dimensions"
         description="Define shared journal dimensions and the controlled source system each dimension is allowed to draw from."
       >
-        <form action={saveDimensionDefinition} className="mnx-accounting-form">
+        <form action={saveDimensionDefinition} className="grid gap-5">
           <input
             type="hidden"
             name="definitionId"
@@ -1537,7 +1746,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingDefinition?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Code" htmlFor="dimension-code">
               <AccountingInput
                 id="dimension-code"
@@ -1589,7 +1798,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="dimension-reason">
             <AccountingTextarea id="dimension-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingDefinition ? "Update dimension" : "Create dimension"}
             </AccountingAction>
@@ -1633,7 +1842,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{definition.values.length}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editDefinition=${definition.id}`}
                     >
                       Edit
@@ -1653,7 +1862,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Dimension values"
         description="Manage allowed values, optional canonical master bindings, and active date windows without hardcoding journal-only lookups."
       >
-        <form action={saveDimensionValue} className="mnx-accounting-form">
+        <form action={saveDimensionValue} className="grid gap-5">
           <input
             type="hidden"
             name="dimensionValueId"
@@ -1664,7 +1873,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingDimensionValue?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Dimension" htmlFor="dimension-value-definition">
               <AccountingSelect
                 id="dimension-value-definition"
@@ -1757,7 +1966,7 @@ export default async function AccountingConfigurationAdminPage({
               rows={3}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingDimensionValue
                 ? "Update dimension value"
@@ -1810,7 +2019,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editDimensionValue=${value.id}`}
                     >
                       Edit
@@ -1832,7 +2041,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Counterparty to legal-entity scopes"
         description="Approve which customer or supplier masters are allowed to transact with each legal entity, using effective dates and explicit active state."
       >
-        <form action={saveCounterpartyScope} className="mnx-accounting-form">
+        <form action={saveCounterpartyScope} className="grid gap-5">
           <input
             type="hidden"
             name="counterpartyScopeId"
@@ -1843,7 +2052,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingCounterpartyScope?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="scope-legalEntityId">
               <AccountingSelect
                 id="scope-legalEntityId"
@@ -1925,7 +2134,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="scope-reason">
             <AccountingTextarea id="scope-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingCounterpartyScope
                 ? "Update counterparty scope"
@@ -1978,7 +2187,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{formatDateTime(scope.approvedAt)}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editCounterpartyScope=${scope.id}`}
                     >
                       Edit
@@ -1998,7 +2207,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Chart-of-accounts controls"
         description="Attach protected posting rules, optional system-role mappings, and dimension requirements to existing accounts without rewriting the chart itself."
       >
-        <form action={saveAccountControl} className="mnx-accounting-form">
+        <form action={saveAccountControl} className="grid gap-5">
           <input
             type="hidden"
             name="accountControlId"
@@ -2009,7 +2218,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingAccountControl?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Account" htmlFor="account-control-accountId">
               <AccountingSelect
                 id="account-control-accountId"
@@ -2137,7 +2346,7 @@ export default async function AccountingConfigurationAdminPage({
               rows={3}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingAccountControl
                 ? "Update account control"
@@ -2198,7 +2407,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{control.effectiveFrom}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editAccountControl=${control.id}`}
                     >
                       Edit
@@ -2218,7 +2427,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Approval policies"
         description="Maintain versioned maker-checker policy definitions and role-routing configuration as explicit JSON, not hardcoded workflow defaults."
       >
-        <form action={saveApprovalPolicy} className="mnx-accounting-form">
+        <form action={saveApprovalPolicy} className="grid gap-5">
           <input
             type="hidden"
             name="approvalPolicyId"
@@ -2229,7 +2438,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingApprovalPolicy?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Policy code" htmlFor="approval-policy-code">
               <AccountingInput
                 id="approval-policy-code"
@@ -2326,7 +2535,7 @@ export default async function AccountingConfigurationAdminPage({
               rows={3}
             />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingApprovalPolicy
                 ? "Update approval policy"
@@ -2373,7 +2582,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editApprovalPolicy=${policy.id}`}
                     >
                       Edit
@@ -2393,7 +2602,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Document and payment policies"
         description="Maintain legal-entity-scoped configuration snapshots for documents and payments, including statutory validation markers and effective dates."
       >
-        <form action={saveDocumentPolicy} className="mnx-accounting-form">
+        <form action={saveDocumentPolicy} className="grid gap-5">
           <input
             type="hidden"
             name="documentPolicyId"
@@ -2404,7 +2613,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingDocumentPolicy?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="document-policy-legalEntityId">
               <AccountingSelect
                 id="document-policy-legalEntityId"
@@ -2496,7 +2705,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="document-policy-reason">
             <AccountingTextarea id="document-policy-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingDocumentPolicy
                 ? "Update document policy"
@@ -2551,7 +2760,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editDocumentPolicy=${policy.id}`}
                     >
                       Edit
@@ -2569,7 +2778,7 @@ export default async function AccountingConfigurationAdminPage({
         title={editingTaxProfile ? "Edit tax profile" : "Tax profiles"}
         description="Define registration-scoped tax profiles with explicit effective dates, optional legal-entity overrides, and versioned statutory metadata."
       >
-        <form action={saveTaxProfile} className="mnx-accounting-form">
+        <form action={saveTaxProfile} className="grid gap-5">
           <input
             type="hidden"
             name="taxProfileId"
@@ -2580,7 +2789,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingTaxProfile?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField
               label="Registration"
               htmlFor="tax-profile-taxRegistrationId"
@@ -2697,7 +2906,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="tax-profile-reason">
             <AccountingTextarea id="tax-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingTaxProfile ? "Update tax profile" : "Create tax profile"}
             </AccountingAction>
@@ -2753,7 +2962,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editTaxProfile=${profile.id}`}
                     >
                       Edit
@@ -2771,14 +2980,14 @@ export default async function AccountingConfigurationAdminPage({
         title={editingTaxRule ? "Edit tax rule" : "Tax rules and components"}
         description="Capture document-level tax applicability and explicit component breakdowns as versioned configuration, without embedding rates in code."
       >
-        <form action={saveTaxRule} className="mnx-accounting-form">
+        <form action={saveTaxRule} className="grid gap-5">
           <input type="hidden" name="taxRuleId" value={editingTaxRule?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingTaxRule?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Tax profile" htmlFor="tax-rule-taxProfileId">
               <AccountingSelect
                 id="tax-rule-taxProfileId"
@@ -2987,7 +3196,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="tax-rule-reason">
             <AccountingTextarea id="tax-rule-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingTaxRule ? "Update tax rule" : "Create tax rule"}
             </AccountingAction>
@@ -3054,7 +3263,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editTaxRule=${rule.id}`}
                     >
                       Edit
@@ -3076,7 +3285,7 @@ export default async function AccountingConfigurationAdminPage({
         }
         description="Govern filing cadence and approved return configuration for GST and related statutory outputs without enabling external filing."
       >
-        <form action={saveStatutoryReturnProfile} className="mnx-accounting-form">
+        <form action={saveStatutoryReturnProfile} className="grid gap-5">
           <input
             type="hidden"
             name="statutoryReturnProfileId"
@@ -3087,7 +3296,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingStatutoryReturnProfile?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Registration" htmlFor="statutory-profile-taxRegistrationId">
               <AccountingSelect
                 id="statutory-profile-taxRegistrationId"
@@ -3204,7 +3413,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="statutory-profile-reason">
             <AccountingTextarea id="statutory-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingStatutoryReturnProfile
                 ? "Update statutory return profile"
@@ -3262,7 +3471,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editStatutoryReturnProfile=${profile.id}`}
                     >
                       Edit
@@ -3284,7 +3493,7 @@ export default async function AccountingConfigurationAdminPage({
         }
         description="Track filing windows, due dates, and filed evidence references as internal configuration records only."
       >
-        <form action={saveStatutoryFilingPeriod} className="mnx-accounting-form">
+        <form action={saveStatutoryFilingPeriod} className="grid gap-5">
           <input
             type="hidden"
             name="statutoryFilingPeriodId"
@@ -3295,7 +3504,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingStatutoryFilingPeriod?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Return profile" htmlFor="statutory-period-profileId">
               <AccountingSelect
                 id="statutory-period-profileId"
@@ -3407,7 +3616,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="statutory-period-reason">
             <AccountingTextarea id="statutory-period-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingStatutoryFilingPeriod
                 ? "Update filing period"
@@ -3451,7 +3660,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editStatutoryFilingPeriod=${period.id}`}
                     >
                       Edit
@@ -3469,7 +3678,7 @@ export default async function AccountingConfigurationAdminPage({
         title={editingBankAccount ? "Edit bank account" : "Bank accounts"}
         description="Register Accounting-owned bank accounts against legal entities and bank ledgers as the first 9.4 reconciliation foundation."
       >
-        <form action={saveBankAccount} className="mnx-accounting-form">
+        <form action={saveBankAccount} className="grid gap-5">
           <input
             type="hidden"
             name="bankAccountId"
@@ -3480,7 +3689,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingBankAccount?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="bank-account-legalEntityId">
               <AccountingSelect
                 id="bank-account-legalEntityId"
@@ -3640,7 +3849,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="bank-account-reason">
             <AccountingTextarea id="bank-account-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingBankAccount ? "Update bank account" : "Create bank account"}
             </AccountingAction>
@@ -3693,7 +3902,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editBankAccount=${account.id}`}
                     >
                       Edit
@@ -3711,7 +3920,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Verified statement import workflow"
         description="Capture statement metadata, verify the imported payload, and register normalized statement lines in one controlled step."
       >
-        <form action={saveBankStatementImport} className="mnx-accounting-form">
+        <form action={saveBankStatementImport} className="grid gap-5">
           <input
             type="hidden"
             name="bankStatementImportId"
@@ -3722,7 +3931,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingBankStatementImport?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Bank account" htmlFor="statement-import-bankAccountId">
               <AccountingSelect
                 id="statement-import-bankAccountId"
@@ -3839,7 +4048,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="statement-import-reason">
             <AccountingTextarea id="statement-import-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingBankStatementImport ? "Update import" : "Create import"}
             </AccountingAction>
@@ -3886,7 +4095,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{entry.lineCount}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editBankStatementImport=${entry.id}`}
                     >
                       Edit
@@ -3952,7 +4161,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Reconciliation sessions"
         description="Create bank-account statement sessions, preserve balance proof, and explicitly mark balanced versus exception cases."
       >
-        <form action={saveReconciliationSession} className="mnx-accounting-form">
+        <form action={saveReconciliationSession} className="grid gap-5">
           <input
             type="hidden"
             name="reconciliationSessionId"
@@ -3963,7 +4172,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingReconciliationSession?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Bank account" htmlFor="reconciliation-bankAccountId">
               <AccountingSelect
                 id="reconciliation-bankAccountId"
@@ -4045,7 +4254,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="reconciliation-reason">
             <AccountingTextarea id="reconciliation-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingReconciliationSession ? "Update session" : "Create session"}
             </AccountingAction>
@@ -4089,7 +4298,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{session.matchCount}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editReconciliationSession=${session.id}`}
                     >
                       Edit
@@ -4107,14 +4316,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Controlled bank matches"
         description="Link imported bank lines to posted canonical documents or posted journal entries with explicit matched amounts and confidence evidence."
       >
-        <form action={saveBankMatch} className="mnx-accounting-form">
+        <form action={saveBankMatch} className="grid gap-5">
           <input type="hidden" name="bankMatchId" value={editingBankMatch?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingBankMatch?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Session" htmlFor="bank-match-sessionId">
               <AccountingSelect
                 id="bank-match-sessionId"
@@ -4207,7 +4416,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="bank-match-reason">
             <AccountingTextarea id="bank-match-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingBankMatch ? "Update match" : "Create match"}
             </AccountingAction>
@@ -4249,7 +4458,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{match.confidenceScore ?? "—"}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editBankMatch=${match.id}`}
                     >
                       Edit
@@ -4267,7 +4476,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Canonical recurring templates"
         description="Define versioned recurring source metadata, schedule mode, and generation policy evidence without enabling legacy direct recurring writers."
       >
-        <form action={saveRecurringTemplate} className="mnx-accounting-form">
+        <form action={saveRecurringTemplate} className="grid gap-5">
           <input
             type="hidden"
             name="recurringTemplateId"
@@ -4278,7 +4487,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingRecurringTemplate?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="recurring-template-legalEntityId">
               <AccountingSelect
                 id="recurring-template-legalEntityId"
@@ -4417,7 +4626,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="recurring-template-reason">
             <AccountingTextarea id="recurring-template-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingRecurringTemplate ? "Update template" : "Create template"}
             </AccountingAction>
@@ -4460,7 +4669,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editRecurringTemplate=${template.id}`}
                     >
                       Edit
@@ -4478,7 +4687,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Template schedules"
         description="Maintain next due dates, catch-up behavior, and activation state for canonical recurring templates."
       >
-        <form action={saveRecurringSchedule} className="mnx-accounting-form">
+        <form action={saveRecurringSchedule} className="grid gap-5">
           <input
             type="hidden"
             name="recurringScheduleId"
@@ -4489,7 +4698,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingRecurringSchedule?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Template" htmlFor="recurring-schedule-templateId">
               <AccountingSelect
                 id="recurring-schedule-templateId"
@@ -4575,7 +4784,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="recurring-schedule-reason">
             <AccountingTextarea id="recurring-schedule-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingRecurringSchedule ? "Update schedule" : "Create schedule"}
             </AccountingAction>
@@ -4615,7 +4824,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editRecurringSchedule=${schedule.id}`}
                     >
                       Edit
@@ -4633,14 +4842,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Run register"
         description="Record generated, skipped, failed, and manual-review recurring run outcomes with stable idempotency and result evidence."
       >
-        <form action={saveRecurringRun} className="mnx-accounting-form">
+        <form action={saveRecurringRun} className="grid gap-5">
           <input type="hidden" name="recurringRunId" value={editingRecurringRun?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingRecurringRun?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Template" htmlFor="recurring-run-templateId">
               <AccountingSelect
                 id="recurring-run-templateId"
@@ -4722,7 +4931,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="recurring-run-reason">
             <AccountingTextarea id="recurring-run-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingRecurringRun ? "Update run" : "Create run"}
             </AccountingAction>
@@ -4766,7 +4975,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editRecurringRun=${run.id}`}
                     >
                       Edit
@@ -4784,14 +4993,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Canonical financial asset master"
         description="Map AMS/legacy assets into Accounting-owned financial assets with legal-entity scope, capitalization facts, and explicit policy evidence."
       >
-        <form action={saveFinancialAsset} className="mnx-accounting-form">
+        <form action={saveFinancialAsset} className="grid gap-5">
           <input type="hidden" name="financialAssetId" value={editingFinancialAsset?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingFinancialAsset?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="financial-asset-legalEntityId">
               <AccountingSelect
                 id="financial-asset-legalEntityId"
@@ -4897,7 +5106,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="financial-asset-reason">
             <AccountingTextarea id="financial-asset-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingFinancialAsset ? "Update financial asset" : "Create financial asset"}
             </AccountingAction>
@@ -4940,7 +5149,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editFinancialAsset=${asset.id}`}
                     >
                       Edit
@@ -4958,10 +5167,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Depreciation books"
         description="Maintain book-specific depreciation methods, accounts, carrying values, and effective policy controls for each financial asset."
       >
-        <form action={saveAssetBook} className="mnx-accounting-form">
+        <form action={saveAssetBook} className="grid gap-5">
           <input type="hidden" name="assetBookId" value={editingAssetBook?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingAssetBook?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="asset-book-legalEntityId">
               <AccountingSelect
                 id="asset-book-legalEntityId"
@@ -5145,7 +5354,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="asset-book-reason">
             <AccountingTextarea id="asset-book-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingAssetBook ? "Update asset book" : "Create asset book"}
             </AccountingAction>
@@ -5188,7 +5397,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editAssetBook=${book.id}`}
                     >
                       Edit
@@ -5206,10 +5415,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Depreciation run evidence"
         description="Register approved depreciation run outcomes, resulting carrying values, and any canonical journal lineage without enabling legacy direct posting."
       >
-        <form action={saveDepreciationRun} className="mnx-accounting-form">
+        <form action={saveDepreciationRun} className="grid gap-5">
           <input type="hidden" name="depreciationRunId" value={editingDepreciationRun?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingDepreciationRun?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="depreciation-run-legalEntityId">
               <AccountingSelect
                 id="depreciation-run-legalEntityId"
@@ -5327,7 +5536,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="depreciation-run-reason">
             <AccountingTextarea id="depreciation-run-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingDepreciationRun ? "Update depreciation run" : "Create depreciation run"}
             </AccountingAction>
@@ -5369,7 +5578,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editDepreciationRun=${run.id}`}
                     >
                       Edit
@@ -5387,10 +5596,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Canonical partner master"
         description="Map legacy partner accounts into Accounting-owned partner masters with legal-entity scope, control-account mapping, and policy evidence."
       >
-        <form action={savePartner} className="mnx-accounting-form">
+        <form action={savePartner} className="grid gap-5">
           <input type="hidden" name="partnerId" value={editingPartner?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPartner?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="partner-legalEntityId">
               <AccountingSelect
                 id="partner-legalEntityId"
@@ -5496,7 +5705,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="partner-reason">
             <AccountingTextarea id="partner-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingPartner ? "Update partner" : "Create partner"}
             </AccountingAction>
@@ -5537,7 +5746,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editPartner=${partner.id}`}
                     >
                       Edit
@@ -5555,10 +5764,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Effective-dated partner terms"
         description="Maintain CA-approved profit sharing, salary, and interest terms with explicit effective dates and ledger mappings."
       >
-        <form action={savePartnerTerm} className="mnx-accounting-form">
+        <form action={savePartnerTerm} className="grid gap-5">
           <input type="hidden" name="partnerTermId" value={editingPartnerTerm?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPartnerTerm?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="partner-term-legalEntityId">
               <AccountingSelect
                 id="partner-term-legalEntityId"
@@ -5712,7 +5921,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="partner-term-reason">
             <AccountingTextarea id="partner-term-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingPartnerTerm ? "Update partner term" : "Create partner term"}
             </AccountingAction>
@@ -5756,7 +5965,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editPartnerTerm=${term.id}`}
                     >
                       Edit
@@ -5774,10 +5983,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Partner appropriation register"
         description="Capture canonical partner appropriations with effective term linkage, period coverage, idempotency, and optional journal lineage while legacy posting stays fail-closed."
       >
-        <form action={saveAppropriation} className="mnx-accounting-form">
+        <form action={saveAppropriation} className="grid gap-5">
           <input type="hidden" name="appropriationId" value={editingAppropriation?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingAppropriation?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="appropriation-legalEntityId">
               <AccountingSelect
                 id="appropriation-legalEntityId"
@@ -5899,7 +6108,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="appropriation-reason">
             <AccountingTextarea id="appropriation-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingAppropriation ? "Update appropriation" : "Create appropriation"}
             </AccountingAction>
@@ -5941,7 +6150,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editAppropriation=${entry.id}`}
                     >
                       Edit
@@ -5959,14 +6168,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Budget scenarios and versions"
         description="Maintain canonical management budgets by legal entity, fiscal year, scenario, and version. Activating a version only changes the active planning version for that scope; it does not write journals."
       >
-        <form action={saveBudget} className="mnx-accounting-form">
+        <form action={saveBudget} className="grid gap-5">
           <input type="hidden" name="budgetId" value={editingBudget?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingBudget?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="budget-legalEntityId">
               <AccountingSelect
                 id="budget-legalEntityId"
@@ -6101,7 +6310,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="budget-reason">
             <AccountingTextarea id="budget-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingBudget ? "Update budget" : "Create budget"}
             </AccountingAction>
@@ -6162,7 +6371,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editBudget=${budget.id}`}
                     >
                       Edit
@@ -6180,7 +6389,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Budget line register"
         description="Capture periodized account and optional dimension budgets against a selected header. These lines stay planning-only and never post by themselves."
       >
-        <form action={saveBudgetLine} className="mnx-accounting-form">
+        <form action={saveBudgetLine} className="grid gap-5">
           <input
             type="hidden"
             name="budgetLineId"
@@ -6191,7 +6400,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingBudgetLine?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Budget header" htmlFor="budget-line-budgetId">
               <AccountingSelect
                 id="budget-line-budgetId"
@@ -6302,7 +6511,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="budget-line-reason">
             <AccountingTextarea id="budget-line-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingBudgetLine ? "Update budget line" : "Create budget line"}
             </AccountingAction>
@@ -6351,7 +6560,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editBudgetLine=${line.id}`}
                     >
                       Edit
@@ -6371,7 +6580,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Customer finance profiles"
         description="Maintain finance-owned customer extensions for receivable control, credit discipline, and statement handling without creating a duplicate customer master or alternate subledger writer."
       >
-        <form action={saveCustomerProfile} className="mnx-accounting-form">
+        <form action={saveCustomerProfile} className="grid gap-5">
           <input
             type="hidden"
             name="customerProfileId"
@@ -6382,7 +6591,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingCustomerProfile?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Customer" htmlFor="customer-profile-crmAccountId">
               <AccountingSelect
                 id="customer-profile-crmAccountId"
@@ -6510,7 +6719,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="customer-profile-reason">
             <AccountingTextarea id="customer-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingCustomerProfile ? "Update customer profile" : "Create customer profile"}
             </AccountingAction>
@@ -6570,7 +6779,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editCustomerProfile=${profile.id}`}
                     >
                       Edit
@@ -6590,7 +6799,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Vendor finance profiles"
         description="Maintain finance-owned vendor extensions for payable control, payment discipline, and optional tax-profile linkage without creating a duplicate vendor master or alternate AP posting path."
       >
-        <form action={saveVendorProfile} className="mnx-accounting-form">
+        <form action={saveVendorProfile} className="grid gap-5">
           <input
             type="hidden"
             name="vendorProfileId"
@@ -6601,7 +6810,7 @@ export default async function AccountingConfigurationAdminPage({
             name="expectedVersion"
             value={editingVendorProfile?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Vendor" htmlFor="vendor-profile-crmVendorId">
               <AccountingSelect
                 id="vendor-profile-crmVendorId"
@@ -6723,7 +6932,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="vendor-profile-reason">
             <AccountingTextarea id="vendor-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingVendorProfile ? "Update vendor profile" : "Create vendor profile"}
             </AccountingAction>
@@ -6783,7 +6992,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editVendorProfile=${profile.id}`}
                     >
                       Edit
@@ -6801,10 +7010,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Payment terms"
         description="Standardize due-date and early-payment discount masters for shared Sales and Purchases use without duplicating policy logic in each transaction form."
       >
-        <form action={savePaymentTerm} className="mnx-accounting-form">
+        <form action={savePaymentTerm} className="grid gap-5">
           <input type="hidden" name="paymentTermId" value={editingPaymentTerm?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPaymentTerm?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="payment-term-code">
               <AccountingInput id="payment-term-code" name="code" defaultValue={editingPaymentTerm?.code ?? ""} />
             </AccountingField>
@@ -6833,7 +7042,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="payment-term-reason">
             <AccountingTextarea id="payment-term-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingPaymentTerm ? "Update payment term" : "Create payment term"}</AccountingAction>
             {editingPaymentTerm ? <AccountingActionLink href="/accounting/configuration/admin">Clear payment-term editor</AccountingActionLink> : null}
           </div>
@@ -6849,7 +7058,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{term.dueDays} day(s)</td>
                 <td>{term.earlyDiscountPercent ? `${term.earlyDiscountPercent}% in ${term.earlyDiscountDays ?? 0} day(s)` : "None"}</td>
                 <td><AccountingStatus status={term.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editPaymentTerm=${term.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editPaymentTerm=${term.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -6861,10 +7070,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Payment methods"
         description="Maintain reusable collection and settlement method masters, including optional clearing-account linkage for controlled reconciliation use."
       >
-        <form action={savePaymentMethod} className="mnx-accounting-form">
+        <form action={savePaymentMethod} className="grid gap-5">
           <input type="hidden" name="paymentMethodId" value={editingPaymentMethod?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPaymentMethod?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="payment-method-code">
               <AccountingInput id="payment-method-code" name="code" defaultValue={editingPaymentMethod?.code ?? ""} />
             </AccountingField>
@@ -6899,7 +7108,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="payment-method-reason">
             <AccountingTextarea id="payment-method-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingPaymentMethod ? "Update payment method" : "Create payment method"}</AccountingAction>
             {editingPaymentMethod ? <AccountingActionLink href="/accounting/configuration/admin">Clear payment-method editor</AccountingActionLink> : null}
           </div>
@@ -6915,7 +7124,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{method.methodType.replaceAll("_", " ")}</td>
                 <td>{method.clearingAccountLabel ?? "Not assigned"}</td>
                 <td><AccountingStatus status={method.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editPaymentMethod=${method.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editPaymentMethod=${method.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -6927,10 +7136,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Price lists"
         description="Define reusable commercial price-list masters with currency and default adjustment behavior instead of embedding ad-hoc overrides in each workflow."
       >
-        <form action={savePriceList} className="mnx-accounting-form">
+        <form action={savePriceList} className="grid gap-5">
           <input type="hidden" name="priceListId" value={editingPriceList?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPriceList?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="price-list-code">
               <AccountingInput id="price-list-code" name="code" defaultValue={editingPriceList?.code ?? ""} />
             </AccountingField>
@@ -6967,7 +7176,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="price-list-reason">
             <AccountingTextarea id="price-list-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingPriceList ? "Update price list" : "Create price list"}</AccountingAction>
             {editingPriceList ? <AccountingActionLink href="/accounting/configuration/admin">Clear price-list editor</AccountingActionLink> : null}
           </div>
@@ -6983,7 +7192,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{priceList.currencyCode}</td>
                 <td>{priceList.adjustmentMode.replaceAll("_", " ")}<small>{priceList.defaultAdjustmentPercent ? `${priceList.defaultAdjustmentPercent}%` : "No default adjustment"}</small></td>
                 <td><AccountingStatus status={priceList.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editPriceList=${priceList.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editPriceList=${priceList.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -6995,10 +7204,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Units of measure"
         description="Maintain reusable unit masters for item and transaction quantity handling, including decimal precision where operations require it."
       >
-        <form action={saveUnitOfMeasure} className="mnx-accounting-form">
+        <form action={saveUnitOfMeasure} className="grid gap-5">
           <input type="hidden" name="unitOfMeasureId" value={editingUnitOfMeasure?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingUnitOfMeasure?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="uom-code">
               <AccountingInput id="uom-code" name="code" defaultValue={editingUnitOfMeasure?.code ?? ""} />
             </AccountingField>
@@ -7024,7 +7233,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="uom-reason">
             <AccountingTextarea id="uom-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingUnitOfMeasure ? "Update unit" : "Create unit"}</AccountingAction>
             {editingUnitOfMeasure ? <AccountingActionLink href="/accounting/configuration/admin">Clear unit editor</AccountingActionLink> : null}
           </div>
@@ -7040,7 +7249,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{unit.symbol ?? "—"}</td>
                 <td>{unit.decimalPlaces}</td>
                 <td><AccountingStatus status={unit.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editUnitOfMeasure=${unit.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editUnitOfMeasure=${unit.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7052,10 +7261,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Reporting tags"
         description="Create shared reporting-tag masters for later statement, analysis, and report-builder slicing without hardcoding tags into documents."
       >
-        <form action={saveReportingTag} className="mnx-accounting-form">
+        <form action={saveReportingTag} className="grid gap-5">
           <input type="hidden" name="reportingTagId" value={editingReportingTag?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingReportingTag?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Code" htmlFor="reporting-tag-code">
               <AccountingInput id="reporting-tag-code" name="code" defaultValue={editingReportingTag?.code ?? ""} />
             </AccountingField>
@@ -7078,7 +7287,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="reporting-tag-reason">
             <AccountingTextarea id="reporting-tag-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingReportingTag ? "Update tag" : "Create tag"}</AccountingAction>
             {editingReportingTag ? <AccountingActionLink href="/accounting/configuration/admin">Clear reporting-tag editor</AccountingActionLink> : null}
           </div>
@@ -7093,7 +7302,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{tag.name}<small>{tag.code}</small></td>
                 <td>{tag.description ?? "—"}</td>
                 <td><AccountingStatus status={tag.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editReportingTag=${tag.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editReportingTag=${tag.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7105,14 +7314,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Number series"
         description="Configure document-number allocation windows by document type, with optional tax-registration scope and optimistic row-version checks."
       >
-        <form action={saveNumberSeries} className="mnx-accounting-form">
+        <form action={saveNumberSeries} className="grid gap-5">
           <input type="hidden" name="seriesId" value={editingSeries?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingSeries?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField
               label="Tax registration scope"
               htmlFor="series-taxRegistrationId"
@@ -7197,7 +7406,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="series-reason">
             <AccountingTextarea id="series-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingSeries ? "Update number series" : "Create number series"}
             </AccountingAction>
@@ -7247,7 +7456,7 @@ export default async function AccountingConfigurationAdminPage({
                   </td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editSeries=${series.id}`}
                     >
                       Edit
@@ -7265,14 +7474,14 @@ export default async function AccountingConfigurationAdminPage({
         title="Exchange-rate evidence"
         description="Maintain versioned FX evidence and approve it independently before canonical foreign-currency posting can rely on it."
       >
-        <form action={saveExchangeRate} className="mnx-accounting-form">
+        <form action={saveExchangeRate} className="grid gap-5">
           <input type="hidden" name="rateId" value={editingRate?.id ?? ""} />
           <input
             type="hidden"
             name="expectedVersion"
             value={editingRate?.rowVersion ?? ""}
           />
-          <div className="mnx-accounting-form-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="From currency" htmlFor="rate-fromCurrencyId">
               <AccountingSelect
                 id="rate-fromCurrencyId"
@@ -7325,7 +7534,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="rate-reason">
             <AccountingTextarea id="rate-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingRate ? "Update draft" : "Create draft"}
             </AccountingAction>
@@ -7338,13 +7547,13 @@ export default async function AccountingConfigurationAdminPage({
         </form>
 
         {editingRate?.status === "DRAFT" ? (
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <form action={approveRate}>
               <AccountingAction type="submit" variant="secondary">
                 Approve FX evidence
               </AccountingAction>
             </form>
-            <form action={rejectRate} className="mnx-accounting-form">
+            <form action={rejectRate} className="grid gap-5">
               <AccountingField label="Rejection reason" htmlFor="rate-reject-reason">
                 <AccountingTextarea id="rate-reject-reason" name="reason" rows={3} />
               </AccountingField>
@@ -7385,7 +7594,7 @@ export default async function AccountingConfigurationAdminPage({
                   <td>{rate.approvedAt ? formatDateTime(rate.approvedAt) : "—"}</td>
                   <td>
                     <AccountingActionLink
-                      className="mnx-button-compact"
+                      className="px-2.5 py-1 text-xs"
                       href={`/accounting/configuration/admin?editRate=${rate.id}`}
                     >
                       Review
@@ -7403,10 +7612,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Cross-module source mappings"
         description="Define fail-closed source-to-Accounting mapping profiles for approved upstream modules without enabling uncontrolled writers."
       >
-        <form action={saveSourceMappingProfile} className="mnx-accounting-form">
+        <form action={saveSourceMappingProfile} className="grid gap-5">
           <input type="hidden" name="sourceMappingProfileId" value={editingSourceMappingProfile?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingSourceMappingProfile?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="source-map-legalEntityId">
               <AccountingSelect id="source-map-legalEntityId" name="legalEntityId" defaultValue={editingSourceMappingProfile?.legalEntityId ?? ""}>
                 <option value="">Organisation scope</option>
@@ -7447,7 +7656,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="source-map-reason">
             <AccountingTextarea id="source-map-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">
               {editingSourceMappingProfile ? "Update mapping" : "Create mapping"}
             </AccountingAction>
@@ -7467,7 +7676,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{profile.legalEntityLabel}</td>
                 <td>{profile.targetModule}<small>{profile.targetDocumentType ?? "No target document type"}</small></td>
                 <td><AccountingStatus status={profile.isActive ? "ACTIVE" : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editSourceMappingProfile=${profile.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editSourceMappingProfile=${profile.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7550,10 +7759,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Period close runs"
         description="Capture close-readiness, checklist evidence, and reopen/close state for legal-entity periods without bypassing the existing lock workflow."
       >
-        <form action={savePeriodCloseRun} className="mnx-accounting-form">
+        <form action={savePeriodCloseRun} className="grid gap-5">
           <input type="hidden" name="periodCloseRunId" value={editingPeriodCloseRun?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPeriodCloseRun?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="period-close-legalEntityId">
               <AccountingSelect id="period-close-legalEntityId" name="legalEntityId" defaultValue={editingPeriodCloseRun?.legalEntityId ?? snapshot.legalEntities[0]?.id ?? ""}>
                 {snapshot.legalEntities.map((entity: any) => (
@@ -7591,7 +7800,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="period-close-reason">
             <AccountingTextarea id="period-close-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingPeriodCloseRun ? "Update close run" : "Create close run"}</AccountingAction>
             {editingPeriodCloseRun ? <AccountingActionLink href="/accounting/configuration/admin">Clear period-close editor</AccountingActionLink> : null}
           </div>
@@ -7607,7 +7816,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{run.legalEntityLabel}</td>
                 <td>{run.closeDate}</td>
                 <td><AccountingStatus status={run.status} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editPeriodCloseRun=${run.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editPeriodCloseRun=${run.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7619,10 +7828,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Report export profiles"
         description="Standardize Accounting report/export presets and delivery modes for operators and downstream publication profiles."
       >
-        <form action={saveReportExportProfile} className="mnx-accounting-form">
+        <form action={saveReportExportProfile} className="grid gap-5">
           <input type="hidden" name="reportExportProfileId" value={editingReportExportProfile?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingReportExportProfile?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="report-profile-legalEntityId">
               <AccountingSelect id="report-profile-legalEntityId" name="legalEntityId" defaultValue={editingReportExportProfile?.legalEntityId ?? ""}>
                 <option value="">Organisation scope</option>
@@ -7668,7 +7877,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="report-profile-reason">
             <AccountingTextarea id="report-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingReportExportProfile ? "Update export profile" : "Create export profile"}</AccountingAction>
             {editingReportExportProfile ? <AccountingActionLink href="/accounting/configuration/admin">Clear export-profile editor</AccountingActionLink> : null}
           </div>
@@ -7684,7 +7893,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{profile.legalEntityLabel}</td>
                 <td>{profile.exportFormat}<small>{profile.deliveryMode}</small></td>
                 <td><AccountingStatus status={profile.isActive ? (profile.isPortalVisible ? "ACTIVE_PORTAL" : "ACTIVE") : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editReportExportProfile=${profile.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editReportExportProfile=${profile.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7696,10 +7905,10 @@ export default async function AccountingConfigurationAdminPage({
         title="Portal publication profiles"
         description="Control which Accounting document categories can surface through portal-facing delivery profiles and exported bundles."
       >
-        <form action={savePortalPublicationProfile} className="mnx-accounting-form">
+        <form action={savePortalPublicationProfile} className="grid gap-5">
           <input type="hidden" name="portalPublicationProfileId" value={editingPortalPublicationProfile?.id ?? ""} />
           <input type="hidden" name="expectedVersion" value={editingPortalPublicationProfile?.rowVersion ?? ""} />
-          <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <AccountingField label="Legal entity" htmlFor="portal-profile-legalEntityId">
               <AccountingSelect id="portal-profile-legalEntityId" name="legalEntityId" defaultValue={editingPortalPublicationProfile?.legalEntityId ?? ""}>
                 <option value="">Organisation scope</option>
@@ -7748,7 +7957,7 @@ export default async function AccountingConfigurationAdminPage({
           <AccountingField label="Reason" htmlFor="portal-profile-reason">
             <AccountingTextarea id="portal-profile-reason" name="reason" rows={3} />
           </AccountingField>
-          <div className="mnx-accounting-form-actions">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-800">
             <AccountingAction type="submit">{editingPortalPublicationProfile ? "Update portal profile" : "Create portal profile"}</AccountingAction>
             {editingPortalPublicationProfile ? <AccountingActionLink href="/accounting/configuration/admin">Clear portal-profile editor</AccountingActionLink> : null}
           </div>
@@ -7764,7 +7973,7 @@ export default async function AccountingConfigurationAdminPage({
                 <td>{profile.audienceType}</td>
                 <td>{profile.legalEntityLabel}<small>{profile.exportProfileLabel ?? "No export profile"}</small></td>
                 <td><AccountingStatus status={profile.isActive ? profile.deliveryMode : "INACTIVE"} /></td>
-                <td><AccountingActionLink className="mnx-button-compact" href={`/accounting/configuration/admin?editPortalPublicationProfile=${profile.id}`}>Edit</AccountingActionLink></td>
+                <td><AccountingActionLink className="px-2.5 py-1 text-xs" href={`/accounting/configuration/admin?editPortalPublicationProfile=${profile.id}`}>Edit</AccountingActionLink></td>
               </tr>
             ))}
           </tbody>
@@ -7805,7 +8014,7 @@ export default async function AccountingConfigurationAdminPage({
         title="Recent configuration comparisons"
         description="Review before-and-after snapshots from the Accounting audit trail to compare configuration changes without touching the database directly."
       >
-        <ul className="mnx-accounting-list">
+        <ul className="grid gap-3 list-none p-0 m-0">
           {snapshot.audit.filter((event: any) => event.beforeValues || event.afterValues).length === 0 ? (
             <li>No before-and-after comparisons are available yet.</li>
           ) : (
@@ -7813,7 +8022,7 @@ export default async function AccountingConfigurationAdminPage({
               .filter((event: any) => event.beforeValues || event.afterValues)
               .slice(0, 10)
               .map((event: any) => (
-                <li className="mnx-accounting-list-row" key={`${event.id}-compare`}>
+                <li className="flex items-center justify-between gap-4 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3" key={`${event.id}-compare`}>
                   <div>
                     <b>{event.action.replaceAll("_", " ")}</b>
                     <small>{event.entityType} · {event.actor}</small>
@@ -7836,12 +8045,12 @@ export default async function AccountingConfigurationAdminPage({
         title="Recent configuration history"
         description="Configuration changes are preserved as immutable Accounting audit events."
       >
-        <ul className="mnx-accounting-list">
+        <ul className="grid gap-3 list-none p-0 m-0">
           {snapshot.audit.length === 0 ? (
             <li>No configuration audit events are available yet.</li>
           ) : (
             snapshot.audit.map((event: any) => (
-              <li className="mnx-accounting-list-row" key={event.id}>
+              <li className="flex items-center justify-between gap-4 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3" key={event.id}>
                 <div>
                   <b>{event.action.replaceAll("_", " ")}</b>
                   <small>
@@ -7854,6 +8063,6 @@ export default async function AccountingConfigurationAdminPage({
           )}
         </ul>
       </AccountingSection>
-    </>
+    </div>
   );
 }

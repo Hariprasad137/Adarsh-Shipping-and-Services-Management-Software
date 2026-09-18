@@ -764,13 +764,13 @@ html.light [class*="bg-[#1f2d3a]"] {
   background-color: var(--color-surface-container-low) !important;
 }
 
-html.light [class*="bg-slate-950"] {
+html.light [class~="bg-slate-950"] {
   background-color: var(--color-surface-container-lowest) !important;
 }
 
-html.light [class*="border-slate-800"],
-html.light [class*="border-slate-900"],
-html.light [class*="border-slate-850"],
+html.light [class~="border-slate-800"],
+html.light [class~="border-slate-900"],
+html.light [class~="border-slate-850"],
 html.light [class*="border-[#1c212a]"] {
   border-color: transparent !important;
 }
@@ -779,17 +779,17 @@ html.light [class*="divide-[#1c212a]"] > :not([hidden]) ~ :not([hidden]) {
   border-color: transparent !important;
 }
 
-html.light [class*="text-slate-100"],
-html.light [class*="text-slate-200"],
-html.light [class*="text-slate-300"],
-html.light [class*="text-slate-350"] {
+html.light [class~="text-slate-100"],
+html.light [class~="text-slate-200"],
+html.light [class~="text-slate-300"],
+html.light [class~="text-slate-350"] {
   color: var(--color-on-surface) !important;
 }
 
-html.light [class*="text-slate-400"],
-html.light [class*="text-slate-500"],
-html.light [class*="text-slate-650"],
-html.light [class*="text-slate-600"] {
+html.light [class~="text-slate-400"],
+html.light [class~="text-slate-500"],
+html.light [class~="text-slate-650"],
+html.light [class~="text-slate-600"] {
   color: var(--color-on-surface-variant) !important;
 }
 
@@ -812,13 +812,13 @@ html.dark [class*="bg-[#1f2d3a]"] {
   background-color: var(--color-surface-container) !important;
 }
 
-html.dark [class*="bg-slate-950"] {
+html.dark [class~="bg-slate-950"] {
   background-color: var(--color-surface-container-lowest) !important;
 }
 
-html.dark [class*="border-slate-800"],
-html.dark [class*="border-slate-900"],
-html.dark [class*="border-slate-850"],
+html.dark [class~="border-slate-800"],
+html.dark [class~="border-slate-900"],
+html.dark [class~="border-slate-850"],
 html.dark [class*="border-[#1c212a]"] {
   border-color: var(--color-outline-variant) !important;
 }
@@ -827,14 +827,14 @@ html.dark [class*="divide-[#1c212a]"] > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-outline-variant) !important;
 }
 
-html.dark [class*="text-slate-100"],
-html.dark [class*="text-slate-200"],
-html.dark [class*="text-slate-300"] {
+html.dark [class~="text-slate-100"],
+html.dark [class~="text-slate-200"],
+html.dark [class~="text-slate-300"] {
   color: var(--color-on-surface) !important;
 }
 
-html.dark [class*="text-slate-400"],
-html.dark [class*="text-slate-500"] {
+html.dark [class~="text-slate-400"],
+html.dark [class~="text-slate-500"] {
   color: var(--color-on-surface-variant) !important;
 }
 
@@ -1422,3 +1422,23 @@ html:not([data-dashboard-shell="true"])
     transition: none !important;
   }
 }
+
+/*
+ * `.frappe-ui h1..h6` (frappe-ui-design-system.css) force a fixed font-size
+ * on every raw heading tag app-wide via an unlayered rule with higher
+ * specificity than a single Tailwind text-size utility class — so a Stitch
+ * rebuild's `<h3 className="text-sm ...">` silently renders at 18px instead
+ * of 14px. This hits every Stitch-rebuilt page, including the /dashboard
+ * benchmark itself (e.g. "Today's Shift Log"), which is why heading sizes
+ * have looked inconsistent across pages. Fix once, site-wide, by matching
+ * the exact Tailwind size class on the heading tag itself and restoring the
+ * size Tailwind intended — scoped to real class names (no substring
+ * matching), so it can't catch unrelated classes.
+ */
+:is(h1, h2, h3, h4, h5, h6).text-xs { font-size: 0.75rem !important; line-height: 1rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-sm { font-size: 0.875rem !important; line-height: 1.25rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-base { font-size: 1rem !important; line-height: 1.5rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-lg { font-size: 1.125rem !important; line-height: 1.75rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-xl { font-size: 1.25rem !important; line-height: 1.75rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-2xl { font-size: 1.5rem !important; line-height: 2rem !important; }
+:is(h1, h2, h3, h4, h5, h6).text-3xl { font-size: 1.875rem !important; line-height: 2.25rem !important; }

@@ -1,7 +1,5 @@
 "use client";
 
-import { PeopleControlInput as MnxInput } from "@/modules/people/components/people-controls";
-
 import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -26,37 +24,36 @@ type Application = {
   updatedAt: string;
 };
 
+const NEUTRAL = "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+const INFO = "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/30 dark:text-sky-400 dark:border-sky-800";
+const ACCENT = "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)";
+const WARNING = "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800";
+const SUCCESS = "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800";
+
 const STAGE_COLORS: Record<string, string> = {
-  NEW: "bg-mono-soft text-mono-muted border-mono-border",
-  SCREENING:
-    "bg-[var(--mnx-info)]/10 text-[var(--mnx-info)] border-[var(--mnx-info)]/20",
-  PHONE_SCREEN:
-    "bg-[var(--mnx-info)]/10 text-[var(--mnx-info)] border-[var(--mnx-info)]/20",
-  SHORTLISTED:
-    "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border-[var(--mnx-accent)]/20",
-  ASSESSMENT:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  INTERVIEW_1:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  INTERVIEW_2:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  INTERVIEW_3:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  FINAL_INTERVIEW:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  OFFER_APPROVAL:
-    "bg-[var(--mnx-accent-soft)]/10 text-[var(--mnx-accent-soft)] border-[var(--mnx-accent-soft)]/20",
-  OFFER_EXTENDED:
-    "bg-[var(--mnx-accent-soft)]/10 text-[var(--mnx-accent-soft)] border-[var(--mnx-accent-soft)]/20",
-  OFFER_ACCEPTED:
-    "bg-[var(--mnx-success)]/10 text-[var(--mnx-success)] border-[var(--mnx-success)]/20",
-  OFFER_DECLINED:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  HIRED:
-    "bg-[var(--mnx-success)]/10 text-[var(--mnx-success)] border-[var(--mnx-success)]/20",
-  REJECTED: "bg-mono-soft text-mono-muted border-mono-border",
-  WITHDRAWN: "bg-mono-soft text-mono-muted border-mono-border",
+  NEW: NEUTRAL,
+  SCREENING: INFO,
+  PHONE_SCREEN: INFO,
+  SHORTLISTED: ACCENT,
+  ASSESSMENT: WARNING,
+  INTERVIEW_1: WARNING,
+  INTERVIEW_2: WARNING,
+  INTERVIEW_3: WARNING,
+  FINAL_INTERVIEW: WARNING,
+  OFFER_APPROVAL: ACCENT,
+  OFFER_EXTENDED: ACCENT,
+  OFFER_ACCEPTED: SUCCESS,
+  OFFER_DECLINED: WARNING,
+  HIRED: SUCCESS,
+  REJECTED: NEUTRAL,
+  WITHDRAWN: NEUTRAL,
 };
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -84,30 +81,32 @@ export default function ApplicationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="mnx-title-1 text-mono-text">Applications</h1>
-        <p className="text-sm text-mono-muted">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Applications
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           All applications across open roles
         </p>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
+        <div className="relative min-w-48 flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
-          <MnxInput
+          <input
             type="search"
             placeholder="Search candidates or roles..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+            className={`${inputClass} pl-9`}
           />
         </div>
         <NativeSelect
           value={stage}
           onChange={(e) => setStage(e.target.value)}
-          className="rounded-xl px-3 py-2 text-sm"
+          className={selectClass}
         >
           <option value="">All Stages</option>
           {RECRUIT_APP_STAGES.map((s) => (
@@ -144,38 +143,38 @@ export default function ApplicationsPage() {
                     <OperationalTableCell>
                       <Link
                         href={`/hrms/recruit/employer/applications/${app.id}`}
-                        className="font-medium text-mono-text hover:text-[var(--mnx-accent)]"
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary)"
                       >
                         {app.candidate?.fullName ?? "—"}
                       </Link>
                       {app.candidate?.email && (
-                        <p className="mnx-dashboard-spec-label mt-0.5">
+                        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                           {app.candidate.email}
                         </p>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {app.jobOpening?.title ?? "—"}
                       {app.jobOpening?.requisitionNumber && (
-                        <p className="mnx-dashboard-spec-label mt-0.5">
+                        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                           {app.jobOpening.requisitionNumber}
                         </p>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {app.applicationNumber}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <span
-                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium ${STAGE_COLORS[app.stage] ?? ""}`}
+                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-bold ${STAGE_COLORS[app.stage] ?? ""}`}
                       >
                         {app.stage.replace(/_/g, " ")}
                       </span>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(app.createdAt).toLocaleDateString()}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(app.updatedAt).toLocaleDateString()}
                     </OperationalTableCell>
                   </tr>

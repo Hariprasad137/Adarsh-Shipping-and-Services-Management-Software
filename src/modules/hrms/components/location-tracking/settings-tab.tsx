@@ -2,21 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeopleSection,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import { WorkspaceAction, WorkspaceAlert, WorkspaceBadge, WorkspaceField, WorkspaceInput, WorkspaceSectionHeading, WorkspaceSelect } from "@/components/layout/workspace";
-import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
+import { LocationBadge } from "./location-badge";
 import { fetchJson } from "./shared";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 type Policy = {
   id: string | null;
@@ -59,6 +54,25 @@ const FIELDS: Array<{ key: keyof typeof POLICY_DEFAULTS; label: string; hint?: s
   { key: "offlineThresholdMinutes", label: "Offline threshold (min)" },
   { key: "consecutiveFailureLimit", label: "Consecutive failures before alert" },
 ];
+
+function Field({ label, htmlFor, required, children }: { label: string; htmlFor: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        {label}
+        {required ? <span className="text-rose-500"> *</span> : null}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Alert({ tone, children }: { tone: "success" | "info"; children: React.ReactNode }) {
+  const cls = tone === "success"
+    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+    : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return <div className={`rounded-lg px-3 py-2 text-xs leading-relaxed ${cls}`}>{children}</div>;
+}
 
 export function SettingsTab() {
   const [policies, setPolicies] = useState<Policy[] | null>(null);
@@ -145,114 +159,139 @@ export function SettingsTab() {
     }
   }
 
-  if (error && !orgPolicy) return <PeopleErrorState description={error} onRetry={load} />;
-  if (!orgPolicy || !policies) return <PeopleLoadingState description="Loading tracking settings." />;
+  if (error && !orgPolicy) {
+    return (
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={load}>Try again</Button>
+      </div>
+    );
+  }
+  if (!orgPolicy || !policies) {
+    return (
+      <div className={`${cardClass} p-10 text-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading tracking settings.
+      </div>
+    );
+  }
 
   const scopedPolicies = policies.filter((p) => p.scopeType !== "ORG");
 
   return (
-    <div className="flex flex-col gap-6">
-      <PeopleSection>
-        <WorkspaceSectionHeading
-          index="01"
-          title="Organization tracking policy"
-          description="Capture intervals and thresholds applied org-wide unless a more specific branch/department/designation/employee policy overrides them."
-        />
+    <div className="flex flex-col gap-4">
+      <div className={`${cardClass} p-6`}>
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Organization tracking policy</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+          Capture intervals and thresholds applied org-wide unless a more specific branch/department/designation/employee policy overrides them.
+        </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FIELDS.map((f) => (
-            <WorkspaceField key={f.key} label={f.label} htmlFor={f.key}>
-              <WorkspaceInput
+            <Field key={f.key} label={f.label} htmlFor={f.key}>
+              <Input
                 id={f.key}
                 type="number"
                 min={0}
                 value={orgPolicy[f.key] as number}
                 onChange={(e) => setOrgPolicy((p) => (p ? { ...p, [f.key]: Number(e.target.value) } : p))}
               />
-            </WorkspaceField>
+            </Field>
           ))}
         </div>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-4 flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100">
           <input
             type="checkbox"
             checked={orgPolicy.autoCheckoutOnFailure}
             onChange={(e) => setOrgPolicy((p) => (p ? { ...p, autoCheckoutOnFailure: e.target.checked } : p))}
+            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
           />
           Auto-checkout employee after consecutive capture failures (disabled by default — enable only if this matches an existing business rule)
         </label>
         <div className="mt-4">
-          <WorkspaceAction onClick={save} disabled={saving}>
+          <Button onClick={save} disabled={saving}>
             {saving ? "Saving…" : "Save policy"}
-          </WorkspaceAction>
+          </Button>
         </div>
-      </PeopleSection>
+      </div>
 
-      <PeopleSection>
-        <WorkspaceSectionHeading
-          index="02"
-          title="Scoped policy overrides"
-          description="Employee-specific overrides take priority over the org policy. Branch/department/designation scoping is supported by the API and data model but has no picker here yet — this org doesn't currently expose a branch/department list API for the UI to reuse."
-          actions={
-            <WorkspaceAction size="compact" onClick={() => setOverrideModalOpen(true)}>
-              Add employee override
-            </WorkspaceAction>
-          }
-        />
-        <PeopleTable>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              <PeopleTableHead>Scope</PeopleTableHead>
-              <PeopleTableHead>Tracking</PeopleTableHead>
-              <PeopleTableHead>Normal / Moving / Live sales</PeopleTableHead>
-              <PeopleTableHead>Stale / Offline</PeopleTableHead>
-              <PeopleTableHead>Status</PeopleTableHead>
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
-            {scopedPolicies.length === 0 ? (
-              <PeopleTableEmpty colSpan={5} message="No scoped overrides configured — every employee follows the org policy above." />
-            ) : (
-              scopedPolicies.map((p) => (
-                <PeopleTableRow key={p.id}>
-                  <PeopleTableCell>
-                    {p.scopeType}
-                    {p.scopeType === "EMPLOYEE" && p.scopeId ? ` — ${employeeNames.get(p.scopeId) ?? p.scopeId}` : ""}
-                  </PeopleTableCell>
-                  <PeopleTableCell>{p.trackingEnabled ? "Enabled" : "Disabled"}</PeopleTableCell>
-                  <PeopleTableCell>
-                    {p.normalIntervalMinutes}m / {p.movingIntervalMinutes}m / {p.liveSalesIntervalSeconds}s
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    {p.staleThresholdMinutes}m / {p.offlineThresholdMinutes}m
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    <WorkspaceBadge variant="accent">Active</WorkspaceBadge>
-                  </PeopleTableCell>
-                </PeopleTableRow>
-              ))
-            )}
-          </PeopleTableBody>
-        </PeopleTable>
-      </PeopleSection>
+      <div className={cardClass}>
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Scoped policy overrides</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+              Employee-specific overrides take priority over the org policy. Branch/department/designation scoping is supported by the API and data model but has no picker here yet — this org doesn&apos;t currently expose a branch/department list API for the UI to reuse.
+            </p>
+          </div>
+          <Button size="sm" onClick={() => setOverrideModalOpen(true)}>
+            Add employee override
+          </Button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                <th className="px-4 py-2.5">Scope</th>
+                <th className="px-4 py-2.5">Tracking</th>
+                <th className="px-4 py-2.5">Normal / Moving / Live sales</th>
+                <th className="px-4 py-2.5">Stale / Offline</th>
+                <th className="px-4 py-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {scopedPolicies.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                    No scoped overrides configured — every employee follows the org policy above.
+                  </td>
+                </tr>
+              ) : (
+                scopedPolicies.map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                      {p.scopeType}
+                      {p.scopeType === "EMPLOYEE" && p.scopeId ? ` — ${employeeNames.get(p.scopeId) ?? p.scopeId}` : ""}
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{p.trackingEnabled ? "Enabled" : "Disabled"}</td>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                      {p.normalIntervalMinutes}m / {p.movingIntervalMinutes}m / {p.liveSalesIntervalSeconds}s
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                      {p.staleThresholdMinutes}m / {p.offlineThresholdMinutes}m
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <LocationBadge tone="accent">Active</LocationBadge>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-      <PeopleSection>
-        <WorkspaceSectionHeading index="03" title="Remaining dependencies" description="Honest status of what this module still needs to reach the full spec." />
+      <div className={`${cardClass} p-6`}>
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Remaining dependencies</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Honest status of what this module still needs to reach the full spec.</p>
         <div className="flex flex-col gap-3">
-          <WorkspaceAlert variant="success">
+          <Alert tone="success">
             <strong>Interactive map:</strong> Leaflet + OpenStreetMap tiles are wired into Overview (employee markers colour-coded by freshness) and Geofences (existing geofences drawn as circles, plus click-drag to draw a new one). No API key needed. Polygon-shaped geofences are supported by the data model but not yet drawable on the map — the draw tool creates circles only.
-          </WorkspaceAlert>
-          <WorkspaceAlert variant="info">
+          </Alert>
+          <Alert tone="info">
             <strong>Mobile capture client:</strong> adaptive capture frequency, offline queueing, device health diagnostics, and mock-location detection are policy/data-model ready (LocationTrackingPolicy, LocationPoint.isMocked, TrackingAlert) but require the mobile app to actually honor the new interval fields and push failure diagnostics — that app isn&apos;t in this repository.
-          </WorkspaceAlert>
-          <WorkspaceAlert variant="info">
+          </Alert>
+          <Alert tone="info">
             <strong>Route planning, deviation detection, sales territories, heatmaps:</strong> not built this pass — they need a planned-route/territory data model this change intentionally kept out of scope to avoid over-building speculative structure. Customer visits, geofences, and exceptions (the load-bearing pieces) are implemented and working.
-          </WorkspaceAlert>
+          </Alert>
         </div>
-      </PeopleSection>
+      </div>
 
-      <Modal open={overrideModalOpen} onClose={() => setOverrideModalOpen(false)} title="Add employee tracking-policy override" eyebrow="Location & Field Tracking" size="wide">
-        <div className="flex flex-col gap-4">
-          <WorkspaceField label="Employee" htmlFor="override-employee" required>
-            <WorkspaceSelect id="override-employee" value={overrideForm.userId} onChange={(e) => setOverrideForm((f) => ({ ...f, userId: e.target.value }))}>
+      <WorkspaceDialogLayer open={overrideModalOpen} onClose={() => setOverrideModalOpen(false)} size="wide">
+        <div className="p-6 space-y-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Location & Field Tracking</p>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Add employee tracking-policy override</h2>
+          </div>
+          <Field label="Employee" htmlFor="override-employee" required>
+            <select id="override-employee" value={overrideForm.userId} onChange={(e) => setOverrideForm((f) => ({ ...f, userId: e.target.value }))} className={selectClass}>
               <option value="">— select employee —</option>
               {employees.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -260,31 +299,31 @@ export function SettingsTab() {
                   {e.designation ? ` (${e.designation})` : ""}
                 </option>
               ))}
-            </WorkspaceSelect>
-          </WorkspaceField>
+            </select>
+          </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FIELDS.map((f) => (
-              <WorkspaceField key={f.key} label={f.label} htmlFor={`override-${f.key}`}>
-                <WorkspaceInput
+              <Field key={f.key} label={f.label} htmlFor={`override-${f.key}`}>
+                <Input
                   id={`override-${f.key}`}
                   type="number"
                   min={0}
                   value={overrideForm[f.key] as number}
                   onChange={(e) => setOverrideForm((form) => ({ ...form, [f.key]: Number(e.target.value) }))}
                 />
-              </WorkspaceField>
+              </Field>
             ))}
           </div>
-          <div className="flex justify-end gap-2">
-            <WorkspaceAction variant="outline" onClick={() => setOverrideModalOpen(false)} disabled={overrideSaving}>
+          <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
+            <Button variant="outline" onClick={() => setOverrideModalOpen(false)} disabled={overrideSaving}>
               Cancel
-            </WorkspaceAction>
-            <WorkspaceAction onClick={saveOverride} disabled={overrideSaving}>
+            </Button>
+            <Button onClick={saveOverride} disabled={overrideSaving}>
               {overrideSaving ? "Saving…" : "Save override"}
-            </WorkspaceAction>
+            </Button>
           </div>
         </div>
-      </Modal>
+      </WorkspaceDialogLayer>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { Check, FileClock, History, Pencil, Plus, Search, Upload, X } from "lucide-react";
 import {
+  CustomsBadge,
   CustomsBulkImportPreview,
   CustomsMasterEditDialog,
   CustomsMasterHeader,
@@ -27,7 +28,20 @@ import {
   toggleCustomsMasterRecordAction,
   type MasterActionResult,
 } from "../actions";
-import { ChaAction, DateInput, WorkspaceAction, WorkspaceAlert, WorkspaceBadge, WorkspaceField, WorkspaceInput, WorkspaceSelect, WorkspaceTextarea } from "@/components/monolith";
+import { Button } from "@/components/ui/button";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+const textareaClass =
+  "min-h-24 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">{children}</span>;
+}
 
 export type CustomsMasterGridRow = Record<string, unknown> & {
   id: string;
@@ -124,8 +138,8 @@ export function CustomsMasterRegister({
         key: field.key,
         header: (
           <button
-            className="mnx-customs-sort-button"
             type="button"
+            className="hover:text-(--frappe-primary)"
             onClick={() => updateSearch({ sortKey: field.key, sortDirection: sortKey === field.key && sortDirection === "asc" ? "desc" : "asc", page: 1 })}
           >
             {field.label}
@@ -143,8 +157,8 @@ export function CustomsMasterRegister({
         sticky: "end",
         width: "7rem",
         cell: (row) => (
-          <span className="mnx-customs-audit-link">
-            <History size={14} aria-hidden="true" />
+          <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <History size={14} />
             {String(row.updatedAt ?? row.createdAt ?? "Pending")}
           </span>
         ),
@@ -187,39 +201,46 @@ export function CustomsMasterRegister({
   }
 
   return (
-    <div className="mnx-customs-master-page">
+    <div className="w-full max-w-none space-y-4">
       <CustomsMasterHeader
         title={config.title}
         sourceVersion={sourceVersion}
         lastImportedAt={lastImportedAt}
         actions={
-          <div className="mnx-customs-header-actions">
-            <WorkspaceBadge variant="neutral">{config.modelName}</WorkspaceBadge>
-            <WorkspaceAction
-              size="compact"
+          <div className="flex items-center gap-2">
+            <CustomsBadge tone="neutral">{config.modelName}</CustomsBadge>
+            <Button
+              type="button"
+              size="sm"
               disabled={!canManage}
               onClick={() => {
                 setResult(null);
                 setCreating(true);
               }}
             >
-              <Plus size={14} aria-hidden="true" />
-              New row
-            </WorkspaceAction>
+              <Plus size={14} />
+              <span className="whitespace-nowrap">New row</span>
+            </Button>
           </div>
         }
       />
 
-      <WorkspaceAlert variant="info" className="mnx-customs-master-note">
-        <FileClock size={16} aria-hidden="true" />
-        <span>{config.lookupNote}</span>
-      </WorkspaceAlert>
+      <div className="flex items-start gap-3 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-3">
+        <FileClock size={16} className="mt-0.5 shrink-0 text-(--frappe-primary-strong)" />
+        <span className="text-xs font-medium text-(--frappe-primary-strong)">{config.lookupNote}</span>
+      </div>
 
       {result ? (
-        <WorkspaceAlert variant={result.ok ? "success" : "danger"}>
-          {result.ok ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
+        <div
+          className={`flex items-center gap-3 rounded-xl border p-3 text-xs font-medium ${
+            result.ok
+              ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400"
+              : "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400"
+          }`}
+        >
+          {result.ok ? <Check size={16} className="shrink-0" /> : <X size={16} className="shrink-0" />}
           <span>{result.message}</span>
-        </WorkspaceAlert>
+        </div>
       ) : null}
 
       <CustomsMasterToolbar
@@ -227,9 +248,10 @@ export function CustomsMasterRegister({
         activeFilterCount={Object.values(filters).filter(Boolean).length + (status ? 1 : 0)}
         onSearchChange={(value) => updateSearch({ search: value, page: 1 })}
       >
-        <div className="mnx-customs-filter-grid">
-          <WorkspaceField label="Status" htmlFor="customs-filter-status">
-            <WorkspaceSelect
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="space-y-1.5">
+            <FieldLabel>Status</FieldLabel>
+            <select
               id="customs-filter-status"
               value={status ?? ""}
               onChange={(event) => {
@@ -239,35 +261,43 @@ export function CustomsMasterRegister({
                 next.set("page", "1");
                 router.replace(`${pathname}?${next.toString()}`);
               }}
+              className={selectClass}
             >
               <option value="">Any status</option>
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
               <option value="SUPERSEDED">Superseded</option>
-            </WorkspaceSelect>
-          </WorkspaceField>
+            </select>
+          </label>
           {tableFields.slice(0, 8).map((field) => (
-            <WorkspaceField key={field.key} label={field.label} htmlFor={`customs-filter-${field.key}`}>
-              <WorkspaceInput
+            <label key={field.key} className="space-y-1.5">
+              <FieldLabel>{field.label}</FieldLabel>
+              <input
+                type="text"
                 id={`customs-filter-${field.key}`}
                 defaultValue={filters[field.key] ?? ""}
                 onBlur={(event) => updateSearch({ filters: { [field.key]: event.target.value }, page: 1 })}
                 placeholder={`Filter ${field.label}`}
+                className={inputClass}
               />
-            </WorkspaceField>
+            </label>
           ))}
         </div>
       </CustomsMasterToolbar>
 
-      <div className="mnx-customs-toolbar-actions mnx-customs-register-actions">
-        <Link href={downloadHref} prefetch={false} className="mnx-button mnx-button-secondary mnx-button-compact mnx-customs-download-link">
-          <FileClock size={14} aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href={downloadHref}
+          prefetch={false}
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-(--frappe-primary)"
+        >
+          <FileClock size={14} />
           Download filtered data
         </Link>
-        <WorkspaceAction size="compact" variant="secondary" disabled={!canImport} onClick={() => setImportOpen(true)}>
-          <Upload size={14} aria-hidden="true" />
-          Bulk upload
-        </WorkspaceAction>
+        <Button type="button" variant="outline" size="sm" disabled={!canImport} onClick={() => setImportOpen(true)}>
+          <Upload size={14} />
+          <span className="whitespace-nowrap">Bulk upload</span>
+        </Button>
       </div>
 
       <CustomsMasterTable
@@ -306,31 +336,44 @@ export function CustomsMasterRegister({
       <CustomsMasterEditDialog open={importOpen} onClose={() => setImportOpen(false)} title={`Bulk import ${config.title}`}>
         <form
           ref={importFormRef}
-          className="mnx-customs-edit-form"
+          className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             submitImport(event.currentTarget, "preview");
           }}
         >
-          <div className="mnx-customs-form-grid" data-columns="2">
-            <WorkspaceField label="Dataset version" htmlFor="customs-import-version" required>
-              <WorkspaceInput id="customs-import-version" name="datasetVersion" required placeholder="DGFT-2026-07" />
-            </WorkspaceField>
-            <WorkspaceField label="Source name" htmlFor="customs-import-source" required>
-              <WorkspaceInput id="customs-import-source" name="sourceName" required placeholder="Controlled XLSX upload" />
-            </WorkspaceField>
-            <WorkspaceField label="Source reference" htmlFor="customs-import-reference">
-              <WorkspaceInput id="customs-import-reference" name="sourceReference" />
-            </WorkspaceField>
-            <WorkspaceField label="Source publication date" htmlFor="customs-import-published">
-              <DateInput id="customs-import-published" name="sourcePublicationDate" />
-            </WorkspaceField>
-            <WorkspaceField label="Source effective date" htmlFor="customs-import-effective">
-              <DateInput id="customs-import-effective" name="sourceEffectiveDate" />
-            </WorkspaceField>
-            <WorkspaceField label="XLSX or CSV file" htmlFor="customs-import-file" required>
-              <WorkspaceInput id="customs-import-file" name="file" type="file" accept=".xlsx,.csv" required />
-            </WorkspaceField>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="space-y-1.5">
+              <FieldLabel>Dataset version *</FieldLabel>
+              <input type="text" id="customs-import-version" name="datasetVersion" required placeholder="DGFT-2026-07" className={inputClass} />
+            </label>
+            <label className="space-y-1.5">
+              <FieldLabel>Source name *</FieldLabel>
+              <input type="text" id="customs-import-source" name="sourceName" required placeholder="Controlled XLSX upload" className={inputClass} />
+            </label>
+            <label className="space-y-1.5">
+              <FieldLabel>Source reference</FieldLabel>
+              <input type="text" id="customs-import-reference" name="sourceReference" className={inputClass} />
+            </label>
+            <label className="space-y-1.5">
+              <FieldLabel>Source publication date</FieldLabel>
+              <input type="date" id="customs-import-published" name="sourcePublicationDate" className={inputClass} />
+            </label>
+            <label className="space-y-1.5">
+              <FieldLabel>Source effective date</FieldLabel>
+              <input type="date" id="customs-import-effective" name="sourceEffectiveDate" className={inputClass} />
+            </label>
+            <label className="space-y-1.5">
+              <FieldLabel>XLSX or CSV file *</FieldLabel>
+              <input
+                type="file"
+                id="customs-import-file"
+                name="file"
+                accept=".xlsx,.csv"
+                required
+                className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-(--frappe-primary-soft) file:px-3 file:py-2 file:text-xs file:font-bold file:text-(--frappe-primary-strong)"
+              />
+            </label>
           </div>
           {preview ? (
             <>
@@ -340,24 +383,24 @@ export function CustomsMasterRegister({
                 unchanged={preview.unchanged}
                 rejected={preview.reject}
               />
-              <WorkspaceTextarea readOnly value={preview.rejectionReportCsv} aria-label="Rejection report CSV" />
+              <textarea readOnly value={preview.rejectionReportCsv} aria-label="Rejection report CSV" className={`${textareaClass} font-mono`} />
             </>
           ) : null}
-          <div className="mnx-customs-dialog-actions">
-            <WorkspaceAction type="submit" variant="secondary" disabled={!canImport || isPending}>
-              <Search size={14} aria-hidden="true" />
-              Dry run
-            </WorkspaceAction>
-            <WorkspaceAction
+          <div className="flex justify-end gap-2">
+            <Button type="submit" variant="outline" disabled={!canImport || isPending}>
+              <Search size={14} />
+              <span className="whitespace-nowrap">Dry run</span>
+            </Button>
+            <Button
               type="button"
               disabled={!canImport || isPending}
               onClick={() => {
                 if (importFormRef.current) submitImport(importFormRef.current, "apply");
               }}
             >
-              <Check size={14} aria-hidden="true" />
-              Apply import
-            </WorkspaceAction>
+              <Check size={14} />
+              <span className="whitespace-nowrap">Apply import</span>
+            </Button>
           </div>
         </form>
       </CustomsMasterEditDialog>
@@ -379,26 +422,28 @@ function MasterRowForm({
   row: CustomsMasterGridRow | null;
 }) {
   return (
-    <form className="mnx-customs-edit-form" onSubmit={onSubmit}>
-      <div className="mnx-customs-form-grid" data-columns="3">
+    <form className="space-y-4" onSubmit={onSubmit}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {config.fields.map((field) => (
           <FieldControl key={field.key} field={field} row={row} />
         ))}
-        <WorkspaceField label="Audit reason" htmlFor="customs-master-reason" required={isSensitive(config.key)}>
-          <WorkspaceTextarea
+        <label className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+          <FieldLabel>Audit reason{isSensitive(config.key) ? " *" : ""}</FieldLabel>
+          <textarea
             id="customs-master-reason"
             name="reason"
             required={isSensitive(config.key)}
             minLength={isSensitive(config.key) ? 5 : undefined}
             placeholder="Reason for this master-data change"
+            className={textareaClass}
           />
-        </WorkspaceField>
+        </label>
       </div>
-      <div className="mnx-customs-dialog-actions">
-        <ChaAction type="submit" disabled={!canManage || busy}>
-          <Pencil size={14} aria-hidden="true" />
-          Save row
-        </ChaAction>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={!canManage || busy}>
+          <Pencil size={14} />
+          <span className="whitespace-nowrap">Save row</span>
+        </Button>
       </div>
     </form>
   );
@@ -411,66 +456,71 @@ function FieldControl({ field, row }: { field: CustomsMasterPageField; row: Cust
 
   if (field.type === "boolean") {
     return (
-      <WorkspaceField label={field.label} htmlFor={id}>
-        <label className="mnx-checkbox">
-          <input id={id} name={field.key} type="checkbox" defaultChecked={value === true || value === "true"} />
-          <span aria-hidden="true" />
-          <em>Enabled</em>
-        </label>
-      </WorkspaceField>
+      <label htmlFor={id} className="space-y-1.5">
+        <FieldLabel>{field.label}</FieldLabel>
+        <span className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5">
+          <input id={id} name={field.key} type="checkbox" defaultChecked={value === true || value === "true"} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+          <em className="text-xs not-italic font-medium text-slate-700 dark:text-slate-200">Enabled</em>
+        </span>
+      </label>
     );
   }
 
   if (field.type === "status") {
     return (
-      <WorkspaceField label={field.label} htmlFor={id}>
-        <WorkspaceSelect id={id} name={field.key} defaultValue={stringValue || "ACTIVE"}>
+      <label htmlFor={id} className="space-y-1.5">
+        <FieldLabel>{field.label}</FieldLabel>
+        <select id={id} name={field.key} defaultValue={stringValue || "ACTIVE"} className={selectClass}>
           <option value="ACTIVE">Active</option>
           <option value="INACTIVE">Inactive</option>
           <option value="SUPERSEDED">Superseded</option>
-        </WorkspaceSelect>
-      </WorkspaceField>
+        </select>
+      </label>
     );
   }
 
   if (field.type === "date") {
     return (
-      <WorkspaceField label={field.label} htmlFor={id} required={field.required}>
-        <DateInput id={id} name={field.key} required={field.required} defaultValue={formatDateInputValue(value)} />
-      </WorkspaceField>
+      <label htmlFor={id} className="space-y-1.5">
+        <FieldLabel>{field.label}{field.required ? " *" : ""}</FieldLabel>
+        <input type="date" id={id} name={field.key} required={field.required} defaultValue={formatDateInputValue(value)} className={inputClass} />
+      </label>
     );
   }
 
   return (
-    <WorkspaceField label={field.label} htmlFor={id} required={field.required}>
-      <WorkspaceInput
+    <label htmlFor={id} className="space-y-1.5">
+      <FieldLabel>{field.label}{field.required ? " *" : ""}</FieldLabel>
+      <input
+        type="text"
         id={id}
         name={field.key}
         inputMode={field.type === "decimal" ? "decimal" : undefined}
         pattern={field.type === "decimal" ? "^-?\\d+(\\.\\d+)?$" : undefined}
         required={field.required}
         defaultValue={stringValue}
+        className={inputClass}
       />
-    </WorkspaceField>
+    </label>
   );
 }
 
 function renderValue(value: unknown, field: CustomsMasterPageField, row?: CustomsMasterGridRow) {
   if (field.key === "amendNotification" && value) {
     return (
-      <span className="mnx-customs-amendment-chain">
+      <span className="flex flex-wrap items-center gap-1.5 text-xs">
         {String(value)}
-        {row?.amendYear ? <small>{String(row.amendYear)}</small> : null}
-        {row?.amendSerialNo ? <small>Sl {String(row.amendSerialNo)}</small> : null}
+        {row?.amendYear ? <small className="text-slate-400 dark:text-slate-500">{String(row.amendYear)}</small> : null}
+        {row?.amendSerialNo ? <small className="text-slate-400 dark:text-slate-500">Sl {String(row.amendSerialNo)}</small> : null}
       </span>
     );
   }
   if (field.type === "boolean") {
-    return value === true || value === "true" ? <WorkspaceBadge variant="success">Yes</WorkspaceBadge> : <WorkspaceBadge variant="neutral">No</WorkspaceBadge>;
+    return value === true || value === "true" ? <CustomsBadge tone="success">Yes</CustomsBadge> : <CustomsBadge tone="neutral">No</CustomsBadge>;
   }
   if (field.type === "status") {
     const text = String(value ?? "ACTIVE");
-    return <WorkspaceBadge variant={text === "ACTIVE" ? "success" : text === "INACTIVE" ? "warning" : "neutral"}>{text}</WorkspaceBadge>;
+    return <CustomsBadge tone={text === "ACTIVE" ? "success" : text === "INACTIVE" ? "warning" : "neutral"}>{text}</CustomsBadge>;
   }
   if (field.type === "date") return formatDateDisplay(value);
   return String(value ?? "");

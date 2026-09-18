@@ -60,13 +60,13 @@ export function TerminationCreateModal({
     <Modal open={open} title="New Final Settlement" onClose={onClose} size="wide">
       <div className="space-y-4">
         {exitingEmployees.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             No employees have an exit date set in HRMS. Set a last working day on the employee&apos;s HRMS record to process a settlement.
           </p>
         ) : (
           <div className="space-y-2">
-            <span className="text-sm font-medium text-[var(--mnx-text)]">Exiting employees</span>
-            <div className="max-h-64 space-y-1 overflow-auto rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] p-2">
+            <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Exiting employees</span>
+            <div className="max-h-64 space-y-1 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 p-2">
               {exitingEmployees.map((emp) => (
                 <label key={emp.id} className="flex items-center gap-2 text-sm">
                   {/* eslint-disable-next-line no-restricted-syntax -- multi-select checkbox list, not a text field */}
@@ -75,7 +75,7 @@ export function TerminationCreateModal({
                 </label>
               ))}
             </div>
-            <p className="text-xs text-[var(--mnx-muted)]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Selecting more than one employee processes them together as a bulk termination run
               (schema type BULK_TERMINATION), same as a single-employee final settlement otherwise.
             </p>

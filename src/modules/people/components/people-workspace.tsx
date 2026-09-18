@@ -45,7 +45,6 @@ import {
   WorkspaceField,
   WorkspaceInput,
   WorkspacePage,
-  WorkspacePageHeader,
   WorkspacePanel,
   WorkspacePanelHeader,
   WorkspaceSelect,
@@ -371,7 +370,10 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
   const meta = getPeopleRouteMeta(pathname);
   const Icon = meta.icon;
   const normalizedPath = normalizePathname(pathname);
-  const hideFrameHeader = normalizedPath === "/hrms/letters";
+  const hideFrameHeader =
+    normalizedPath === "/hrms/letters" ||
+    normalizedPath === "/hrms" ||
+    normalizedPath === "/hrms/employees";
   const workspaceRoute =
     normalizedPath === "/hrms/work-reports" ? "work-reports" : undefined;
 
@@ -382,13 +384,24 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
       data-people-workspace="true"
     >
       {hideFrameHeader ? null : (
-        <WorkspacePageHeader
-          className="mnx-people-page-header"
-          eyebrow={meta.eyebrow}
-          title={meta.title}
-          description={meta.description}
-          icon={Icon ? <Icon aria-hidden="true" /> : undefined}
-        />
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+              {Icon ? <Icon size={22} aria-hidden="true" /> : null}
+            </div>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+                {meta.eyebrow}
+              </span>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+                {meta.title}
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+                {meta.description}
+              </p>
+            </div>
+          </div>
+        </section>
       )}
       <div className="mnx-people-content">{children}</div>
     </WorkspacePage>

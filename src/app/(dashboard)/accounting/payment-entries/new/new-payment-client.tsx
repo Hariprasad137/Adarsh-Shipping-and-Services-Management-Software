@@ -4,20 +4,17 @@
 
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { toast } from "@/modules/notifications/client";
-import { DateInput } from "@/components/ui/date-input";
 import {
-  AccountingAction,
-  AccountingAlert,
-  AccountingField,
-  AccountingInput,
-  AccountingMetric,
-  AccountingMetrics,
-  AccountingSection,
-  AccountingSelect,
-  AccountingTable,
-} from "@/modules/accounting/components/accounting-workspace";
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TableHTMLAttributes,
+  useMemo,
+  useState,
+} from "react";
+import { toast } from "@/modules/notifications/client";
+import { cn } from "@/lib/utils";
 import {
   createPaymentEntryAction,
   submitPaymentEntryAction,
@@ -30,6 +27,183 @@ import {
   normalizeDecimalString,
   subtractDecimalStrings,
 } from "@/modules/accounting/operational-helpers";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn("rounded-xl border px-4 py-3 text-sm", tone[variant] ?? tone.info)}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AccountingMetrics({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {children}
+    </div>
+  );
+}
+
+function AccountingMetric({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className={cn(cardClass, "p-4 space-y-1")}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+    </div>
+  );
+}
+
+function AccountingTable({
+  className,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[720px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
 
 interface NewPaymentClientProps {
   bankAccounts: any[];
@@ -222,13 +396,13 @@ export function NewPaymentClient({
   }
 
   return (
-    <form className="mnx-accounting-form" onSubmit={handleSubmit}>
+    <form className="space-y-6" onSubmit={handleSubmit}>
       <AccountingSection
         eyebrow="01"
         title="Payment voucher"
         description="Define direction, party, amount, ledger accounts, and organisational dimensions."
       >
-        <div className="mnx-accounting-form-grid mnx-accounting-form-grid-wide">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <AccountingField label="Payment type">
             <AccountingSelect
               value={paymentType}
@@ -269,7 +443,8 @@ export function NewPaymentClient({
             </AccountingSelect>
           </AccountingField>
           <AccountingField label="Posting date" required>
-            <DateInput
+            <AccountingInput
+              type="date"
               required
               value={postingDate}
               onChange={(event) => setPostingDate(event.target.value)}
@@ -376,10 +551,10 @@ export function NewPaymentClient({
               {filteredInvoices.map((invoice) => (
                 <tr key={invoice.id}>
                   <td>{invoice.invoiceNumber}</td>
-                  <td className="mnx-accounting-amount">
+                  <td className="font-mono tabular-nums text-right">
                     {formatAccountingMoney(invoice.grandTotal, "INR", 4)}
                   </td>
-                  <td className="mnx-accounting-amount">
+                  <td className="font-mono tabular-nums text-right">
                     {formatAccountingMoney(invoice.outstandingAmount, "INR", 4)}
                   </td>
                   <td>
@@ -428,7 +603,7 @@ export function NewPaymentClient({
           )}
         />
       </AccountingMetrics>
-      <div className="mnx-accounting-form-actions">
+      <div className="flex justify-end gap-2">
         <AccountingAction
           disabled={isSaving}
           type="submit"

@@ -3,7 +3,40 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
 
 const DATASETS: { dataset: string; title: string; description: string }[] = [
   {
@@ -46,13 +79,13 @@ export default async function PayrollDataBackupSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title="Data Backup / Export"
           description="Download the current state of payroll data as CSV. Each export streams directly from the live database — there is no scheduled backup job in this repository."
@@ -61,17 +94,17 @@ export default async function PayrollDataBackupSettingsPage() {
           {DATASETS.map((entry) => (
             <div
               key={entry.dataset}
-              className="flex flex-col justify-between gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="text-sm text-[var(--mnx-text)]">{entry.title}</strong>
-                  <span className="text-xs text-[var(--mnx-muted)]">{counts[entry.dataset]} rows</span>
+                  <strong className="text-sm text-slate-900 dark:text-slate-100">{entry.title}</strong>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{counts[entry.dataset]} rows</span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--mnx-muted)]">{entry.description}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{entry.description}</p>
               </div>
               <a
-                className="mnx-button mnx-button-secondary inline-flex items-center justify-center gap-1.5"
+                className={`${secondaryButtonClass} justify-center`}
                 href={`/api/payroll/settings/data-backup/export?dataset=${entry.dataset}`}
               >
                 <Download className="size-4" aria-hidden="true" />
@@ -80,7 +113,7 @@ export default async function PayrollDataBackupSettingsPage() {
             </div>
           ))}
         </div>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

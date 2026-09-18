@@ -82,16 +82,16 @@ export function EditPersonalDetailsForm({ initial }: { initial: PersonalDetailsF
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Date of Birth</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Date of Birth</span>
           <PeopleControlInput value={initial.dob ?? ""} disabled placeholder="dd/mm/yyyy" />
-          <span className="text-xs text-[var(--mnx-muted)]">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Synced from the HRMS employee profile — edit there to change it.
           </span>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">PAN</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">PAN</span>
           <PeopleControlInput value={initial.pan ?? ""} disabled placeholder="AAAAA0000A" />
-          <span className="text-xs text-[var(--mnx-muted)]">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Synced from the HRMS employee profile — edit there to change it.
           </span>
         </label>
@@ -99,14 +99,14 @@ export function EditPersonalDetailsForm({ initial }: { initial: PersonalDetailsF
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Father&apos;s Name *</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Father&apos;s Name *</span>
           <PeopleControlInput
             value={form.fatherName}
             onChange={(e) => setForm((f) => ({ ...f, fatherName: e.target.value }))}
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Differently Abled Type</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Differently Abled Type</span>
           <NativeSelect
             value={form.differentlyAbledType}
             onChange={(e) => setForm((f) => ({ ...f, differentlyAbledType: e.target.value }))}
@@ -122,7 +122,7 @@ export function EditPersonalDetailsForm({ initial }: { initial: PersonalDetailsF
       </div>
 
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-[var(--mnx-text)]">Personal Email Address</span>
+        <span className="font-medium text-slate-900 dark:text-slate-100">Personal Email Address</span>
         <PeopleControlInput
           type="email"
           value={form.personalEmail}
@@ -133,7 +133,7 @@ export function EditPersonalDetailsForm({ initial }: { initial: PersonalDetailsF
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block space-y-1 text-sm sm:col-span-2">
-          <span className="font-medium text-[var(--mnx-text)]">Residential Address</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Residential Address</span>
           <PeopleControlInput
             value={form.presentAddress}
             onChange={(e) => setForm((f) => ({ ...f, presentAddress: e.target.value }))}
@@ -141,7 +141,7 @@ export function EditPersonalDetailsForm({ initial }: { initial: PersonalDetailsF
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">State</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">State</span>
           <PeopleControlInput
             value={form.presentStateCode}
             onChange={(e) => setForm((f) => ({ ...f, presentStateCode: e.target.value }))}

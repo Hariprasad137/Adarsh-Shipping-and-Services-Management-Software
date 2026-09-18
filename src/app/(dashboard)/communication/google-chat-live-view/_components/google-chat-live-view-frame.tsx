@@ -15,7 +15,18 @@ import {
 import { GoogleChatLiveViewFallback } from "./google-chat-live-view-fallback";
 import { GoogleChatLiveViewDiagnostics } from "./google-chat-live-view-diagnostics";
 import { CommunicationBadge, CommunicationButton, CommunicationPanel, CommunicationPanelHeader, CommunicationSelect } from "@/modules/communication/components/workspace/communication-workspace";
-import { WorkspaceAlert } from "@/components/layout/workspace";
+import type { ReactNode } from "react";
+
+function CommAlert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+    >
+      {children}
+    </div>
+  );
+}
 
 type EmbedMode =
   | "embed-attempt"
@@ -170,10 +181,10 @@ export function GoogleChatLiveViewFrame({
 
       <CommunicationPanel>
         {mode === "embed-attempt" ? (
-          <WorkspaceAlert variant="info">
+          <CommAlert>
             <Loader2 className="mnx-state-spinner" aria-hidden="true" />
             Attempting to embed {selectedUrl}
-          </WorkspaceAlert>
+          </CommAlert>
         ) : null}
         <div
           className={

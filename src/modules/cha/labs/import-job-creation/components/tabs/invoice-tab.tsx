@@ -3,8 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { WorkspaceAction, WorkspaceTable } from "@/components/monolith";
-import { Input } from "@/components/ui/input";
+import { LabAction, LabTable, LabTableBody, LabTableHead, inputClass } from "../lab-ui";
 import { createEmptyInvoiceCharges, importChargeLabels } from "../../domain/import-job.defaults";
 import { demoImportCalculationEngine, formatDecimal } from "../../domain/import-job-calculations";
 import { importInvoiceRecordSchema } from "../../domain/import-job.schemas";
@@ -116,45 +115,43 @@ export function InvoiceTab() {
     <div className="space-y-5">
       <ImportFormSection
         title="Invoice Details"
-        actions={<WorkspaceAction disabled={isLocked} size="compact" onClick={save}>Save</WorkspaceAction>}
+        actions={<LabAction disabled={isLocked} onClick={save}>Save</LabAction>}
       >
         <FieldGrid disabled={isLocked} errors={errors} fields={invoiceFields} values={values as unknown as Record<string, unknown>} onChange={update} />
-        <p className="mnx-text-muted">Invoice Value INR: {formatDecimal(calculated.invoiceValueInr)}</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Invoice Value INR: {formatDecimal(calculated.invoiceValueInr)}</p>
       </ImportFormSection>
       <ImportFormSection title="Supplier Details">
         <FieldGrid disabled={isLocked} errors={errors} fields={supplierFields} values={values as unknown as Record<string, unknown>} onChange={update} />
       </ImportFormSection>
       <ImportFormSection title="Contract Details">
         <FieldGrid disabled={isLocked} errors={errors} fields={contractFields} values={values as unknown as Record<string, unknown>} onChange={update} />
-        <WorkspaceTable>
-          <thead>
-            <tr>
-              <th>Charge</th>
-              <th>Apply</th>
-              <th>Currency</th>
-              <th>Exchange Rate</th>
-              <th>Rate</th>
-              <th>Amount</th>
-              <th>INR</th>
-            </tr>
-          </thead>
-          <tbody>
+        <LabTable>
+          <LabTableHead>
+            <th>Charge</th>
+            <th>Apply</th>
+            <th>Currency</th>
+            <th>Exchange Rate</th>
+            <th>Rate</th>
+            <th>Amount</th>
+            <th>INR</th>
+          </LabTableHead>
+          <LabTableBody>
             {values.charges.map((charge, index) => (
               <tr key={charge.key}>
                 <td>{importChargeLabels[charge.key]}</td>
-                <td><Input checked={charge.apply} disabled={isLocked} type="checkbox" onChange={(event) => form.setValue(`charges.${index}.apply`, event.currentTarget.checked, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={charge.currency} onChange={(event) => form.setValue(`charges.${index}.currency`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={charge.exchangeRate} onChange={(event) => form.setValue(`charges.${index}.exchangeRate`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={charge.rate} onChange={(event) => form.setValue(`charges.${index}.rate`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={charge.amount} onChange={(event) => form.setValue(`charges.${index}.amount`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" checked={charge.apply} disabled={isLocked} type="checkbox" onChange={(event) => form.setValue(`charges.${index}.apply`, event.currentTarget.checked, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={charge.currency} onChange={(event) => form.setValue(`charges.${index}.currency`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={charge.exchangeRate} onChange={(event) => form.setValue(`charges.${index}.exchangeRate`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={charge.rate} onChange={(event) => form.setValue(`charges.${index}.rate`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={charge.amount} onChange={(event) => form.setValue(`charges.${index}.amount`, event.currentTarget.value, { shouldDirty: true })} /></td>
                 <td>{formatDecimal(charge.apply ? Number(charge.amount || 0) * Number(charge.exchangeRate || 0) : 0)}</td>
               </tr>
             ))}
-          </tbody>
-        </WorkspaceTable>
-        <div className="grid gap-3 md:grid-cols-2">
-          <strong>Assessable Value FC: {formatDecimal(calculated.assessableValueFc)}</strong>
-          <strong>Assessable Value INR: {formatDecimal(calculated.assessableValueInr)}</strong>
+          </LabTableBody>
+        </LabTable>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <strong className="text-sm text-slate-800 dark:text-slate-100">Assessable Value FC: {formatDecimal(calculated.assessableValueFc)}</strong>
+          <strong className="text-sm text-slate-800 dark:text-slate-100">Assessable Value INR: {formatDecimal(calculated.assessableValueInr)}</strong>
         </div>
       </ImportFormSection>
       <ImportFormSection title="Invoice Register">
@@ -184,7 +181,7 @@ export function InvoiceTab() {
             if (confirmDelete(message)) dispatch({ type: "delete-invoice", id: record.id });
           }}
         />
-        <p className="mnx-text-muted">Aggregate totals: FC {formatDecimal(aggregate.invoiceValueFc)} | INR {formatDecimal(aggregate.invoiceValueInr)} | Assessable INR {formatDecimal(aggregate.assessableValueInr)}</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Aggregate totals: FC {formatDecimal(aggregate.invoiceValueFc)} | INR {formatDecimal(aggregate.invoiceValueInr)} | Assessable INR {formatDecimal(aggregate.assessableValueInr)}</p>
       </ImportFormSection>
     </div>
   );

@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmDialogLayer,
-  CrmInput,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
-import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -71,6 +65,13 @@ interface LeadFormProps {
   leadSources?: string[];
   mode?: "lead" | "direct-enquiry";
 }
+
+const inputClass =
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)";
+const labelClass =
+  "block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5";
+const sectionHeadingClass =
+  "text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-2";
 
 export function LeadForm({
   initialData,
@@ -266,52 +267,36 @@ export function LeadForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 max-w-5xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/60 rounded-xl p-6 shadow-2xl"
+      className="space-y-8 max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs"
     >
       {isDirectEnquiry ? (
         <>
-          <CrmInput
-            type="hidden"
-            name="directEnquiryRequestKey"
-            value={directEnquiryRequestKey}
-          />
-          <CrmInput type="hidden" name="customerId" value={selectedCustomerId} />
-          <CrmInput type="hidden" name="serviceScope" value={serviceScope} />
-          <CrmInput type="hidden" name="shipmentMode" value={shipmentMode} />
-          <CrmInput
-            type="hidden"
-            name="shipmentDirection"
-            value={shipmentDirection}
-          />
-          <CrmInput type="hidden" name="originPoint" value={originPoint} />
-          <CrmInput
-            type="hidden"
-            name="destinationPoint"
-            value={destinationPoint}
-          />
-          <CrmInput type="hidden" name="commodity" value={commodity} />
-          <CrmInput type="hidden" name="weight" value={weight} />
-          <CrmInput type="hidden" name="dimensions" value={dimensions} />
-          <CrmInput type="hidden" name="packages" value={packages} />
-          <CrmInput type="hidden" name="incoterm" value={incoterm} />
-          <CrmInput type="hidden" name="seaLoadType" value={seaLoadType} />
+          <input type="hidden" name="directEnquiryRequestKey" value={directEnquiryRequestKey} />
+          <input type="hidden" name="customerId" value={selectedCustomerId} />
+          <input type="hidden" name="serviceScope" value={serviceScope} />
+          <input type="hidden" name="shipmentMode" value={shipmentMode} />
+          <input type="hidden" name="shipmentDirection" value={shipmentDirection} />
+          <input type="hidden" name="originPoint" value={originPoint} />
+          <input type="hidden" name="destinationPoint" value={destinationPoint} />
+          <input type="hidden" name="commodity" value={commodity} />
+          <input type="hidden" name="weight" value={weight} />
+          <input type="hidden" name="dimensions" value={dimensions} />
+          <input type="hidden" name="packages" value={packages} />
+          <input type="hidden" name="incoterm" value={incoterm} />
+          <input type="hidden" name="seaLoadType" value={seaLoadType} />
         </>
       ) : null}
 
       {isDirectEnquiry ? (
-        <div className="space-y-4 rounded-xl border border-[var(--mnx-border)]/50 bg-[var(--mnx-surface)]/45 p-5">
-          <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2">
-            Direct Enquiry Routing
-          </h3>
+        <div className="space-y-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 p-5">
+          <h3 className={sectionHeadingClass}>Direct Enquiry Routing</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Existing Customer
-              </label>
-              <NativeSelect
+              <label className={labelClass}>Existing Customer</label>
+              <select
                 value={selectedCustomerId}
                 onChange={(e) => setSelectedCustomerId(e.target.value)}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 <option value="">Select existing customer</option>
                 {customers.map((customer) => (
@@ -319,13 +304,11 @@ export function LeadForm({
                     {customer.name}
                   </option>
                 ))}
-              </NativeSelect>
+              </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Requested Services *
-              </label>
-              <NativeSelect
+              <label className={labelClass}>Requested Services *</label>
+              <select
                 value={serviceScope}
                 onChange={(e) =>
                   setServiceScope(
@@ -335,142 +318,122 @@ export function LeadForm({
                       | "ONLY_CLEARANCE",
                   )
                 }
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 <option value="BOTH_FREIGHT_AND_CLEARANCE">
                   Both Freight and Clearance
                 </option>
                 <option value="ONLY_FREIGHT">Freight Forwarding only</option>
                 <option value="ONLY_CLEARANCE">Customs Clearance only</option>
-              </NativeSelect>
+              </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Shipment Mode *
-              </label>
-              <NativeSelect
+              <label className={labelClass}>Shipment Mode *</label>
+              <select
                 value={shipmentMode}
                 onChange={(e) => setShipmentMode(e.target.value as "SEA" | "AIR")}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 <option value="SEA">Sea</option>
                 <option value="AIR">Air</option>
-              </NativeSelect>
+              </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Direction *
-              </label>
-              <NativeSelect
+              <label className={labelClass}>Direction *</label>
+              <select
                 value={shipmentDirection}
                 onChange={(e) => setShipmentDirection(e.target.value as "IMP" | "EXP")}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 <option value="IMP">Import</option>
                 <option value="EXP">Export</option>
-              </NativeSelect>
+              </select>
             </div>
             {shipmentMode === "SEA" ? (
               <div>
-                <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                  Sea Load Type
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Sea Load Type</label>
+                <select
                   value={seaLoadType}
                   onChange={(e) => setSeaLoadType(e.target.value as "LCL" | "FCL")}
-                  className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                  className={inputClass}
                 >
                   <option value="LCL">LCL</option>
                   <option value="FCL">FCL</option>
-                </NativeSelect>
+                </select>
               </div>
             ) : null}
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Origin *
-              </label>
-              <CrmInput
+              <label className={labelClass}>Origin *</label>
+              <input
                 type="text"
                 value={originPoint}
                 onChange={(e) => setOriginPoint(e.target.value)}
                 placeholder={shipmentMode === "SEA" ? "Port of loading" : "Airport of loading"}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
                 required={isDirectEnquiry}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Destination *
-              </label>
-              <CrmInput
+              <label className={labelClass}>Destination *</label>
+              <input
                 type="text"
                 value={destinationPoint}
                 onChange={(e) => setDestinationPoint(e.target.value)}
                 placeholder={shipmentMode === "SEA" ? "Port of discharge" : "Airport of discharge"}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
                 required={isDirectEnquiry}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Commodity *
-              </label>
-              <CrmInput
+              <label className={labelClass}>Commodity *</label>
+              <input
                 type="text"
                 value={commodity}
                 onChange={(e) => setCommodity(e.target.value)}
                 placeholder="Cargo / commodity"
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
                 required={isDirectEnquiry}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Weight *
-              </label>
-              <CrmInput
+              <label className={labelClass}>Weight *</label>
+              <input
                 type="text"
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 placeholder="e.g. 1500 KG"
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
                 required={isDirectEnquiry}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Dimensions
-              </label>
-              <CrmInput
+              <label className={labelClass}>Dimensions</label>
+              <input
                 type="text"
                 value={dimensions}
                 onChange={(e) => setDimensions(e.target.value)}
                 placeholder="Container type / dimensions"
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Packages
-              </label>
-              <CrmInput
+              <label className={labelClass}>Packages</label>
+              <input
                 type="text"
                 value={packages}
                 onChange={(e) => setPackages(e.target.value)}
                 placeholder="e.g. 12 boxes"
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Incoterm
-              </label>
-              <CrmInput
+              <label className={labelClass}>Incoterm</label>
+              <input
                 type="text"
                 value={incoterm}
                 onChange={(e) => setIncoterm(e.target.value)}
                 placeholder="e.g. FOB"
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               />
             </div>
           </div>
@@ -479,62 +442,54 @@ export function LeadForm({
 
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Briefcase className="size-4 text-[var(--mnx-accent)]" />
-          <span>Lead & Company Information</span>
+        <h3 className={sectionHeadingClass}>
+          <Briefcase className="size-4 text-(--frappe-primary)" />
+          <span>Lead &amp; Company Information</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              First Name
-            </label>
-            <CrmInput
+            <label className={labelClass}>First Name</label>
+            <input
               type="text"
               name="firstName"
               defaultValue={initialData?.firstName || ""}
               placeholder="e.g. Adarsh"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Last Name / Lead Name *
-            </label>
-            <CrmInput
+            <label className={labelClass}>Last Name / Lead Name *</label>
+            <input
               type="text"
               name="lastName"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Hari"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Company Name *
-            </label>
-            <CrmInput
+            <label className={labelClass}>Company Name *</label>
+            <input
               type="text"
               name="company"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="e.g. Adarsh Shipping Ltd"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Designation
-            </label>
-            <CrmInput
+            <label className={labelClass}>Designation</label>
+            <input
               type="text"
               name="designation"
               defaultValue={initialData?.designation || ""}
               placeholder="e.g. Logistics Director"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -542,70 +497,60 @@ export function LeadForm({
 
       {/* ─── SECTION: CONTACT CHANNELS ───────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Mail className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <Mail className="size-4 text-(--frappe-primary)" />
           <span>Contact Channels</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Email Address
-            </label>
-            <CrmInput
+            <label className={labelClass}>Email Address</label>
+            <input
               type="email"
               name="email"
               defaultValue={initialData?.email || ""}
               placeholder="e.g. client@domain.com"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Phone (Office)
-            </label>
-            <CrmInput
+            <label className={labelClass}>Phone (Office)</label>
+            <input
               type="text"
               name="phone"
               defaultValue={initialData?.phone || ""}
               placeholder="e.g. +91 44 2819 1234"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Mobile Number
-            </label>
-            <CrmInput
+            <label className={labelClass}>Mobile Number</label>
+            <input
               type="text"
               name="mobile"
               defaultValue={initialData?.mobile || ""}
               placeholder="e.g. +91 98840 12345"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Fax Number
-            </label>
-            <CrmInput
+            <label className={labelClass}>Fax Number</label>
+            <input
               type="text"
               name="fax"
               defaultValue={initialData?.fax || ""}
               placeholder="e.g. +91 44 2819 5678"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Website URL
-            </label>
-            <CrmInput
+            <label className={labelClass}>Website URL</label>
+            <input
               type="url"
               name="website"
               defaultValue={initialData?.website || ""}
               placeholder="e.g. https://www.company.com"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -613,19 +558,19 @@ export function LeadForm({
 
       {/* ─── SECTION: CLASSIFICATION ────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Tag className="size-4 text-[var(--mnx-accent)]" />
-          <span>Classification & Scoring</span>
+        <h3 className={sectionHeadingClass}>
+          <Tag className="size-4 text-(--frappe-primary)" />
+          <span>Classification &amp; Scoring</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
+            <label className={labelClass}>
               {isDirectEnquiry ? "Enquiry Source" : "Lead Source"}
             </label>
             <div className="space-y-2">
               <input type="hidden" name="source" value={resolvedSource} />
-              <NativeSelect
+              <select
                 value={source}
                 onChange={(e) => {
                   const nextValue = e.target.value;
@@ -634,7 +579,7 @@ export function LeadForm({
                     setCustomSource("");
                   }
                 }}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 {sources.map((src) => (
                   <option key={src} value={src}>
@@ -642,107 +587,95 @@ export function LeadForm({
                   </option>
                 ))}
                 <option value="CUSTOM">+ Add new source</option>
-              </NativeSelect>
+              </select>
               {source === "CUSTOM" ? (
                 <div className="space-y-2">
-                  <CrmInput
+                  <input
                     type="text"
                     value={customSource}
                     onChange={(e) => setCustomSource(e.target.value)}
                     placeholder="Enter a new enquiry source"
-                    className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                    className={inputClass}
                     required
                   />
-                  <CrmButton
+                  <button
                     type="button"
                     onClick={() => {
                       setSource("Cold Call");
                       setCustomSource("");
                     }}
-                    className="text-xs font-semibold text-[var(--mnx-accent)]"
+                    className="text-xs font-semibold text-(--frappe-primary) hover:underline"
                   >
                     Use a preset source instead
-                  </CrmButton>
+                  </button>
                 </div>
               ) : null}
             </div>
           </div>
           {isDirectEnquiry ? (
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Enquiry Status
-              </label>
-              <CrmInput type="hidden" name="status" value="INTERESTED" />
-              <div className="flex min-h-10 items-center rounded-lg border border-[var(--mnx-accent)]/30 bg-[var(--mnx-accent)]/10 px-3.5 text-sm font-semibold text-[var(--mnx-accent)]">
+              <label className={labelClass}>Enquiry Status</label>
+              <input type="hidden" name="status" value="INTERESTED" />
+              <div className="flex min-h-10 items-center rounded-lg border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-3.5 text-sm font-semibold text-(--frappe-primary-strong)">
                 Interested
               </div>
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Lead Status
-              </label>
-              <NativeSelect
+              <label className={labelClass}>Lead Status</label>
+              <select
                 name="status"
                 defaultValue={initialData?.status || "NEW"}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 {statuses.map((st) => (
                   <option key={st} value={st}>
                     {st.replace("_", " ")}
                   </option>
                 ))}
-              </NativeSelect>
+              </select>
             </div>
           )}
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Rating
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Rating</label>
+            <select
               name="rating"
               defaultValue={initialData?.rating || "Warm"}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             >
               {ratings.map((rt) => (
                 <option key={rt} value={rt}>
                   {rt}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Industry Segment
-            </label>
-            <CrmInput
+            <label className={labelClass}>Industry Segment</label>
+            <input
               type="text"
               name="industry"
               defaultValue={initialData?.industry || ""}
               placeholder="e.g. Shipping / Logistics"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Annual Revenue (INR)
-            </label>
-            <CrmInput
+            <label className={labelClass}>Annual Revenue (INR)</label>
+            <input
               type="number"
               name="annualRevenue"
               defaultValue={initialData?.annualRevenue || ""}
               placeholder="e.g. 5000000"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Lead Owner (HRMS Linked) *
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Lead Owner (HRMS Linked) *</label>
+            <select
               name="ownerId"
               defaultValue={initialData?.ownerId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             >
               <option value="">Select Owner</option>
@@ -751,25 +684,25 @@ export function LeadForm({
                   {emp.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
         </div>
       </div>
 
       {/* ─── SECTION: PERISHABLE CARGO ───────────────────────────────────── */}
-      <div className="space-y-4 p-5 rounded-xl bg-[var(--mnx-surface)]/45 border border-[var(--mnx-border)] mnx-crm-hover transition-all">
+      <div className="space-y-4 p-5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/90 dark:border-slate-800">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
-            <h4 className="text-xs font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider">
+            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
               Perishable Cargo Handling
             </h4>
-            <p className="text-[11px] text-[var(--mnx-muted)]">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Specify if this client requires temperature-controlled or
               perishable cargo shipping
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none">
-            <CrmInput
+            <input
               type="checkbox"
               checked={isPerishable}
               onChange={(e) => {
@@ -781,257 +714,233 @@ export function LeadForm({
               }}
               className="sr-only peer"
             />
-            <div className="w-9 h-5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[var(--mnx-border)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--mnx-soft)] peer-checked:after:bg-[var(--mnx-accent)] after:border-[var(--mnx-border)] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--mnx-accent)]/10 peer-checked:border-[var(--mnx-accent)]/40"></div>
+            <div className="w-9 h-5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-slate-300 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-slate-300 dark:after:bg-slate-600 peer-checked:after:bg-(--frappe-primary) after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-(--frappe-primary-soft) peer-checked:border-(--frappe-primary-soft-border)"></div>
           </label>
         </div>
 
         {/* Hidden inputs to be caught by FormData */}
-        <CrmInput
-          type="hidden"
-          name="isPerishable"
-          value={isPerishable ? "true" : "false"}
-        />
-        <CrmInput type="hidden" name="perishableType" value={perishableType} />
-        <CrmInput type="hidden" name="tempRequired" value={tempRequired} />
-        <CrmInput
-          type="hidden"
-          name="humidityControl"
-          value={humidityControl}
-        />
-        <CrmInput type="hidden" name="ventilation" value={ventilation} />
-        <CrmInput
-          type="hidden"
-          name="perishableRemarks"
-          value={perishableRemarks}
-        />
+        <input type="hidden" name="isPerishable" value={isPerishable ? "true" : "false"} />
+        <input type="hidden" name="perishableType" value={perishableType} />
+        <input type="hidden" name="tempRequired" value={tempRequired} />
+        <input type="hidden" name="humidityControl" value={humidityControl} />
+        <input type="hidden" name="ventilation" value={ventilation} />
+        <input type="hidden" name="perishableRemarks" value={perishableRemarks} />
 
         {isPerishable && (
-          <div className="p-4 bg-[var(--mnx-surface)]/60 rounded-lg border border-[var(--mnx-border)]/50 text-xs grid grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in duration-200">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/90 dark:border-slate-800 text-xs grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide block mb-0.5">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide block mb-0.5">
                 Cargo Type
               </span>
-              <span className="text-[var(--mnx-text-strong)] font-medium">
+              <span className="text-slate-800 dark:text-slate-100 font-medium">
                 {perishableType || "Not specified"}
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide block mb-0.5">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide block mb-0.5">
                 Temperature Range
               </span>
-              <span className="text-[var(--mnx-text-strong)] font-medium">
+              <span className="text-slate-800 dark:text-slate-100 font-medium">
                 {tempRequired || "Not specified"}
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide block mb-0.5">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide block mb-0.5">
                 Humidity / Vent
               </span>
-              <span className="text-[var(--mnx-text-strong)] font-medium">
+              <span className="text-slate-800 dark:text-slate-100 font-medium">
                 H: {humidityControl || "N/A"} / V: {ventilation || "N/A"}
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide block mb-0.5">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide block mb-0.5">
                 Remarks
               </span>
-              <span className="text-[var(--mnx-text-strong)] font-medium block truncate">
+              <span className="text-slate-800 dark:text-slate-100 font-medium block truncate">
                 {perishableRemarks || "None"}
               </span>
             </div>
             <div className="col-span-2 md:col-span-4 flex justify-end pt-1">
-              <CrmButton
+              <button
                 type="button"
                 onClick={() => setShowPerishablesDialog(true)}
-                className="px-3 py-1 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-accent)] rounded text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+                className="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-(--frappe-primary) rounded text-[10px] font-bold uppercase tracking-wider transition-colors"
               >
                 Edit Perishable Info
-              </CrmButton>
+              </button>
             </div>
           </div>
         )}
       </div>
 
       {showPerishablesDialog && (
-        <CrmDialogLayer
+        <WorkspaceDialogLayer
           open={showPerishablesDialog}
           onClose={() => setShowPerishablesDialog(false)}
           size="default"
           labelledBy="perishable-cargo-title"
         >
-          <div className="w-full max-w-md bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--mnx-border)]/50 bg-[var(--mnx-surface)]">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-200/90 dark:border-slate-800">
               <span
                 id="perishable-cargo-title"
-                className="font-bold text-xs text-[var(--mnx-text-strong)] uppercase tracking-wider"
+                className="font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wider"
               >
                 Perishable Cargo Specification
               </span>
-              <CrmButton
+              <button
                 type="button"
                 onClick={() => setShowPerishablesDialog(false)}
-                className="p-1 hover:bg-[var(--mnx-soft)] rounded text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)] cursor-pointer"
+                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
               >
                 <X className="size-4" />
-              </CrmButton>
+              </button>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                   Cargo Type (e.g. Fresh Fruits, Seafood, Vaccines)
                 </label>
-                <CrmInput
+                <input
                   type="text"
                   placeholder="e.g. Chilled Blueberries"
                   value={perishableType}
                   onChange={(e) => setPerishableType(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                  className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-(--frappe-primary-soft-border) rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)"
                 />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                     Required Temp (°C)
                   </label>
-                  <CrmInput
+                  <input
                     type="text"
                     placeholder="e.g. 2°C to 4°C"
                     value={tempRequired}
                     onChange={(e) => setTempRequired(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-(--frappe-primary-soft-border) rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                     Humidity (%)
                   </label>
-                  <CrmInput
+                  <input
                     type="text"
                     placeholder="e.g. 85%"
                     value={humidityControl}
                     onChange={(e) => setHumidityControl(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-(--frappe-primary-soft-border) rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                     Ventilation
                   </label>
-                  <CrmInput
+                  <input
                     type="text"
                     placeholder="e.g. 25 cbm/h"
                     value={ventilation}
                     onChange={(e) => setVentilation(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-(--frappe-primary-soft-border) rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                  Special Remarks & Instructions
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
+                  Special Remarks &amp; Instructions
                 </label>
-                <CrmTextarea
+                <textarea
                   rows={3}
                   placeholder="Provide remarks regarding temperature logging, reefer power connection, or pre-cooling needs..."
                   value={perishableRemarks}
                   onChange={(e) => setPerishableRemarks(e.target.value)}
-                  className="w-full p-2.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] placeholder:text-[var(--mnx-muted)] resize-none"
+                  className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary) resize-none"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 p-4 bg-[var(--mnx-surface)] border-t border-[var(--mnx-border)]/30">
-              <CrmButton
+            <div className="flex justify-end gap-2 p-4 border-t border-slate-200/90 dark:border-slate-800">
+              <button
                 type="button"
                 onClick={() => {
                   setShowPerishablesDialog(false);
                 }}
-                className="px-4 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] rounded-lg text-xs font-bold transition-all cursor-pointer"
+                className="px-4 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white rounded-lg text-xs font-bold shadow-sm transition-colors"
               >
                 Save Details
-              </CrmButton>
+              </button>
             </div>
           </div>
-        </CrmDialogLayer>
+        </WorkspaceDialogLayer>
       )}
 
       {/* ─── SECTION: ADDRESS ───────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <MapPin className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <MapPin className="size-4 text-(--frappe-primary)" />
           <span>Address Details</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Street Address
-            </label>
-            <CrmInput
+            <label className={labelClass}>Street Address</label>
+            <input
               type="text"
               name="address"
               defaultValue={initialData?.address || ""}
               placeholder="e.g. 14 East Coast Road, Thiruvanmiyur"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              City
-            </label>
-            <CrmInput
+            <label className={labelClass}>City</label>
+            <input
               type="text"
               name="city"
               defaultValue={initialData?.city || ""}
               placeholder="e.g. Chennai"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              State
-            </label>
-            <CrmInput
+            <label className={labelClass}>State</label>
+            <input
               type="text"
               name="state"
               defaultValue={initialData?.state || ""}
               placeholder="e.g. Tamil Nadu"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Pincode
-            </label>
-            <CrmInput
+            <label className={labelClass}>Pincode</label>
+            <input
               type="text"
               name="pincode"
               defaultValue={initialData?.pincode || ""}
               placeholder="e.g. 600041"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Country
-            </label>
-            <CrmInput
+            <label className={labelClass}>Country</label>
+            <input
               type="text"
               name="country"
               defaultValue={initialData?.country || ""}
               placeholder="e.g. India"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Comma-separated Tags
-            </label>
-            <CrmInput
+            <label className={labelClass}>Comma-separated Tags</label>
+            <input
               type="text"
               name="tags"
               defaultValue={initialData?.tags?.join(", ") || ""}
               placeholder="e.g. VIP, Customs Clearance, CHA"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -1039,38 +948,36 @@ export function LeadForm({
 
       {/* Description */}
       <div>
-        <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-          Enquiry / Description
-        </label>
-        <CrmTextarea
+        <label className={labelClass}>Enquiry / Description</label>
+        <textarea
           name="description"
           defaultValue={initialData?.description || ""}
           placeholder="Enter details of customer enquiry, freight needs, or meeting notes..."
           rows={4}
-          className="w-full p-3.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+          className={`${inputClass} resize-y`}
         />
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-end gap-3.5 pt-4 border-t border-[var(--mnx-border)]/30">
-        <CrmButton
+      <div className="flex justify-end gap-3.5 pt-4 border-t border-slate-200/90 dark:border-slate-800">
+        <button
           type="button"
           onClick={handleFillDemo}
-          className="px-5 py-2 bg-[var(--mnx-accent)]/10 hover:bg-[var(--mnx-accent)]/20 border border-[var(--mnx-accent)]/35 text-[var(--mnx-accent)] rounded-lg text-sm font-semibold cursor-pointer"
+          className="px-5 py-2 bg-(--frappe-primary-soft) hover:brightness-95 border border-(--frappe-primary-soft-border) text-(--frappe-primary-strong) rounded-lg text-sm font-semibold transition-all"
         >
           Fill Demo Data
-        </CrmButton>
-        <CrmButton
+        </button>
+        <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]/80 rounded-lg text-sm font-semibold cursor-pointer"
+          className="px-5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-sm font-semibold transition-colors"
         >
           Cancel
-        </CrmButton>
-        <CrmButton
+        </button>
+        <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) disabled:opacity-50 text-white rounded-lg text-sm font-bold shadow-sm transition-colors"
         >
           <Save className="size-4.5" />
           <span>
@@ -1084,7 +991,7 @@ export function LeadForm({
                   ? "Save Enquiry"
                   : "Save Lead"}
           </span>
-        </CrmButton>
+        </button>
       </div>
     </form>
   );

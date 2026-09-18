@@ -25,14 +25,14 @@ import {
 } from "@/components/data-display/operational-data-table";
 import { OperationalLinkedRow } from "@/components/data-display/operational-linked-row";
 import {
-  WorkspaceAction,
-  WorkspaceMetric,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-} from "@/components/layout/workspace";
+  FfAction,
+  FfMetric,
+  FfPage,
+  FfPageHeader,
+  FfPanel,
+  FfPanelHeader,
+  FfSectionHeading,
+} from "./freight-forwarding-ui";
 import {
   createFreightBookingTransactionsAction,
   createStandaloneFreightTransactionAction,
@@ -197,8 +197,8 @@ export function FreightForwardingWorkspaceClient({
   ).length;
 
   return (
-    <WorkspacePage>
-      <WorkspacePageHeader
+    <FfPage>
+      <FfPageHeader
         eyebrow="Freight forwarding"
         title={
           section === "HOME"
@@ -213,23 +213,23 @@ export function FreightForwardingWorkspaceClient({
         actions={
           <div className="ff-booking-header-actions">
             {section === "HOME" ? (
-              <WorkspaceAction
+              <FfAction
                 type="button"
                 variant="primary"
                 onClick={() => setIsCreateDialogOpen(true)}
               >
                 Create Booking
-              </WorkspaceAction>
+              </FfAction>
             ) : (
               <>
-                <WorkspaceAction
+                <FfAction
                   type="button"
                   variant="primary"
                   disabled={isPending}
                   onClick={() => handleCreateStandaloneTransaction(section)}
                 >
                   {isPending ? "Creating..." : `New ${section} Transaction`}
-                </WorkspaceAction>
+                </FfAction>
                 <ButtonLink href="/freight-forwarding" variant="inverse">
                   Workspace Home
                 </ButtonLink>
@@ -240,14 +240,14 @@ export function FreightForwardingWorkspaceClient({
       />
 
       <section className="mnx-workspace-metrics" aria-label="Freight forwarding summary">
-        <WorkspaceMetric label="Booking sets" value={metrics.homeGroups} detail="Linked Workspace Home groups" />
-        <WorkspaceMetric label="MBL transactions" value={metrics.mbl} detail="Sidebar MBL registry" />
-        <WorkspaceMetric label="HBL transactions" value={metrics.hbl} detail="Sidebar HBL registry" />
+        <FfMetric label="Booking sets" value={metrics.homeGroups} detail="Linked Workspace Home groups" />
+        <FfMetric label="MBL transactions" value={metrics.mbl} detail="Sidebar MBL registry" />
+        <FfMetric label="HBL transactions" value={metrics.hbl} detail="Sidebar HBL registry" />
       </section>
 
       {section === "HOME" ? (
         <>
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index="01"
             title="Workspace Home"
             description="The forwarding dashboard now shows booking health and processing posture first, then drops into the registries below."
@@ -285,8 +285,8 @@ export function FreightForwardingWorkspaceClient({
               footer={<span>Single-sided groups are the best signal for where the team should continue processing next.</span>}
             />
           </DashboardInsightGrid>
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Booking registry"
               title="Booking groups"
               description="When both transaction types are created, this list keeps the linked MBL and HBL records together."
@@ -339,7 +339,7 @@ export function FreightForwardingWorkspaceClient({
                             href={bookingHomeHref}
                             ariaLabel={`Open booking group ${group.bookingGroupId.slice(0, 8).toUpperCase()}`}
                             className={
-                              group.bookingGroupId === selectedGroupId ? "bg-[var(--mnx-accent)]/6" : undefined
+                              group.bookingGroupId === selectedGroupId ? "bg-(--frappe-primary-soft)" : undefined
                             }
                             onClick={() => {
                               selectBookingGroup(group);
@@ -377,7 +377,7 @@ export function FreightForwardingWorkspaceClient({
                               {formatStamp(group.updatedAt)}
                             </OperationalTableCell>
                             <OperationalTableCell>
-                              <WorkspaceAction
+                              <FfAction
                                 type="button"
                                 variant="secondary"
                                 onClick={(event) => {
@@ -388,7 +388,7 @@ export function FreightForwardingWorkspaceClient({
                               >
                                 Work on Home
                                 <ArrowRight className="size-3.5" />
-                              </WorkspaceAction>
+                              </FfAction>
                             </OperationalTableCell>
                           </OperationalLinkedRow>
                         );
@@ -401,18 +401,18 @@ export function FreightForwardingWorkspaceClient({
                 />
               </OperationalDataTable>
             )}
-          </WorkspacePanel>
+          </FfPanel>
 
           {selectedGroup ? (
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Booking actions"
                 title="Workspace Home transaction views"
                 description="Edit the selected booking directly here. The MBL and HBL tabs use the same underlying transaction records."
               />
               <div className="ff-home-view-switch">
                 {selectedGroup.bookingMode === "BOTH" && selectedGroup.mblTransaction ? (
-                  <WorkspaceAction
+                  <FfAction
                     type="button"
                     variant={selectedView === "MBL" ? "primary" : "secondary"}
                     onClick={() => {
@@ -421,10 +421,10 @@ export function FreightForwardingWorkspaceClient({
                     }}
                   >
                     MBL View
-                  </WorkspaceAction>
+                  </FfAction>
                 ) : null}
                 {selectedGroup.bookingMode === "BOTH" && selectedGroup.hblTransaction ? (
-                  <WorkspaceAction
+                  <FfAction
                     type="button"
                     variant={selectedView === "HBL" ? "primary" : "secondary"}
                     onClick={() => {
@@ -433,10 +433,10 @@ export function FreightForwardingWorkspaceClient({
                     }}
                   >
                     HBL View
-                  </WorkspaceAction>
+                  </FfAction>
                 ) : null}
               </div>
-            </WorkspacePanel>
+            </FfPanel>
           ) : null}
 
           {selectedGroup ? (
@@ -453,7 +453,7 @@ export function FreightForwardingWorkspaceClient({
         </>
       ) : (
         <>
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index="01"
             title={`${section} registry`}
             description={`Only ${section} transactions appear here. The dashboard summary above keeps the registry purposeful instead of acting like a plain shortcut tab.`}
@@ -474,8 +474,8 @@ export function FreightForwardingWorkspaceClient({
               )}
             />
           </DashboardInsightGrid>
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Transaction list"
               title={`${section} transactions`}
               description={`This tab shows only ${section} transactions. Open one from the list below to edit it in the current ${section} view.`}
@@ -523,7 +523,7 @@ export function FreightForwardingWorkspaceClient({
                           href={`/freight-forwarding/${section.toLowerCase()}/${transaction.id}`}
                           ariaLabel={`Open ${section} transaction ${transaction.transactionNumber}`}
                           className={
-                            transaction.id === selectedTransactionId ? "bg-[var(--mnx-accent)]/6" : undefined
+                            transaction.id === selectedTransactionId ? "bg-(--frappe-primary-soft)" : undefined
                           }
                           onClick={() => {
                             setSelectedTransactionId(transaction.id);
@@ -553,7 +553,7 @@ export function FreightForwardingWorkspaceClient({
                             {formatStamp(transaction.updatedAt)}
                           </OperationalTableCell>
                           <OperationalTableCell>
-                            <WorkspaceAction
+                            <FfAction
                               type="button"
                               variant="secondary"
                               onClick={(event) => {
@@ -566,7 +566,7 @@ export function FreightForwardingWorkspaceClient({
                               }}
                             >
                               Process
-                            </WorkspaceAction>
+                            </FfAction>
                           </OperationalTableCell>
                         </OperationalLinkedRow>
                       ))}
@@ -578,16 +578,16 @@ export function FreightForwardingWorkspaceClient({
                 />
               </OperationalDataTable>
             )}
-          </WorkspacePanel>
+          </FfPanel>
 
           {filteredTransactions.length > 0 ? (
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Current view"
                 title={`Open an ${section} transaction`}
                 description={`Select an ${section} transaction from the list to open its dedicated detail page for viewing and updates.`}
               />
-            </WorkspacePanel>
+            </FfPanel>
           ) : null}
         </>
       )}
@@ -598,7 +598,7 @@ export function FreightForwardingWorkspaceClient({
         onCreate={handleCreateBooking}
         open={isCreateDialogOpen}
       />
-    </WorkspacePage>
+    </FfPage>
   );
 }
 
@@ -622,7 +622,7 @@ function FreightForwardingCreateBookingDialog({
       description="Select which transaction records should be created for this booking. Workspace Home will stay open after creation."
     >
       <div className="ff-booking-dialog-options">
-        <WorkspaceAction
+        <FfAction
           type="button"
           variant="secondary"
           disabled={isPending}
@@ -631,8 +631,8 @@ function FreightForwardingCreateBookingDialog({
           <strong>Create MBL Transaction Only</strong>
           <span>Create one master-bill transaction and show its form on Workspace Home.</span>
           <small>No HBL transaction will be created.</small>
-        </WorkspaceAction>
-        <WorkspaceAction
+        </FfAction>
+        <FfAction
           type="button"
           variant="secondary"
           disabled={isPending}
@@ -641,8 +641,8 @@ function FreightForwardingCreateBookingDialog({
           <strong>Create HBL Transaction Only</strong>
           <span>Create one house-bill transaction and show its form on Workspace Home.</span>
           <small>No MBL transaction will be created.</small>
-        </WorkspaceAction>
-        <WorkspaceAction
+        </FfAction>
+        <FfAction
           type="button"
           variant="secondary"
           disabled={isPending}
@@ -651,7 +651,7 @@ function FreightForwardingCreateBookingDialog({
           <strong>Create Both MBL and HBL Transactions</strong>
           <span>Create a linked booking set with separate MBL View and HBL View editors.</span>
           <small>Both records remain connected to the same booking.</small>
-        </WorkspaceAction>
+        </FfAction>
       </div>
     </Modal>
   );

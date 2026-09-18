@@ -1,15 +1,9 @@
-import { CrmTable, CrmConfigurationState, CrmPermissionState } from "@/modules/crm/components/workspace/crm-workspace";
-import React from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
-import {
-  Clock,
-  TrendingUp,
-  UserCheck
-} from "lucide-react";
+import { AlertTriangle, Clock, TrendingUp, UserCheck } from "lucide-react";
 
 export default async function CrmEfficiencyPage() {
   const session = await getSession();
@@ -17,17 +11,29 @@ export default async function CrmEfficiencyPage() {
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return <CrmConfigurationState description="Missing organisation context." />;
+    return (
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-rose-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Configuration required</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Missing organisation context.</p>
+      </div>
+    );
   }
 
-  // Permission Guard
   try {
     await requirePermission(session.user.id, "crm.access");
-  } catch (e) {
-    return <CrmPermissionState description="You do not have the required permissions to view this page." />;
+  } catch {
+    return (
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-amber-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Access restricted</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          You do not have the required permissions to view this page.
+        </p>
+      </div>
+    );
   }
 
-  // Fetch all leads, timeline events, deals, time logs, and users for aggregation
   const [leads, timelineEvents, deals, workTimeLogs, users] = await Promise.all([
     db.crmLead.findMany({
       where: { orgId },
@@ -39,63 +45,60 @@ export default async function CrmEfficiencyPage() {
         ownerId: true,
         firstName: true,
         lastName: true,
-        company: true
-      }
+        company: true,
+      },
     }),
     db.crmTimelineEvent.findMany({
       where: { orgId, relatedToType: "LEAD" },
-      orderBy: { createdAt: "asc" }
+      orderBy: { createdAt: "asc" },
     }),
     db.crmDeal.findMany({
       where: { orgId },
-      select: { id: true, ownerId: true, stage: true, amount: true }
+      select: { id: true, ownerId: true, stage: true, amount: true },
     }),
     db.crmWorkTimeLog.findMany({
       where: { orgId },
       include: {
         user: { select: { name: true } },
-        lead: { select: { id: true, firstName: true, lastName: true, company: true } }
+        lead: { select: { id: true, firstName: true, lastName: true, company: true } },
       },
-      orderBy: { loggedAt: "desc" }
+      orderBy: { loggedAt: "desc" },
     }),
     db.user.findMany({
       where: { orgId, active: true },
-      select: { id: true, name: true, email: true }
-    })
+      select: { id: true, name: true, email: true },
+    }),
   ]);
 
-  // 1. Calculate Response Times (Lead Ingestion to first status change/contact attempt)
   const responseTimesByLead: Record<string, number> = {};
   leads.forEach((lead) => {
-    // Find first event that isn't LEAD_CREATED or LEAD_IMPORT
     const leadEvents = timelineEvents.filter((e) => e.relatedToId === lead.id);
-    const firstResponse = leadEvents.find(
-      (e) => e.eventType !== "LEAD_CREATED" && e.eventType !== "LEAD_IMPORT"
-    );
+    const firstResponse = leadEvents.find((e) => e.eventType !== "LEAD_CREATED" && e.eventType !== "LEAD_IMPORT");
     if (firstResponse) {
       const diffMs = new Date(firstResponse.createdAt).getTime() - new Date(lead.createdAt).getTime();
-      responseTimesByLead[lead.id] = diffMs / 3600000; // in hours
+      responseTimesByLead[lead.id] = diffMs / 3600000;
     }
   });
 
-  // 2. Calculate Conversion Times (Lead Ingestion to conversion)
   const conversionTimesByLead: Record<string, number> = {};
   leads.forEach((lead) => {
     if (lead.isConverted && lead.convertedAt) {
       const diffMs = new Date(lead.convertedAt).getTime() - new Date(lead.createdAt).getTime();
-      conversionTimesByLead[lead.id] = diffMs / 86400000; // in days
+      conversionTimesByLead[lead.id] = diffMs / 86400000;
     }
   });
 
-  // 3. Aggregate metrics by salesperson
-  const userMetrics: Record<string, {
-    name: string;
-    leadsCount: number;
-    responseTimes: number[];
-    conversionTimes: number[];
-    totalHoursLogged: number;
-    wonDealsValue: number;
-  }> = {};
+  const userMetrics: Record<
+    string,
+    {
+      name: string;
+      leadsCount: number;
+      responseTimes: number[];
+      conversionTimes: number[];
+      totalHoursLogged: number;
+      wonDealsValue: number;
+    }
+  > = {};
 
   users.forEach((u) => {
     userMetrics[u.id] = {
@@ -104,11 +107,10 @@ export default async function CrmEfficiencyPage() {
       responseTimes: [],
       conversionTimes: [],
       totalHoursLogged: 0,
-      wonDealsValue: 0
+      wonDealsValue: 0,
     };
   });
 
-  // Count leads, response times, and conversion times
   leads.forEach((lead) => {
     const metrics = userMetrics[lead.ownerId];
     if (metrics) {
@@ -122,7 +124,6 @@ export default async function CrmEfficiencyPage() {
     }
   });
 
-  // Sum logged work time hours
   workTimeLogs.forEach((log) => {
     const metrics = userMetrics[log.userId];
     if (metrics) {
@@ -130,7 +131,6 @@ export default async function CrmEfficiencyPage() {
     }
   });
 
-  // Sum won deals value
   deals.forEach((deal) => {
     if (deal.stage === "WON") {
       const metrics = userMetrics[deal.ownerId];
@@ -140,24 +140,21 @@ export default async function CrmEfficiencyPage() {
     }
   });
 
-  // 4. Calculate general organization efficiency metrics
   const allResponseTimes = Object.values(responseTimesByLead);
-  const avgResponseTime = allResponseTimes.length > 0
-    ? allResponseTimes.reduce((s, x) => s + x, 0) / allResponseTimes.length
-    : 0;
+  const avgResponseTime =
+    allResponseTimes.length > 0 ? allResponseTimes.reduce((s, x) => s + x, 0) / allResponseTimes.length : 0;
 
   const allConversionTimes = Object.values(conversionTimesByLead);
-  const avgConversionTime = allConversionTimes.length > 0
-    ? allConversionTimes.reduce((s, x) => s + x, 0) / allConversionTimes.length
-    : 0;
+  const avgConversionTime =
+    allConversionTimes.length > 0 ? allConversionTimes.reduce((s, x) => s + x, 0) / allConversionTimes.length : 0;
 
   const totalLoggedHours = workTimeLogs.reduce((sum, log) => sum + log.durationHours, 0);
-  const totalWonDealsVal = deals.filter(d => d.stage === "WON").reduce((sum, d) => sum + d.amount, 0);
+  const totalWonDealsVal = deals.filter((d) => d.stage === "WON").reduce((sum, d) => sum + d.amount, 0);
+  void totalWonDealsVal;
   const totalLeadsCount = leads.length;
-  const convertedLeadsCount = leads.filter(l => l.isConverted).length;
+  const convertedLeadsCount = leads.filter((l) => l.isConverted).length;
   const orgConversionRate = totalLeadsCount > 0 ? (convertedLeadsCount / totalLeadsCount) * 100 : 0;
 
-  // Format activities
   const activityLabels: Record<string, string> = {
     LEAD_PROCESSING: "Lead Processing",
     IN_CALL_ENQUIRY: "In-Call Enquiry",
@@ -166,169 +163,187 @@ export default async function CrmEfficiencyPage() {
     SUBMITTED_FOR_APPROVAL: "Approval Prep",
     CLIENT_MEETING: "Client Meeting",
     FOLLOW_UP: "Follow-up",
-    OTHER: "Other"
+    OTHER: "Other",
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
-      
-      {/* ─── TITLE SECTION ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-4">
-        <div>
-          <h2 className="text-xl font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider">Salesperson Efficiency & Impact</h2>
-          <p className="text-xs text-[var(--mnx-muted)] mt-1">Analytics on lead response times, conversion rates, and total client hours spent.</p>
-        </div>
-      </div>
-
-      {/* ─── KPI METRICS GRID ─────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        {/* KPI: Avg. Response Time */}
-        <div className="p-5 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 flex items-start justify-between">
-          <div className="space-y-2">
-            <span className="text-[12px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider">Avg. Response Time</span>
-            <div className="text-3xl font-black text-[var(--mnx-text-strong)]">
-              {avgResponseTime === 0 ? "N/A" : avgResponseTime < 1 ? `${Math.round(avgResponseTime * 60)}m` : `${avgResponseTime.toFixed(1)}h`}
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 flex items-start justify-between">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Avg. Response Time
+            </span>
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+              {avgResponseTime === 0
+                ? "N/A"
+                : avgResponseTime < 1
+                  ? `${Math.round(avgResponseTime * 60)}m`
+                  : `${avgResponseTime.toFixed(1)}h`}
             </div>
-            <p className="text-[10px] text-[var(--mnx-muted)]">Lead capture to initial salesperson activity</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Lead capture to initial salesperson activity</p>
           </div>
-          <div className="p-3 bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] rounded-lg">
-            <Clock className="size-5" />
+          <div className="p-2.5 bg-(--frappe-primary-soft) text-(--frappe-primary-strong) rounded-xl">
+            <Clock size={18} />
           </div>
         </div>
 
-        {/* KPI: Avg. Conversion Time */}
-        <div className="p-5 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 flex items-start justify-between">
-          <div className="space-y-2">
-            <span className="text-[12px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider">Avg. Conversion Time</span>
-            <div className="text-3xl font-black text-[var(--mnx-text-strong)]">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 flex items-start justify-between">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Avg. Conversion Time
+            </span>
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">
               {avgConversionTime === 0 ? "N/A" : `${avgConversionTime.toFixed(1)} days`}
             </div>
-            <p className="text-[10px] text-[var(--mnx-muted)]">Lead capture to account qualification</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Lead capture to account qualification</p>
           </div>
-          <div className="p-3 bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] rounded-lg">
-            <TrendingUp className="size-5" />
-          </div>
-        </div>
-
-        {/* KPI: Total Logged Hours */}
-        <div className="p-5 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 flex items-start justify-between">
-          <div className="space-y-2">
-            <span className="text-[12px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider">Team Logged Hours</span>
-            <div className="text-3xl font-black text-[var(--mnx-accent)]">{totalLoggedHours.toFixed(1)} hrs</div>
-            <p className="text-[10px] text-[var(--mnx-muted)]">Total work hours spent on client interactions</p>
-          </div>
-          <div className="p-3 bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] rounded-lg">
-            <Clock className="size-5" />
+          <div className="p-2.5 bg-(--frappe-primary-soft) text-(--frappe-primary-strong) rounded-xl">
+            <TrendingUp size={18} />
           </div>
         </div>
 
-        {/* KPI: Team Conversion Rate */}
-        <div className="p-5 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 flex items-start justify-between">
-          <div className="space-y-2">
-            <span className="text-[12px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider">Conversion Rate</span>
-            <div className="text-3xl font-black text-[var(--mnx-text-strong)]">{orgConversionRate.toFixed(1)}%</div>
-            <p className="text-[10px] text-[var(--mnx-muted)]">{convertedLeadsCount} converted / {totalLeadsCount} total leads</p>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 flex items-start justify-between">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Team Logged Hours
+            </span>
+            <div className="text-2xl font-bold text-(--frappe-primary)">{totalLoggedHours.toFixed(1)} hrs</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Total work hours spent on client interactions</p>
           </div>
-          <div className="p-3 bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] rounded-lg">
-            <UserCheck className="size-5" />
+          <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded-xl">
+            <Clock size={18} />
           </div>
         </div>
 
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 flex items-start justify-between">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Conversion Rate
+            </span>
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">{orgConversionRate.toFixed(1)}%</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {convertedLeadsCount} converted / {totalLeadsCount} total leads
+            </p>
+          </div>
+          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-xl">
+            <UserCheck size={18} />
+          </div>
+        </div>
       </div>
 
-      {/* ─── TEAM LEADERBOARD ─────────────────────────────────────────── */}
-      <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3">
-          <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Sales Team Leaderboard & Performance</h3>
-          <span className="text-xs text-[var(--mnx-muted)]">Individual efficiency metrics</span>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+            Sales Team Leaderboard & Performance
+          </h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Individual efficiency metrics</span>
         </div>
 
         <div className="overflow-x-auto">
-          <CrmTable className="mnx-crm-table w-full">
+          <table className="w-full text-sm">
             <thead>
-              <tr>
-                <th className="text-left py-3 px-4">Salesperson</th>
-                <th className="text-center py-3 px-4">Leads Assigned</th>
-                <th className="text-center py-3 px-4">Avg. Response Time</th>
-                <th className="text-center py-3 px-4">Avg. Conversion Time</th>
-                <th className="text-center py-3 px-4">Total Logged Time</th>
-                <th className="text-right py-3 px-4">Won Value (INR)</th>
+              <tr className="border-b border-slate-100 dark:border-slate-800">
+                <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Salesperson
+                </th>
+                <th className="text-center px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Leads Assigned
+                </th>
+                <th className="text-center px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Avg. Response Time
+                </th>
+                <th className="text-center px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Avg. Conversion Time
+                </th>
+                <th className="text-center px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Total Logged Time
+                </th>
+                <th className="text-right px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Won Value (INR)
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--mnx-border)]/30">
+            <tbody>
               {Object.entries(userMetrics)
-                .filter(([_, data]) => data.leadsCount > 0 || data.totalHoursLogged > 0)
+                .filter(([, data]) => data.leadsCount > 0 || data.totalHoursLogged > 0)
                 .map(([userId, data]) => {
-                  const avgResp = data.responseTimes.length > 0
-                    ? data.responseTimes.reduce((s, x) => s + x, 0) / data.responseTimes.length
-                    : 0;
-                  const avgConv = data.conversionTimes.length > 0
-                    ? data.conversionTimes.reduce((s, x) => s + x, 0) / data.conversionTimes.length
-                    : 0;
+                  const avgResp =
+                    data.responseTimes.length > 0
+                      ? data.responseTimes.reduce((s, x) => s + x, 0) / data.responseTimes.length
+                      : 0;
+                  const avgConv =
+                    data.conversionTimes.length > 0
+                      ? data.conversionTimes.reduce((s, x) => s + x, 0) / data.conversionTimes.length
+                      : 0;
 
                   return (
-                    <tr key={userId} className="hover:bg-[var(--mnx-surface)]/30 transition-colors">
-                      <td className="py-3.5 px-4 font-bold text-[var(--mnx-text-strong)]">{data.name}</td>
-                      <td className="py-3.5 px-4 text-center text-[var(--mnx-muted)] font-medium">{data.leadsCount}</td>
-                      <td className="py-3.5 px-4 text-center text-[var(--mnx-muted)]">
+                    <tr
+                      key={userId}
+                      className="border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                    >
+                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">{data.name}</td>
+                      <td className="px-4 py-3 text-center text-slate-600 dark:text-slate-400">{data.leadsCount}</td>
+                      <td className="px-4 py-3 text-center text-slate-600 dark:text-slate-400">
                         {avgResp === 0 ? "N/A" : avgResp < 1 ? `${Math.round(avgResp * 60)} mins` : `${avgResp.toFixed(1)} hrs`}
                       </td>
-                      <td className="py-3.5 px-4 text-center text-[var(--mnx-muted)]">
+                      <td className="px-4 py-3 text-center text-slate-600 dark:text-slate-400">
                         {avgConv === 0 ? "N/A" : `${avgConv.toFixed(1)} days`}
                       </td>
-                      <td className="py-3.5 px-4 text-center text-[var(--mnx-accent)] font-black">{data.totalHoursLogged.toFixed(1)} hrs</td>
-                      <td className="py-3.5 px-4 text-right font-black text-[var(--mnx-text-strong)]">
+                      <td className="px-4 py-3 text-center text-(--frappe-primary) font-bold">
+                        {data.totalHoursLogged.toFixed(1)} hrs
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-slate-900 dark:text-slate-100">
                         {data.wonDealsValue === 0 ? "-" : `₹${data.wonDealsValue.toLocaleString("en-IN")}`}
                       </td>
                     </tr>
                   );
                 })}
             </tbody>
-          </CrmTable>
+          </table>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Column 1 & 2: Recent Log Entries Feed */}
-        <div className="lg:col-span-2 p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3">
-            <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Recent Work Log Entries</h3>
-            <span className="text-xs text-[var(--mnx-accent)] font-semibold">{workTimeLogs.length} total entries</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+              Recent Work Log Entries
+            </h3>
+            <span className="text-xs text-(--frappe-primary) font-semibold">{workTimeLogs.length} total entries</span>
           </div>
 
           {workTimeLogs.length === 0 ? (
-            <div className="p-8 text-center text-[var(--mnx-muted)] text-sm italic">No work hours logged yet.</div>
+            <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">No work hours logged yet.</div>
           ) : (
-            <div className="divide-y divide-[var(--mnx-border)]/30 max-h-[500px] overflow-y-auto pr-1">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-125 overflow-y-auto pr-1">
               {workTimeLogs.slice(0, 15).map((log) => (
                 <div key={log.id} className="py-3.5 flex items-start justify-between gap-4">
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-[var(--mnx-text-strong)] text-xs">
-                        {log.user.name}
-                      </span>
-                      <span className="text-[var(--mnx-muted)] font-semibold">•</span>
-                      <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase bg-[var(--mnx-accent)]/5 px-2 py-0.5 rounded border border-[var(--mnx-accent)]/15">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs">{log.user.name}</span>
+                      <span className="text-slate-300 dark:text-slate-600">•</span>
+                      <span className="text-[10px] font-bold text-(--frappe-primary-strong) uppercase bg-(--frappe-primary-soft) px-2 py-0.5 rounded-full">
                         {activityLabels[log.activityType] || log.activityType}
                       </span>
-                      <span className="text-[var(--mnx-muted)] font-semibold">•</span>
-                      <span className="text-[var(--mnx-muted)] font-black">{log.durationHours} hr{log.durationHours === 1 ? "" : "s"}</span>
+                      <span className="text-slate-300 dark:text-slate-600">•</span>
+                      <span className="text-slate-600 dark:text-slate-400 font-bold">
+                        {log.durationHours} hr{log.durationHours === 1 ? "" : "s"}
+                      </span>
                     </div>
-                    {log.description && (
-                      <p className="text-[var(--mnx-muted)] text-xs leading-normal font-normal pl-0.5">{log.description}</p>
-                    )}
-                    {log.lead && (
-                      <div className="text-[10px] text-[var(--mnx-muted)] font-medium">
+                    {log.description ? (
+                      <p className="text-slate-500 dark:text-slate-400 text-xs leading-normal">{log.description}</p>
+                    ) : null}
+                    {log.lead ? (
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         Linked Client:{" "}
-                        <Link href={`/crm/leads/${log.lead.id}`} className="text-[var(--mnx-accent)] hover:underline font-bold">
+                        <Link href={`/crm/leads/${log.lead.id}`} className="text-(--frappe-primary) hover:underline font-semibold">
                           {`${log.lead.firstName || ""} ${log.lead.lastName}`.trim()} ({log.lead.company})
                         </Link>
                       </div>
-                    )}
+                    ) : null}
                   </div>
-                  <span className="text-[10px] text-[var(--mnx-muted)] shrink-0 font-medium">
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
                     {new Date(log.loggedAt).toLocaleDateString("en-IN")}
                   </span>
                 </div>
@@ -337,40 +352,38 @@ export default async function CrmEfficiencyPage() {
           )}
         </div>
 
-        {/* Column 3: Work Distribution by activity type */}
-        <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3">
-            <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Activity Distribution</h3>
-            <span className="text-xs text-[var(--mnx-muted)]">Logged Hours</span>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+              Activity Distribution
+            </h3>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Logged Hours</span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {Object.entries(activityLabels).map(([key, label]) => {
-              const hours = workTimeLogs
-                .filter((l) => l.activityType === key)
-                .reduce((sum, l) => sum + l.durationHours, 0);
+              const hours = workTimeLogs.filter((l) => l.activityType === key).reduce((sum, l) => sum + l.durationHours, 0);
               const pct = totalLoggedHours > 0 ? (hours / totalLoggedHours) * 100 : 0;
 
               return (
                 <div key={key} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-[var(--mnx-muted)] uppercase tracking-wide text-[10px]">{label}</span>
-                    <span className="text-[var(--mnx-muted)]">{hours.toFixed(1)} hrs ({pct.toFixed(0)}%)</span>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[10px] font-semibold">
+                      {label}
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {hours.toFixed(1)} hrs ({pct.toFixed(0)}%)
+                    </span>
                   </div>
-                  <div className="h-2.5 bg-[var(--mnx-surface)] rounded-full overflow-hidden border border-[var(--mnx-border)]/40">
-                    <div
-                      style={{ width: `${pct}%` }}
-                      className="h-full rounded-full bg-[var(--mnx-accent)] transition-all duration-300"
-                    />
+                  <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div style={{ width: `${pct}%` }} className="h-full rounded-full bg-(--frappe-primary) transition-all duration-300" />
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

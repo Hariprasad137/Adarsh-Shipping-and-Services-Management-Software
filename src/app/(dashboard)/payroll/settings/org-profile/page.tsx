@@ -2,13 +2,54 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { WorkspaceAlert, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { Button } from "@/components/ui/button";
 import {
   getOrganisationProfile,
   saveOrganisationProfileAction,
   type OrganisationProfile,
 } from "@/modules/core/organisation/org-profile-settings";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+  actions,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+const fieldLabelClass = "text-xs font-medium text-slate-500 dark:text-slate-400";
+const fieldInputClass =
+  "mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)";
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
 
 // Zoho reference settings_orgprofile (non-tax half — name, address, logo).
 // Payroll's settings/organization page already covers the tax half
@@ -44,65 +85,71 @@ export default async function PayrollOrgProfileSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title="Organisation Profile"
           description="General company identity — name, registered address, and logo. Separate from the PAN/TAN tax profile below."
           actions={
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/settings/organization">
+            <Link className={secondaryButtonClass} href="/payroll/settings/organization">
               Tax profile (PAN/TAN)
             </Link>
           }
         />
-        <WorkspaceAlert variant="info">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-sm text-slate-700 dark:text-slate-300">
           This is currently scoped to Payroll Settings, but the data itself is
           not payroll-specific — it belongs at the app level once a general
           organisation-settings surface exists in Monolith.
-        </WorkspaceAlert>
+        </div>
         <form action={saveAction} className="grid gap-3 md:grid-cols-2">
-          <label className="mnx-field md:col-span-2">
-            <span>Organisation name</span>
-            <input defaultValue={profile.legalName} name="legalName" required />
+          <label className="block md:col-span-2">
+            <span className={fieldLabelClass}>Organisation name</span>
+            <input className={fieldInputClass} defaultValue={profile.legalName} name="legalName" required />
           </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Address line 1</span>
-            <input defaultValue={profile.addressLine1} name="addressLine1" />
+          <label className="block md:col-span-2">
+            <span className={fieldLabelClass}>Address line 1</span>
+            <input className={fieldInputClass} defaultValue={profile.addressLine1} name="addressLine1" />
           </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Address line 2</span>
-            <input defaultValue={profile.addressLine2} name="addressLine2" />
+          <label className="block md:col-span-2">
+            <span className={fieldLabelClass}>Address line 2</span>
+            <input className={fieldInputClass} defaultValue={profile.addressLine2} name="addressLine2" />
           </label>
-          <label className="mnx-field">
-            <span>City</span>
-            <input defaultValue={profile.city} name="city" />
+          <label className="block">
+            <span className={fieldLabelClass}>City</span>
+            <input className={fieldInputClass} defaultValue={profile.city} name="city" />
           </label>
-          <label className="mnx-field">
-            <span>State</span>
-            <input defaultValue={profile.state} name="state" />
+          <label className="block">
+            <span className={fieldLabelClass}>State</span>
+            <input className={fieldInputClass} defaultValue={profile.state} name="state" />
           </label>
-          <label className="mnx-field">
-            <span>Postal code</span>
-            <input defaultValue={profile.postalCode} name="postalCode" />
+          <label className="block">
+            <span className={fieldLabelClass}>Postal code</span>
+            <input className={fieldInputClass} defaultValue={profile.postalCode} name="postalCode" />
           </label>
-          <label className="mnx-field">
-            <span>Country</span>
-            <input defaultValue={profile.country} name="country" />
+          <label className="block">
+            <span className={fieldLabelClass}>Country</span>
+            <input className={fieldInputClass} defaultValue={profile.country} name="country" />
           </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Logo URL</span>
-            <input defaultValue={profile.logoUrl} name="logoUrl" placeholder="https://…" type="url" />
+          <label className="block md:col-span-2">
+            <span className={fieldLabelClass}>Logo URL</span>
+            <input
+              className={fieldInputClass}
+              defaultValue={profile.logoUrl}
+              name="logoUrl"
+              placeholder="https://…"
+              type="url"
+            />
           </label>
           <div className="md:col-span-2">
             <Button type="submit">Save profile</Button>
           </div>
         </form>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

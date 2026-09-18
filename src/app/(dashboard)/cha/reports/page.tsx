@@ -1,4 +1,3 @@
-import { ChaTable } from "@/modules/cha/components/workspace/cha-workspace";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
@@ -12,21 +11,19 @@ import {
   AlertTriangle,
   DollarSign,
   FileText,
-  ChevronRight,
-  BarChart2,
   Search,
   Download,
   ExternalLink,
 } from "lucide-react";
-import {
-  ChaPageHeader,
-} from "@/modules/cha/components/workspace/cha-operations-shared";
 
 function formatInr(value: number) {
   const rounded = Math.round(value);
   const sign = rounded < 0 ? "-" : "";
   return `${sign}₹${Math.abs(rounded).toLocaleString("en-IN")}`;
 }
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
 
 export default async function ChaReportsPage({
   searchParams,
@@ -122,41 +119,27 @@ export default async function ChaReportsPage({
   }));
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <ChaPageHeader
-        eyebrow={
-          <>
-            <span>CHA</span>
-            <ChevronRight size={14} />
-            <span>Reports & Analytics</span>
-          </>
-        }
-        title="Reports"
-        description="Monitor clearance metrics, advance billings, outlays, and organizational compliance audits."
-        icon={<BarChart2 size={20} />}
-      />
-
+    <div className="space-y-4">
       {/* Grid: Financial & General Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Card: Client Advances */}
-        <div className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl mnx-bg-surface border mnx-border p-5 space-y-3 shadow-sm hover:shadow-md transition-all mnx-border">
-          <div className="flex items-center justify-between mnx-text-muted">
-            <span className="mnx-label">Client Advances</span>
-            <DollarSign size={18} className="mnx-text-accent" />
+        <div className={`${cardClass} p-5 space-y-3`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] uppercase tracking-wider font-semibold">Client Advances</span>
+            <DollarSign size={18} className="text-(--frappe-primary)" />
           </div>
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="mnx-text-muted font-medium">Expected Billing:</span>
-              <span className="mnx-numeric mnx-text-primary">{formatInr(totalExpectedAdvance)}</span>
+              <span className="text-slate-500 dark:text-slate-400 font-medium">Expected Billing:</span>
+              <span className="text-slate-800 dark:text-slate-100">{formatInr(totalExpectedAdvance)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="mnx-text-muted font-medium">Collected:</span>
-              <span className="mnx-numeric mnx-text-success mnx-text-success">{formatInr(totalReceivedAdvance)}</span>
+              <span className="text-slate-500 dark:text-slate-400 font-medium">Collected:</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{formatInr(totalReceivedAdvance)}</span>
             </div>
-            <div className="border-t mnx-border pt-1.5 flex justify-between text-xs mnx-border">
-              <span className="mnx-text-muted font-semibold">Outstanding Balance:</span>
-              <span className="mnx-numeric mnx-text-warning mnx-text-warning">
+            <div className="border-t border-slate-200/90 dark:border-slate-800 pt-1.5 flex justify-between text-xs">
+              <span className="text-slate-500 dark:text-slate-400 font-semibold">Outstanding Balance:</span>
+              <span className="text-amber-600 dark:text-amber-400">
                 {formatInr(Math.max(0, totalExpectedAdvance - totalReceivedAdvance))}
               </span>
             </div>
@@ -164,67 +147,67 @@ export default async function ChaReportsPage({
         </div>
 
         {/* Card: Operational Disbursements */}
-        <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl mnx-bg-surface border mnx-border p-5 space-y-3 shadow-sm hover:shadow-md transition-all mnx-border">
-          <div className="flex items-center justify-between mnx-text-muted">
-            <span className="mnx-label">Operational Outlays</span>
-            <DollarSign size={18} className="mnx-text-warning" />
+        <div className={`${cardClass} p-5 space-y-3`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] uppercase tracking-wider font-semibold">Operational Outlays</span>
+            <DollarSign size={18} className="text-amber-500" />
           </div>
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="mnx-text-muted font-medium">Total Paid Expenses:</span>
-              <span className="mnx-numeric mnx-text-primary">{formatInr(totalDisbursedExpense)}</span>
+              <span className="text-slate-500 dark:text-slate-400 font-medium">Total Paid Expenses:</span>
+              <span className="text-slate-800 dark:text-slate-100">{formatInr(totalDisbursedExpense)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="mnx-text-muted font-medium">Net Financed Balance:</span>
-              <span className="mnx-numeric mnx-text-success mnx-text-success">
+              <span className="text-slate-500 dark:text-slate-400 font-medium">Net Financed Balance:</span>
+              <span className="text-emerald-600 dark:text-emerald-400">
                 {formatInr(totalReceivedAdvance - totalDisbursedExpense)}
               </span>
             </div>
-            <p className="text-[10px] mnx-text-muted italic border-t mnx-border pt-1.5 leading-relaxed mnx-border">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 italic border-t border-slate-200/90 dark:border-slate-800 pt-1.5 leading-relaxed">
               Financial health metric mapping advanced client payments against cash outlays for clearance services.
             </p>
           </div>
         </div>
 
         {/* Card: Stage distributions */}
-        <div className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl mnx-bg-surface border mnx-border p-5 space-y-3 shadow-sm hover:shadow-md transition-all mnx-border">
-          <div className="flex items-center justify-between mnx-text-muted">
-            <span className="mnx-label">Workflow Pipelines</span>
-            <TrendingUp size={18} className="mnx-text-accent" />
+        <div className={`${cardClass} p-5 space-y-3`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] uppercase tracking-wider font-semibold">Workflow Pipelines</span>
+            <TrendingUp size={18} className="text-(--frappe-primary)" />
           </div>
           <div className="space-y-1 text-xs">
             <div className="flex justify-between">
-              <span className="mnx-text-muted">Doc Collection:</span>
-              <span className="mnx-numeric mnx-text-primary">{stageMap.DOCUMENT_COLLECTION}</span>
+              <span className="text-slate-500 dark:text-slate-400">Doc Collection:</span>
+              <span className="text-slate-800 dark:text-slate-100">{stageMap.DOCUMENT_COLLECTION}</span>
             </div>
             <div className="flex justify-between">
-              <span className="mnx-text-muted">Checklist Prep:</span>
-              <span className="mnx-numeric mnx-text-primary">{stageMap.CHECKLIST_PREPARATION}</span>
+              <span className="text-slate-500 dark:text-slate-400">Checklist Prep:</span>
+              <span className="text-slate-800 dark:text-slate-100">{stageMap.CHECKLIST_PREPARATION}</span>
             </div>
             <div className="flex justify-between">
-              <span className="mnx-text-muted">Checklist Approval:</span>
-              <span className="mnx-numeric mnx-text-primary">{stageMap.CHECKLIST_APPROVAL}</span>
+              <span className="text-slate-500 dark:text-slate-400">Checklist Approval:</span>
+              <span className="text-slate-800 dark:text-slate-100">{stageMap.CHECKLIST_APPROVAL}</span>
             </div>
             <div className="flex justify-between">
-              <span className="mnx-text-muted">Filing Stage:</span>
-              <span className="mnx-numeric mnx-text-primary">{stageMap.FILING}</span>
+              <span className="text-slate-500 dark:text-slate-400">Filing Stage:</span>
+              <span className="text-slate-800 dark:text-slate-100">{stageMap.FILING}</span>
             </div>
-            <div className="flex justify-between border-t mnx-border pt-1 mnx-border">
-              <span className="mnx-text-muted font-semibold">Completed / Filed:</span>
-              <span className="mnx-numeric mnx-text-success mnx-text-success">{stageMap.FILED}</span>
+            <div className="flex justify-between border-t border-slate-200/90 dark:border-slate-800 pt-1">
+              <span className="text-slate-500 dark:text-slate-400 font-semibold">Completed / Filed:</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{stageMap.FILED}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border mnx-border mnx-bg-surface p-6 shadow-sm mnx-border">
+      <div className={`${cardClass} p-6`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <FileText size={18} className="mnx-text-accent" />
-              <h2 className="mnx-heading-2 mnx-text-primary">Completed Job MIS Reports</h2>
+              <FileText size={18} className="text-(--frappe-primary)" />
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Completed Job MIS Reports</h2>
             </div>
-            <p className="text-xs mnx-text-muted">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Search by job number. Reports are generated only after the job reaches FILED / COMPLETE.
             </p>
           </div>
@@ -233,39 +216,34 @@ export default async function ChaReportsPage({
               <Search
                 size={16}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 mnx-text-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <Input
                 name="q"
                 defaultValue={jobReportQuery}
                 placeholder="Search completed job number..."
-                className="h-11 w-full text-sm"
+                className="h-11 w-full pl-9 text-sm"
               />
             </div>
-            <Button
-              type="submit"
-              className="rounded-xl px-5 text-xs font-semibold uppercase tracking-wide"
-            >
-              Search
-            </Button>
+            <Button type="submit">Search</Button>
           </form>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-xl border mnx-border mnx-border">
-          <ChaTable className="mnx-cha-table">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+          <table className="w-full text-sm">
             <thead>
-              <tr>
-                <th>Job Number</th>
-                <th>Customer</th>
-                <th>Filed On</th>
-                <th>Expense MIS</th>
-                <th>Report Actions</th>
+              <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                <th className="px-4 py-2.5">Job Number</th>
+                <th className="px-4 py-2.5">Customer</th>
+                <th className="px-4 py-2.5">Filed On</th>
+                <th className="px-4 py-2.5">Expense MIS</th>
+                <th className="px-4 py-2.5">Report Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {completedReportJobs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center text-xs italic mnx-text-muted">
+                  <td colSpan={5} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
                     No completed jobs found for this report search.
                   </td>
                 </tr>
@@ -281,33 +259,33 @@ export default async function ChaReportsPage({
                   );
                   return (
                     <tr key={job.id}>
-                      <td>
-                        <div className="font-medium mnx-text-accent">{job.jobNumber}</div>
-                        <div className="text-[10px] mnx-text-muted">{job.title}</div>
+                      <td className="px-4 py-2.5">
+                        <div className="font-medium text-(--frappe-primary)">{job.jobNumber}</div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{job.title}</div>
                       </td>
-                      <td>{job.customer.name}</td>
-                      <td className="mnx-numeric">
+                      <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{job.customer.name}</td>
+                      <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
                         {job.filing?.actualFilingDate
                           ? new Date(job.filing.actualFilingDate).toLocaleDateString("en-IN")
                           : new Date(job.updatedAt).toLocaleDateString("en-IN")}
                       </td>
-                      <td className="mnx-numeric">
-                        <span className="mnx-text-muted">Requested</span> {formatInr(requested)}
+                      <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                        <span className="text-slate-500 dark:text-slate-400">Requested</span> {formatInr(requested)}
                         {" · "}
-                        <span className="mnx-text-muted">Paid</span> {formatInr(paid)}
+                        <span className="text-slate-500 dark:text-slate-400">Paid</span> {formatInr(paid)}
                       </td>
-                      <td>
+                      <td className="px-4 py-2.5">
                         <div className="flex flex-wrap gap-2">
                           <Link
                             href={`/api/cha/reports/jobs/${job.id}`}
                             target="_blank"
-                            className="inline-flex items-center gap-1 rounded-xl border mnx-border-accent mnx-bg-surface px-3 py-2 text-xs font-medium uppercase tracking-wide mnx-text-accent"
+                            className="inline-flex items-center gap-1 rounded-lg border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-(--frappe-primary-strong)"
                           >
                             <ExternalLink size={13} /> View PDF
                           </Link>
                           <Link
                             href={`/api/cha/reports/jobs/${job.id}?download=true`}
-                            className="inline-flex items-center gap-1 rounded-xl mnx-bg-accent-soft px-3 py-2 text-xs font-medium uppercase tracking-wide mnx-text-muted"
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-slate-600 dark:text-slate-300"
                           >
                             <Download size={13} /> Download
                           </Link>
@@ -318,84 +296,84 @@ export default async function ChaReportsPage({
                 })
               )}
             </tbody>
-          </ChaTable>
+          </table>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left: Delayed filings reports */}
-        <div className="lg:col-span-2 rounded-xl border mnx-border mnx-bg-surface p-6 space-y-6 shadow-sm mnx-border">
-          <h2 className="mnx-heading-2 mnx-text-primary flex items-center gap-2">
-            <AlertTriangle size={18} className="mnx-text-warning" /> Delay-Justified Customs Filings
+        <div className={`${cardClass} lg:col-span-2 p-6 space-y-4`}>
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <AlertTriangle size={18} className="text-amber-500" /> Delay-Justified Customs Filings
           </h2>
 
           {delayedFilings.length === 0 ? (
-            <p className="text-xs mnx-text-muted italic p-4 border border-dashed mnx-border rounded-lg mnx-border">
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic p-4 border border-dashed border-slate-200/90 dark:border-slate-800 rounded-lg">
               No filing delays reported in this organization. Excellent compliance timeline!
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <ChaTable className="mnx-cha-table">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr>
-                    <th className="px-6 py-4">Job Number</th>
-                    <th className="px-6 py-4">Customer Name</th>
-                    <th className="px-6 py-4">Actual Date Filed</th>
-                    <th className="px-6 py-4">BOE Ref Number</th>
-                    <th className="px-6 py-4">Delay Reasons</th>
+                  <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                    <th className="px-4 py-2.5">Job Number</th>
+                    <th className="px-4 py-2.5">Customer Name</th>
+                    <th className="px-4 py-2.5">Actual Date Filed</th>
+                    <th className="px-4 py-2.5">BOE Ref Number</th>
+                    <th className="px-4 py-2.5">Delay Reasons</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {delayedFilings.map((f) => (
-                    <tr key={f.id} className="mnx-hover-accent transition-colors">
-                      <td className="px-6 py-4 font-semibold mnx-text-accent mnx-text-info">
+                    <tr key={f.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-4 py-2.5 font-semibold text-(--frappe-primary)">
                         {f.job.jobNumber}
                       </td>
-                      <td className="px-6 py-4 mnx-text-primary">{f.job.customer.name}</td>
-                      <td className="px-6 py-4 mnx-numeric mnx-text-muted">
+                      <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100">{f.job.customer.name}</td>
+                      <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">
                         {f.actualFilingDate ? new Date(f.actualFilingDate).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
                           year: "numeric",
                         }) : "—"}
                       </td>
-                      <td className="px-6 py-4 mnx-numeric mnx-text-muted">{f.filingRef}</td>
-                      <td className="px-6 py-4 text-xs mnx-text-danger mnx-text-danger leading-relaxed font-medium mnx-bg-danger max-w-xs truncate">
+                      <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{f.filingRef}</td>
+                      <td className="px-4 py-2.5 text-xs text-rose-600 dark:text-rose-400 leading-relaxed font-medium max-w-xs truncate">
                         {f.delayReason}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </ChaTable>
+              </table>
             </div>
           )}
         </div>
 
         {/* Right: Full organization Audit Logs feed */}
-        <div className="rounded-xl border mnx-border mnx-bg-surface p-6 space-y-6 shadow-sm mnx-border">
-          <h2 className="mnx-heading-2 mnx-text-primary flex items-center gap-2">
-            <FileText size={18} className="mnx-text-accent" /> Organization Audit Feed
+        <div className={`${cardClass} p-6 space-y-4`}>
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <FileText size={18} className="text-(--frappe-primary)" /> Organization Audit Feed
           </h2>
 
-          <div className="space-y-4 max-h-[450px] overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-[450px] overflow-y-auto pr-1">
             {auditLogs.map((log) => (
-              <div key={log.id} className="text-xs p-3 mnx-bg-soft border mnx-border rounded-xl space-y-1.5 mnx-border">
-                <div className="flex items-center justify-between border-b mnx-border pb-1 mnx-border">
-                  <span className="font-bold mnx-text-accent mnx-text-info">{log.job?.jobNumber || "System"}</span>
-                  <span className="text-[9px] mnx-text-muted mnx-numeric">
+              <div key={log.id} className="text-xs p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-1">
+                  <span className="font-bold text-(--frappe-primary)">{log.job?.jobNumber || "System"}</span>
+                  <span className="text-[9px] text-slate-500 dark:text-slate-400">
                     {new Date(log.timestamp).toLocaleDateString("en-IN", {
                       day: "2-digit",
                       month: "short",
                     })}
                   </span>
                 </div>
-                <p className="font-semibold text-[11px] uppercase tracking-wide mnx-text-primary leading-tight">
+                <p className="font-semibold text-[11px] uppercase tracking-wide text-slate-800 dark:text-slate-100 leading-tight">
                   {log.event.replace(/_/g, " ")}
                 </p>
-                <p className="text-[11px] mnx-text-muted leading-relaxed">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   &quot;{log.remarks}&quot;
                 </p>
-                <div className="flex justify-between items-center text-[9px] mnx-text-muted">
+                <div className="flex justify-between items-center text-[9px] text-slate-500 dark:text-slate-400">
                   <span>Actor: {log.actor.name}</span>
                   {log.newState && (
                     <span>State: {log.newState}</span>

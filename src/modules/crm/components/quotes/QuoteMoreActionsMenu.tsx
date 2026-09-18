@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
-import { CrmButton } from "@/modules/crm/components/workspace/crm-workspace";
 import { cn } from "@/lib/utils";
 
 export type QuoteMoreActionItem = {
@@ -38,31 +37,31 @@ export function QuoteMoreActionsMenu({
 
   return (
     <div ref={containerRef} className="relative">
-      <CrmButton
+      <button
         type="button"
         onClick={() => setOpen((current) => !current)}
         className={
           triggerClassName ??
-          "inline-flex size-10 items-center justify-center rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]"
+          "inline-flex size-10 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
         }
         aria-label="More actions"
         aria-haspopup="menu"
         aria-expanded={open}
       >
         <MoreHorizontal className="size-4" />
-      </CrmButton>
+      </button>
       {open ? (
         <div
           role="menu"
           className={cn(
-            "absolute top-12 z-30 w-56 overflow-hidden rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-1 mnx-shadow-panel",
+            "absolute top-12 z-30 w-56 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg p-1",
             align === "right" ? "right-0" : "left-0",
           )}
         >
           {items.map((item) => {
             const Icon = item.icon;
             return (
-              <CrmButton
+              <button
                 key={item.key}
                 type="button"
                 role="menuitem"
@@ -74,14 +73,14 @@ export function QuoteMoreActionsMenu({
                 className={cn(
                   "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors",
                   item.danger
-                    ? "text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]"
-                    : "text-[var(--mnx-text-muted)] hover:bg-[var(--mnx-surface)]",
+                    ? "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800",
                   item.disabled && "opacity-50 cursor-not-allowed",
                 )}
               >
                 <Icon className="size-4" />
                 <span>{item.label}</span>
-              </CrmButton>
+              </button>
             );
           })}
         </div>

@@ -14,15 +14,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-  PeopleControlTable as MnxTable,
-  PeopleControlTextarea as MnxTextarea,
-} from "@/modules/people/components";
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DateInput } from "@/components/ui/date-input";
-import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
 type WorkReportStatus = "PENDING" | "APPROVED" | "REJECTED";
 type ApprovalStatus =
@@ -109,6 +104,18 @@ type WorkReportsViewProps = {
   canSubmit: boolean;
   canViewAll: boolean;
 };
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const textareaClass =
+  "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 function todayInputValue() {
   const now = new Date();
@@ -525,13 +532,13 @@ export function WorkReportsView({
     selectedReport?.status === "PENDING";
 
   return (
-    <div className="flex select-none flex-col gap-6 animate-in fade-in duration-200">
-      <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)] p-4 sm:flex-row sm:items-center">
+    <div className="flex select-none flex-col gap-6">
+      <div className={`flex flex-col items-start justify-between gap-4 p-4 sm:flex-row sm:items-center ${cardClass}`}>
         <div>
-          <span className="text-xs font-bold uppercase text-[var(--mnx-muted)]">
+          <span className="text-xs font-bold uppercase text-slate-400 dark:text-slate-500">
             Daily work reports
           </span>
-          <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Submit detailed line items and track manager decisions.
           </p>
         </div>
@@ -540,7 +547,7 @@ export function WorkReportsView({
           <NativeSelect
             value={filter}
             onChange={(event) => setFilter(event.target.value as ReportFilter)}
-            className="min-w-0 w-full rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-card)] p-1.5 text-xs font-bold outline-none"
+            className={selectClass}
           >
             {canViewAll ? (
               <option value="all">All organisation reports</option>
@@ -552,40 +559,39 @@ export function WorkReportsView({
           </NativeSelect>
 
           {canSubmit ? (
-            <MnxAction
+            <Button
               type="button"
               onClick={openCreateDialog}
-              variant="primary"
-              className="justify-self-start whitespace-nowrap"
+              className="justify-self-start"
             >
               <Plus className="size-3.5" />
-              Add report
-            </MnxAction>
+              <span className="whitespace-nowrap">Add report</span>
+            </Button>
           ) : null}
         </div>
       </div>
 
       <div className="flex flex-col gap-6">
-        <div className="mnx-people-table-shell">
-          <div className="mnx-table-wrap">
-            <MnxTable className="mnx-workspace-table w-full">
+        <div className={`overflow-hidden ${cardClass}`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr>
-                  <th className="mnx-people-table-head w-12" />
-                  <th className="mnx-people-table-head w-20">Status</th>
-                  <th className="mnx-people-table-head">Employee</th>
-                  <th className="mnx-people-table-head">Report date</th>
-                  <th className="mnx-people-table-head">Submitted</th>
-                  <th className="mnx-people-table-head">Line items</th>
-                  <th className="mnx-people-table-head">Captured location</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  <th className="w-12 px-4 py-2.5" />
+                  <th className="w-20 px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5">Employee</th>
+                  <th className="px-4 py-2.5">Report date</th>
+                  <th className="px-4 py-2.5">Submitted</th>
+                  <th className="px-4 py-2.5">Line items</th>
+                  <th className="px-4 py-2.5">Captured location</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {loading && reports.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="mnx-people-table-cell py-12 text-center font-medium text-[var(--mnx-muted)]"
+                      className="px-4 py-12 text-center font-medium text-slate-400 dark:text-slate-500"
                     >
                       Loading work reports…
                     </td>
@@ -594,7 +600,7 @@ export function WorkReportsView({
                   <tr>
                     <td
                       colSpan={7}
-                      className="mnx-people-table-cell py-12 text-center font-medium text-[var(--mnx-muted)]"
+                      className="px-4 py-12 text-center font-medium text-slate-400 dark:text-slate-500"
                     >
                       No work reports found.
                     </td>
@@ -606,38 +612,41 @@ export function WorkReportsView({
                       <tr
                         key={report.id}
                         onClick={() => setSelectedReportId(report.id)}
-                        className={`mnx-people-table-row cursor-pointer ${
-                          isSelected ? "is-selected" : ""
+                        className={`cursor-pointer ${
+                          isSelected
+                            ? "bg-(--frappe-primary-soft)"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
                         }`}
                       >
-                        <td className="mnx-people-table-cell">
-                          <MnxInput
+                        <td className="px-4 py-3">
+                          <input
                             type="radio"
                             name="selected-work-report"
                             checked={isSelected}
                             onChange={() => setSelectedReportId(report.id)}
                             aria-label={`Select ${report.user.name}'s report`}
+                            className="accent-(--frappe-primary)"
                           />
                         </td>
-                        <td className="mnx-people-table-cell">
+                        <td className="px-4 py-3">
                           <ReportStatusIcon status={report.status} />
                         </td>
-                        <td className="mnx-people-table-cell font-bold text-[var(--mnx-text)]">
+                        <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-200">
                           {report.user.name}
-                          <span className="mt-0.5 block text-[10px] font-medium text-[var(--mnx-muted)]">
+                          <span className="mt-0.5 block text-[10px] font-medium text-slate-400 dark:text-slate-500">
                             #{report.user.employeeNumber ?? "—"}
                           </span>
                         </td>
-                        <td className="mnx-people-table-cell font-semibold text-[var(--mnx-text)]">
+                        <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">
                           {new Date(report.date).toLocaleDateString("en-IN")}
                         </td>
-                        <td className="mnx-people-table-cell font-semibold text-[var(--mnx-muted)]">
+                        <td className="px-4 py-3 font-semibold text-slate-500 dark:text-slate-400">
                           {formatDateTime(report.createdAt)}
                         </td>
-                        <td className="mnx-people-table-cell font-semibold text-[var(--mnx-text)]">
+                        <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">
                           {reportItems(report).length}
                         </td>
-                        <td className="mnx-people-table-cell max-w-xs truncate font-semibold text-[var(--mnx-muted)]">
+                        <td className="max-w-xs truncate px-4 py-3 font-semibold text-slate-500 dark:text-slate-400">
                           {report.addedAddress ?? "Coordinates unavailable"}
                         </td>
                       </tr>
@@ -645,23 +654,47 @@ export function WorkReportsView({
                   })
                 )}
               </tbody>
-            </MnxTable>
+            </table>
           </div>
         </div>
 
         {selectedReport ? (
-          <WorkspaceDialog
+          <WorkspaceDialogLayer
             open={Boolean(selectedReport)}
             onClose={() => setSelectedReportId(null)}
-            eyebrow="Work report details"
-            title={`${selectedReport.user.name}'s Work Report`}
-            description={`${selectedReport.workedOn} · ${new Date(selectedReport.date).toLocaleDateString("en-IN")}`}
             size="workspace"
+            labelledBy="work-report-detail-title"
           >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  Work report details
+                </span>
+                <h2
+                  id="work-report-detail-title"
+                  className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100"
+                >
+                  {selectedReport.user.name}&apos;s Work Report
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {selectedReport.workedOn} ·{" "}
+                  {new Date(selectedReport.date).toLocaleDateString("en-IN")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedReportId(null)}
+                aria-label="Close"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
             <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">
-                <div className="flex items-center gap-3 border-b border-[var(--mnx-border)] pb-4">
-                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--mnx-accent)]/10 text-sm font-bold text-[var(--mnx-accent)]">
+                <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-(--frappe-primary-soft) text-sm font-bold text-(--frappe-primary)">
                     {selectedReport.user.photo ? (
                       // User photos may be stored on organisation-configured
                       // hosts that cannot be enumerated in Next image config.
@@ -676,7 +709,7 @@ export function WorkReportsView({
                     )}
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-[var(--mnx-text)]">
+                    <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {selectedReport.user.employeeNumber ?? "—"} ·{" "}
                       {selectedReport.user.name}
                     </h3>
@@ -691,54 +724,54 @@ export function WorkReportsView({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-[var(--mnx-text)]">
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         Work completed
                       </h4>
-                      <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                         {selectedReport.workedOn} ·{" "}
                         {new Date(selectedReport.date).toLocaleDateString(
                           "en-IN",
                         )}
                       </p>
                     </div>
-                    <span className="mnx-badge mnx-badge-neutral">
+                    <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
                       {selectedItems.length} line
                       {selectedItems.length === 1 ? "" : "s"}
                     </span>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/20">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                     <div className="overflow-x-auto">
-                      <MnxTable className="w-full text-left text-xs">
+                      <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[var(--mnx-border)] bg-[var(--mnx-card)]/80 text-[9.5px] font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
+                          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[9.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             <th className="w-12 px-4 py-2">#</th>
                             <th className="px-4 py-2">Job no. / name</th>
                             <th className="px-4 py-2">Detailed description</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--mnx-border)]">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                           {selectedItems.map((item, index) => (
                             <tr key={item.id}>
-                              <td className="px-4 py-3 font-mono text-[var(--mnx-muted)]">
+                              <td className="px-4 py-3 font-mono text-slate-400 dark:text-slate-500">
                                 {String(index + 1).padStart(2, "0")}
                               </td>
-                              <td className="px-4 py-3 font-bold text-[var(--mnx-text)]">
+                              <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">
                                 {item.jobNoName}
                               </td>
-                              <td className="max-w-lg whitespace-pre-wrap px-4 py-3 font-medium leading-relaxed text-[var(--mnx-muted)]">
+                              <td className="max-w-lg whitespace-pre-wrap px-4 py-3 font-medium leading-relaxed text-slate-500 dark:text-slate-400">
                                 {item.description}
                               </td>
                             </tr>
                           ))}
                         </tbody>
-                      </MnxTable>
+                      </table>
                     </div>
                   </div>
                 </div>
 
                 {fields.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/30 p-4 text-xs md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4 text-xs md:grid-cols-2">
                     {fields.map((field) => (
                       <Metadata
                         key={field.id}
@@ -751,7 +784,7 @@ export function WorkReportsView({
                   </div>
                 ) : null}
 
-                <div className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/30 p-4 text-xs md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4 text-xs md:grid-cols-2">
                   <Metadata
                     label="Submitted by"
                     value={`${selectedReport.user.name} · ${selectedReport.user.employeeNumber ?? "—"}`}
@@ -765,7 +798,7 @@ export function WorkReportsView({
                       label="Automatically captured address"
                       value={
                         <span className="flex items-start gap-1">
-                          <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--mnx-accent)]" />
+                          <MapPin className="mt-0.5 size-3.5 shrink-0 text-(--frappe-primary)" />
                           {selectedReport.addedAddress ??
                             "Location was not available on this legacy report."}
                         </span>
@@ -787,12 +820,12 @@ export function WorkReportsView({
                 </div>
               </div>
 
-              <div className="space-y-4 border-[var(--mnx-border)] lg:border-l lg:pl-6">
-                <h4 className="border-b border-[var(--mnx-border)] pb-2 text-xs font-bold uppercase tracking-wider text-[var(--mnx-text)]">
+              <div className="space-y-4 lg:border-l lg:border-slate-200 lg:dark:border-slate-800 lg:pl-6">
+                <h4 className="border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
                   Approval timeline
                 </h4>
 
-                <div className="grid grid-cols-2 gap-4 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/50 p-3 text-center">
+                <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-center">
                   <Metadata
                     label="Progress"
                     value={
@@ -809,7 +842,7 @@ export function WorkReportsView({
                   />
                 </div>
 
-                <div className="relative ml-3 space-y-5 border-l border-[var(--mnx-border)] pl-6 text-xs">
+                <div className="relative ml-3 space-y-5 border-l border-slate-200 dark:border-slate-800 pl-6 text-xs">
                   <TimelineNode
                     tone="neutral"
                     title="Report submitted"
@@ -846,94 +879,99 @@ export function WorkReportsView({
                 </div>
 
                 {canActOnSelected && currentApproval ? (
-                  <div className="space-y-3 rounded-xl border border-[var(--mnx-warning)]/30 bg-[var(--mnx-warning-bg)]/10 p-4">
+                  <div className="space-y-3 rounded-xl border border-amber-300/60 bg-amber-50 dark:bg-amber-950/20 p-4">
                     <div>
-                      <span className="text-[11px] font-bold text-[var(--mnx-text)]">
+                      <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
                         Your level {currentApproval.level} decision
                       </span>
-                      <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                         Approve to continue the configured route, or reject to
                         close it.
                       </p>
                     </div>
-                    <MnxTextarea
+                    <textarea
                       placeholder="Add approval or rejection comments…"
                       value={approvalComment}
                       onChange={(event) => setApprovalComment(event.target.value)}
-                      className="h-20 w-full resize-none rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-card)] p-2 text-xs outline-none focus:border-[var(--mnx-accent)]"
+                      className={`h-20 ${textareaClass}`}
                     />
                     <div className="flex items-center gap-2">
-                      <MnxAction
+                      <Button
                         type="button"
                         disabled={acting}
                         onClick={() =>
                           handleApprovalAction(selectedReport.id, "APPROVED")
                         }
-                        className="flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--mnx-accent)] px-3 py-1.5 text-[10px] font-bold text-[var(--mnx-text)] disabled:opacity-50"
                       >
                         <CheckCircle2 className="size-3.5" />
                         Approve
-                      </MnxAction>
-                      <MnxAction
+                      </Button>
+                      <Button
                         type="button"
+                        variant="outline"
                         disabled={acting}
                         onClick={() =>
                           handleApprovalAction(selectedReport.id, "REJECTED")
                         }
-                        className="flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--mnx-danger)] bg-[var(--mnx-card)] px-3 py-1.5 text-[10px] font-bold text-[var(--mnx-danger)] disabled:opacity-50"
+                        className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
                       >
                         <XCircle className="size-3.5" />
                         Reject
-                      </MnxAction>
+                      </Button>
                     </div>
                   </div>
                 ) : selectedReport.status === "PENDING" && currentApproval ? (
-                  <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/40 p-3 text-[10px] text-[var(--mnx-muted)]">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 text-[10px] text-slate-500 dark:text-slate-400">
                     Awaiting {currentApproval.approver.name} at level{" "}
                     {currentApproval.level}.
                   </div>
                 ) : null}
               </div>
             </div>
-          </WorkspaceDialog>
+          </WorkspaceDialogLayer>
         ) : null}
       </div>
 
-      <WorkspaceDialog
+      <WorkspaceDialogLayer
         open={showAddModal}
         onClose={() => {
           if (!submitting) setShowAddModal(false);
         }}
-        eyebrow="Work reporting"
-        title="Add daily report"
-        description="Add multiple work items. Your current address and save time are captured automatically on submission."
         size="workspace"
-        className="mnx-work-report-dialog"
-        footer={
-          <>
-            <MnxAction
-              type="button"
-              disabled={submitting}
-              onClick={() => setShowAddModal(false)}
-            >
-              Cancel
-            </MnxAction>
-            <MnxAction
-              type="submit"
-              form="daily-work-report-form"
-              variant="primary"
-              disabled={submitting || locationState === "capturing"}
-            >
-              <Send className="size-4" />
-              {submitting ? "Capturing and submitting…" : "Submit report"}
-            </MnxAction>
-          </>
-        }
+        labelledBy="add-work-report-title"
       >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              Work reporting
+            </span>
+            <h2
+              id="add-work-report-title"
+              className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100"
+            >
+              Add daily report
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Add multiple work items. Your current address and save time are
+              captured automatically on submission.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!submitting) setShowAddModal(false);
+            }}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
         <form
           id="daily-work-report-form"
           onSubmit={handleCreateReport}
-          className="space-y-6 text-xs"
+          className="space-y-6 p-4 sm:p-6 text-xs"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FormField label="Date" required>
@@ -956,6 +994,7 @@ export function WorkReportsView({
                     workedOn: event.target.value as WorkContext,
                   }))
                 }
+                className={selectClass}
               >
                 <option value="Office">Office</option>
                 <option value="Home">Home</option>
@@ -967,72 +1006,74 @@ export function WorkReportsView({
           <section className="space-y-3">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-[var(--mnx-text)]">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   Work line items
                 </h3>
-                <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                   Record each job or activity as a separate row.
                 </p>
               </div>
-              <MnxAction
+              <Button
                 type="button"
+                variant="outline"
                 onClick={addItem}
                 disabled={newReport.items.length >= 25}
               >
                 <Plus className="size-4" />
-                Add line
-              </MnxAction>
+                <span className="whitespace-nowrap">Add line</span>
+              </Button>
             </div>
 
             <div className="space-y-3">
               {newReport.items.map((item, index) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)]/35 p-4 lg:grid-cols-[36px_minmax(220px,0.8fr)_minmax(320px,1.6fr)_36px]"
+                  className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4 lg:grid-cols-[36px_minmax(220px,0.8fr)_minmax(320px,1.6fr)_36px]"
                 >
-                  <div className="flex size-8 items-center justify-center rounded-lg bg-[var(--mnx-accent)]/10 font-mono text-[10px] font-bold text-[var(--mnx-accent)]">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-(--frappe-primary-soft) font-mono text-[10px] font-bold text-(--frappe-primary)">
                     {String(index + 1).padStart(2, "0")}
                   </div>
                   <FormField label="Job no. / name" required>
-                    <MnxInput
+                    <input
                       value={item.jobNoName}
                       onChange={(event) =>
                         updateItem(item.id, "jobNoName", event.target.value)
                       }
                       placeholder="e.g. Kolkata clearance"
+                      className={inputClass}
                     />
                   </FormField>
                   <FormField label="Detailed description" required>
-                    <MnxTextarea
+                    <textarea
                       value={item.description}
                       onChange={(event) =>
                         updateItem(item.id, "description", event.target.value)
                       }
                       placeholder="Describe the work completed, result, and next action…"
-                      className="min-h-24 resize-y"
+                      className={`min-h-24 ${textareaClass}`}
                     />
                   </FormField>
-                  <MnxAction
+                  <button
                     type="button"
                     aria-label={`Remove line ${index + 1}`}
                     disabled={newReport.items.length === 1}
                     onClick={() => removeItem(item.id)}
-                    className="self-start"
+                    className="self-start rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/30"
                   >
                     <Trash2 className="size-4" />
-                  </MnxAction>
+                  </button>
                 </div>
               ))}
             </div>
           </section>
 
           {fields.length > 0 ? (
-            <section className="space-y-3 border-t border-[var(--mnx-border)] pt-5">
+            <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-5">
               <div>
-                <h3 className="text-sm font-bold text-[var(--mnx-text)]">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   Additional details
                 </h3>
-                <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                   These fields are configured by your HRMS administrator.
                 </p>
               </div>
@@ -1049,45 +1090,46 @@ export function WorkReportsView({
             </section>
           ) : null}
 
-          <section className="space-y-3 border-t border-[var(--mnx-border)] pt-5">
+          <section className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-bold text-[var(--mnx-text)]">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   Automatic location evidence
                 </h3>
-                <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                   The location is refreshed again when you submit.
                 </p>
               </div>
-              <MnxAction
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => void captureLocation().catch(() => undefined)}
                 disabled={locationState === "capturing" || submitting}
               >
                 <LocateFixed className="size-4" />
-                Refresh
-              </MnxAction>
+                <span className="whitespace-nowrap">Refresh</span>
+              </Button>
             </div>
             <div
               className={`rounded-xl border p-4 ${
                 locationState === "error"
-                  ? "border-[var(--mnx-danger)]/40 bg-[var(--mnx-danger-bg)]/10"
-                  : "border-[var(--mnx-border)] bg-[var(--mnx-card)]/35"
+                  ? "border-rose-300/60 bg-rose-50 dark:bg-rose-950/20"
+                  : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30"
               }`}
             >
               {locationState === "capturing" ? (
-                <div className="flex items-center gap-2 text-[var(--mnx-muted)]">
+                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                   <Clock className="size-4 animate-pulse" />
                   Capturing precise location and resolving the address…
                 </div>
               ) : capturedLocation ? (
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--mnx-accent)]" />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-(--frappe-primary)" />
                   <div>
-                    <p className="font-semibold leading-relaxed text-[var(--mnx-text)]">
+                    <p className="font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
                       {capturedLocation.address}
                     </p>
-                    <p className="mt-1 text-[10px] text-[var(--mnx-muted)]">
+                    <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                       Preview captured{" "}
                       {formatDateTime(capturedLocation.previewCapturedAt)}
                       {capturedLocation.accuracy !== undefined
@@ -1097,15 +1139,35 @@ export function WorkReportsView({
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 text-[var(--mnx-muted)]">
+                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                   <LocateFixed className="size-4" />
                   Allow location access to submit this report.
                 </div>
               )}
             </div>
           </section>
+
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-5">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submitting}
+              onClick={() => setShowAddModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={submitting || locationState === "capturing"}
+            >
+              <Send className="size-4" />
+              <span className="whitespace-nowrap">
+                {submitting ? "Capturing and submitting…" : "Submit report"}
+              </span>
+            </Button>
+          </div>
         </form>
-      </WorkspaceDialog>
+      </WorkspaceDialogLayer>
     </div>
   );
 }
@@ -1121,11 +1183,12 @@ function DynamicField({
 }) {
   if (field.type === "BOOLEAN") {
     return (
-      <label className="flex items-center gap-2 rounded-xl border border-[var(--mnx-border)] p-3 text-xs text-[var(--mnx-text)]">
-        <MnxInput
+      <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-700 dark:text-slate-200">
+        <input
           type="checkbox"
           checked={value === true}
           onChange={(event) => onChange(event.target.checked)}
+          className="accent-(--frappe-primary)"
         />
         {field.label}
         {field.required ? <span aria-hidden="true">*</span> : null}
@@ -1137,10 +1200,10 @@ function DynamicField({
     return (
       <div className="md:col-span-2">
         <FormField label={field.label} required={field.required}>
-          <MnxTextarea
+          <textarea
             value={typeof value === "string" ? value : ""}
             onChange={(event) => onChange(event.target.value)}
-            className="min-h-24 resize-y"
+            className={`min-h-24 ${textareaClass}`}
           />
         </FormField>
       </div>
@@ -1158,6 +1221,7 @@ function DynamicField({
         <NativeSelect
           value={typeof value === "string" ? value : ""}
           onChange={(event) => onChange(event.target.value)}
+          className={selectClass}
         >
           <option value="">Select…</option>
           {options.map((option) => (
@@ -1183,10 +1247,11 @@ function DynamicField({
 
   return (
     <FormField label={field.label} required={field.required}>
-      <MnxInput
+      <input
         type={field.type === "NUMBER" ? "number" : "text"}
         value={typeof value === "string" ? value : ""}
         onChange={(event) => onChange(event.target.value)}
+        className={inputClass}
       />
     </FormField>
   );
@@ -1202,7 +1267,7 @@ function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 font-bold text-[var(--mnx-muted)]">
+    <label className="flex min-w-0 flex-col gap-1 font-bold text-slate-500 dark:text-slate-400">
       <span>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
@@ -1223,10 +1288,10 @@ function Metadata({
 }) {
   return (
     <div className={centered ? "text-center" : ""}>
-      <span className="block text-[9.5px] font-bold uppercase text-[var(--mnx-muted)]">
+      <span className="block text-[9.5px] font-bold uppercase text-slate-400 dark:text-slate-500">
         {label}
       </span>
-      <span className="mt-1 block font-semibold leading-relaxed text-[var(--mnx-text)]">
+      <span className="mt-1 block font-semibold leading-relaxed text-slate-800 dark:text-slate-100">
         {value}
       </span>
     </div>
@@ -1237,32 +1302,32 @@ function ReportStatusIcon({ status }: { status: WorkReportStatus }) {
   if (status === "APPROVED") {
     return (
       <span title="Approved">
-        <Check className="size-4 text-[var(--mnx-success)]" />
+        <Check className="size-4 text-emerald-500" />
       </span>
     );
   }
   if (status === "REJECTED") {
     return (
       <span title="Rejected">
-        <X className="size-4 text-[var(--mnx-danger)]" />
+        <X className="size-4 text-rose-500" />
       </span>
     );
   }
   return (
     <span title="Pending approval">
-      <Clock className="size-4 text-[var(--mnx-warning)]" />
+      <Clock className="size-4 text-amber-500" />
     </span>
   );
 }
 
 function statusClass(status: WorkReportStatus) {
   if (status === "APPROVED") {
-    return "border-[var(--mnx-success)] text-[var(--mnx-success)] bg-[var(--mnx-success-bg)]";
+    return "border-emerald-300 text-emerald-700 bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:bg-emerald-950/30";
   }
   if (status === "REJECTED") {
-    return "border-[var(--mnx-danger)] text-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)]";
+    return "border-rose-300 text-rose-700 bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:bg-rose-950/30";
   }
-  return "border-[var(--mnx-warning)] text-[var(--mnx-warning)] bg-[var(--mnx-warning-bg)]";
+  return "border-amber-300 text-amber-700 bg-amber-50 dark:border-amber-800 dark:text-amber-400 dark:bg-amber-950/30";
 }
 
 function TimelineNode({
@@ -1278,20 +1343,20 @@ function TimelineNode({
 }) {
   const toneClass =
     tone === "success"
-      ? "bg-[var(--mnx-success-bg)] border-[var(--mnx-success)]"
+      ? "bg-emerald-50 border-emerald-400 dark:bg-emerald-950/30"
       : tone === "danger"
-        ? "bg-[var(--mnx-danger-bg)] border-[var(--mnx-danger)]"
+        ? "bg-rose-50 border-rose-400 dark:bg-rose-950/30"
         : tone === "warning"
-          ? "bg-[var(--mnx-warning-bg)] border-[var(--mnx-warning)]"
-          : "bg-[var(--mnx-card)] border-[var(--mnx-border)]";
+          ? "bg-amber-50 border-amber-400 dark:bg-amber-950/30"
+          : "bg-slate-50 border-slate-300 dark:bg-slate-800/40 dark:border-slate-700";
   return (
     <div className="relative">
       <div
-        className={`absolute -left-[30px] top-1 size-3.5 rounded-full border-2 ${toneClass}`}
+        className={`absolute -left-7.5 top-1 size-3.5 rounded-full border-2 ${toneClass}`}
       />
-      <p className="font-bold text-[var(--mnx-text)]">{title}</p>
-      <p className="mt-1 leading-relaxed text-[var(--mnx-muted)]">{detail}</p>
-      <span className="mt-1 block text-[10px] text-[var(--mnx-muted)]">
+      <p className="font-bold text-slate-800 dark:text-slate-100">{title}</p>
+      <p className="mt-1 leading-relaxed text-slate-500 dark:text-slate-400">{detail}</p>
+      <span className="mt-1 block text-[10px] text-slate-400 dark:text-slate-500">
         {formatDateTime(time)}
       </span>
     </div>

@@ -9718,19 +9718,20 @@ html[data-theme="dark"] .mnx-notification-record:hover,
     min-height: auto;
     align-items: stretch;
     flex-direction: column;
-    gap: 20px;
-    padding: 24px 20px;
-    border-radius: 22px;
+    gap: 14px;
+    padding: 18px 16px;
+    border-radius: 16px;
   }
 
   .mnx-page-header-copy {
-    gap: 14px;
+    flex: 1 1 auto;
+    gap: 12px;
   }
 
   .mnx-page-header-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 15px;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
   }
 
   .mnx-page-header-graphic {
@@ -9738,7 +9739,7 @@ html[data-theme="dark"] .mnx-notification-record:hover,
   }
 
   .mnx-page-header h1 {
-    font-size: 30px;
+    font-size: 20px;
   }
 
   .mnx-page-header-actions,
@@ -12975,6 +12976,26 @@ body:has(.mnx-public-shell)::-webkit-scrollbar-thumb {
   font-size: var(--mn-type-body-size);
   font-weight: 620;
   letter-spacing: -0.01em;
+}
+
+/* Canonical small form/panel sub-header — replaces the ad-hoc
+   "text-sm font-bold uppercase tracking-wider" variants that had drifted
+   into slightly different sizes/colors per module. Named distinctly from
+   .mnx-section-heading, which is already the shared workspace-header
+   component's structural class (flex layout + index/title/badge/actions
+   children) reused across many module stylesheets. */
+.mnx-form-section-heading {
+  margin: 0;
+  color: var(--mnx-text-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mnx-form-section-heading--bordered {
+  border-bottom: 1px solid color-mix(in srgb, var(--mnx-border) 30%, transparent);
+  padding-bottom: 0.5rem;
 }
 
 .mnx-plain {
@@ -17139,6 +17160,16 @@ html[data-theme="dark"] .mnx-sidebar .mnx-sidebar-entry.is-active,
   gap: 0.875rem;
 }
 
+@media (max-width: 680px) {
+  /* .mnx-page-header switches to flex-direction: column on mobile (see the
+     earlier @media (max-width: 680px) block), which turns this row-layout
+     flex-basis of 20rem into a 320px MINIMUM HEIGHT instead of a width hint —
+     inflating the header to ~360px tall. Reset it back to content height. */
+  .mnx-page-header-copy {
+    flex: 1 1 auto;
+  }
+}
+
 .mnx-page-header-icon {
   width: 2.5rem;
   height: 2.5rem;
@@ -17560,23 +17591,14 @@ html[data-theme="dark"] .mnx-sidebar .mnx-sidebar-entry.is-active,
   box-shadow: none;
 }
 
-.mnx-workspace-page[data-workspace-surface="single"] > * + * {
-  border-top: 1px solid var(--mnx-border);
-}
-
-.mnx-workspace-page[data-workspace-surface="single"] > :is(
-    .mnx-panel,
-    .mnx-table-card,
-    .mnx-workspace-metrics,
-    .mnx-accounting-metrics,
-    .mnx-cha-metrics,
-    [data-workspace-divider="none"]
-  ) {
-  border-top-color: transparent;
-}
-
+/* Divider is opt-in only (data-workspace-divider="line") — it used to apply to
+   every direct child by default and only exempt a fixed list of legacy panel
+   classes, so any plain content wrapper (every Stitch-rewritten page returns
+   one) fell through and rendered an unintended stray top border. Nothing in
+   the codebase ever opts in, so this was pure visual debris on every migrated
+   route. */
 .mnx-workspace-page[data-workspace-surface="single"] > [data-workspace-divider="line"] {
-  border-top-color: var(--mnx-border);
+  border-top: 1px solid var(--mnx-border);
 }
 
 .mnx-workspace-page[data-workspace-surface="single"] > .mnx-page-header,

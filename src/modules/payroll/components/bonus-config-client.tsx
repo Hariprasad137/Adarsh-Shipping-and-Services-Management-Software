@@ -35,14 +35,14 @@ export function BonusConfigClient({ initial }: { initial: BonusConfigValue }) {
         <input type="checkbox" checked={form.enabled} onChange={(e) => setForm((f) => ({ ...f, enabled: e.target.checked }))} />
         Enable Statutory Bonus
       </label>
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Payment of Bonus Act, 1965: minimum 8.33%, maximum 20% of the calculation wage. The actual
         percent within that range is a business decision (profitability-linked) — the statutory
         minimum/maximum bounds are enforced here, the exact figure is yours to set each year.
       </p>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Bonus Percent (8.33–20%)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Bonus Percent (8.33–20%)</span>
           <PeopleControlInput
             type="number"
             value={String(form.percent)}
@@ -50,7 +50,7 @@ export function BonusConfigClient({ initial }: { initial: BonusConfigValue }) {
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Eligibility Wage Ceiling (₹/month)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Eligibility Wage Ceiling (₹/month)</span>
           <PeopleControlInput
             type="number"
             value={String(form.eligibilityWageCeiling)}
@@ -58,7 +58,7 @@ export function BonusConfigClient({ initial }: { initial: BonusConfigValue }) {
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Calculation Wage Ceiling (₹/month)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Calculation Wage Ceiling (₹/month)</span>
           <PeopleControlInput
             type="number"
             value={String(form.calculationWageCeiling)}
@@ -66,7 +66,7 @@ export function BonusConfigClient({ initial }: { initial: BonusConfigValue }) {
           />
         </label>
       </div>
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Employees whose current gross exceeds the eligibility ceiling are excluded. Bonus is calculated
         on min(basic, calculation ceiling) — a per-employee state minimum-wage floor isn&apos;t modeled;
         review the run preview before confirming.

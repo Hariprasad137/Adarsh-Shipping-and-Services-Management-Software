@@ -1,6 +1,11 @@
+import Link from "next/link";
 import { Calculator, FileSpreadsheet, Lock, Settings2 } from "lucide-react";
 import { revalidatePath } from "next/cache";
-import { AccountingActionLink, AccountingEmptyTableRow, AccountingMetric, AccountingMetrics, AccountingRoutePageHeader, AccountingSection, AccountingTable, type AccountingWorkflowCardItem, AccountingWorkflowCards } from "@/components/monolith";
+import type { ReactNode } from "react";
+import {
+  type AccountingWorkflowCardItem,
+  AccountingWorkflowCards,
+} from "@/modules/accounting/components/accounting-workflow-cards";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getAccountingTaxSettlementWorkspace } from "@/modules/accounting/phase9-workspaces";
 import { Button } from "@/components/ui/button";
@@ -8,6 +13,66 @@ import {
   transitionAccountingPeriodCloseRun,
   transitionAccountingStatutoryFilingPeriod,
 } from "@/modules/accounting/tax-settlement";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const linkClass =
+  "inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+const fieldClass =
+  "rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100";
+
+function AccountingSection({
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  children: ReactNode;
+  description: string;
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <section className={`${cardClass} p-5 space-y-4`}>
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+          {eyebrow}
+        </p>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={
+          "w-full min-w-[900px] border-collapse text-sm " +
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500 " +
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400 " +
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700 " +
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300"
+        }
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({ children, colSpan }: { children: ReactNode; colSpan: number }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{children}</div>
+      </td>
+    </tr>
+  );
+}
 
 export default async function AccountingTaxSettlementPage() {
   const { caps, orgId } = await requireAccountingRouteAccess(
@@ -191,43 +256,65 @@ export default async function AccountingTaxSettlementPage() {
   ].filter((value): value is AccountingWorkflowCardItem => value !== null);
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        actions={
-          <>
-            <AccountingActionLink href="/accounting/reports">
-              Open reports
-            </AccountingActionLink>
-            {caps["accounting.settings.manage"] ? (
-              <AccountingActionLink href="/accounting/configuration/admin">
-                Config admin
-              </AccountingActionLink>
-            ) : null}
-          </>
-        }
-      />
-      <AccountingMetrics>
-        <AccountingMetric
-          label="Active registrations"
-          value={workspace.metrics.activeRegistrations}
-          detail="Active GST registrations in scope"
-        />
-        <AccountingMetric
-          label="Open filing periods"
-          value={workspace.metrics.openFilingPeriods}
-          detail="Return periods still requiring filing or settlement review"
-        />
-        <AccountingMetric
-          label="Validated tax profiles"
-          value={workspace.metrics.validatedTaxProfiles}
-          detail="Validated tax-profile versions ready for controlled use"
-        />
-        <AccountingMetric
-          label="Current lock date"
-          value={workspace.metrics.currentLockDate ?? "Not locked"}
-          detail="Current transaction-lock boundary"
-        />
-      </AccountingMetrics>
+    <div className="space-y-4">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link href="/accounting/reports" className={linkClass}>
+          Open reports
+        </Link>
+        {caps["accounting.settings.manage"] ? (
+          <Link href="/accounting/configuration/admin" className={linkClass}>
+            Config admin
+          </Link>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className={`${cardClass} p-4 space-y-1`}>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Active registrations
+          </p>
+          <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {workspace.metrics.activeRegistrations}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Active GST registrations in scope
+          </p>
+        </div>
+        <div className={`${cardClass} p-4 space-y-1`}>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Open filing periods
+          </p>
+          <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {workspace.metrics.openFilingPeriods}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Return periods still requiring filing or settlement review
+          </p>
+        </div>
+        <div className={`${cardClass} p-4 space-y-1`}>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Validated tax profiles
+          </p>
+          <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {workspace.metrics.validatedTaxProfiles}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Validated tax-profile versions ready for controlled use
+          </p>
+        </div>
+        <div className={`${cardClass} p-4 space-y-1`}>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Current lock date
+          </p>
+          <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {workspace.metrics.currentLockDate ?? "Not locked"}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Current transaction-lock boundary
+          </p>
+        </div>
+      </div>
+
       <AccountingSection
         eyebrow="Settlement control"
         title="Connected tax and close workflows"
@@ -319,51 +406,53 @@ export default async function AccountingTaxSettlementPage() {
                   <td>{period.dueDate ?? "—"}</td>
                   <td>{period.status.replaceAll("_", " ")}</td>
                   <td>
-                    {period.status === "OPEN" ? (
-                      <form action={markFilingReadyAction} className="mnx-inline-flex items-center gap-2">
-                        <input type="hidden" name="filingPeriodId" value={period.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={period.rowVersion}
-                        />
-                        <Button variant="inverse" type="submit">
-                          Mark ready
-                        </Button>
-                      </form>
-                    ) : null}
-                    {period.status === "READY" ? (
-                      <form action={markFilingFiledAction} className="mnx-inline-flex items-center gap-2">
-                        <input type="hidden" name="filingPeriodId" value={period.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={period.rowVersion}
-                        />
-                        <input
-                          className="mnx-input"
-                          name="acknowledgementRef"
-                          placeholder="Acknowledgement ref"
-                          required
-                        />
-                        <Button type="submit">
-                          Mark filed
-                        </Button>
-                      </form>
-                    ) : null}
-                    {period.status === "READY" ? (
-                      <form action={markFilingOpenAction} className="mnx-inline-flex items-center gap-2">
-                        <input type="hidden" name="filingPeriodId" value={period.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={period.rowVersion}
-                        />
-                        <Button variant="inverse" type="submit">
-                          Reopen review
-                        </Button>
-                      </form>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {period.status === "OPEN" ? (
+                        <form action={markFilingReadyAction} className="inline-flex items-center gap-2">
+                          <input type="hidden" name="filingPeriodId" value={period.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={period.rowVersion}
+                          />
+                          <Button variant="inverse" type="submit">
+                            Mark ready
+                          </Button>
+                        </form>
+                      ) : null}
+                      {period.status === "READY" ? (
+                        <form action={markFilingFiledAction} className="inline-flex items-center gap-2">
+                          <input type="hidden" name="filingPeriodId" value={period.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={period.rowVersion}
+                          />
+                          <input
+                            className={fieldClass}
+                            name="acknowledgementRef"
+                            placeholder="Acknowledgement ref"
+                            required
+                          />
+                          <Button type="submit">
+                            Mark filed
+                          </Button>
+                        </form>
+                      ) : null}
+                      {period.status === "READY" ? (
+                        <form action={markFilingOpenAction} className="inline-flex items-center gap-2">
+                          <input type="hidden" name="filingPeriodId" value={period.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={period.rowVersion}
+                          />
+                          <Button variant="inverse" type="submit">
+                            Reopen review
+                          </Button>
+                        </form>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -399,58 +488,60 @@ export default async function AccountingTaxSettlementPage() {
                   <td>{run.closeDate}</td>
                   <td>{run.status.replaceAll("_", " ")}</td>
                   <td>
-                    {run.status === "OPEN" || run.status === "REOPENED" ? (
-                      <form action={markCloseRunReadyAction}>
-                        <input type="hidden" name="periodCloseRunId" value={run.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={run.rowVersion}
-                        />
-                        <Button variant="inverse" type="submit">
-                          Mark ready
-                        </Button>
-                      </form>
-                    ) : null}
-                    {run.status === "READY" ? (
-                      <form action={markCloseRunClosedAction}>
-                        <input type="hidden" name="periodCloseRunId" value={run.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={run.rowVersion}
-                        />
-                        <Button type="submit">
-                          Close period
-                        </Button>
-                      </form>
-                    ) : null}
-                    {run.status === "READY" ? (
-                      <form action={markCloseRunOpenAction}>
-                        <input type="hidden" name="periodCloseRunId" value={run.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={run.rowVersion}
-                        />
-                        <Button variant="inverse" type="submit">
-                          Return to open
-                        </Button>
-                      </form>
-                    ) : null}
-                    {run.status === "CLOSED" ? (
-                      <form action={markCloseRunReopenedAction}>
-                        <input type="hidden" name="periodCloseRunId" value={run.id} />
-                        <input
-                          type="hidden"
-                          name="expectedVersion"
-                          value={run.rowVersion}
-                        />
-                        <Button variant="inverse" type="submit">
-                          Reopen period
-                        </Button>
-                      </form>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {run.status === "OPEN" || run.status === "REOPENED" ? (
+                        <form action={markCloseRunReadyAction}>
+                          <input type="hidden" name="periodCloseRunId" value={run.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={run.rowVersion}
+                          />
+                          <Button variant="inverse" type="submit">
+                            Mark ready
+                          </Button>
+                        </form>
+                      ) : null}
+                      {run.status === "READY" ? (
+                        <form action={markCloseRunClosedAction}>
+                          <input type="hidden" name="periodCloseRunId" value={run.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={run.rowVersion}
+                          />
+                          <Button type="submit">
+                            Close period
+                          </Button>
+                        </form>
+                      ) : null}
+                      {run.status === "READY" ? (
+                        <form action={markCloseRunOpenAction}>
+                          <input type="hidden" name="periodCloseRunId" value={run.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={run.rowVersion}
+                          />
+                          <Button variant="inverse" type="submit">
+                            Return to open
+                          </Button>
+                        </form>
+                      ) : null}
+                      {run.status === "CLOSED" ? (
+                        <form action={markCloseRunReopenedAction}>
+                          <input type="hidden" name="periodCloseRunId" value={run.id} />
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={run.rowVersion}
+                          />
+                          <Button variant="inverse" type="submit">
+                            Reopen period
+                          </Button>
+                        </form>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -458,6 +549,6 @@ export default async function AccountingTaxSettlementPage() {
           </tbody>
         </AccountingTable>
       </AccountingSection>
-    </>
+    </div>
   );
 }

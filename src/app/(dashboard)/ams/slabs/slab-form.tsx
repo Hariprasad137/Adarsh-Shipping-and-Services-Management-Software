@@ -19,7 +19,7 @@ export function SlabForm() {
   );
 
   const selectClass =
-    "flex h-11 w-full rounded-xl border border-mono-border bg-mono-card px-4 py-2.5 text-mono-text focus:outline-none focus:ring-2 focus:ring-primary/15 hover:border-mono-border transition";
+    "flex h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/15 hover:border-slate-200 dark:border-slate-800 transition";
 
   return (
     <form action={action} className="space-y-4">
@@ -41,7 +41,7 @@ export function SlabForm() {
             className={selectClass}
           >
             {["A+", "A", "B+", "B", "C+", "C", "D"].map((g) => (
-              <option key={g} value={g} className="bg-mono-card">
+              <option key={g} value={g} className="bg-white dark:bg-slate-900">
                 {g}
               </option>
             ))}
@@ -90,19 +90,19 @@ export function SlabForm() {
         />
       </div>
       {state && !state.ok && (
-        <p className="text-sm font-semibold text-[var(--mnx-danger)]">
+        <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">
           {state.error}
         </p>
       )}
       {state && state.ok && (
-        <p className="text-sm font-semibold text-[var(--mnx-success)]">
+        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
           Slab created successfully.
         </p>
       )}
       <Button
         type="submit"
         disabled={pending}
-        className="w-full h-11 text-xs font-semibold rounded-xl bg-mono-accent/10 hover:bg-mono-accent/10 text-mono-text"
+        className="w-full h-11 text-xs font-semibold rounded-xl bg-(--frappe-primary-soft)/10 hover:bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100"
       >
         {pending ? "Saving..." : "Add Slab"}
       </Button>

@@ -50,6 +50,16 @@ export type UserProfile = {
     cases: number;
     tasks: number;
   };
+  shiftSchedule?: ShiftSchedule | null;
+  reporteeCount?: number;
+};
+
+export type ShiftSchedule = {
+  shiftName: string;
+  startTime: string;
+  endTime: string;
+  graceBeforeStartMins: number;
+  graceAfterEndMins: number;
 };
 
 export type DashboardWidget = {

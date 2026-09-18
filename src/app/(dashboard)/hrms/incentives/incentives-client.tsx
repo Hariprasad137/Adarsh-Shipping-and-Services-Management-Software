@@ -8,7 +8,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { PeopleControlButton as MnxAction, PeopleControlInput as MnxInput, PeopleField, PeopleSection, PeopleSectionHeader, PeopleSelect, PeopleSummary, PeopleSummaryGrid, PeopleTable, PeopleTableBody, PeopleTableCell, PeopleTableHead, PeopleTableHeader, PeopleTableRow, PeopleTextarea, WorkspaceAlert, WorkspaceBadge } from "@/components/monolith";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type IncentiveRow = {
   id: string;
@@ -53,27 +54,31 @@ type ApiResponse<T> = {
 
 const STATUS_OPTIONS = ["REVIEWED", "APPROVED", "REJECTED", "PAID"] as const;
 
+const STATUS_BADGE_CLASS: Record<string, string> = {
+  PAID: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  APPROVED: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  REVIEWED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  REJECTED: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  SUBMITTED: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.SUBMITTED}`}>
+      {status}
+    </span>
+  );
+}
+
 function formatMoney(amount: number, currency: string) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
     maximumFractionDigits: 2,
   }).format(amount);
-}
-
-function statusVariant(status: string): "accent" | "neutral" | "success" | "warning" | "danger" {
-  switch (status) {
-    case "PAID":
-      return "success";
-    case "APPROVED":
-      return "accent";
-    case "REVIEWED":
-      return "warning";
-    case "REJECTED":
-      return "danger";
-    default:
-      return "neutral";
-  }
 }
 
 async function readApiResponse<T>(response: Response) {
@@ -175,42 +180,47 @@ export function HrmsIncentivesClient({
   }
 
   return (
-    <div className="space-y-8">
-      <PeopleSummaryGrid>
-        <PeopleSummary
-          icon={<ClipboardCheck aria-hidden="true" />}
-          label="Awaiting review"
-          value={submittedCount}
-        />
-        <PeopleSummary
-          icon={<ShieldCheck aria-hidden="true" />}
-          label="Ready for payroll"
-          value={approvedCount}
-        />
-        <PeopleSummary
-          icon={<BadgeIndianRupee aria-hidden="true" />}
-          label="Paid this cycle"
-          value={formatMoney(paidValue, "INR")}
-        />
-      </PeopleSummaryGrid>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <ClipboardCheck size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Awaiting review</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{submittedCount}</p>
+        </div>
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <ShieldCheck size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Ready for payroll</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{approvedCount}</p>
+        </div>
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <BadgeIndianRupee size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Paid this cycle</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{formatMoney(paidValue, "INR")}</p>
+        </div>
+      </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <PeopleSection>
-          <PeopleSectionHeader
-            eyebrow="Review queue"
-            title="Incentive approvals"
-            description="Review CRM-submitted incentive claims, confirm the payout decision, and keep payroll status current."
-            actions={
-              <MnxAction variant="secondary" onClick={() => void refresh()} disabled={loading}>
-                <RefreshCcw aria-hidden="true" />
-                Refresh
-              </MnxAction>
-            }
-          />
-          <div className="grid gap-4 p-5 sm:p-6">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <div className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Incentive approvals</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Review CRM-submitted incentive claims, confirm the payout decision, and keep payroll status current.</p>
+            </div>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={() => void refresh()} disabled={loading}>
+              <RefreshCcw size={14} aria-hidden="true" />
+              <span className="whitespace-nowrap">Refresh</span>
+            </Button>
+          </div>
+          <div className="p-5 space-y-4">
             <div className="grid gap-4 md:grid-cols-[minmax(0,0.55fr)_minmax(0,0.45fr)]">
-              <div className="mnx-search-field">
-                <MnxInput
+              <div>
+                <Input
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
                   list="hrms-incentive-statuses"
@@ -225,156 +235,159 @@ export function HrmsIncentivesClient({
                   <option value="PAID" />
                 </datalist>
               </div>
-              <WorkspaceAlert variant="info">
+              <div className="rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
                 Filter the queue by all entries, new submissions, reviewed items, approved payouts, rejected claims, or paid records.
-              </WorkspaceAlert>
+              </div>
             </div>
 
-            <PeopleTable aria-label="HRMS incentives queue">
-              <PeopleTableHeader>
-                <PeopleTableRow>
-                  <PeopleTableHead>Employee</PeopleTableHead>
-                  <PeopleTableHead>Reference</PeopleTableHead>
-                  <PeopleTableHead>Amount</PeopleTableHead>
-                  <PeopleTableHead>Status</PeopleTableHead>
-                  <PeopleTableHead className="text-right">Action</PeopleTableHead>
-                </PeopleTableRow>
-              </PeopleTableHeader>
-              <PeopleTableBody>
-                {filteredRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={5}>
-                      <div className="mnx-empty-state mnx-table-empty-state">
-                        No incentive entries match the current filter.
-                      </div>
-                    </td>
+            <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+              <table className="w-full text-sm" aria-label="HRMS incentives queue">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                    <th className="px-4 py-2.5">Employee</th>
+                    <th className="px-4 py-2.5">Reference</th>
+                    <th className="px-4 py-2.5">Amount</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5 text-right">Action</th>
                   </tr>
-                ) : (
-                  filteredRows.map((row) => (
-                    <PeopleTableRow key={row.id}>
-                      <PeopleTableCell>
-                        <div className="grid gap-1">
-                          <strong>{row.employee.name}</strong>
-                          <span className="text-xs text-[var(--mnx-text-muted)]">
-                            {row.employee.departmentName || "No department"}
-                          </span>
-                        </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        <div className="grid gap-1">
-                          <strong>{row.referenceLabel}</strong>
-                          <span className="text-xs text-[var(--mnx-text-muted)]">
-                            {row.customerName || "No customer linked"}
-                          </span>
-                        </div>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        {formatMoney(row.amount, row.currency)}
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        <WorkspaceBadge variant={statusVariant(row.status)}>
-                          {row.status}
-                        </WorkspaceBadge>
-                      </PeopleTableCell>
-                      <PeopleTableCell>
-                        <span className="mnx-table-cell-actions">
-                          <MnxAction
-                            size="compact"
-                            variant={selected?.id === row.id ? "primary" : "secondary"}
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                        No incentive entries match the current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRows.map((row) => (
+                      <tr key={row.id}>
+                        <td className="px-4 py-2.5">
+                          <div className="space-y-0.5">
+                            <p className="font-semibold text-slate-800 dark:text-slate-100">{row.employee.name}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              {row.employee.departmentName || "No department"}
+                            </p>
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <div className="space-y-0.5">
+                            <p className="font-semibold text-slate-800 dark:text-slate-100">{row.referenceLabel}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              {row.customerName || "No customer linked"}
+                            </p>
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                          {formatMoney(row.amount, row.currency)}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <StatusBadge status={row.status} />
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <Button
+                            size="sm"
+                            variant={selected?.id === row.id ? "default" : "outline"}
                             onClick={() => openRow(row)}
                           >
                             Open
-                          </MnxAction>
-                        </span>
-                      </PeopleTableCell>
-                    </PeopleTableRow>
-                  ))
-                )}
-              </PeopleTableBody>
-            </PeopleTable>
+                          </Button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </PeopleSection>
+        </div>
 
-        <PeopleSection>
-          <PeopleSectionHeader
-            eyebrow="Review details"
-            title={selected ? selected.employee.name : "Select a claim"}
-            description={
-              selected
+        <div className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              {selected ? selected.employee.name : "Select a claim"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {selected
                 ? `${selected.referenceLabel} · submitted by ${selected.createdBy.name}`
-                : "Choose a claim from the queue to review the context, record notes, and update the status."
-            }
-          />
-          <div className="grid gap-4 p-5 sm:p-6">
+                : "Choose a claim from the queue to review the context, record notes, and update the status."}
+            </p>
+          </div>
+          <div className="p-5 space-y-4">
             {selected ? (
               <>
-                <WorkspaceAlert variant="info">
-                  <span>
-                    <strong>{selected.incentiveType}</strong> for{" "}
-                    {selected.customerName || "the referenced sales outcome"} on{" "}
-                    {new Date(selected.eligibleDate).toLocaleDateString("en-IN")}.
-                  </span>
-                </WorkspaceAlert>
+                <div className="rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
+                  <strong>{selected.incentiveType}</strong> for{" "}
+                  {selected.customerName || "the referenced sales outcome"} on{" "}
+                  {new Date(selected.eligibleDate).toLocaleDateString("en-IN")}.
+                </div>
 
-                <div className="grid gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-soft)] p-4">
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
-                    <strong className="text-[var(--mnx-text-strong)]">Sales notes:</strong>{" "}
+                <div className="grid gap-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <strong className="text-slate-800 dark:text-slate-100">Sales notes:</strong>{" "}
                     {selected.notes || "No sales-side note provided."}
                   </p>
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
-                    <strong className="text-[var(--mnx-text-strong)]">Amount:</strong>{" "}
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <strong className="text-slate-800 dark:text-slate-100">Amount:</strong>{" "}
                     {formatMoney(selected.amount, selected.currency)}
                   </p>
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
-                    <strong className="text-[var(--mnx-text-strong)]">Current status:</strong>{" "}
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <strong className="text-slate-800 dark:text-slate-100">Current status:</strong>{" "}
                     {selected.status}
                   </p>
                 </div>
 
-                <div className="grid gap-4">
-                  <PeopleField label="Next status" htmlFor="hrms-incentive-status">
-                    <PeopleSelect
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="hrms-incentive-status" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Next status
+                    </label>
+                    <select
                       id="hrms-incentive-status"
                       value={status}
                       onChange={(event) =>
                         setStatus(event.target.value as (typeof STATUS_OPTIONS)[number])
                       }
                       disabled={saving}
+                      className="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
                     >
                       {STATUS_OPTIONS.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
                       ))}
-                    </PeopleSelect>
-                  </PeopleField>
+                    </select>
+                  </div>
 
-                  <PeopleField label="Review notes" htmlFor="hrms-incentive-notes">
-                    <PeopleTextarea
+                  <div className="space-y-1.5">
+                    <label htmlFor="hrms-incentive-notes" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Review notes
+                    </label>
+                    <textarea
                       id="hrms-incentive-notes"
                       rows={6}
                       value={hrNotes}
                       onChange={(event) => setHrNotes(event.target.value)}
                       placeholder="Add approval context, payroll remarks, or rejection reasons."
                       disabled={saving}
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
                     />
-                  </PeopleField>
+                  </div>
 
                   <div className="flex justify-end">
-                    <MnxAction onClick={() => void save()} disabled={saving}>
-                      <ShieldCheck aria-hidden="true" />
+                    <Button onClick={() => void save()} disabled={saving}>
+                      <ShieldCheck size={14} aria-hidden="true" />
                       {saving ? "Saving..." : "Save decision"}
-                    </MnxAction>
+                    </Button>
                   </div>
                 </div>
               </>
             ) : (
-              <WorkspaceAlert variant="info">
+              <div className="rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
                 Select a claim from the queue to begin review.
-              </WorkspaceAlert>
+              </div>
             )}
           </div>
-        </PeopleSection>
+        </div>
       </div>
     </div>
   );

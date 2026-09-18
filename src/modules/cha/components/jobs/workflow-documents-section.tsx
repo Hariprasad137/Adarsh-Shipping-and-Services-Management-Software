@@ -1,4 +1,5 @@
 "use client";
+import { Card } from "@/components/ui/card";
 /* eslint-disable @next/next/no-img-element */
 
 import * as React from "react";
@@ -527,7 +528,7 @@ export function UploadedWorkflowDocumentCard({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border mnx-border mnx-bg-surface mnx-shadow-panel">
+        <Card className="overflow-hidden mnx-shadow-panel">
           <div className="flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-center gap-4">
               <div className="min-w-0">
@@ -571,7 +572,7 @@ export function UploadedWorkflowDocumentCard({
             <DocumentMetaItem label="Uploaded On" value={<span className="mnx-numeric">{formatDateOnly(version.uploadedAt)}</span>} />
             <DocumentMetaItem label="Validity" value={version.validityDate ? <span className="mnx-numeric">{formatDateOnly(version.validityDate)}</span> : "Not required"} accent={version.validityDate ? "default" : "success"} />
           </div>
-        </div>
+        </Card>
 
         {helperContent ? <div className="rounded-xl border mnx-border mnx-bg-soft p-3">{helperContent}</div> : null}
 
@@ -752,7 +753,7 @@ export function FilingDocumentPreviewDrawer({
 
         {activeTab === "preview" ? (
           <div className="space-y-5">
-            <div className="overflow-hidden rounded-xl border mnx-border mnx-bg-surface mnx-shadow-panel">
+            <Card className="overflow-hidden mnx-shadow-panel">
               <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden border-b mnx-border mnx-bg-soft">
                 {!version ? (
                   <div className="space-y-4 p-6 text-center">
@@ -848,7 +849,7 @@ export function FilingDocumentPreviewDrawer({
                   </div>
                 </div>
               ) : null}
-            </div>
+            </Card>
 
             {version ? (
               <div className="space-y-4">
@@ -1037,7 +1038,7 @@ export function DocumentDropzone({
     })) ?? [];
 
   return (
-    <div className="rounded-xl border mnx-border mnx-bg-surface p-5 mnx-shadow-panel">
+    <Card className="p-5 mnx-shadow-panel">
       <div className="mb-4 flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <p className="mnx-label">Quick Upload</p>
@@ -1115,7 +1116,7 @@ export function DocumentDropzone({
           onInputChange(requirement.id, event);
         }}
       />
-    </div>
+    </Card>
   );
 }
 

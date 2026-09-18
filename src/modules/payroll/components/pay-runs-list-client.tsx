@@ -4,9 +4,39 @@ import * as React from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { WorkspaceBadge } from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
 import { OffCycleCreateModal } from "@/modules/payroll/components/off-cycle-client";
 import { TerminationCreateModal } from "@/modules/payroll/components/termination-client";
+
+function Badge({
+  variant = "neutral",
+  children,
+}: {
+  variant?: "neutral" | "success" | "warning" | "danger" | "accent";
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
+        variant === "success"
+          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+          : variant === "warning"
+            ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+            : variant === "danger"
+              ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
+              : variant === "accent"
+                ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const primaryButtonClass =
+  "inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)";
 
 type EmployeeOption = { id: string; name: string; employeeNumber: string };
 type ExitingEmployee = { id: string; name: string; employeeNumber: string; lastWorkingDay: string };
@@ -121,12 +151,12 @@ export function PayRunsListClient({
               onClick={() => setFilter(chip.key)}
               className={
                 filter === chip.key
-                  ? "flex items-center gap-2 rounded-full border border-[var(--mnx-accent)] px-3 py-1.5 text-sm font-medium text-[var(--mnx-accent-strong)]"
-                  : "flex items-center gap-2 rounded-full border border-[var(--mnx-border)] px-3 py-1.5 text-sm font-medium text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+                  ? "flex items-center gap-2 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-3 py-1.5 text-sm font-medium text-(--frappe-primary-strong)"
+                  : "flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }
             >
               {chip.label}
-              <span className="rounded-full bg-[var(--mnx-surface-soft)] px-1.5 text-xs">{chip.count}</span>
+              <span className="rounded-full bg-slate-50 dark:bg-slate-800/40 px-1.5 text-xs">{chip.count}</span>
             </button>
           ))}
         </nav>
@@ -136,10 +166,10 @@ export function PayRunsListClient({
             New <ChevronDown className="ml-1 inline size-4" aria-hidden="true" />
           </Button>
           {newMenuOpen ? (
-            <div className="absolute right-0 z-10 mt-1 w-52 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-1 shadow-lg">
+            <div className="absolute right-0 z-10 mt-1 w-52 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
               <Link
                 href="/payroll/pay-runs/regular"
-                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--mnx-surface-soft)]"
+                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 onClick={() => setNewMenuOpen(false)}
               >
                 Regular Payroll
@@ -147,7 +177,7 @@ export function PayRunsListClient({
               {/* eslint-disable-next-line no-restricted-syntax -- dropdown menu item, not a standard action button */}
               <button
                 type="button"
-                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--mnx-surface-soft)]"
+                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 onClick={() => {
                   setOffCycleModalOpen(true);
                   setNewMenuOpen(false);
@@ -158,7 +188,7 @@ export function PayRunsListClient({
               {/* eslint-disable-next-line no-restricted-syntax -- dropdown menu item, not a standard action button */}
               <button
                 type="button"
-                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--mnx-surface-soft)]"
+                className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 onClick={() => {
                   setTerminationModalOpen(true);
                   setNewMenuOpen(false);
@@ -172,38 +202,38 @@ export function PayRunsListClient({
       </div>
 
       {nothingToShow ? (
-        <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-8 text-center text-sm text-[var(--mnx-muted)]">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
           No pay runs pending in this category.
         </div>
       ) : (
         <div className="space-y-4">
           {showRegular ? (
-            <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-5">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-lg font-semibold text-[var(--mnx-text)]">
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                   Process Pay Run for <strong>{regularCard!.periodLabel}</strong>
                 </h3>
-                <WorkspaceBadge variant="accent">READY</WorkspaceBadge>
+                <Badge variant="accent">READY</Badge>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">Employees&apos; Net Pay</div>
-                  <div className="mt-1 font-medium text-[var(--mnx-text)]">{formatMoney(regularCard!.netPay)}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Employees&apos; Net Pay</div>
+                  <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">{formatMoney(regularCard!.netPay)}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">Payment Date</div>
-                  <div className="mt-1 font-medium text-[var(--mnx-text)]">{formatDate(regularCard!.paymentDate)}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Payment Date</div>
+                  <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">{formatDate(regularCard!.paymentDate)}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-[var(--mnx-muted)]">No. of Employees</div>
-                  <div className="mt-1 font-medium text-[var(--mnx-text)]">{regularCard!.employeeCount}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">No. of Employees</div>
+                  <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">{regularCard!.employeeCount}</div>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
-                <p className="text-xs text-[var(--mnx-muted)]">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Please approve this payroll on or before {formatDate(regularCard!.dueDate)}.
                 </p>
-                <Link className="mnx-button mnx-button-primary" href={regularCard!.href}>
+                <Link className={primaryButtonClass} href={regularCard!.href}>
                   Create Pay Run
                 </Link>
               </div>
@@ -229,33 +259,33 @@ export function PayRunsListClient({
 function BatchCardTile({ card }: { card: BatchCard }) {
   const employeeLabel = employeeCountLabel(card);
   return (
-    <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-5">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-lg font-semibold text-[var(--mnx-text)]">{card.title}</h3>
-        <WorkspaceBadge variant={STATUS_BADGE[card.status].variant}>{STATUS_BADGE[card.status].label}</WorkspaceBadge>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{card.title}</h3>
+        <Badge variant={STATUS_BADGE[card.status].variant}>{STATUS_BADGE[card.status].label}</Badge>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <div className="text-xs text-[var(--mnx-muted)]">Employees&apos; Net Pay</div>
-          <div className="mt-1 font-medium text-[var(--mnx-text)]">{formatMoney(card.totalAmount)}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Employees&apos; Net Pay</div>
+          <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">{formatMoney(card.totalAmount)}</div>
         </div>
         <div>
-          <div className="text-xs text-[var(--mnx-muted)]">Payment Date</div>
-          <div className="mt-1 font-medium text-[var(--mnx-text)]">{formatDate(card.paymentDate)}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Payment Date</div>
+          <div className="mt-1 font-medium text-slate-900 dark:text-slate-100">{formatDate(card.paymentDate)}</div>
         </div>
         {employeeLabel ? (
           <div>
-            <div className="text-xs text-[var(--mnx-muted)]">{employeeLabel}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{employeeLabel}</div>
           </div>
         ) : null}
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         {card.overdueDays > 0 ? (
-          <p className="text-xs text-[var(--mnx-muted)]">This payment is overdue by {card.overdueDays} days.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">This payment is overdue by {card.overdueDays} days.</p>
         ) : (
           <span />
         )}
-        <Link className="mnx-button mnx-button-primary" href={`/payroll/pay-runs/${card.id}`}>
+        <Link className={primaryButtonClass} href={`/payroll/pay-runs/${card.id}`}>
           {detailsButtonLabel(card)}
         </Link>
       </div>

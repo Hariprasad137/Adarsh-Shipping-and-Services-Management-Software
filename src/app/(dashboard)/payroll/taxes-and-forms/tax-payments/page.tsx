@@ -39,7 +39,7 @@ export default async function PayrollTaxPaymentsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/taxes-and-forms"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Taxes &amp; Forms

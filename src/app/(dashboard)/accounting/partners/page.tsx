@@ -1,25 +1,45 @@
-import { AccountingMetric, AccountingMetrics, AccountingPolicyGate, AccountingRoutePageHeader } from "@/components/monolith";
+import { AccountingPolicyGate } from "@/modules/accounting/components/accounting-operational-views";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getAccountingConfigurationOverview } from "@/modules/accounting/operational-queries";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function MetricTile({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+}) {
+  return (
+    <div className={`${cardClass} p-4 space-y-1`}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{detail}</p>
+    </div>
+  );
+}
 
 export default async function PartnerTransactionsPage() {
   const { orgId } = await requireAccountingRouteAccess("/accounting/partners");
   const configuration = await getAccountingConfigurationOverview(orgId);
   return (
-    <>
-      <AccountingRoutePageHeader />
-      <AccountingMetrics>
-        <AccountingMetric
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <MetricTile
           label="Legacy partner sources"
           value={configuration.sourceCounts.partners.toLocaleString("en-IN")}
           detail="Readiness inventory only"
         />
-        <AccountingMetric
+        <MetricTile
           label="Posting state"
           value="Policy gated"
           detail="No deed terms or tax treatment are inferred"
         />
-      </AccountingMetrics>
+      </div>
       <AccountingPolicyGate
         configured={configuration.policyGates.partnerTransactions}
         readiness={configuration.capabilityReadiness.partnerTransactions}
@@ -32,6 +52,6 @@ export default async function PartnerTransactionsPage() {
           "Independent approval and correction policy",
         ]}
       />
-    </>
+    </div>
   );
 }

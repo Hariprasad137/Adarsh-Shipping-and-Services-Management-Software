@@ -1,11 +1,59 @@
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingTable,
-} from "@/components/monolith";
+import Link from "next/link";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getAccountingReportBuilderWorkspace } from "@/modules/accounting/phase9-workspaces";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const linkClass =
+  "inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  description: string;
+  eyebrow: string;
+  title: string;
+}) {
+  return (
+    <section className={`${cardClass} p-5 space-y-4`}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+            {eyebrow}
+          </p>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingTable({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={
+          "w-full min-w-[720px] border-collapse text-sm " +
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500 " +
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400 " +
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700 " +
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300"
+        }
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
 
 export default async function AccountingReportBuilderPage() {
   const { orgId } = await requireAccountingRouteAccess("/accounting/report-builder", [
@@ -15,16 +63,15 @@ export default async function AccountingReportBuilderPage() {
   const workspace = await getAccountingReportBuilderWorkspace(orgId);
 
   return (
-    <>
-      <AccountingRoutePageHeader />
+    <div className="space-y-4">
       <AccountingSection
         eyebrow="Report builder"
         title="Report catalog and export coverage"
         description="Map the implemented live accounting reports to saved export profiles so reporting, delivery, and portal publication stay governed."
         actions={
-          <AccountingActionLink href="/api/accounting/reports/catalog">
+          <Link href="/api/accounting/reports/catalog" className={linkClass}>
             API
-          </AccountingActionLink>
+          </Link>
         }
       >
         <AccountingTable>
@@ -43,9 +90,9 @@ export default async function AccountingReportBuilderPage() {
                 <td>{report.code}</td>
                 <td>{report.profileCount}</td>
                 <td>
-                  <AccountingActionLink href={report.route}>
+                  <Link href={report.route} className={linkClass}>
                     Open
-                  </AccountingActionLink>
+                  </Link>
                 </td>
               </tr>
             ))}
@@ -104,6 +151,6 @@ export default async function AccountingReportBuilderPage() {
           </tbody>
         </AccountingTable>
       </AccountingSection>
-    </>
+    </div>
   );
 }

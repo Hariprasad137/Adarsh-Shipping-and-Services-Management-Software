@@ -1,6 +1,39 @@
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, CircleDashed } from "lucide-react";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+const tileClass = "rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3";
 
 // Phase 49-58 (Email, Notifications, Automation x4, Portal Preferences,
 // Custom Fields, Data Backup, Integrations): consolidated into one page.
@@ -74,38 +107,37 @@ export default function PayrollCommunicationsSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel>
+        <SectionHeading
           title="Communications, Automation &amp; Integrations"
           description="Consolidated status for the remaining settings-tier phases."
         />
         <div className="space-y-3">
           {ITEMS.map((item) => (
-            <div key={item.title} className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text)]">
+            <div key={item.title} className={tileClass}>
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {item.status === "real" ? (
-                  <CheckCircle2 className="size-4 text-[var(--mnx-success)]" aria-hidden="true" />
+                  <CheckCircle2 className="size-4 text-emerald-500" aria-hidden="true" />
                 ) : (
-                  <CircleDashed className="size-4 text-[var(--mnx-muted)]" aria-hidden="true" />
+                  <CircleDashed className="size-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 )}
                 {item.title}
               </div>
-              <p className="mt-1 text-sm text-[var(--mnx-muted)]">{item.description}</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{item.description}</p>
               {item.href ? (
-                <Link className="mnx-button mnx-button-secondary mt-2 inline-block" href={item.href}>
+                <Link className={cn(secondaryButtonClass, "mt-2 inline-flex")} href={item.href}>
                   {item.linkLabel}
                 </Link>
               ) : null}
             </div>
           ))}
         </div>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

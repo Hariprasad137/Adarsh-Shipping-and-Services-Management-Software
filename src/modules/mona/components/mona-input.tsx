@@ -33,6 +33,15 @@ export function MonaInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognitionType | null>(null);
 
+  useEffect(() => () => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+    recognition.onresult = null;
+    recognition.onerror = null;
+    recognition.onend = null;
+    recognition.abort();
+  }, []);
+
   // Check for Web Speech API support
   useEffect(() => {
     const SpeechRecognition =
@@ -117,6 +126,7 @@ export function MonaInput({
             color: isListening ? "var(--mnx-danger)" : "var(--mnx-text-muted)",
           }}
           title={isListening ? "Stop listening" : "Voice input"}
+          aria-label={isListening ? "Stop listening" : "Voice input"}
         >
           <AnimatePresence mode="wait">
             {isListening ? (
@@ -160,6 +170,7 @@ export function MonaInput({
       {/* Textarea — uses surface-container-low bg, outline-variant border */}
       <textarea
         ref={textareaRef}
+        aria-label="Message Mona"
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
@@ -188,6 +199,7 @@ export function MonaInput({
           opacity: text.trim() && !isLoading ? 1 : 0.4,
         }}
         title="Send message (Enter)"
+        aria-label="Send message"
       >
         {isLoading ? (
           <Loader2 size={18} className="animate-spin" />

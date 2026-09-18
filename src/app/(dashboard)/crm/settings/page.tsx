@@ -8,14 +8,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
-import { WorkspacePanelHeader } from "@/components/layout/workspace";
-import {
-  CrmMetric,
-  CrmMetrics,
-  CrmPanel,
-  CrmSection,
-} from "@/modules/crm/components/workspace/crm-workspace";
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -64,63 +57,87 @@ const controlAreas = [
   },
 ];
 
+function MetricTile({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  detail: string;
+}) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
+          {label}
+        </span>
+      </div>
+      <p className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
+
 export default async function CrmSettingsPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
   return (
-    <>
-      <CrmMetrics aria-label="CRM settings summary">
-        <CrmMetric
-          icon={<Settings2 aria-hidden="true" />}
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <MetricTile
+          icon={<Settings2 size={16} aria-hidden="true" />}
           label="Control areas"
           value={controlAreas.length}
           detail="Sources, catalogue, pricing, partners, and knowledge"
         />
-        <CrmMetric
-          icon={<Gauge aria-hidden="true" />}
+        <MetricTile
+          icon={<Gauge size={16} aria-hidden="true" />}
           label="Workspace model"
           value="Operational"
           detail="Settings route links to the active owner surfaces"
         />
-        <CrmMetric
-          icon={<Users aria-hidden="true" />}
+        <MetricTile
+          icon={<Users size={16} aria-hidden="true" />}
           label="Relationship data"
           value="Shared"
           detail="Masters and sources influence every downstream register"
         />
-      </CrmMetrics>
+      </div>
 
-      <CrmSection
-        eyebrow="Configuration workspace"
-        title="CRM settings and commercial foundations"
-        description="Use these settings areas to manage the records and policies that shape CRM intake, pricing, commercial documents, and customer-service delivery."
-      >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {controlAreas.map((area) => {
-            const Icon = area.icon;
-            return (
-              <CrmPanel key={area.href} className="h-full">
-                <WorkspacePanelHeader
-                  eyebrow="Linked control"
-                  title={area.title}
-                  description={area.description}
-                  actions={
-                    <ButtonLink href={area.href} variant="inverse">
-                      Open
-                    </ButtonLink>
-                  }
-                />
-                <div className="px-5 pb-5">
-                  <span className="mnx-crm-placeholder-icon">
-                    <Icon aria-hidden="true" />
-                  </span>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {controlAreas.map((area) => {
+          const Icon = area.icon;
+          return (
+            <div
+              key={area.href}
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 flex flex-col h-full"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="w-9 h-9 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center shrink-0">
+                  <Icon size={18} aria-hidden="true" />
                 </div>
-              </CrmPanel>
-            );
-          })}
-        </div>
-      </CrmSection>
-    </>
+                <Link
+                  href={area.href}
+                  className="text-xs font-semibold text-(--frappe-primary) hover:underline shrink-0"
+                >
+                  Open →
+                </Link>
+              </div>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-3">
+                {area.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex-1">
+                {area.description}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

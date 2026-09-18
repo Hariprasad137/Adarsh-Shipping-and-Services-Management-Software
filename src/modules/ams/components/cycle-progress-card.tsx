@@ -54,14 +54,14 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 const ACTIVE_BADGE_CLASS =
-  "border-[var(--mnx-border)] bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]";
+  "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
 const PENDING_BADGE_CLASS =
-  "border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-text-muted)]";
+  "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400";
 const CURRENT_STEP_GLOW_CLASS = "shadow-[var(--mn-shadow-panel)]";
 
 function cardClassName(className?: string) {
   return [
-    "mnx-performance-surface mnx-accent-edge rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-5",
+    "rounded-[var(--mn-radius-panel)] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5",
     className,
   ]
     .filter(Boolean)
@@ -184,11 +184,11 @@ export function CycleProgressCard({
     <section className={cardClassName(className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="mnx-title-3 text-[var(--mnx-text-strong)]">
+          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
             Cycle Progress
           </h2>
           {cycleLabel && (
-            <p className="text-xs text-[var(--mnx-text-muted)]">{cycleLabel}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{cycleLabel}</p>
           )}
         </div>
         <span
@@ -215,8 +215,8 @@ export function CycleProgressCard({
                   <span
                     className={`absolute left-1/2 top-8 bottom-[-20px] w-px -translate-x-1/2 ${
                       isDone || isCurrent
-                        ? "bg-[var(--mnx-accent-text)]"
-                        : "bg-[var(--mnx-border)]"
+                        ? "bg-(--frappe-primary-soft)"
+                        : "bg-slate-200 dark:bg-slate-800"
                     }`}
                   />
                 ) : null}
@@ -234,13 +234,13 @@ export function CycleProgressCard({
                 <p
                   className={`text-sm font-semibold ${
                     isDone || isCurrent
-                      ? "text-[var(--mnx-text-strong)]"
-                      : "text-[var(--mnx-text-muted)]"
+                      ? "text-slate-900 dark:text-slate-100"
+                      : "text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {item.title}
                 </p>
-                <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {item.description}
                 </p>
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import {
   PerformanceControlButton,
   PerformanceControlInput,
@@ -281,8 +282,8 @@ function getPhaseChrome(phase: Phase) {
   switch (phase) {
     case "SELF":
       return {
-        border: "border-l-mono-accent",
-        accent: "border-mono-border",
+        border: "border-bg-(--frappe-primary-soft)",
+        accent: "border-slate-200 dark:border-slate-800",
         shadow: "shadow-[var(--mn-shadow-panel)]",
         ring: "ring-primary/20",
       };
@@ -316,7 +317,7 @@ function RoleCheckboxes({
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs uppercase tracking-[0.18em] text-mono-muted">
+      <p className="text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
         {title}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -329,8 +330,8 @@ function RoleCheckboxes({
               className={cn(
                 "flex cursor-pointer select-none items-center gap-2 rounded-lg border px-3 py-2 text-sm transition",
                 checked
-                  ? "border-primary/40 bg-mono-accent/10 text-mono-text"
-                  : "border-mono-border/60 bg-mono-card text-mono-muted hover:border-primary/30",
+                  ? "border-primary/40 bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100"
+                  : "border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-primary/30",
               )}
             >
               <PerformanceControlInput
@@ -349,8 +350,8 @@ function RoleCheckboxes({
                 className={cn(
                   "flex h-3.5 w-3.5 items-center justify-center rounded border transition",
                   checked
-                    ? "border-primary bg-mono-accent"
-                    : "border-mono-border",
+                    ? "border-primary bg-(--frappe-primary-soft)"
+                    : "border-slate-200 dark:border-slate-800",
                 )}
               >
                 {checked && (
@@ -398,7 +399,7 @@ function QuestionOptionRow({
         onChange={(e) => onChange({ ...option, label: e.target.value })}
         placeholder={`Option ${index + 1}`}
         onClick={(e) => e.stopPropagation()}
-        className="flex-1 h-8 rounded-lg border-mono-border/60 bg-mono-card px-3 text-sm text-mono-text"
+        className="flex-1 h-8 rounded-lg border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100"
       />
       <PerformanceControlButton
         type="button"
@@ -406,7 +407,7 @@ function QuestionOptionRow({
           e.stopPropagation();
           onDelete();
         }}
-        className="p-1 px-1.5 text-mono-muted hover:text-[var(--mnx-danger)] bg-mono-card border border-mono-border/40 hover:bg-[var(--mnx-danger-bg)] rounded-lg cursor-pointer transition"
+        className="p-1 px-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900 border border-slate-200/40 dark:border-slate-800/40 hover:bg-rose-50 dark:bg-rose-950/40 rounded-lg cursor-pointer transition"
         title="Remove option"
       >
         <Trash2 className="h-3.5 w-3.5" />
@@ -432,7 +433,7 @@ function QuestionRow({
   const labelCapable = supportsResponseLabels(question.questionType);
 
   return (
-    <div className="rounded-xl border border-mono-border/45 bg-mono-card px-4 py-4 space-y-3 transition hover:border-mono-border">
+    <div className="rounded-xl border border-slate-200/45 dark:border-slate-800/45 bg-white dark:bg-slate-900 px-4 py-4 space-y-3 transition hover:border-slate-200 dark:border-slate-800">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         {/* Prompt */}
         <div className="flex-1 min-w-0">
@@ -440,7 +441,7 @@ function QuestionRow({
             <span className="font-mono text-[9px] bg-on-surface text-surface px-1.5 py-0.5 rounded uppercase tracking-wider">
               Q{index + 1}
             </span>
-            <span className="text-xs text-mono-muted">Evaluation prompt</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Evaluation prompt</span>
           </div>
           <Input
             type="text"
@@ -448,7 +449,7 @@ function QuestionRow({
             onChange={(e) => onChange({ ...question, prompt: e.target.value })}
             placeholder="Type the question prompt here…"
             onClick={(e) => e.stopPropagation()}
-            className="w-full h-9 text-sm text-mono-text bg-mono-soft px-3 rounded-xl border-mono-border/60"
+            className="w-full h-9 text-sm text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/60 px-3 rounded-xl border-slate-200/60 dark:border-slate-800/60"
           />
         </div>
 
@@ -479,7 +480,7 @@ function QuestionRow({
                 label: e.label,
               }))}
               ariaLabel={`Question ${index + 1} response type`}
-              triggerClassName="h-9 border-mono-border/60 bg-mono-soft text-sm shadow-none hover:shadow-none"
+              triggerClassName="h-9 border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 text-sm shadow-none hover:shadow-none"
             />
           </div>
           <PerformanceControlButton
@@ -488,7 +489,7 @@ function QuestionRow({
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 text-mono-muted hover:text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)] border border-transparent hover:border-mono-border rounded-lg transition cursor-pointer"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:bg-rose-950/40 border border-transparent hover:border-slate-200 dark:border-slate-800 rounded-lg transition cursor-pointer"
             title="Delete question"
           >
             <Trash2 className="h-4 w-4" />
@@ -498,9 +499,9 @@ function QuestionRow({
 
       {/* Options (MCQ) */}
       {optionCapable && (
-        <div className="pl-4 py-3 border-l-2 border-dashed border-mono-border/50 bg-mono-soft rounded-xl space-y-2">
-          <div className="flex items-center justify-between border-b border-mono-border/30 pb-1.5">
-            <span className="text-xs text-mono-muted">Answer options</span>
+        <div className="pl-4 py-3 border-l-2 border-dashed border-slate-200/50 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900/60 rounded-xl space-y-2">
+          <div className="flex items-center justify-between border-b border-slate-200/30 dark:border-slate-800/30 pb-1.5">
+            <span className="text-xs text-slate-500 dark:text-slate-400">Answer options</span>
             <PerformanceControlButton
               type="button"
               onClick={(e) => {
@@ -510,7 +511,7 @@ function QuestionRow({
                   options: [...question.options, createQuestionOption()],
                 });
               }}
-              className="px-2.5 py-1 rounded text-xs text-mono-accent bg-mono-accent/8 hover:bg-mono-accent/15 border border-mono-border transition cursor-pointer"
+              className="px-2.5 py-1 rounded text-xs text-(--frappe-primary-strong) bg-(--frappe-primary-soft)/8 hover:bg-(--frappe-primary-soft)/15 border border-slate-200 dark:border-slate-800 transition cursor-pointer"
             >
               + Add option
             </PerformanceControlButton>
@@ -539,7 +540,7 @@ function QuestionRow({
             ))}
           </div>
           {question.options.length === 0 && (
-            <p className="text-xs text-mono-muted italic py-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic py-1">
               No options yet — add at least two choices.
             </p>
           )}
@@ -551,7 +552,7 @@ function QuestionRow({
         <div className="grid gap-3 sm:grid-cols-3">
           {(["startLabel", "endLabel"] as const).map((field) => (
             <label key={field} className="flex flex-col gap-1">
-              <span className="text-xs text-mono-muted capitalize">
+              <span className="text-xs text-slate-500 dark:text-slate-400 capitalize">
                 {field === "startLabel" ? "Start label" : "End label"}
               </span>
               <Input
@@ -571,12 +572,12 @@ function QuestionRow({
                   (field === "startLabel" ? "Start" : "End")
                 }
                 onClick={(e) => e.stopPropagation()}
-                className="h-8 rounded-lg border-mono-border/60 bg-mono-card text-sm"
+                className="h-8 rounded-lg border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-sm"
               />
             </label>
           ))}
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-mono-muted">Increment</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Increment</span>
             <Input
               type="number"
               value={question.responseConfig.increment}
@@ -596,7 +597,7 @@ function QuestionRow({
                 getDefaultResponseConfig(question.questionType).increment,
               )}
               onClick={(e) => e.stopPropagation()}
-              className="h-8 rounded-lg border-mono-border/60 bg-mono-card text-sm"
+              className="h-8 rounded-lg border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-sm"
             />
           </label>
         </div>
@@ -669,21 +670,21 @@ function CriterionCard({
           onDrop();
         }}
         className={cn(
-          "relative overflow-hidden rounded-2xl border-l-4 border-y border-r bg-mono-card transition-all duration-200",
+          "relative overflow-hidden rounded-2xl border-l-4 border-y border-r bg-white dark:bg-slate-900 transition-all duration-200",
           chrome.border,
           isDragTarget
             ? "border-dashed scale-[1.01]"
-            : "border-mono-border/60 shadow-ambient hover:shadow-ambient-hover",
+            : "border-slate-200/60 dark:border-slate-800/60 shadow-ambient hover:shadow-ambient-hover",
           dragging
             ? "z-20 scale-[1.02] opacity-80 shadow-[var(--mn-shadow-panel)]"
             : "",
         )}
       >
         {/* Card header */}
-        <div className="flex items-center justify-between border-b border-mono-border/30 bg-mono-soft px-4 md:px-5 py-3">
+        <div className="flex items-center justify-between border-b border-slate-200/30 dark:border-slate-800/30 bg-slate-50 dark:bg-slate-900/60 px-4 md:px-5 py-3">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {/* Reorder arrows */}
-            <div className="flex items-center bg-mono-card rounded-lg border border-mono-border/40 shrink-0">
+            <div className="flex items-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200/40 dark:border-slate-800/40 shrink-0">
               <PerformanceControlButton
                 type="button"
                 disabled={index === 0}
@@ -691,7 +692,7 @@ function CriterionCard({
                   e.stopPropagation();
                   onMoveUp();
                 }}
-                className="p-1 px-1.5 text-mono-muted hover:text-mono-text disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                className="p-1 px-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
                 title="Move up"
               >
                 <ArrowUp className="h-3.5 w-3.5" />
@@ -704,7 +705,7 @@ function CriterionCard({
                   e.stopPropagation();
                   onMoveDown();
                 }}
-                className="p-1 px-1.5 text-mono-muted hover:text-mono-text disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                className="p-1 px-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
                 title="Move down"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -725,23 +726,23 @@ function CriterionCard({
                 }}
                 className="flex items-center gap-2 cursor-pointer min-w-0 flex-1"
               >
-                <span className="text-sm text-mono-text truncate">
+                <span className="text-sm text-slate-900 dark:text-slate-100 truncate">
                   {topic.label || "Untitled criterion"}
                 </span>
-                <span className="text-xs text-mono-accent font-mono bg-mono-accent/8 border border-mono-border px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-xs text-(--frappe-primary-strong) font-mono bg-(--frappe-primary-soft)/8 border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 rounded shrink-0">
                   {topic.weight}× wt
                 </span>
                 <span className="text-xs text-secondary font-mono bg-secondary/8 border border-secondary/15 px-1.5 py-0.5 rounded shrink-0">
                   {topic.maxPoints} pts
                 </span>
                 {questionCount > 0 && (
-                  <span className="hidden md:inline text-xs text-mono-muted shrink-0">
+                  <span className="hidden md:inline text-xs text-slate-500 dark:text-slate-400 shrink-0">
                     {questionCount} question{questionCount !== 1 ? "s" : ""}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="text-xs uppercase tracking-widest text-mono-muted select-none">
+              <span className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 select-none">
                 Criterion configuration
               </span>
             )}
@@ -757,7 +758,7 @@ function CriterionCard({
                   onSave();
                 }}
                 disabled={saving}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs text-mono-text bg-mono-accent/10 hover:bg-mono-accent/10 border-0 shadow-sm transition disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs text-slate-900 dark:text-slate-100 bg-(--frappe-primary-soft)/10 hover:bg-(--frappe-primary-soft)/10 border-0 shadow-sm transition disabled:opacity-60 cursor-pointer"
               >
                 {saving ? "Saving…" : "Save"}
               </PerformanceControlButton>
@@ -768,7 +769,7 @@ function CriterionCard({
                 e.stopPropagation();
                 onDelete();
               }}
-              className="p-1.5 text-mono-muted hover:text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)] border border-transparent hover:border-mono-border rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:bg-rose-950/40 border border-transparent hover:border-slate-200 dark:border-slate-800 rounded-lg transition cursor-pointer"
               title="Delete"
             >
               <Trash2 className="h-4 w-4" />
@@ -779,7 +780,7 @@ function CriterionCard({
                 e.stopPropagation();
                 onDuplicate();
               }}
-              className="p-1.5 text-mono-muted hover:text-secondary hover:bg-secondary/8 border border-transparent hover:border-secondary/20 rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-secondary hover:bg-secondary/8 border border-transparent hover:border-secondary/20 rounded-lg transition cursor-pointer"
               title="Duplicate"
             >
               <Copy className="h-4 w-4" />
@@ -790,7 +791,7 @@ function CriterionCard({
                 e.stopPropagation();
                 onTopicChange({ ...topic, isExpanded: !isExpanded });
               }}
-              className="p-1.5 text-mono-muted hover:text-mono-text hover:bg-mono-soft border border-transparent hover:border-mono-border/40 rounded-lg transition cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/40 dark:border-slate-800/40 rounded-lg transition cursor-pointer"
               title={isExpanded ? "Collapse" : "Expand"}
             >
               {isExpanded ? (
@@ -810,12 +811,12 @@ function CriterionCard({
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="overflow-hidden bg-mono-card px-4 md:px-5 py-5 space-y-4"
+              className="overflow-hidden bg-white dark:bg-slate-900 px-4 md:px-5 py-5 space-y-4"
             >
               {/* Name + code */}
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs uppercase tracking-widest text-mono-muted block">
+                  <label className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 block">
                     Criterion name
                   </label>
                   <Input
@@ -826,11 +827,11 @@ function CriterionCard({
                     }
                     placeholder="Criterion title"
                     onClick={(e) => e.stopPropagation()}
-                    className="h-10 w-full rounded-xl border-mono-border/60 bg-mono-soft px-3.5 text-sm text-mono-text"
+                    className="h-10 w-full rounded-xl border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 px-3.5 text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div className="sm:col-span-1 space-y-1.5">
-                  <label className="text-xs uppercase tracking-widest text-mono-muted block text-center">
+                  <label className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 block text-center">
                     Ref code
                   </label>
                   <Input
@@ -841,7 +842,7 @@ function CriterionCard({
                     }
                     placeholder="e.g. C1"
                     onClick={(e) => e.stopPropagation()}
-                    className="h-10 w-full rounded-xl border-mono-border/60 bg-mono-soft px-3 text-sm font-mono text-center uppercase text-mono-text"
+                    className="h-10 w-full rounded-xl border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 px-3 text-sm font-mono text-center uppercase text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -849,13 +850,13 @@ function CriterionCard({
               {/* Description + metrics */}
               <div className="grid gap-4 md:grid-cols-12">
                 <div className="md:col-span-7 flex flex-col gap-1.5">
-                  <span className="text-xs uppercase tracking-widest text-mono-accent">
+                  <span className="text-xs uppercase tracking-widest text-(--frappe-primary-strong)">
                     Description & guidelines
                   </span>
                   <PerformanceControlTextarea
                     placeholder="Add explanations, instructions, or specific criteria points."
                     rows={4}
-                    className="min-h-24 w-full resize-y rounded-xl border border-mono-border/60 bg-mono-soft px-3.5 py-2.5 text-sm text-mono-text outline-none transition focus:border-mono-border focus:ring-1 focus:ring-primary/20 leading-relaxed"
+                    className="min-h-24 w-full resize-y rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-200 dark:border-slate-800 focus:ring-1 focus:ring-primary/20 leading-relaxed"
                     value={topic.description}
                     onChange={(e) =>
                       onTopicChange({ ...topic, description: e.target.value })
@@ -865,11 +866,11 @@ function CriterionCard({
                 </div>
 
                 <div
-                  className="md:col-span-5 grid grid-cols-2 gap-3.5 rounded-2xl border border-mono-border/50 bg-mono-soft p-4"
+                  className="md:col-span-5 grid grid-cols-2 gap-3.5 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900/60 p-4"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="space-y-1">
-                    <span className="text-xs uppercase tracking-wide text-mono-muted block">
+                    <span className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 block">
                       Weightage
                     </span>
                     <div className="relative">
@@ -887,17 +888,17 @@ function CriterionCard({
                         }
                         placeholder="Weight"
                         min={0}
-                        className="h-9 w-full rounded-xl border-mono-border/60 bg-mono-card px-2.5 pr-6 text-sm text-mono-text"
+                        className="h-9 w-full rounded-xl border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-2.5 pr-6 text-sm text-slate-900 dark:text-slate-100"
                       />
-                      <span className="absolute right-2.5 top-2 text-xs text-mono-muted">
+                      <span className="absolute right-2.5 top-2 text-xs text-slate-500 dark:text-slate-400">
                         ×
                       </span>
                     </div>
-                    <p className="text-xs text-mono-muted">Impact weight</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Impact weight</p>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-xs uppercase tracking-wide text-mono-muted block">
+                    <span className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 block">
                       Max points
                     </span>
                     <Input
@@ -914,18 +915,18 @@ function CriterionCard({
                       }
                       placeholder="Points"
                       min={0}
-                      className="h-9 w-full rounded-xl border-mono-border/60 bg-mono-card px-2.5 text-sm text-mono-text"
+                      className="h-9 w-full rounded-xl border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-2.5 text-sm text-slate-900 dark:text-slate-100"
                     />
-                    <p className="text-xs text-mono-muted">Cap score</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Cap score</p>
                   </div>
 
-                  <div className="col-span-2 pt-2.5 border-t border-mono-border/30 text-xs">
+                  <div className="col-span-2 pt-2.5 border-t border-slate-200/30 dark:border-slate-800/30 text-xs">
                     {topic.questionItems.length === 0 ? (
-                      <span className="text-mono-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No questions assigned yet.
                       </span>
                     ) : (
-                      <span className="text-mono-accent flex items-center gap-1">
+                      <span className="text-(--frappe-primary-strong) flex items-center gap-1">
                         <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                         {topic.questionItems.length} question
                         {topic.questionItems.length > 1 ? "s" : ""} configured
@@ -936,13 +937,13 @@ function CriterionCard({
               </div>
 
               {/* Questions sub-module */}
-              <div className="rounded-2xl border border-mono-border/45 bg-mono-soft p-4 space-y-4">
+              <div className="rounded-2xl border border-slate-200/45 dark:border-slate-800/45 bg-slate-50 dark:bg-slate-900/60 p-4 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm text-mono-text">
+                    <p className="text-sm text-slate-900 dark:text-slate-100">
                       Evaluation questions
                     </p>
-                    <p className="text-xs text-mono-muted">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Add checkpoint parameters and choose a response type for
                       each.
                     </p>
@@ -977,14 +978,14 @@ function CriterionCard({
                       />
                     ))
                   ) : (
-                    <div className="rounded-xl border border-dashed border-mono-border/60 bg-mono-card px-4 py-8 text-center text-sm text-mono-muted">
+                    <div className="rounded-xl border border-dashed border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                       No questions yet. Add the first evaluation question.
                     </div>
                   )}
                 </div>
 
                 <div
-                  className="rounded-2xl border border-dashed border-mono-border/50 hover:border-mono-border px-4 py-5 text-center transition duration-200 cursor-pointer"
+                  className="rounded-2xl border border-dashed border-slate-200/50 dark:border-slate-800/50 hover:border-slate-200 dark:border-slate-800 px-4 py-5 text-center transition duration-200 cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
                     onTopicChange({
@@ -996,10 +997,10 @@ function CriterionCard({
                     });
                   }}
                 >
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-mono-accent/10 transition-all duration-200 hover:scale-105">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-(--frappe-primary-soft)/10 transition-all duration-200 hover:scale-105">
                     <Plus className="h-4 w-4" />
                   </div>
-                  <p className="mt-3 text-xs uppercase tracking-widest text-mono-muted">
+                  <p className="mt-3 text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">
                     Add question
                   </p>
                 </div>
@@ -1008,7 +1009,7 @@ function CriterionCard({
               {/* Role visibility */}
               {(phase === "REVIEWER" || phase === "MANAGEMENT") && (
                 <div
-                  className="rounded-2xl border border-mono-border/50 bg-mono-card p-4"
+                  className="rounded-2xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 p-4"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <RoleCheckboxes
@@ -1026,8 +1027,8 @@ function CriterionCard({
               )}
 
               {/* Footer */}
-              <div className="flex flex-col gap-3 border-t border-mono-border/30 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-xs text-mono-muted">
+              <div className="flex flex-col gap-3 border-t border-slate-200/30 dark:border-slate-800/30 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   Changes are saved to the server on &quot;Save&quot;.
                 </span>
                 <div className="flex items-center gap-2 self-end">
@@ -1037,7 +1038,7 @@ function CriterionCard({
                       e.stopPropagation();
                       onTopicChange({ ...topic, isExpanded: false });
                     }}
-                    className="inline-flex items-center rounded-xl border border-mono-border/60 bg-mono-card text-mono-muted hover:bg-mono-soft hover:text-mono-text text-sm cursor-pointer h-8 px-3.5 transition"
+                    className="inline-flex items-center rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:text-slate-100 text-sm cursor-pointer h-8 px-3.5 transition"
                   >
                     Collapse
                   </PerformanceControlButton>
@@ -1049,7 +1050,7 @@ function CriterionCard({
                         onSave();
                       }}
                       disabled={saving}
-                      className="inline-flex items-center h-8 px-4 rounded-xl text-sm text-mono-text bg-mono-accent/10 border-0 shadow-sm hover:bg-mono-accent/10 transition disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center h-8 px-4 rounded-xl text-sm text-slate-900 dark:text-slate-100 bg-(--frappe-primary-soft)/10 border-0 shadow-sm hover:bg-(--frappe-primary-soft)/10 transition disabled:opacity-60 cursor-pointer"
                     >
                       {saving ? "Saving…" : "Save criterion"}
                     </PerformanceControlButton>
@@ -1081,7 +1082,7 @@ function PhaseHeader({ phase }: { phase: Phase }) {
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-mono-accent"
+        className="text-(--frappe-primary-strong)"
       >
         <circle cx="12" cy="8" r="4" />
         <path d="M6 20v-1a6 6 0 0 1 12 0v1" />
@@ -1125,15 +1126,15 @@ function PhaseHeader({ phase }: { phase: Phase }) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-mono-border/60 border-l-4 bg-mono-card px-6 py-5 shadow-ambient",
+        "rounded-xl border border-slate-200/60 dark:border-slate-800/60 border-l-4 bg-white dark:bg-slate-900 px-6 py-5 shadow-ambient",
         chrome.border,
       )}
     >
       <div className="flex items-center gap-3">
         {phaseIcon[phase]}
         <div>
-          <h2 className="mnx-title-2 text-mono-text">{meta.label} Criteria</h2>
-          <p className="mt-0.5 text-sm text-mono-muted">{meta.description}</p>
+          <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">{meta.label} Criteria</h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{meta.description}</p>
         </div>
       </div>
     </div>
@@ -1202,30 +1203,30 @@ function SandboxEvaluator({
     const pct = maxSum > 0 ? (earnedSum / maxSum) * 100 : 0;
 
     let bracket = "Critical";
-    let color = "text-[var(--mnx-danger)]";
-    let bgColor = "bg-[var(--mnx-danger-bg)]";
-    let borderColor = "border-mono-border";
+    let color = "text-rose-700 dark:text-rose-300";
+    let bgColor = "bg-rose-50 dark:bg-rose-950/40";
+    let borderColor = "border-slate-200 dark:border-slate-800";
 
     if (pct >= 90) {
       bracket = "Exceptional";
-      color = "text-[var(--mnx-success)]";
-      bgColor = "bg-[var(--mnx-success-bg)]";
-      borderColor = "border-mono-border";
+      color = "text-emerald-700 dark:text-emerald-300";
+      bgColor = "bg-emerald-50 dark:bg-emerald-950/40";
+      borderColor = "border-slate-200 dark:border-slate-800";
     } else if (pct >= 80) {
       bracket = "Strong & Compliant";
-      color = "text-mono-accent";
-      bgColor = "bg-mono-accent/8";
-      borderColor = "border-mono-border";
+      color = "text-(--frappe-primary-strong)";
+      bgColor = "bg-(--frappe-primary-soft)/8";
+      borderColor = "border-slate-200 dark:border-slate-800";
     } else if (pct >= 70) {
       bracket = "Meets Standards";
-      color = "text-[var(--mnx-warning)]";
-      bgColor = "bg-[var(--mnx-warning-bg)]";
-      borderColor = "border-mono-border";
+      color = "text-amber-700 dark:text-amber-300";
+      bgColor = "bg-amber-50 dark:bg-amber-950/40";
+      borderColor = "border-slate-200 dark:border-slate-800";
     } else if (pct >= 50) {
       bracket = "Needs Development";
-      color = "text-[var(--mnx-warning)]";
-      bgColor = "bg-[var(--mnx-warning-bg)]";
-      borderColor = "border-mono-border";
+      color = "text-amber-700 dark:text-amber-300";
+      bgColor = "bg-amber-50 dark:bg-amber-950/40";
+      borderColor = "border-slate-200 dark:border-slate-800";
     }
 
     return {
@@ -1289,15 +1290,15 @@ function SandboxEvaluator({
         {/* Sandbox header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4 text-mono-accent" />
-            <h3 className="mnx-title-3 text-mono-text">Live Sandbox</h3>
+            <Eye className="h-4 w-4 text-(--frappe-primary-strong)" />
+            <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">Live Sandbox</h3>
           </div>
           <div className="flex items-center gap-2">
             <PerformanceControlButton
               onClick={() => setShowExportModal(true)}
               className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-on-surface text-surface text-sm hover:bg-on-surface-variant transition cursor-pointer"
             >
-              <FileDown className="h-3.5 w-3.5 text-mono-accent" />
+              <FileDown className="h-3.5 w-3.5 text-(--frappe-primary-strong)" />
               Report
             </PerformanceControlButton>
             <PerformanceControlButton
@@ -1311,12 +1312,12 @@ function SandboxEvaluator({
         </div>
 
         {/* Score gauge */}
-        <div className="p-6 bg-mono-card rounded-2xl border border-mono-border/60 shadow-ambient flex flex-col items-center text-center relative overflow-hidden transition hover:shadow-ambient-hover">
+        <Card className="p-6 flex flex-col items-center text-center relative overflow-hidden transition hover:shadow-ambient-hover">
           <div
-            className={`absolute top-0 inset-x-0 h-1 transition-all duration-300 ${scoreReport.pct >= 80 ? "bg-mono-accent/10" : scoreReport.pct >= 70 ? "bg-[var(--mnx-warning-bg)]" : "bg-[var(--mnx-danger-bg)]"}`}
+            className={`absolute top-0 inset-x-0 h-1 transition-all duration-300 ${scoreReport.pct >= 80 ? "bg-(--frappe-primary-soft)/10" : scoreReport.pct >= 70 ? "bg-amber-50 dark:bg-amber-950/40" : "bg-rose-50 dark:bg-rose-950/40"}`}
           />
 
-          <span className="text-xs uppercase tracking-widest text-mono-muted block mb-1">
+          <span className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 block mb-1">
             Evaluated score
           </span>
 
@@ -1336,10 +1337,10 @@ function SandboxEvaluator({
                 r="46"
                 stroke={
                   scoreReport.pct >= 80
-                    ? "var(--mnx-success)"
+                    ? "var(--color-emerald-500, #10b981)"
                     : scoreReport.pct >= 70
-                      ? "var(--mnx-warning)"
-                      : "var(--mnx-danger)"
+                      ? "var(--color-amber-500, #f59e0b)"
+                      : "var(--color-rose-500, #f43f5e)"
                 }
                 strokeWidth="7"
                 strokeLinecap="round"
@@ -1352,10 +1353,10 @@ function SandboxEvaluator({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-mono text-mono-text leading-none">
+              <span className="text-2xl font-mono text-slate-900 dark:text-slate-100 leading-none">
                 {scoreReport.pct.toFixed(1)}%
               </span>
-              <span className="text-xs mt-1 text-mono-accent uppercase tracking-widest">
+              <span className="text-xs mt-1 text-(--frappe-primary-strong) uppercase tracking-widest">
                 ratio
               </span>
             </div>
@@ -1367,38 +1368,38 @@ function SandboxEvaluator({
             {scoreReport.bracket}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 w-full pt-4 border-t border-mono-border/30 text-xs">
+          <div className="mt-4 grid grid-cols-3 gap-2 w-full pt-4 border-t border-slate-200/30 dark:border-slate-800/30 text-xs">
             {[
               { label: "Criteria", value: topics.length },
               { label: "Questions", value: totalQuestions },
               { label: "Max pts", value: totalMaxPoints },
             ].map(({ label, value }) => (
               <div key={label} className="text-center">
-                <span className="text-mono-muted block text-[10px] uppercase tracking-wide">
+                <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase tracking-wide">
                   {label}
                 </span>
-                <span className="text-sm font-mono text-mono-text">
+                <span className="text-sm font-mono text-slate-900 dark:text-slate-100">
                   {value}
                 </span>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
 
         {/* Sandbox form */}
-        <div className="p-5 bg-mono-card rounded-2xl border border-mono-border/60 shadow-ambient space-y-6 max-h-[520px] overflow-y-auto">
-          <div className="pb-3 border-b border-mono-border/30">
-            <p className="text-sm text-mono-text flex items-center gap-1.5">
-              <FileText className="h-4 w-4 text-mono-accent" />
+        <Card className="p-5 space-y-6 max-h-[520px] overflow-y-auto">
+          <div className="pb-3 border-b border-slate-200/30 dark:border-slate-800/30">
+            <p className="text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <FileText className="h-4 w-4 text-(--frappe-primary-strong)" />
               Interactive assessment form
             </p>
-            <p className="text-xs text-mono-muted mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Score each question to see real-time calculations.
             </p>
           </div>
 
           {topics.length === 0 ? (
-            <p className="text-center py-8 text-sm text-mono-muted">
+            <p className="text-center py-8 text-sm text-slate-500 dark:text-slate-400">
               No criteria defined. Add a criterion on the left to begin.
             </p>
           ) : (
@@ -1407,19 +1408,19 @@ function SandboxEvaluator({
               return (
                 <div
                   key={t.id}
-                  className="space-y-3 pb-4 border-b border-mono-border/25 last:border-b-0"
+                  className="space-y-3 pb-4 border-b border-slate-200/25 dark:border-slate-800/25 last:border-b-0"
                 >
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 pr-2">
-                      <p className="text-sm text-mono-text truncate">
+                      <p className="text-sm text-slate-900 dark:text-slate-100 truncate">
                         {t.code ? `${t.code}. ` : ""}
                         {t.label || "Untitled criterion"}
                       </p>
-                      <p className="text-xs text-mono-muted mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Weight: {t.weight}× · Max: {t.maxPoints} pts
                       </p>
                     </div>
-                    <span className="font-mono text-xs text-mono-accent bg-mono-accent/8 px-2 py-0.5 rounded border border-mono-border shrink-0">
+                    <span className="font-mono text-xs text-(--frappe-primary-strong) bg-(--frappe-primary-soft)/8 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800 shrink-0">
                       {(stats?.earned ?? 0).toFixed(1)} pts
                     </span>
                   </div>
@@ -1435,23 +1436,23 @@ function SandboxEvaluator({
                         return (
                           <div
                             key={q.id}
-                            className="bg-mono-soft p-3.5 rounded-xl border border-mono-border/40 space-y-2.5 transition hover:border-mono-border"
+                            className="bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200/40 dark:border-slate-800/40 space-y-2.5 transition hover:border-slate-200 dark:border-slate-800"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm text-mono-text leading-relaxed flex-1">
+                              <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed flex-1">
                                 {q.prompt || (
-                                  <em className="text-mono-muted">
+                                  <em className="text-slate-500 dark:text-slate-400">
                                     Untitled question
                                   </em>
                                 )}
                               </p>
-                              <span className="text-xs font-mono text-mono-muted bg-mono-card border border-mono-border/40 px-2 py-0.5 rounded shrink-0">
+                              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200/40 dark:border-slate-800/40 px-2 py-0.5 rounded shrink-0">
                                 {score.toFixed(1)} / {maxPerQ.toFixed(1)}
                               </span>
                             </div>
 
                             <div className="flex items-center gap-3">
-                              <span className="text-xs text-mono-muted shrink-0">
+                              <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
                                 Score
                               </span>
                               <PerformanceControlInput
@@ -1459,7 +1460,7 @@ function SandboxEvaluator({
                                 min={0}
                                 max={maxPerQ}
                                 step={0.5}
-                                className="accent-mono-accent flex-1 cursor-pointer h-1.5 rounded-full"
+                                className="accent-(--frappe-primary) flex-1 cursor-pointer h-1.5 rounded-full"
                                 value={score}
                                 onChange={(e) =>
                                   setSandboxScores((prev) => ({
@@ -1468,7 +1469,7 @@ function SandboxEvaluator({
                                   }))
                                 }
                               />
-                              <span className="text-xs font-mono text-mono-text w-7 text-right shrink-0">
+                              <span className="text-xs font-mono text-slate-900 dark:text-slate-100 w-7 text-right shrink-0">
                                 {score.toFixed(1)}
                               </span>
                             </div>
@@ -1482,14 +1483,14 @@ function SandboxEvaluator({
                                   [q.id]: e.target.value,
                                 }))
                               }
-                              className="w-full text-sm bg-mono-card border-mono-border/60 px-3 py-1.5 rounded-xl"
+                              className="w-full text-sm bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-800/60 px-3 py-1.5 rounded-xl"
                               placeholder="Evaluator comment…"
                             />
                           </div>
                         );
                       })
                     ) : (
-                      <p className="text-xs text-mono-muted italic">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 italic">
                         No questions assigned to this criterion.
                       </p>
                     )}
@@ -1500,19 +1501,19 @@ function SandboxEvaluator({
           )}
 
           {/* Overall notes */}
-          <div className="pt-3 border-t border-mono-border/25">
-            <label className="text-xs uppercase tracking-widest text-mono-muted block mb-1.5">
+          <div className="pt-3 border-t border-slate-200/25 dark:border-slate-800/25">
+            <label className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 block mb-1.5">
               Overall evaluator notes
             </label>
             <PerformanceControlTextarea
               rows={3}
-              className="w-full text-sm p-3.5 rounded-xl border border-mono-border/60 bg-mono-soft outline-none text-mono-text leading-relaxed transition focus:border-mono-border"
+              className="w-full text-sm p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 outline-none text-slate-900 dark:text-slate-100 leading-relaxed transition focus:border-slate-200 dark:border-slate-800"
               placeholder="Enter final synthesis, recommendations, or panel feedback…"
               value={overallNotes}
               onChange={(e) => setOverallNotes(e.target.value)}
             />
           </div>
-        </div>
+        </Card>
       </div>
 
       <WorkspaceDialog
@@ -1532,7 +1533,7 @@ function SandboxEvaluator({
                 </>
               ) : (
                 <>
-                  <FileText className="h-4 w-4 text-mono-accent" />
+                  <FileText className="h-4 w-4 text-(--frappe-primary-strong)" />
                   <span>Copy Markdown</span>
                 </>
               )}
@@ -1549,13 +1550,13 @@ function SandboxEvaluator({
                 }
               }}
             >
-              <Printer className="h-4 w-4 text-mono-accent" />
+              <Printer className="h-4 w-4 text-(--frappe-primary-strong)" />
               Print PDF
             </PerformanceControlButton>
           </>
         }
       >
-        <div className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-mono-border bg-mono-soft p-4 font-mono text-xs leading-relaxed text-mono-muted">
+        <div className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 font-mono text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {generateReport()}
         </div>
       </WorkspaceDialog>
@@ -1940,11 +1941,11 @@ export function CriteriaClient({
     <div className="space-y-6 pb-10">
       {/* Page header */}
       <div className="flex items-center gap-3">
-        <div className="h-11 w-11 rounded-2xl bg-on-surface border border-mono-border/30 flex items-center justify-center shadow-[var(--mn-shadow-panel)] shrink-0">
-          <Sparkles className="h-5 w-5 text-mono-accent" />
+        <div className="h-11 w-11 rounded-2xl bg-on-surface border border-slate-200/30 dark:border-slate-800/30 flex items-center justify-center shadow-[var(--mn-shadow-panel)] shrink-0">
+          <Sparkles className="h-5 w-5 text-(--frappe-primary-strong)" />
         </div>
         <div>
-          <p className="text-sm text-mono-muted">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Configure evaluation criteria, assign weightages, and test
             assessments live.
           </p>
@@ -1958,7 +1959,7 @@ export function CriteriaClient({
             icon: <Hash className="h-5 w-5" />,
             label: "Criteria",
             value: topics.length,
-            accent: "group-hover:text-mono-accent group-hover:bg-mono-accent/8",
+            accent: "group-hover:text-(--frappe-primary-strong) group-hover:bg-(--frappe-primary-soft)/8",
           },
           {
             icon: <ListPlus className="h-5 w-5" />,
@@ -1970,7 +1971,7 @@ export function CriteriaClient({
             icon: <Award className="h-5 w-5" />,
             label: "Max Points",
             value: totalMaxPoints,
-            accent: "group-hover:text-mono-accent group-hover:bg-mono-accent/8",
+            accent: "group-hover:text-(--frappe-primary-strong) group-hover:bg-(--frappe-primary-soft)/8",
           },
           {
             icon: <Scale className="h-5 w-5" />,
@@ -1982,29 +1983,29 @@ export function CriteriaClient({
         ].map(({ icon, label, value, accent }) => (
           <article
             key={label}
-            className="mnx-performance-surface mnx-accent-edge group relative overflow-hidden rounded-[var(--mn-radius-panel)] border border-mono-border/20 bg-mono-card p-5 shadow-[var(--mn-shadow-panel)] transition duration-300 hover:-translate-y-1 hover:border-mono-border "
+            className="group relative overflow-hidden rounded-[var(--mn-radius-panel)] border border-slate-200/20 dark:border-slate-800/20 bg-white dark:bg-slate-900 p-5 shadow-[var(--mn-shadow-panel)] transition duration-300 hover:-translate-y-1 hover:border-slate-200 dark:border-slate-800"
           >
-            <div className="mnx-performance-accent absolute inset-x-0 top-0 h-14 opacity-10" />
+            <div className="absolute inset-x-0 top-0 h-14 opacity-10" />
             <div className="relative flex h-full flex-col">
               <div className="flex items-start justify-between">
                 <div
                   className={cn(
-                    "flex h-11 w-11 items-center justify-center rounded-2xl bg-mono-accent/10 text-mono-muted transition duration-300 group-hover:scale-105 group-hover:bg-mono-accent/14",
+                    "flex h-11 w-11 items-center justify-center rounded-2xl bg-(--frappe-primary-soft)/10 text-slate-500 dark:text-slate-400 transition duration-300 group-hover:scale-105 group-hover:bg-(--frappe-primary-soft)/14",
                     accent,
                   )}
                 >
                   {icon}
                 </div>
-                <div className="size-4 text-mono-text transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-mono-accent">
+                <div className="size-4 text-slate-900 dark:text-slate-100 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-(--frappe-primary-strong)">
                   <ArrowUpRight className="size-4" />
                 </div>
               </div>
 
               <div className="mt-6">
-                <p className="text-[2.35rem] font-extralight leading-none tracking-[-0.04em] text-mono-text">
+                <p className="text-[2.35rem] font-extralight leading-none tracking-[-0.04em] text-slate-900 dark:text-slate-100">
                   {value}
                 </p>
-                <p className="mt-1.5 text-[14px] font-normal text-mono-muted">
+                <p className="mt-1.5 text-[14px] font-normal text-slate-500 dark:text-slate-400">
                   {label}
                 </p>
               </div>
@@ -2016,7 +2017,7 @@ export function CriteriaClient({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Phase tabs */}
-        <div className="flex w-fit gap-1 rounded-xl bg-mono-soft p-1">
+        <div className="flex w-fit gap-1 rounded-xl bg-slate-50 dark:bg-slate-900/60 p-1">
           {(["SELF", "REVIEWER", "MANAGEMENT"] as Phase[]).map((value) => (
             <PerformanceControlButton
               key={value}
@@ -2025,8 +2026,8 @@ export function CriteriaClient({
               className={cn(
                 "rounded-lg px-4 py-2 text-sm transition",
                 phase === value
-                  ? "bg-mono-card text-mono-text shadow-ambient"
-                  : "text-mono-muted hover:text-mono-text",
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-ambient"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100",
               )}
             >
               {PHASE_META[value].label}
@@ -2039,7 +2040,7 @@ export function CriteriaClient({
           <PerformanceControlButton
             type="button"
             onClick={() => setShowImportArea(!showImportArea)}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl border border-mono-border/60 bg-mono-card px-5 text-sm font-medium text-mono-muted transition hover:bg-mono-soft hover:text-mono-text cursor-pointer"
+            className="inline-flex h-12 items-center gap-2 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-5 text-sm font-medium text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
           >
             <Upload className="h-4 w-4" />
             Import
@@ -2047,7 +2048,7 @@ export function CriteriaClient({
           <Button
             type="button"
             onClick={() => void addCriterion()}
-            className="h-12 rounded-2xl border-0 bg-mono-accent/10 px-5 text-sm font-medium text-mono-text shadow-[var(--mn-shadow-panel)] hover:bg-mono-accent/10"
+            className="h-12 rounded-2xl border-0 bg-(--frappe-primary-soft)/10 px-5 text-sm font-medium text-slate-900 dark:text-slate-100 shadow-[var(--mn-shadow-panel)] hover:bg-(--frappe-primary-soft)/10"
           >
             <Plus className="h-4 w-4 mr-1" />
             Add Criterion
@@ -2060,7 +2061,7 @@ export function CriteriaClient({
               isClearingAll ||
               Object.values(topicMap).every((e) => e.length === 0)
             }
-            className="h-12 rounded-2xl border-mono-border px-5 text-sm font-medium text-[var(--mnx-danger)] hover:border-mono-border hover:bg-[var(--mnx-danger-bg)] hover:text-[var(--mnx-danger)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-12 rounded-2xl border-slate-200 dark:border-slate-800 px-5 text-sm font-medium text-rose-700 dark:text-rose-300 hover:border-slate-200 hover:bg-rose-50 dark:bg-rose-950/40 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isClearingAll ? "Clearing…" : "Clear All"}
           </Button>
@@ -2076,29 +2077,29 @@ export function CriteriaClient({
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="p-6 rounded-2xl border border-mono-border/60 bg-mono-card shadow-ambient space-y-4">
-              <div className="flex items-center justify-between border-b border-mono-border/30 pb-3">
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200/30 dark:border-slate-800/30 pb-3">
                 <div>
-                  <p className="text-sm text-mono-text">Import Rubric Schema</p>
-                  <p className="text-xs text-mono-muted mt-0.5">
+                  <p className="text-sm text-slate-900 dark:text-slate-100">Import Rubric Schema</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Paste a valid JSON rubric to import criteria structure.
                   </p>
                 </div>
                 <PerformanceControlButton
                   onClick={() => setShowImportArea(false)}
-                  className="text-sm text-mono-muted hover:text-mono-text cursor-pointer bg-mono-soft hover:bg-mono-soft border border-mono-border/40 py-1.5 px-3 rounded-lg transition"
+                  className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 cursor-pointer bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/40 dark:border-slate-800/40 py-1.5 px-3 rounded-lg transition"
                 >
                   Close
                 </PerformanceControlButton>
               </div>
               <PerformanceControlTextarea
-                className="w-full h-36 font-mono text-xs p-3.5 rounded-xl border border-mono-border/60 bg-mono-soft outline-none transition focus:border-mono-border"
+                className="w-full h-36 font-mono text-xs p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/60 outline-none transition focus:border-slate-200 dark:border-slate-800"
                 placeholder='{"title": "My Rubric", "criteria": [{"title": "C1", "weightage": 1, "maxPoints": 10}]}'
                 value={importJsonText}
                 onChange={(e) => setImportJsonText(e.target.value)}
               />
               {importError && (
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--mnx-danger-bg)] border border-mono-border text-sm text-[var(--mnx-danger)]">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-slate-200 dark:border-slate-800 text-sm text-rose-700 dark:text-rose-300">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   {importError}
                 </div>
@@ -2111,15 +2112,15 @@ export function CriteriaClient({
                   Parse &amp; Import
                 </PerformanceControlButton>
               </div>
-            </div>
+            </Card>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Error banner */}
       {error && (
-        <div className="rounded-xl border border-mono-border bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)] flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--mnx-danger)]" />
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700 dark:text-rose-300" />
           {error}
         </div>
       )}
@@ -2131,12 +2132,12 @@ export function CriteriaClient({
           <PhaseHeader phase={phase} />
 
           {/* Builder header */}
-          <div className="flex items-center justify-between border-b border-mono-border/30 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-200/30 dark:border-slate-800/30 pb-3">
             <div className="flex items-center gap-2.5">
-              <Edit3 className="h-4 w-4 text-mono-accent" />
-              <h2 className="mnx-title-3 text-mono-text">Configure Criteria</h2>
+              <Edit3 className="h-4 w-4 text-(--frappe-primary-strong)" />
+              <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">Configure Criteria</h2>
             </div>
-            <span className="text-xs text-mono-muted font-mono bg-mono-soft py-1 px-2.5 rounded-lg border border-mono-border/40">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono bg-slate-50 dark:bg-slate-900/60 py-1 px-2.5 rounded-lg border border-slate-200/40 dark:border-slate-800/40">
               {topics.length} criterion{topics.length !== 1 ? "a" : ""}
             </span>
           </div>
@@ -2149,14 +2150,14 @@ export function CriteriaClient({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="cursor-pointer rounded-2xl border-2 border-dashed border-mono-border/50 hover:border-mono-border py-16 text-center transition duration-200"
+                  className="cursor-pointer rounded-2xl border-2 border-dashed border-slate-200/50 dark:border-slate-800/50 hover:border-slate-200 dark:border-slate-800 py-16 text-center transition duration-200"
                   onClick={() => void addCriterion()}
                 >
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-mono-accent/10 transition-all">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-(--frappe-primary-soft)/10 transition-all">
                     <Plus className="h-5 w-5" />
                   </div>
-                  <p className="text-sm text-mono-text">No criteria yet</p>
-                  <p className="text-xs text-mono-muted mt-1">
+                  <p className="text-sm text-slate-900 dark:text-slate-100">No criteria yet</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Click to add the first evaluation criterion
                   </p>
                 </motion.div>
@@ -2221,13 +2222,13 @@ export function CriteriaClient({
           {/* Add anchor */}
           {topics.length > 0 && (
             <div
-              className="rounded-2xl border border-dashed border-mono-border/50 hover:border-mono-border px-4 py-7 text-center transition duration-200 cursor-pointer"
+              className="rounded-2xl border border-dashed border-slate-200/50 dark:border-slate-800/50 hover:border-slate-200 dark:border-slate-800 px-4 py-7 text-center transition duration-200 cursor-pointer"
               onClick={() => void addCriterion()}
             >
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-mono-accent/10 transition-all duration-200 hover:scale-105">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-on-surface text-surface shadow-ambient hover:bg-(--frappe-primary-soft)/10 transition-all duration-200 hover:scale-105">
                 <Plus className="h-4 w-4" />
               </div>
-              <p className="mt-3 text-xs uppercase tracking-widest text-mono-muted">
+              <p className="mt-3 text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Add criterion
               </p>
             </div>

@@ -1,13 +1,5 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmInput,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -34,6 +26,13 @@ const STAGE_PROBABILITIES: Record<string, number> = {
   WON: 100,
   LOST: 0,
 };
+
+const inputClass =
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)";
+const labelClass =
+  "block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5";
+const sectionHeadingClass =
+  "text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-2";
 
 export function DealForm({
   initialData,
@@ -108,38 +107,34 @@ export function DealForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 max-w-5xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/60 rounded-xl p-6 shadow-2xl"
+      className="space-y-8 max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs"
     >
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Landmark className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <Landmark className="size-4 text-(--frappe-primary)" />
           <span>Deal Information</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Deal Name *
-            </label>
-            <CrmInput
+            <label className={labelClass}>Deal Name *</label>
+            <input
               type="text"
               name="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Adarsh Freight Deal"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Owner *
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Owner *</label>
+            <select
               name="ownerId"
               defaultValue={initialData?.ownerId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             >
               <option value="">Select Owner</option>
@@ -148,16 +143,14 @@ export function DealForm({
                   {emp.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Account (Company) *
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Account (Company) *</label>
+            <select
               name="accountId"
               defaultValue={initialData?.accountId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             >
               <option value="">Link Account</option>
@@ -166,16 +159,14 @@ export function DealForm({
                   {acc.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Primary Contact
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Primary Contact</label>
+            <select
               name="contactId"
               defaultValue={initialData?.contactId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             >
               <option value="">Link Contact</option>
               {contacts.map((c) => (
@@ -183,53 +174,47 @@ export function DealForm({
                   {c.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
         </div>
       </div>
 
       {/* ─── SECTION: STAGING & METRICS ───────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Tag className="size-4 text-[var(--mnx-accent)]" />
-          <span>Stage & Valuation</span>
+        <h3 className={sectionHeadingClass}>
+          <Tag className="size-4 text-(--frappe-primary)" />
+          <span>Stage &amp; Valuation</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Deal Stage
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Deal Stage</label>
+            <select
               name="stage"
               value={stage}
               onChange={(e) => handleStageChange(e.target.value)}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             >
               {stagesList.map((st) => (
                 <option key={st} value={st}>
                   {st.replace("_", " ")}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Deal Value (INR)
-            </label>
-            <CrmInput
+            <label className={labelClass}>Deal Value (INR)</label>
+            <input
               type="number"
               name="amount"
               defaultValue={initialData?.amount || ""}
               placeholder="e.g. 150000"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Probability (%)
-            </label>
-            <CrmInput
+            <label className={labelClass}>Probability (%)</label>
+            <input
               type="number"
               value={probability}
               onChange={(e) =>
@@ -238,14 +223,13 @@ export function DealForm({
                 )
               }
               placeholder="e.g. 40"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Expected Close Date
-            </label>
-            <DateInput
+            <label className={labelClass}>Expected Close Date</label>
+            <input
+              type="date"
               name="expectedCloseDate"
               defaultValue={
                 initialData?.expectedCloseDate
@@ -254,14 +238,13 @@ export function DealForm({
                       .split("T")[0]
                   : ""
               }
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Next Follow Up Date
-            </label>
-            <DateInput
+            <label className={labelClass}>Next Follow Up Date</label>
+            <input
+              type="date"
               name="nextFollowUpDate"
               defaultValue={
                 initialData?.nextFollowUpDate
@@ -270,7 +253,7 @@ export function DealForm({
                       .split("T")[0]
                   : ""
               }
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -278,54 +261,48 @@ export function DealForm({
 
       {/* ─── SECTION: LOGISTICS & CATEGORIES ────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Landmark className="size-4 text-[var(--mnx-accent)]" />
-          <span>Logistics & Shipping Details</span>
+        <h3 className={sectionHeadingClass}>
+          <Landmark className="size-4 text-(--frappe-primary)" />
+          <span>Logistics &amp; Shipping Details</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Service Type
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Service Type</label>
+            <select
               name="serviceType"
               defaultValue={initialData?.serviceType || "Freight Forwarding"}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             >
               {serviceTypes.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Logistics Category
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Logistics Category</label>
+            <select
               name="logisticsCategory"
               defaultValue={initialData?.logisticsCategory || "Import"}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             >
               {logisticsCategories.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Competitor
-            </label>
-            <CrmInput
+            <label className={labelClass}>Competitor</label>
+            <input
               type="text"
               name="competitor"
               defaultValue={initialData?.competitor || ""}
               placeholder="e.g. DHL, FedEx"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -334,50 +311,46 @@ export function DealForm({
       {/* Description / Lost Reason */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-            Description
-          </label>
-          <CrmTextarea
+          <label className={labelClass}>Description</label>
+          <textarea
             name="description"
             defaultValue={initialData?.description || ""}
             placeholder="Log key specifications or client demands..."
             rows={3}
-            className="w-full p-3 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={`${inputClass} resize-y`}
           />
         </div>
         <div>
-          <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-            Reason for Loss
-          </label>
-          <CrmTextarea
+          <label className={labelClass}>Reason for Loss</label>
+          <textarea
             name="lostReason"
             defaultValue={initialData?.lostReason || ""}
             placeholder="Specify reason if deal is lost..."
             rows={3}
-            className="w-full p-3 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={`${inputClass} resize-y`}
           />
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-end gap-3.5 pt-4 border-t border-[var(--mnx-border)]/30">
-        <CrmButton
+      <div className="flex justify-end gap-3.5 pt-4 border-t border-slate-200/90 dark:border-slate-800">
+        <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]/80 rounded-lg text-sm font-semibold cursor-pointer"
+          className="px-5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-sm font-semibold transition-colors"
         >
           Cancel
-        </CrmButton>
-        <CrmButton
+        </button>
+        <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) disabled:opacity-50 text-white rounded-lg text-sm font-bold shadow-sm transition-colors"
         >
           <Save className="size-4.5" />
           <span>
             {isSubmitting ? "Saving..." : isEdit ? "Update Deal" : "Save Deal"}
           </span>
-        </CrmButton>
+        </button>
       </div>
     </form>
   );

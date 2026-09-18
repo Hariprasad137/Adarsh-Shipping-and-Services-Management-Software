@@ -14,6 +14,7 @@ import {
   CHA_CUSTOMS_PERMISSIONS,
   CHA_CUSTOMS_UNASSIGNED_PERMISSION_KEYS,
 } from "../src/modules/cha/customs/permissions";
+import { seedKpiSystem } from "../src/modules/kpi/seed-system";
 
 
 // ─── Database client ────────────────────────────────────────────────────────────
@@ -98,6 +99,18 @@ const PERMISSIONS = [
   { key: "ams.meeting.minutes", label: "Record meeting minutes", group: "AMS" },
   { key: "ams.hike.finalise", label: "Finalise hike decision", group: "AMS" },
   { key: "ams.appraisal.view_all", label: "View all appraisals in org", group: "AMS" },
+
+  // KPI & Performance Management
+  { key: "kpi.definition.manage", label: "Create & manage KPI definitions", group: "KPI" },
+  { key: "kpi.criteria.manage", label: "Map KPIs to appraisal criteria", group: "KPI" },
+  { key: "kpi.policy.manage", label: "Edit & publish KPI/performance policy", group: "KPI" },
+  { key: "kpi.period.manage", label: "Run, lock & reopen monthly KPI periods", group: "KPI" },
+  { key: "kpi.score.view_all", label: "View organisation-wide KPI performance", group: "KPI" },
+  { key: "kpi.score.override", label: "Override an automatic KPI score (audited)", group: "KPI" },
+  { key: "kpi.manual.evaluate", label: "Submit the manual KPI evaluation (Manager/TL)", group: "KPI" },
+  { key: "kpi.eom.approve", label: "Approve Employee of the Month", group: "KPI" },
+  { key: "kpi.integrity.view", label: "View the KPI audit & integrity dashboard", group: "KPI" },
+  { key: "kpi.demo.run", label: "Run KPI demonstration controls", group: "KPI" },
 
   // CRM
   { key: "crm.access", label: "Access CRM module", group: "CRM" },
@@ -309,6 +322,7 @@ const SYSTEM_ROLES: Record<string, string[]> = {
     "attendance.reports.view", "attendance.timesheet.view",
     "ams.appraisal.management_review", "ams.meeting.minutes",
     "ams.hike.finalise", "ams.appraisal.view_all",
+    "kpi.score.view_all", "kpi.integrity.view", "kpi.eom.approve",
     "crm.access", "crm.dashboard.read", "crm.lead.read",
     "crm.contact.manage", "crm.account.manage", "crm.deal.manage", "crm.invoice.manage",
     "crm.leadSource.read", "crm.lead.import",
@@ -352,6 +366,9 @@ const SYSTEM_ROLES: Record<string, string[]> = {
     "ams.appraisal.assign_reviewers", "ams.appraisal.force_reviewer",
     "ams.appraisal.review", "ams.meeting.confirm", "ams.meeting.minutes",
     "ams.appraisal.view_all",
+    "kpi.definition.manage", "kpi.criteria.manage", "kpi.policy.manage",
+    "kpi.period.manage", "kpi.score.view_all", "kpi.score.override",
+    "kpi.manual.evaluate", "kpi.eom.approve", "kpi.integrity.view", "kpi.demo.run",
     "crm.access", "crm.dashboard.read", "crm.lead.read", "crm.lead.create",
     "crm.lead.convert", "crm.contact.manage", "crm.account.manage",
     "crm.deal.manage", "crm.activity.manage", "crm.project.manage",
@@ -385,6 +402,7 @@ const SYSTEM_ROLES: Record<string, string[]> = {
     "attendance.timesheet.view",
     "hrms.tracking.admin", "hrms.tracking.visits.manage",
     "ams.appraisal.review", "ams.meeting.minutes",
+    "kpi.manual.evaluate",
     "crm.access", "crm.dashboard.read", "crm.lead.read", "crm.lead.create",
     "crm.contact.manage", "crm.account.manage", "crm.deal.manage", "crm.activity.manage",
     "lms.access", "lms.learning.self",
@@ -410,6 +428,7 @@ const SYSTEM_ROLES: Record<string, string[]> = {
     "hrms.helpdesk.read", "hrms.workreport.approve", "hrms.travel.approve",
     "attendance.leave.approve", "attendance.ot.approve", "attendance.timesheet.view",
     "ams.appraisal.review", "ams.meeting.minutes",
+    "kpi.manual.evaluate",
     "crm.access", "crm.dashboard.read", "crm.lead.read",
     "crm.contact.manage", "crm.account.manage", "crm.activity.manage",
     "lms.access", "lms.learning.self",
@@ -425,6 +444,7 @@ const SYSTEM_ROLES: Record<string, string[]> = {
     "attendance.reports.view", "attendance.timesheet.view",
     "ams.appraisal.management_review", "ams.meeting.minutes",
     "ams.hike.finalise", "ams.appraisal.view_all",
+    "kpi.score.view_all", "kpi.integrity.view", "kpi.eom.approve",
     "crm.access", "crm.dashboard.read", "crm.lead.read",
     "crm.contact.manage", "crm.account.manage", "crm.deal.manage", "crm.invoice.manage",
     "crm.leadSource.read", "crm.leadSource.manage", "crm.lead.import",
@@ -789,6 +809,11 @@ async function clearApplicationData() {
     "AppraisalAuditLog", "AppraisalReviewer", "AppraisalSchedule", "Appraisal",
     "AppraisalCycle", "AppraisalCriterion", "AppraisalSelfTemplate",
     "OrgAppraisalSettings", "IncrementSlab",
+    // KPI & Performance
+    "KpiAnomalyFlag", "KpiAuditLog", "KpiManualEntry", "KpiScore",
+    "KpiInputFact", "KpiMonthlyResult", "KpiAnnualPool", "KpiPeriod",
+    "KpiAssignment", "KpiCriterionMap", "KpiRoleConfig", "KpiDepartmentConfig",
+    "KpiDefinition", "KpiPolicyVersion",
     // Attendance
     "AttendanceRegularization", "OtRecord", "EmployeeLop",
     "OTEntry", "LeaveRequest", "LeaveBalance", "AttendancePunch",
@@ -1365,6 +1390,7 @@ async function seedAppraisalConfig(orgId: string) {
   }
 }
 
+
 async function seedAccountingChart(orgId: string) {
   console.log("Seeding chart of accounts...");
   await seedChartOfAccounts(orgId);
@@ -1540,6 +1566,9 @@ async function main() {
 
   // 10. Appraisal config (depends on org)
   await seedAppraisalConfig(org.id);
+
+  // 10.5. KPI & Performance system (depends on org, users, appraisal criteria)
+  await seedKpiSystem(db, org.id, { log: (m) => console.log(`  ${m}`) });
 
   // 11. Accounting chart (depends on org)
   await seedAccountingChart(org.id);

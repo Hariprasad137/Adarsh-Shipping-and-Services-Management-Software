@@ -1,19 +1,10 @@
 "use client";
 
-import { PeopleControlTable as MnxTable } from "@/modules/people/components/people-controls";
-
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { FileSpreadsheet, IndianRupee, TrendingUp } from "lucide-react";
 import { DemoFillButton } from "@/components/forms/development/demo-fill-button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Input } from "@/components/ui/input";
 import { useNotifications } from "@/modules/notifications/components/notification-provider";
 import { getSalaryDemoValues } from "@/lib/demo-fill";
@@ -56,6 +47,11 @@ const PF_OPTIONS: Array<{ value: PFType; label: string }> = [
   { value: "UNCAPPED", label: "Uncapped" },
 ];
 
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+
 function formatNumber(value: number) {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
     value,
@@ -76,17 +72,17 @@ function Row({
   highlight?: boolean;
 }) {
   return (
-    <tr className={highlight ? "bg-mono-soft font-semibold" : ""}>
-      <td className="px-4 py-3 text-sm text-mono-text">
+    <tr className={highlight ? "bg-slate-50 dark:bg-slate-800/40 font-semibold" : ""}>
+      <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">
         {label}
         {note ? (
-          <span className="ml-1.5 text-xs text-mono-muted">({note})</span>
+          <span className="ml-1.5 text-xs text-slate-500 dark:text-slate-400">({note})</span>
         ) : null}
       </td>
-      <td className="mnx-numeric px-4 py-3 text-right text-sm text-mono-text">
+      <td className="px-4 py-3 text-right text-sm text-slate-800 dark:text-slate-100">
         ₹{formatNumber(monthly)}
       </td>
-      <td className="mnx-numeric px-4 py-3 text-right text-sm text-mono-text">
+      <td className="px-4 py-3 text-right text-sm text-slate-800 dark:text-slate-100">
         ₹{formatNumber(annual)}
       </td>
     </tr>
@@ -105,17 +101,15 @@ function SummaryCard({
   tone: string;
 }) {
   return (
-    <Card className="rounded-[var(--mn-radius-panel)] border-mono-border/40 shadow-ambient">
-      <CardContent className="p-5">
-        <p className={`text-xs font-medium ${tone}`}>{label}</p>
-        <p className="mnx-numeric mt-1 text-3xl font-semibold tracking-tight text-mono-text">
-          ₹{formatNumber(value)}
-        </p>
-        <p className="mnx-numeric mt-1 text-xs text-mono-muted">
-          ₹{formatNumber(annual)} / yr
-        </p>
-      </CardContent>
-    </Card>
+    <div className={`${cardClass} p-5`}>
+      <p className={`text-xs font-medium ${tone}`}>{label}</p>
+      <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-800 dark:text-slate-100">
+        ₹{formatNumber(value)}
+      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        ₹{formatNumber(annual)} / yr
+      </p>
+    </div>
   );
 }
 
@@ -135,38 +129,36 @@ function TableCard({
   }>;
 }) {
   return (
-    <Card className="overflow-hidden rounded-[var(--mn-radius-panel)] border-mono-border/40 shadow-ambient">
-      <CardHeader className="border-b border-mono-border/20 pb-4">
-        <CardTitle className="flex items-center gap-2 text-base">
+    <div className={`${cardClass} overflow-hidden`}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
           {icon}
           {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <MnxTable className="w-full text-sm">
-            <thead className="bg-mono-soft">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.14em] text-mono-muted">
-                  Component
-                </th>
-                <th className="px-4 py-3 text-right text-xs uppercase tracking-[0.14em] text-mono-muted">
-                  Monthly
-                </th>
-                <th className="px-4 py-3 text-right text-xs uppercase tracking-[0.14em] text-mono-muted">
-                  Annual
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/20">
-              {rows.map((row) => (
-                <Row key={row.label} {...row} />
-              ))}
-            </tbody>
-          </MnxTable>
-        </div>
-      </CardContent>
-    </Card>
+        </h3>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50/70 dark:bg-slate-800/40">
+            <tr>
+              <th className="px-4 py-3 text-left text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Component
+              </th>
+              <th className="px-4 py-3 text-right text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Monthly
+              </th>
+              <th className="px-4 py-3 text-right text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Annual
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {rows.map((row) => (
+              <Row key={row.label} {...row} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -404,26 +396,27 @@ export function SalaryStructureClient({
       : `Tax regime: ${inputs.taxRegime === "NEW" ? "New" : "Old"}`;
 
   return (
-    <div className="space-y-6">
-      <Card className="mnx-content-wide border-mono-border/40 shadow-ambient">
-        <CardHeader className="pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FileSpreadsheet className="size-4 text-[var(--mnx-accent)]" />
-              Salary Inputs
-            </CardTitle>
-            <DemoFillButton disabled={saving} onClick={fillDemoData} />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5">
+    <div className="space-y-4">
+      <div className={cardClass}>
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+            <FileSpreadsheet className="size-4 text-(--frappe-primary)" />
+            Salary Inputs
+          </h3>
+          <DemoFillButton disabled={saving} onClick={fillDemoData} />
+        </div>
+        <div className="p-5 space-y-5">
           {employees.length > 0 ? (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Employee (optional)
               </label>
-              <DropdownSelect
-                ariaLabel="Employee"
-                onValueChange={(nextEmployeeId) => {
+              <select
+                aria-label="Employee"
+                className={selectClass}
+                value={selectedEmployeeId}
+                onChange={(event) => {
+                  const nextEmployeeId = event.target.value;
                   const nextEmployee =
                     employees.find(
                       (employee) => employee.id === nextEmployeeId,
@@ -435,43 +428,41 @@ export function SalaryStructureClient({
                   }
                   setConfirmed(false);
                 }}
-                options={[
-                  { value: "", label: "No employee selected" },
-                  ...employees.map((employee) => ({
-                    value: employee.id,
-                    label: `${employee.name}${employee.designation ? ` - ${employee.designation}` : ""}`,
-                  })),
-                ]}
-                value={selectedEmployeeId}
-              />
+              >
+                <option value="">No employee selected</option>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.name}
+                    {employee.designation ? ` - ${employee.designation}` : ""}
+                  </option>
+                ))}
+              </select>
             </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Employee Name
               </label>
               <Input
                 value={employeeName}
                 onChange={(event) => setEmployeeName(event.target.value)}
                 placeholder="Full name"
-                className="placeholder:text-mono-muted/60 dark:placeholder:text-mono-muted"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Role / Designation
               </label>
               <Input
                 value={employeeRole}
                 onChange={(event) => setEmployeeRole(event.target.value)}
                 placeholder="e.g. Manager"
-                className="placeholder:text-mono-muted/60 dark:placeholder:text-mono-muted"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Date of Joining
               </label>
               <Input
@@ -482,9 +473,9 @@ export function SalaryStructureClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 border-t border-mono-border/20 pt-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 border-t border-slate-200/90 dark:border-slate-800 pt-5 md:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Annual CTC (₹)
               </label>
               <Input
@@ -496,37 +487,42 @@ export function SalaryStructureClient({
                   set("annualCTC", Number(event.target.value) || 0)
                 }
                 placeholder="0"
-                className="placeholder:text-mono-muted/60 dark:placeholder:text-mono-muted"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 PF Type
               </label>
-              <DropdownSelect
-                ariaLabel="PF Type"
-                onValueChange={(value) => set("pfType", value as PFType)}
-                options={PF_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
+              <select
+                aria-label="PF Type"
+                className={selectClass}
                 value={inputs.pfType}
-              />
+                onChange={(event) => set("pfType", event.target.value as PFType)}
+              >
+                {PF_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">City</label>
-              <DropdownSelect
-                ariaLabel="City"
-                onValueChange={(value) => set("city", value as City)}
-                options={CITIES.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">City</label>
+              <select
+                aria-label="City"
+                className={selectClass}
                 value={inputs.city}
-              />
+                onChange={(event) => set("city", event.target.value as City)}
+              >
+                {CITIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Monthly Incentive (₹)
               </label>
               <Input
@@ -539,106 +535,111 @@ export function SalaryStructureClient({
                   set("monthlyIncentive", Number(event.target.value) || 0)
                 }
                 placeholder="0"
-                className="placeholder:text-mono-muted/60 dark:placeholder:text-mono-muted"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Insurance Coverage
               </label>
-              <DropdownSelect
-                ariaLabel="Insurance Coverage"
-                onValueChange={(value) =>
-                  set("insurance", value as InsuranceCoverage)
-                }
-                options={INSURANCE_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
+              <select
+                aria-label="Insurance Coverage"
+                className={selectClass}
                 value={inputs.insurance}
-              />
+                onChange={(event) =>
+                  set("insurance", event.target.value as InsuranceCoverage)
+                }
+              >
+                {INSURANCE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-mono-text">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Tax Regime
               </label>
-              <DropdownSelect
-                ariaLabel="Tax Regime"
-                onValueChange={(value) => set("taxRegime", value as TaxRegime)}
-                options={TAX_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
+              <select
+                aria-label="Tax Regime"
+                className={selectClass}
                 value={inputs.taxRegime}
-              />
+                onChange={(event) => set("taxRegime", event.target.value as TaxRegime)}
+              >
+                {TAX_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <div id="salary-print-area" className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div id="salary-print-area" className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             label="Monthly CTC"
             value={breakup.monthlyCTC}
             annual={breakup.monthlyCTC * 12}
-            tone="text-[var(--mnx-accent)]"
+            tone="text-(--frappe-primary)"
           />
           <SummaryCard
             label="Gross Monthly"
             value={breakup.gross}
             annual={breakup.annualGross}
-            tone="text-[var(--mnx-accent-soft)]"
+            tone="text-(--frappe-primary-strong)"
           />
           <SummaryCard
             label="In-Hand Monthly"
             value={breakup.inHand}
             annual={breakup.annualInHand}
-            tone="text-[var(--mnx-success)]"
+            tone="text-emerald-600 dark:text-emerald-400"
           />
           <SummaryCard
             label="Final Take Home"
             value={breakup.finalTakeHome}
             annual={breakup.annualFinalTakeHome}
-            tone="text-[var(--mnx-info)]"
+            tone="text-sky-600 dark:text-sky-400"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs text-mono-muted">
-          <span className="rounded-full bg-mono-soft px-3 py-1">
+        <div className="flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1">
             {insuranceBadge}
           </span>
-          <span className="rounded-full bg-[var(--mnx-success-bg)] px-3 py-1 text-[var(--mnx-success)] bg-[var(--mnx-success-bg)]/30 text-[var(--mnx-success)]">
+          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-emerald-700 dark:text-emerald-400">
             {taxNote}
           </span>
-          <span className="rounded-full bg-mono-soft px-3 py-1">
+          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1">
             PT: {cityLabel(inputs.city)} · ₹
             {formatNumber(breakup.professionalTax)}/mo
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.98fr)]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.98fr)]">
           <TableCard
             icon={<TrendingUp className="size-4" />}
             title="Detailed Breakdown"
             rows={detailedRows}
           />
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             <TableCard
               icon={<IndianRupee className="size-4" />}
               title="Offer Letter Structure"
               rows={offerRows}
             />
 
-            <Card className="rounded-[var(--mn-radius-panel)] border-mono-border/40 shadow-ambient">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Salary Notes</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-mono-muted">
+            <div className={cardClass}>
+              <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4">
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Salary Notes</h3>
+              </div>
+              <div className="p-5 space-y-3 text-sm text-slate-500 dark:text-slate-400">
                 {employeeName ? (
                   <p>
-                    <span className="font-medium text-mono-text">
+                    <span className="font-medium text-slate-800 dark:text-slate-100">
                       Employee:
                     </span>{" "}
                     {employeeName}
@@ -646,13 +647,13 @@ export function SalaryStructureClient({
                 ) : null}
                 {employeeRole ? (
                   <p>
-                    <span className="font-medium text-mono-text">Role:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">Role:</span>{" "}
                     {employeeRole}
                   </p>
                 ) : null}
                 {dateOfJoining ? (
                   <p>
-                    <span className="font-medium text-mono-text">DOJ:</span>{" "}
+                    <span className="font-medium text-slate-800 dark:text-slate-100">DOJ:</span>{" "}
                     {new Date(dateOfJoining).toLocaleDateString("en-IN", {
                       day: "2-digit",
                       month: "short",
@@ -660,7 +661,7 @@ export function SalaryStructureClient({
                     })}
                   </p>
                 ) : null}
-                <div className="border-t border-mono-border/20 pt-3 text-xs leading-6">
+                <div className="border-t border-slate-200/90 dark:border-slate-800 pt-3 text-xs leading-6">
                   <p>• Basic is 50% of CTC.</p>
                   <p>
                     • HRA based on city ({cityLabel(inputs.city)}) —{" "}
@@ -688,36 +689,31 @@ export function SalaryStructureClient({
                       : "No income tax applicable under new regime."}
                   </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="rounded-[var(--mn-radius-panel)] border-mono-border/40 shadow-ambient print:hidden">
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className={`${cardClass} print:hidden`}>
+              <div className="p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-mono-text">Actions</p>
-                  <p className="mt-1 text-xs text-mono-muted">
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Actions</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Save gross salary for AMS hike calculations or export the
                     page as PDF.
                   </p>
                   {confirmed ? (
-                    <p className="mt-1 text-xs text-[var(--mnx-success)] text-[var(--mnx-success)]">
+                    <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
                       Saved — monthly gross: {formatINR(breakup.monthlyGross)}
                     </p>
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={handlePrint}
-                    variant="outline"
-                    className="border-[var(--mnx-accent)]/30 text-[var(--mnx-accent-text)] hover:bg-[var(--mnx-accent)]/8"
-                  >
+                  <Button onClick={handlePrint} variant="outline">
                     Print / PDF
                   </Button>
                   {selectedEmployeeId ? (
                     <Button
                       onClick={updateEmployee}
                       disabled={saving || confirmed}
-                      className="bg-[var(--mnx-accent)] text-[var(--mnx-text)] hover:bg-[var(--mnx-accent)]"
                     >
                       {saving
                         ? "Saving..."
@@ -727,8 +723,8 @@ export function SalaryStructureClient({
                     </Button>
                   ) : null}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>

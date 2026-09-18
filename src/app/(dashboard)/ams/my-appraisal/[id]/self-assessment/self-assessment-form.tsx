@@ -13,7 +13,7 @@ import { useNotifications } from "@/modules/notifications/components/notificatio
 import { cn } from "@/lib/utils";
 
 const CYAN_PILL_CLASS =
-  "border border-mono-border bg-mono-accent/10 text-mono-accent";
+  "border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)";
 
 function StatusStrip({
   deadline,
@@ -43,9 +43,9 @@ function StatusStrip({
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
             passed
-              ? "border border-mono-border bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
+              ? "border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
               : daysLeft !== null && daysLeft <= 3
-                ? "border border-mono-border bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
+                ? "border border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
                 : CYAN_PILL_CLASS,
           )}
         >
@@ -97,19 +97,19 @@ function StatusStrip({
           Submitted
         </span>
       ) : currentStatus === "DRAFT" ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-mono-border/40 bg-mono-soft px-3 py-1.5 text-xs font-semibold text-mono-muted">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/40 dark:border-slate-800/40 bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Draft
         </span>
       ) : null}
 
       {!isEditable && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-mono-border/40 bg-mono-soft px-3 py-1.5 text-xs font-semibold text-mono-muted">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/40 dark:border-slate-800/40 bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           View-only
         </span>
       )}
 
       {savedAt && editCount !== null ? (
-        <span className="text-xs text-mono-muted/60">
+        <span className="text-xs text-slate-500/60 dark:text-slate-400/60">
           Saved {savedAt}
           {editCount > 0
             ? ` · ${editCount} edit${editCount !== 1 ? "s" : ""}`
@@ -118,7 +118,7 @@ function StatusStrip({
       ) : null}
 
       {currentStatus === "SUBMITTED" && isEditable ? (
-        <span className="text-xs text-mono-accent">
+        <span className="text-xs text-(--frappe-primary-strong)">
           Still editable until deadline.
         </span>
       ) : null}
@@ -212,19 +212,19 @@ export function SelfAssessmentForm({
           currentStatus={currentStatus}
           isEditable={isEditable}
         />
-        <div className="rounded-2xl border border-mono-border bg-mono-accent/5 px-6 py-5 space-y-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/5 px-6 py-5 space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-base font-semibold text-mono-accent">
+              <p className="text-base font-semibold text-(--frappe-primary-strong)">
                 Self-assessment submitted
               </p>
-              <p className="text-sm text-mono-muted">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Your self-assessment has been submitted. You can edit it until
                 the deadline.
               </p>
             </div>
             <svg
-              className="mt-0.5 size-6 shrink-0 text-mono-accent"
+              className="mt-0.5 size-6 shrink-0 text-(--frappe-primary-strong)"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -238,7 +238,7 @@ export function SelfAssessmentForm({
           <PerformanceControlButton
             type="button"
             onClick={() => setIsLocked(false)}
-            className="inline-flex items-center gap-2 rounded-xl border border-mono-border bg-mono-card px-4 py-2 text-sm font-medium text-mono-accent transition hover:bg-mono-accent/8"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-(--frappe-primary-strong) transition hover:bg-(--frappe-primary-soft)/8"
           >
             <svg
               width="14"
@@ -273,7 +273,7 @@ export function SelfAssessmentForm({
 
       {/* In edit mode after a previous submission — show Save Changes label */}
       {isEditable && !isLocked && currentStatus === "SUBMITTED" && (
-        <div className="rounded-xl border border-mono-border bg-[var(--mnx-warning-bg)] px-4 py-3 text-sm text-[var(--mnx-warning)]">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
           You are editing a submitted self-assessment. Click{" "}
           <strong>Save Changes</strong> to update your submission.
         </div>

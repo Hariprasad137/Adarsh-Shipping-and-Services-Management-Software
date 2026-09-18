@@ -9,14 +9,7 @@ import {
   Users2,
 } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
-import {
-  WorkspaceBadge,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePanelHeader,
-  WorkspaceSelect,
-  WorkspaceState,
-} from "@/components/layout/workspace";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type OrganisationBranch = {
@@ -76,6 +69,34 @@ type TreeNode = {
   initials?: string;
   kind: TreeNodeKind;
   children: TreeNode[];
+};
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${BADGE_CLASS[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+const KIND_AVATAR_CLASS: Record<TreeNodeKind, string> = {
+  company: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  group: "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400",
+  unit: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+  person: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
 };
 
 function employeeMatchesFilters(
@@ -232,19 +253,17 @@ function collectExpandable(
 }
 
 const KIND_ICON: Record<Exclude<TreeNodeKind, "person">, ReactNode> = {
-  company: <Building2 aria-hidden="true" />,
-  group: <Network aria-hidden="true" />,
-  unit: <GitBranch aria-hidden="true" />,
+  company: <Building2 className="size-4" aria-hidden="true" />,
+  group: <Network className="size-4" aria-hidden="true" />,
+  unit: <GitBranch className="size-4" aria-hidden="true" />,
 };
 
 function TreeRow({
   node,
-  depth,
   expanded,
   onToggle,
 }: {
   node: TreeNode;
-  depth: number;
   expanded: Set<string>;
   onToggle: (id: string) => void;
 }) {
@@ -252,27 +271,32 @@ function TreeRow({
   const isOpen = hasChildren && expanded.has(node.id);
 
   return (
-    <div
-      className={cn("mnx-tree-row", isOpen && "is-open")}
-      role="treeitem"
-      aria-selected={false}
-      aria-expanded={hasChildren ? isOpen : undefined}
-    >
-      <div className={cn("mnx-tree-node", `is-${node.kind}`)}>
-        <span className="mnx-tree-node-avatar" aria-hidden="true">
+    <div role="treeitem" aria-selected={false} aria-expanded={hasChildren ? isOpen : undefined}>
+      <div className="flex items-center gap-2.5 py-1.5">
+        <span
+          className={cn(
+            "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+            KIND_AVATAR_CLASS[node.kind],
+          )}
+          aria-hidden="true"
+        >
           {node.kind === "person"
             ? node.initials ?? initials(node.title)
             : KIND_ICON[node.kind]}
         </span>
-        <span className="mnx-tree-node-copy">
-          <strong title={node.title}>{node.title}</strong>
-          {node.subtitle ? <small title={node.subtitle}>{node.subtitle}</small> : null}
+        <span className="min-w-0 flex-1">
+          <strong className="block text-sm font-medium text-slate-800 dark:text-slate-100 truncate" title={node.title}>{node.title}</strong>
+          {node.subtitle ? <small className="block text-xs text-slate-500 dark:text-slate-400 truncate" title={node.subtitle}>{node.subtitle}</small> : null}
         </span>
         {hasChildren ? (
-          // eslint-disable-next-line no-restricted-syntax -- compact inline tree expand/collapse control, not a standalone action button.
           <button
             type="button"
-            className={cn("mnx-tree-node-toggle", isOpen && "is-open")}
+            className={cn(
+              "shrink-0 flex size-6 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
+              isOpen
+                ? "bg-(--frappe-primary) text-white"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
+            )}
             onClick={() => onToggle(node.id)}
             aria-label={
               isOpen
@@ -286,12 +310,11 @@ function TreeRow({
       </div>
 
       {isOpen ? (
-        <div className="mnx-tree-children" role="group">
+        <div className="ml-4 pl-3.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5" role="group">
           {node.children.map((child) => (
             <TreeRow
               key={child.id}
               node={child}
-              depth={depth + 1}
               expanded={expanded}
               onToggle={onToggle}
             />
@@ -345,13 +368,12 @@ function HierarchyTree({
   }
 
   return (
-    <div className="mnx-tree" role="tree">
-      <div className="mnx-tree-children is-root" role="group">
+    <div role="tree">
+      <div className="space-y-0.5" role="group">
         {roots.map((node) => (
           <TreeRow
             key={node.id}
             node={node}
-            depth={0}
             expanded={expanded}
             onToggle={onToggle}
           />
@@ -457,13 +479,13 @@ export function OrganisationTreeExplorer({
 
   if (!normalizedOrg) {
     return (
-      <WorkspaceState
-        variant="empty"
-        eyebrow="Organisation"
-        title="Organisation data is not available"
-        description="Add branches, departments, and divisions first so the organisation tree can be rendered."
-        icon={<Building2 aria-hidden="true" />}
-      />
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <Building2 className="size-8 text-slate-400" aria-hidden="true" />
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Organisation data is not available</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Add branches, departments, and divisions first so the organisation tree can be rendered.</p>
+        </div>
+      </div>
     );
   }
 
@@ -476,73 +498,71 @@ export function OrganisationTreeExplorer({
   ).length;
 
   return (
-    <div className={cn("mnx-org-visual-explorer", className)}>
-      <WorkspacePanelHeader
-        className="mnx-people-section-header"
-        eyebrow="Explorer"
-        title={title}
-        description={description}
-      />
+    <div className={cn("space-y-4", className)}>
+      <div>
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Explorer</p>
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+      </div>
 
-      <div className="mnx-people-toolbar mnx-org-visual-toolbar">
-        <div className="mnx-org-visual-search">
-          <Search aria-hidden="true" />
-          <WorkspaceInput
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+          <Input
             aria-label="Search organisation hierarchy"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search branch, department, division, or code"
+            className="pl-9"
           />
         </div>
 
-        <div className="mnx-org-visual-toolbar-fields">
-          <WorkspaceField className="mnx-org-visual-toolbar-field" label="Scope">
-            <WorkspaceSelect
-              value={scope}
-              onChange={(event) =>
-                setScope(event.target.value as OrganisationTreeScope)
-              }
-            >
-              <option value="all">All layers</option>
-              <option value="departments">Departments only</option>
-              <option value="branches">Branches only</option>
-            </WorkspaceSelect>
-          </WorkspaceField>
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Scope</label>
+          <select
+            value={scope}
+            onChange={(event) =>
+              setScope(event.target.value as OrganisationTreeScope)
+            }
+            className={selectClass}
+          >
+            <option value="all">All layers</option>
+            <option value="departments">Departments only</option>
+            <option value="branches">Branches only</option>
+          </select>
         </div>
       </div>
 
-      <div className="mnx-org-visual-company-card">
-        <div className="mnx-org-visual-company-copy">
-          <span className="mnx-org-visual-company-icon">
-            <Building2 aria-hidden="true" />
+      <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
+            <Building2 className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <strong>{normalizedOrg.name}</strong>
-            <p>
+            <strong className="text-sm text-slate-800 dark:text-slate-100">{normalizedOrg.name}</strong>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Expand any node to walk the structure. Counts show how many
               children sit under a collapsed branch.
             </p>
           </div>
         </div>
 
-        <div className="mnx-org-visual-company-metrics">
-          <WorkspaceBadge variant="accent">
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="accent">
             {normalizedOrg.branches.length} branches
-          </WorkspaceBadge>
-          <WorkspaceBadge variant="success">
+          </Badge>
+          <Badge tone="success">
             {normalizedOrg.departments.length} departments
-          </WorkspaceBadge>
-          <WorkspaceBadge
-            variant={departmentsWithoutDivisions === 0 ? "success" : "warning"}
-          >
+          </Badge>
+          <Badge tone={departmentsWithoutDivisions === 0 ? "success" : "warning"}>
             {totalDivisions} divisions
-          </WorkspaceBadge>
+          </Badge>
         </div>
       </div>
 
       {roots.length === 0 ? (
         <TreeEmptyState
-          icon={<Network aria-hidden="true" />}
+          icon={<Network className="size-6" aria-hidden="true" />}
           title="Nothing matches this view"
           description="Adjust the search or scope to see the organisation tree."
         />
@@ -685,107 +705,106 @@ export function EmployeeTreeExplorer({
 
   if (normalizedEmployees.length === 0) {
     return (
-      <WorkspaceState
-        variant="empty"
-        eyebrow="Organisation"
-        title="Employee hierarchy is not available"
-        description="Add active employees first so the employee tree can show reporting visibility."
-        icon={<Users2 aria-hidden="true" />}
-      />
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <Users2 className="size-8 text-slate-400" aria-hidden="true" />
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Employee hierarchy is not available</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Add active employees first so the employee tree can show reporting visibility.</p>
+        </div>
+      </div>
     );
   }
 
   return (
-    <div className={cn("mnx-org-visual-explorer", className)}>
-      <WorkspacePanelHeader
-        className="mnx-people-section-header"
-        eyebrow="Explorer"
-        title={title}
-        description={description}
-      />
+    <div className={cn("space-y-4", className)}>
+      <div>
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Explorer</p>
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+      </div>
 
-      <div className="mnx-people-toolbar mnx-org-visual-toolbar">
-        <div className="mnx-org-visual-search">
-          <Search aria-hidden="true" />
-          <WorkspaceInput
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+          <Input
             aria-label="Search employee hierarchy"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search employee, manager, department, branch, or role"
+            className="pl-9"
           />
         </div>
 
-        <div className="mnx-org-visual-toolbar-fields">
-          <WorkspaceField className="mnx-org-visual-toolbar-field" label="Group by">
-            <WorkspaceSelect
-              value={scope}
-              onChange={(event) => {
-                const nextScope = event.target.value as EmployeeTreeScope;
-                setScope(nextScope);
-                setScopeValue("all");
-              }}
-            >
-              <option value="all">All employees</option>
-              <option value="branch">Branch</option>
-              <option value="department">Department</option>
-            </WorkspaceSelect>
-          </WorkspaceField>
-
-          {scope !== "all" ? (
-            <WorkspaceField
-              className="mnx-org-visual-toolbar-field"
-              label={scope === "branch" ? "Branch" : "Department"}
-            >
-              <WorkspaceSelect
-                value={scopeValue}
-                onChange={(event) => setScopeValue(event.target.value)}
-              >
-                <option value="all">All</option>
-                {(scope === "branch" ? branchOptions : departmentOptions).map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </WorkspaceSelect>
-            </WorkspaceField>
-          ) : null}
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Group by</label>
+          <select
+            value={scope}
+            onChange={(event) => {
+              const nextScope = event.target.value as EmployeeTreeScope;
+              setScope(nextScope);
+              setScopeValue("all");
+            }}
+            className={selectClass}
+          >
+            <option value="all">All employees</option>
+            <option value="branch">Branch</option>
+            <option value="department">Department</option>
+          </select>
         </div>
+
+        {scope !== "all" ? (
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{scope === "branch" ? "Branch" : "Department"}</label>
+            <select
+              value={scopeValue}
+              onChange={(event) => setScopeValue(event.target.value)}
+              className={selectClass}
+            >
+              <option value="all">All</option>
+              {(scope === "branch" ? branchOptions : departmentOptions).map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </div>
 
-      <div className="mnx-org-visual-company-card">
-        <div className="mnx-org-visual-company-copy">
-          <span className="mnx-org-visual-company-icon">
-            <Users2 aria-hidden="true" />
+      <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
+            <Users2 className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <strong>Reporting visibility</strong>
-            <p>
+            <strong className="text-sm text-slate-800 dark:text-slate-100">Reporting visibility</strong>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               This tree follows current manager mappings. Employees without a
               linked manager stay out of the supervised chain.
             </p>
           </div>
         </div>
 
-        <div className="mnx-org-visual-company-metrics">
-          <WorkspaceBadge variant="accent">
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="accent">
             {normalizedEmployees.length} active employees
-          </WorkspaceBadge>
-          <WorkspaceBadge variant={rootEmployees.length > 0 ? "success" : "warning"}>
+          </Badge>
+          <Badge tone={rootEmployees.length > 0 ? "success" : "warning"}>
             {rootEmployees.length} top-level leads
-          </WorkspaceBadge>
-          <WorkspaceBadge
-            variant={
+          </Badge>
+          <Badge
+            tone={
               mappedEmployees === normalizedEmployees.length ? "success" : "warning"
             }
           >
             {mappedEmployees} mapped reports
-          </WorkspaceBadge>
+          </Badge>
         </div>
       </div>
 
       {roots.length === 0 ? (
         <TreeEmptyState
-          icon={<Users2 aria-hidden="true" />}
+          icon={<Users2 className="size-6" aria-hidden="true" />}
           title={
             rootEmployees.length === 0
               ? "No reporting roots are mapped yet"
@@ -799,8 +818,8 @@ export function EmployeeTreeExplorer({
         />
       ) : (
         <>
-          <div className="mnx-tree-hint">
-            <Layers3 aria-hidden="true" />
+          <div className="flex items-center gap-2 rounded-lg bg-(--frappe-primary-soft) px-3 py-2 text-xs text-(--frappe-primary-strong)">
+            <Layers3 className="size-4" aria-hidden="true" />
             <span>
               Showing {peopleInTree} of {normalizedEmployees.length} people across{" "}
               {roots.length} reporting root{roots.length === 1 ? "" : "s"}.
@@ -823,11 +842,11 @@ function TreeEmptyState({
   title: string;
 }) {
   return (
-    <div className="mnx-org-visual-empty">
+    <div className="flex flex-col items-center gap-2 py-10 text-center text-slate-500 dark:text-slate-400">
       <span>{icon}</span>
       <div>
-        <strong>{title}</strong>
-        <p>{description}</p>
+        <strong className="text-sm text-slate-800 dark:text-slate-100">{title}</strong>
+        <p className="text-xs">{description}</p>
       </div>
     </div>
   );

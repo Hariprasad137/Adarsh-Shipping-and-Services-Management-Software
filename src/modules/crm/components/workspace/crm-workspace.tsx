@@ -55,7 +55,6 @@ import {
   WorkspaceField,
   WorkspaceMetric,
   WorkspacePage,
-  WorkspacePageHeader,
   WorkspacePanel,
   WorkspacePanelHeader,
   WorkspaceState,
@@ -360,7 +359,7 @@ const exactRouteMeta: Record<string, CrmRouteMeta> = {
   },
 };
 
-function normalizePathname(pathname: string | null) {
+export function normalizePathname(pathname: string | null) {
   if (!pathname) return "/";
   const normalized = pathname.replace(/\/+$/, "");
   return normalized || "/";
@@ -512,16 +511,32 @@ export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const meta = getCrmRouteMeta(pathname);
   const Icon = meta.icon;
+  const showIcon = Boolean(Icon) && !meta.hideHeaderIcon;
 
   return (
     <WorkspacePage className="mnx-crm-page" data-crm-workspace="true">
-      <WorkspacePageHeader
-        className="mnx-crm-page-header"
-        eyebrow={meta.eyebrow}
-        title={meta.title}
-        description={meta.description}
-        icon={meta.hideHeaderIcon ? undefined : <Icon aria-hidden="true" />}
-      />
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div className="flex items-start gap-4">
+          {showIcon ? (
+            <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+              <Icon size={22} aria-hidden="true" />
+            </div>
+          ) : null}
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              {meta.eyebrow}
+            </span>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+              {meta.title}
+            </h1>
+            {meta.description ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+                {meta.description}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </section>
       <div className="mnx-crm-content">{children}</div>
     </WorkspacePage>
   );
@@ -529,7 +544,7 @@ export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
 
 // Honest guidance for workspaces that are on the roadmap but not built yet.
 // Each entry names the capability and points to the closest tool that works today.
-const CRM_PLANNED_WORKSPACES: Record<
+export const CRM_PLANNED_WORKSPACES: Record<
   string,
   { summary: string; detail: string; useInstead?: { href: string; label: string } }
 > = {

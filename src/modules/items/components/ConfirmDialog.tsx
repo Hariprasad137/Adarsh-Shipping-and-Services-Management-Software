@@ -47,7 +47,7 @@ export function ConfirmDialog({
         </div>
       }
     >
-      <p className="mnx-text-muted">{message}</p>
+      <p className="text-slate-500 dark:text-slate-400">{message}</p>
     </CrmDialog>
   );
 }

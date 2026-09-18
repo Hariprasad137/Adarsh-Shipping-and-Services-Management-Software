@@ -72,12 +72,12 @@ describe("Performance and learning production components", () => {
       </>,
     );
 
-    expect(markup).toContain("mnx-performance-summary-grid");
-    expect(markup).toContain("mnx-performance-section");
-    expect(markup).toContain("mnx-performance-card");
+    expect(markup).toContain("grid");
+    expect(markup).toContain("rounded-2xl");
+    expect(markup).toContain("rounded-2xl");
     expect(markup).toContain("mnx-badge-success");
-    expect(markup).toContain("mnx-performance-tabs");
-    expect(markup).toContain("mnx-performance-table-shell");
+    expect(markup).toContain("role=\"tablist\"");
+    expect(markup).toContain("rounded-xl");
   });
 
   it("renders every standard control through shared contracts", () => {
@@ -96,9 +96,8 @@ describe("Performance and learning production components", () => {
     );
 
     expect(markup).toContain("mnx-button-primary");
-    expect(markup).toContain("mnx-field-control");
-    expect(markup).toContain("mnx-choice-control");
-    expect(markup).toContain("mnx-range-control");
+    expect(markup).toContain("rounded-lg");
+    expect(markup).toContain("accent-(--frappe-primary)");
     expect(markup).toContain("mnx-field-select");
     expect(markup).toContain("mnx-field-textarea");
     expect(markup).toContain('aria-valuenow="72"');

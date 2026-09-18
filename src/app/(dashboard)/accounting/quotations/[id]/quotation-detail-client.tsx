@@ -23,24 +23,318 @@ import {
   formatAccountingMoney,
   subtractDecimalStrings,
 } from "@/modules/accounting/operational-helpers";
+import Link from "next/link";
 import {
-  AccountingAction,
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingDetail,
-  AccountingDetailList,
-  AccountingDraftEditLink,
-  AccountingEmptyTableRow,
-  AccountingField,
-  AccountingInput,
-  AccountingMetric,
-  AccountingMetrics,
-  AccountingMoney,
-  AccountingSection,
-  AccountingSelect,
-  AccountingStatus,
-  AccountingTable,
-} from "@/components/monolith";
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
+import { cn } from "@/lib/utils";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <div className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </div>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingActionLink({
+  children,
+  href,
+}: {
+  children: ReactNode;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+    >
+      <span className="whitespace-nowrap">{children}</span>
+    </Link>
+  );
+}
+
+function AccountingDraftEditLink({
+  children,
+  href,
+}: {
+  children: ReactNode;
+  href: string;
+}) {
+  return <AccountingActionLink href={href}>{children}</AccountingActionLink>;
+}
+
+const badgeTones: Record<string, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning:
+    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("PAID") ||
+    normalized.includes("POSTED") ||
+    normalized.includes("ACCEPTED") ||
+    normalized.includes("CONVERTED") ||
+    normalized.includes("APPROVED")
+      ? "success"
+      : normalized.includes("CANCEL") ||
+          normalized.includes("REJECT") ||
+          normalized.includes("DECLINE") ||
+          normalized.includes("EXPIRED")
+        ? "danger"
+        : normalized.includes("DRAFT") || normalized.includes("PENDING")
+          ? "warning"
+          : "neutral";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[tone],
+      )}
+    >
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "rounded-xl border px-4 py-3 text-sm",
+        tone[variant] ?? tone.info,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AccountingDetailList({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <dl className={cn("grid grid-cols-1 gap-x-6 gap-y-3", className)}>
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({
+  label,
+  value,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 text-sm">
+      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="text-right font-medium text-slate-900 dark:text-slate-100">
+        {value ?? "—"}
+      </dd>
+    </div>
+  );
+}
+
+function AccountingMetrics({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {children}
+    </div>
+  );
+}
+
+function AccountingMetric({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className={cn(cardClass, "p-4 space-y-1")}>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{value}</p>
+    </div>
+  );
+}
+
+function AccountingMoney({
+  amount,
+  currencyCode,
+}: {
+  amount: string;
+  currencyCode: string;
+}) {
+  return (
+    <span className="font-mono tabular-nums">
+      {formatAccountingMoney(amount, currencyCode)}
+    </span>
+  );
+}
+
+function AccountingTable({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[860px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
 
 function formatDate(value: string | null | undefined) {
   if (!value) return "—";
@@ -274,7 +568,7 @@ export function QuotationDetailClient({
     );
 
   return (
-    <div className={embedded ? "mnx-accounting-quotation-detail-stack" : undefined}>
+    <div className="space-y-4">
       <AccountingSection
         eyebrow="Quotation control"
         title={embedded ? "Commercial controls" : "Commercial lifecycle"}
@@ -284,7 +578,7 @@ export function QuotationDetailClient({
             : "Review server-authoritative totals, approval state, dispatch status, customer decision, and conversion readiness."
         }
         actions={
-          <div className="mnx-accounting-inline-actions mnx-accounting-quotation-actions">
+          <div className="flex flex-wrap items-center gap-2">
             <AccountingStatus status={quotation.status} />
             {quotation.sendStatus ? <AccountingStatus status={quotation.sendStatus} /> : null}
             {caps.canCreate ? (
@@ -393,8 +687,8 @@ export function QuotationDetailClient({
             This quotation requires approval before it can be sent.
           </AccountingAlert>
         ) : null}
-        <div className="mnx-accounting-quotation-overview-grid">
-          <AccountingDetailList className="mnx-accounting-quotation-overview-card">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <AccountingDetailList>
             <AccountingDetail label="Customer" value={quotation.customer?.name || "—"} />
             <AccountingDetail label="Reference" value={quotation.referenceNumber || "—"} />
             <AccountingDetail label="Posting date" value={formatDate(quotation.postingDate)} />
@@ -402,7 +696,7 @@ export function QuotationDetailClient({
             <AccountingDetail label="Terms" value={quotation.terms || "—"} />
             <AccountingDetail label="Currency" value={quotation.currencyCode} />
           </AccountingDetailList>
-          <AccountingDetailList className="mnx-accounting-quotation-overview-card">
+          <AccountingDetailList>
             <AccountingDetail label="Exchange rate" value={quotation.exchangeRate || "—"} />
             <AccountingDetail label="Subject" value={quotation.subject || "—"} />
             <AccountingDetail label="Remarks" value={quotation.remarks || "—"} />
@@ -457,13 +751,13 @@ export function QuotationDetailClient({
                 <tr key={line.id}>
                   <td>
                     <strong>{line.itemName}</strong>
-                    <span className="mnx-table-subtext">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">
                       {line.descriptionSnapshot || line.hsnSac || "No description"}
                     </span>
                   </td>
-                  <td className="mnx-accounting-amount">{line.qty}</td>
-                  <td className="mnx-accounting-amount">{line.convertedQuantity}</td>
-                  <td className="mnx-accounting-amount">{line.remainingQuantity}</td>
+                  <td className="font-mono tabular-nums text-right">{line.qty}</td>
+                  <td className="font-mono tabular-nums text-right">{line.convertedQuantity}</td>
+                  <td className="font-mono tabular-nums text-right">{line.remainingQuantity}</td>
                   <td>
                     <AccountingMoney amount={line.rate} currencyCode={quotation.currencyCode} />
                   </td>
@@ -506,7 +800,7 @@ export function QuotationDetailClient({
           </tbody>
         </AccountingTable>
         {canConvert || canConvertToSalesOrder ? (
-          <div className="mnx-accounting-inline-actions">
+          <div className="flex flex-wrap items-center gap-2">
             {canConvert ? (
               <AccountingAction disabled={isBusy === "convert"} onClick={() => void convertQuotation()}>
                 {isBusy === "convert" ? <Loader2 className="animate-spin" size={16} /> : null}

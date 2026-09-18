@@ -2,19 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeopleSection,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import { WorkspaceAction, WorkspaceBadge, WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { Button } from "@/components/ui/button";
+import { LocationBadge, type LocationBadgeTone } from "./location-badge";
 import { fetchJson } from "./shared";
 
 type LocationException = {
@@ -28,13 +17,16 @@ type LocationException = {
   employee: { id: string; name: string; designation?: string | null } | null;
 };
 
-const STATUS_VARIANT: Record<string, "success" | "accent" | "warning" | "danger" | "neutral"> = {
+const STATUS_VARIANT: Record<string, LocationBadgeTone> = {
   OPEN: "danger",
   UNDER_REVIEW: "warning",
   EXPLANATION_REQUESTED: "warning",
   RESOLVED: "success",
   DISMISSED: "neutral",
 };
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
 
 export function ExceptionsTab() {
   const [exceptions, setExceptions] = useState<LocationException[] | null>(null);
@@ -69,68 +61,88 @@ export function ExceptionsTab() {
     }
   }
 
-  if (error && !exceptions) return <PeopleErrorState description={error} onRetry={load} />;
-  if (!exceptions) return <PeopleLoadingState description="Loading tracking exceptions." />;
+  if (error && !exceptions) {
+    return (
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={load}>Try again</Button>
+      </div>
+    );
+  }
+  if (!exceptions) {
+    return (
+      <div className={`${cardClass} p-10 text-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading tracking exceptions.
+      </div>
+    );
+  }
 
   return (
-    <PeopleSection>
-      <WorkspaceSectionHeading
-        index="01"
-        title="Exceptions Center"
-        description="GPS, geofence, and route-deviation exceptions. Evidence is shown to authorised reviewers as signals only — never an automatic accusation."
-      />
-      <PeopleTable>
-        <PeopleTableHeader>
-          <PeopleTableRow>
-            <PeopleTableHead>Employee</PeopleTableHead>
-            <PeopleTableHead>Type</PeopleTableHead>
-            <PeopleTableHead>Severity</PeopleTableHead>
-            <PeopleTableHead>Status</PeopleTableHead>
-            <PeopleTableHead>Raised</PeopleTableHead>
-            <PeopleTableHead>Explanation</PeopleTableHead>
-            <PeopleTableHead>Actions</PeopleTableHead>
-          </PeopleTableRow>
-        </PeopleTableHeader>
-        <PeopleTableBody>
-          {exceptions.length === 0 ? (
-            <PeopleTableEmpty colSpan={7} message="No tracking exceptions. This is where GPS failures, geofence breaches, and route deviations will surface for review." />
-          ) : (
-            exceptions.map((exc) => (
-              <PeopleTableRow key={exc.id}>
-                <PeopleTableCell>{exc.employee?.name ?? "—"}</PeopleTableCell>
-                <PeopleTableCell>{exc.exceptionType.replace(/_/g, " ")}</PeopleTableCell>
-                <PeopleTableCell>
-                  <WorkspaceBadge variant={exc.severity === "HIGH" ? "danger" : exc.severity === "MEDIUM" ? "warning" : "neutral"}>{exc.severity}</WorkspaceBadge>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  <WorkspaceBadge variant={STATUS_VARIANT[exc.status] ?? "neutral"}>{exc.status.replace(/_/g, " ")}</WorkspaceBadge>
-                </PeopleTableCell>
-                <PeopleTableCell>{new Date(exc.createdAt).toLocaleString()}</PeopleTableCell>
-                <PeopleTableCell>{exc.employeeExplanation ?? "—"}</PeopleTableCell>
-                <PeopleTableCell className="min-w-44">
-                  <div className="flex flex-col items-start gap-1.5">
-                    {exc.status !== "RESOLVED" && exc.status !== "DISMISSED" ? (
-                      <>
-                        <WorkspaceAction className="whitespace-nowrap" variant="outline" size="compact" onClick={() => review(exc.id, "REQUEST_EXPLANATION")}>
-                          Request explanation
-                        </WorkspaceAction>
-                        <WorkspaceAction className="whitespace-nowrap" variant="outline" size="compact" onClick={() => review(exc.id, "RESOLVE")}>
-                          Resolve
-                        </WorkspaceAction>
-                        <WorkspaceAction className="whitespace-nowrap" variant="outline" size="compact" onClick={() => review(exc.id, "DISMISS")}>
-                          Dismiss
-                        </WorkspaceAction>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </div>
-                </PeopleTableCell>
-              </PeopleTableRow>
-            ))
-          )}
-        </PeopleTableBody>
-      </PeopleTable>
-    </PeopleSection>
+    <div className={cardClass}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Exceptions Center</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          GPS, geofence, and route-deviation exceptions. Evidence is shown to authorised reviewers as signals only — never an automatic accusation.
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+              <th className="px-4 py-2.5">Employee</th>
+              <th className="px-4 py-2.5">Type</th>
+              <th className="px-4 py-2.5">Severity</th>
+              <th className="px-4 py-2.5">Status</th>
+              <th className="px-4 py-2.5">Raised</th>
+              <th className="px-4 py-2.5">Explanation</th>
+              <th className="px-4 py-2.5">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {exceptions.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                  No tracking exceptions. This is where GPS failures, geofence breaches, and route deviations will surface for review.
+                </td>
+              </tr>
+            ) : (
+              exceptions.map((exc) => (
+                <tr key={exc.id}>
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{exc.employee?.name ?? "—"}</td>
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{exc.exceptionType.replace(/_/g, " ")}</td>
+                  <td className="px-4 py-2.5">
+                    <LocationBadge tone={exc.severity === "HIGH" ? "danger" : exc.severity === "MEDIUM" ? "warning" : "neutral"}>{exc.severity}</LocationBadge>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <LocationBadge tone={STATUS_VARIANT[exc.status] ?? "neutral"}>{exc.status.replace(/_/g, " ")}</LocationBadge>
+                  </td>
+                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{new Date(exc.createdAt).toLocaleString()}</td>
+                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{exc.employeeExplanation ?? "—"}</td>
+                  <td className="px-4 py-2.5 min-w-44">
+                    <div className="flex flex-col items-start gap-1.5">
+                      {exc.status !== "RESOLVED" && exc.status !== "DISMISSED" ? (
+                        <>
+                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "REQUEST_EXPLANATION")}>
+                            Request explanation
+                          </Button>
+                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "RESOLVE")}>
+                            Resolve
+                          </Button>
+                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "DISMISS")}>
+                            Dismiss
+                          </Button>
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

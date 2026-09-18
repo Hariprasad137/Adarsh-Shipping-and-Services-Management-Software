@@ -1,7 +1,5 @@
 "use client";
 
-import { CrmButton, CrmTextarea } from "@/modules/crm/components/workspace/crm-workspace";
-
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {ClipboardList,CheckCircle2,XCircle,RotateCcw,Clock,TrendingUp,FileText,ShoppingCart,Receipt,Loader2,} from "lucide-react";
@@ -123,24 +121,9 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
   }
 
   const statCards = [
-    {
-      label: "Pending",
-      value: metrics.pending,
-      icon: <Clock size={20} />,
-      color: "var(--mnx-warning)",
-    },
-    {
-      label: "Approved This Month",
-      value: metrics.approvedThisMonth,
-      icon: <CheckCircle2 size={20} />,
-      color: "var(--mnx-accent)",
-    },
-    {
-      label: "Declined This Month",
-      value: metrics.declinedThisMonth,
-      icon: <XCircle size={20} />,
-      color: "var(--mnx-danger)",
-    },
+    { label: "Pending", value: metrics.pending, icon: <Clock size={20} />, tone: "text-amber-600 dark:text-amber-400" },
+    { label: "Approved This Month", value: metrics.approvedThisMonth, icon: <CheckCircle2 size={20} />, tone: "text-(--frappe-primary-strong)" },
+    { label: "Declined This Month", value: metrics.declinedThisMonth, icon: <XCircle size={20} />, tone: "text-rose-600 dark:text-rose-400" },
     {
       label: "Avg Approval Time",
       value:
@@ -150,49 +133,24 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
             : `${metrics.avgHours.toFixed(1)}h`
           : "—",
       icon: <TrendingUp size={20} />,
-      color: "var(--mnx-accent)",
+      tone: "text-(--frappe-primary-strong)",
     },
   ];
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <span className="mnx-crm-icon-badge">
-          <ClipboardList size={18} />
-        </span>
-        <div>
-          <h1 className="mnx-title-1">Approval Queue</h1>
-          <p className="text-sm" style={{ color: "var(--color-on-surface-variant)" }}>
-            Review and act on pending submissions
-          </p>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {statCards.map((s) => (
           <div
             key={s.label}
-            className="mnx-crm-panel-surface  rounded-xl p-4"
-            style={
-              s.color !== "var(--mnx-accent)"
-                ? ({
-                    "--card-accent-color": s.color,
-                  } as React.CSSProperties)
-                : {}
-            }
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4"
           >
             <div className="flex items-center gap-2 mb-1">
-              <span style={{ color: s.color }}>{s.icon}</span>
-              <span className="mnx-label">{s.label}</span>
+              <span className={s.tone}>{s.icon}</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{s.label}</span>
             </div>
-            <p
-              className="mnx-numeric text-2xl font-bold"
-              style={{ color: "var(--color-on-surface)" }}
-            >
-              {s.value}
-            </p>
+            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{s.value}</p>
           </div>
         ))}
       </div>
@@ -200,35 +158,25 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
       {/* Filter tabs */}
       <div className="flex items-center gap-2 flex-wrap">
         {["all", "QUOTE", "SALES_ORDER", "INVOICE"].map((t) => (
-          <CrmButton
+          <button
             key={t}
             onClick={() => setFilterType(t)}
-            className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl transition-all"
-            style={{
-              background:
-                filterType === t
-                  ? "var(--mnx-accent-soft)"
-                  : "var(--color-surface-container)",
-              color: filterType === t ? "var(--mnx-accent)" : "var(--color-on-surface-variant)",
-              border:
-                filterType === t ? "1px solid var(--mnx-accent-soft)" : "1px solid transparent",
-            }}
+            className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg border transition-colors ${
+              filterType === t
+                ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                : "border-transparent bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+            }`}
           >
             {t === "all" ? "All" : TYPE_LABEL[t]}
-          </CrmButton>
+          </button>
         ))}
       </div>
 
       {/* Queue */}
       {filtered.length === 0 ? (
-        <div
-          className="flex flex-col items-center justify-center py-16 rounded-2xl"
-          style={{ background: "var(--color-surface)" }}
-        >
-          <CheckCircle2 size={40} style={{ color: "var(--mnx-accent)" }} className="mb-3 opacity-60" />
-          <p className="text-sm font-medium" style={{ color: "var(--color-on-surface-variant)" }}>
-            No pending approvals
-          </p>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center py-16">
+          <CheckCircle2 size={40} className="text-(--frappe-primary) mb-3 opacity-60" />
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">No pending approvals</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -240,37 +188,25 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
             return (
               <div
                 key={item.id}
-                className="mnx-crm-panel-surface  rounded-xl p-4"
-                style={{ background: "var(--color-surface)" }}
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4"
               >
                 <div className="flex items-start justify-between gap-4">
                   {/* Left info */}
                   <div className="flex items-start gap-3 min-w-0">
-                    <span
-                      className="mnx-crm-icon-badge mt-0.5 flex-shrink-0"
-                      style={{ color: "var(--mnx-accent)" }}
-                    >
+                    <span className="mt-0.5 shrink-0 w-8 h-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center">
                       {TYPE_ICON[item.type] ?? <FileText size={14} />}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="mnx-label">{TYPE_LABEL[item.type] ?? item.type}</span>
-                        <span
-                          className="font-semibold text-sm"
-                          style={{ color: "var(--color-on-surface)" }}
-                        >
-                          {item.invoiceNumber}
-                        </span>
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{TYPE_LABEL[item.type] ?? item.type}</span>
+                        <span className="font-semibold text-sm text-slate-800 dark:text-slate-100">{item.invoiceNumber}</span>
                         <ApprovalStatusBadge status={item.approvalStatus} />
                       </div>
-                      <p
-                        className="text-sm mt-0.5"
-                        style={{ color: "var(--color-on-surface-variant)" }}
-                      >
+                      <p className="text-sm mt-0.5 text-slate-500 dark:text-slate-400">
                         {item.account?.name ?? "—"} · by {item.owner.name}
                       </p>
                       {item.submittedAt && (
-                        <p className="text-xs mt-0.5" style={{ color: "var(--color-on-surface-variant)" }}>
+                        <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
                           Submitted{" "}
                           {new Date(item.submittedAt).toLocaleString("en-IN", {
                             dateStyle: "medium",
@@ -282,8 +218,8 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
                   </div>
 
                   {/* Amount */}
-                  <div className="text-right flex-shrink-0">
-                    <p className="mnx-numeric font-bold" style={{ color: "var(--color-on-surface)" }}>
+                  <div className="text-right shrink-0">
+                    <p className="font-bold text-slate-800 dark:text-slate-100">
                       ₹{item.total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
@@ -292,34 +228,34 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
                 {/* Action buttons */}
                 {canAct && !isReworkOpen && (
                   <div className="flex items-center gap-2 mt-3 flex-wrap">
-                    <CrmButton
+                    <button
                       onClick={() => approve(item.id)}
                       disabled={isActing}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)] transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm disabled:opacity-50"
                     >
                       {isActing ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle2 size={12} />}
                       Approve
-                    </CrmButton>
-                    <CrmButton
+                    </button>
+                    <button
                       onClick={() => {
                         setReworkId(item.id);
                         setReworkNote("");
                       }}
                       disabled={isActing}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl bg-[var(--mnx-warning)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-warning)] transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-sm disabled:opacity-50"
                     >
                       <RotateCcw size={12} />
                       Rework
-                    </CrmButton>
+                    </button>
                     {item.type !== "SALES_ORDER" && (
-                      <CrmButton
+                      <button
                         onClick={() => decline(item.id)}
                         disabled={isActing}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl bg-[var(--mnx-danger)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-danger)] transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-sm disabled:opacity-50"
                       >
                         <XCircle size={12} />
                         Decline
-                      </CrmButton>
+                      </button>
                     )}
                   </div>
                 )}
@@ -327,34 +263,29 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
                 {/* Rework note input */}
                 {isReworkOpen && (
                   <div className="mt-3 space-y-2">
-                    <CrmTextarea
+                    <textarea
                       autoFocus
                       rows={3}
                       placeholder="Describe what needs to be changed..."
-                      className="w-full px-3 py-2 text-sm rounded-xl resize-none"
-                      style={{ border: "1px solid var(--mnx-warning-bg)" }}
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 resize-none"
                       value={reworkNote}
                       onChange={(e) => setReworkNote(e.target.value)}
                     />
                     <div className="flex gap-2">
-                      <CrmButton
+                      <button
                         onClick={() => submitRework(item.id)}
                         disabled={isPending || !reworkNote.trim()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl bg-[var(--mnx-warning)] text-[var(--mnx-text-strong)] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-sm disabled:opacity-50"
                       >
                         {isPending ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />}
                         Send Back
-                      </CrmButton>
-                      <CrmButton
+                      </button>
+                      <button
                         onClick={() => setReworkId(null)}
-                        className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-xl"
-                        style={{
-                          background: "var(--color-surface-container)",
-                          color: "var(--color-on-surface)",
-                        }}
+                        className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                       >
                         Cancel
-                      </CrmButton>
+                      </button>
                     </div>
                   </div>
                 )}

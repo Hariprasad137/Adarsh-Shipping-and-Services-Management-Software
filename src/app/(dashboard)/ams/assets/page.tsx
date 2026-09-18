@@ -9,7 +9,7 @@ import {
   PerformanceSection,
   PerformanceSectionHeader,
 } from "@/modules/performance/components/performance-workspace";
-import { WorkspaceAlert, WorkspaceBadge, WorkspaceState } from "@/components/layout/workspace";
+import { Badge } from "@/components/ui/badge";
 
 export default async function AssetsPage() {
   const session = await getSession();
@@ -18,13 +18,15 @@ export default async function AssetsPage() {
   const orgId = session.user.orgId;
   if (!orgId) {
     return (
-      <WorkspaceState
-        variant="danger"
-        eyebrow="Asset operations"
-        title="Configuration error"
-        description="Missing organisation context."
-        icon={<ShieldAlert aria-hidden="true" />}
-      />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-1">
+        <ShieldAlert size={22} className="text-rose-500 mb-1" aria-hidden="true" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Configuration error
+        </h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          Missing organisation context.
+        </p>
+      </div>
     );
   }
 
@@ -65,21 +67,21 @@ export default async function AssetsPage() {
           title="Fixed asset register"
           description="Manage corporate fixed assets, onboard capital items, and calculate monthly straight-line depreciation schedules."
           actions={
-            <WorkspaceBadge variant="accent">
+            <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
               {serializedAssets.length} assets
-            </WorkspaceBadge>
+            </Badge>
           }
         />
 
         {!settingsConfigured ? (
-          <WorkspaceAlert className="mx-5 mb-5" variant="warning">
+          <div className="mx-5 mb-5 flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
             <ShieldAlert className="size-5 shrink-0" />
             <span>
               Configure default Depreciation Expense and Accumulated Depreciation
               accounts in Accounting Settings or map them directly on each
               asset before running monthly depreciation.
             </span>
-          </WorkspaceAlert>
+          </div>
         ) : null}
 
         <div className="px-5 pb-5">

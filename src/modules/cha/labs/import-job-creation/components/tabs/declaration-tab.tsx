@@ -4,7 +4,7 @@ import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Upload } from "lucide-react";
-import { WorkspaceAction, WorkspaceAlert, WorkspaceSelect } from "@/components/monolith";
+import { LabAction, LabAlert, LabField, LabSelect } from "../lab-ui";
 import { importDeclarationRecordSchema } from "../../domain/import-job.schemas";
 import type { ImportDeclarationRecord } from "../../domain/import-job.types";
 import { importMasterData } from "../../fixtures/import-master-data";
@@ -97,38 +97,36 @@ export function DeclarationTab() {
 
   return (
     <div className="space-y-5">
-      {message ? <WorkspaceAlert variant="info">{message}</WorkspaceAlert> : null}
+      {message ? <LabAlert variant="info">{message}</LabAlert> : null}
       <ImportFormSection
         title="Declaration Editor"
         actions={
           <>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={() => setMessage("Test Upload captured declaration metadata only. No production upload was called.")}>
-              <Upload aria-hidden="true" />
+            <LabAction disabled={isLocked} variant="outline" onClick={() => setMessage("Test Upload captured declaration metadata only. No production upload was called.")}>
+              <Upload size={14} />
               Test Upload
-            </WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={addDefaultRow}>Add Default Row</WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={() => { setEditingId(null); form.reset(emptyDeclaration()); }}>Clear Current Editor</WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" onClick={save}>Save</WorkspaceAction>
+            </LabAction>
+            <LabAction disabled={isLocked} variant="outline" onClick={addDefaultRow}>Add Default Row</LabAction>
+            <LabAction disabled={isLocked} variant="outline" onClick={() => { setEditingId(null); form.reset(emptyDeclaration()); }}>Clear Current Editor</LabAction>
+            <LabAction disabled={isLocked} onClick={save}>Save</LabAction>
           </>
         }
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label className="mnx-field">
-            <span>Invoice Serial No *</span>
-            <WorkspaceSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
+          <LabField label="Invoice Serial No" required>
+            <LabSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
               <option value="">Select invoice</option>
               {draft.invoiceRecords.map((invoice) => <option key={invoice.id} value={invoice.id}>{invoice.serialNo} - {invoice.invoiceNo}</option>)}
-            </WorkspaceSelect>
-            {errors.invoiceId ? <p className="mnx-text-danger">{errors.invoiceId}</p> : null}
-          </label>
-          <label className="mnx-field">
-            <span>Item Serial No *</span>
-            <WorkspaceSelect disabled={isLocked} value={values.itemId} onChange={(event) => selectItem(event.currentTarget.value)}>
+            </LabSelect>
+            {errors.invoiceId ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.invoiceId}</p> : null}
+          </LabField>
+          <LabField label="Item Serial No" required>
+            <LabSelect disabled={isLocked} value={values.itemId} onChange={(event) => selectItem(event.currentTarget.value)}>
               <option value="">Select item</option>
               {draft.itemRecords.map((item) => <option key={item.id} value={item.id}>{item.serialNo} - {item.ritcNo}</option>)}
-            </WorkspaceSelect>
-            {errors.itemId ? <p className="mnx-text-danger">{errors.itemId}</p> : null}
-          </label>
+            </LabSelect>
+            {errors.itemId ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.itemId}</p> : null}
+          </LabField>
         </div>
         <FieldGrid disabled={isLocked} errors={errors} fields={declarationFields} values={values as unknown as Record<string, unknown>} onChange={update} />
       </ImportFormSection>

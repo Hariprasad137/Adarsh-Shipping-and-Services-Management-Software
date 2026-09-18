@@ -1,11 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-} from "@/components/monolith";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getQuotation } from "@/modules/accounting/service";
 import { QuotationDetailClient } from "./quotation-detail-client";
@@ -52,16 +49,19 @@ export default async function QuotationDetailPage({
   };
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        title={`Quotation ${quotation.quotationNumber}`}
-        actions={
-          <AccountingActionLink href="/accounting/quotations">
-            Back to quotations
-          </AccountingActionLink>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Quotation {quotation.quotationNumber}
+        </h1>
+        <Link
+          href="/accounting/quotations"
+          className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+        >
+          Back to quotations
+        </Link>
+      </div>
       <QuotationDetailClient caps={quotationCaps} quotation={serializedQuotation} />
-    </>
+    </div>
   );
 }

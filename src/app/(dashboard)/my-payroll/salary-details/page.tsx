@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import {
   PeopleTable,
   PeopleTableBody,
@@ -20,16 +19,16 @@ export default async function PayrollMySalaryDetailsPage() {
   if (!employee) notFound();
 
   return (
-    <WorkspacePanel className="space-y-4 p-5">
-      <WorkspaceSectionHeading index="01" title="Salary Details" />
+    <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Salary Details</h2>
       <div className="flex flex-wrap gap-6">
         <div>
-          <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Annual CTC</div>
-          <div className="text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(employee.salary.annualCtc)}</div>
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Annual CTC</div>
+          <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(employee.salary.annualCtc)}</div>
         </div>
         <div>
-          <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Monthly CTC</div>
-          <div className="text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(employee.salary.monthlyCtc)}</div>
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Monthly CTC</div>
+          <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(employee.salary.monthlyCtc)}</div>
         </div>
       </div>
       {employee.salary.components.length > 0 ? (
@@ -52,6 +51,6 @@ export default async function PayrollMySalaryDetailsPage() {
           </PeopleTableBody>
         </PeopleTable>
       ) : null}
-    </WorkspacePanel>
+    </section>
   );
 }

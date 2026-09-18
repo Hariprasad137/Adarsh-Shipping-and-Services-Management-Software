@@ -1,19 +1,63 @@
 import { notFound, redirect } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
-import {
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
 import { getPayrollEmployeeDetail } from "@/modules/payroll/employee-detail-service";
 import { formatPayrollMoney } from "@/modules/payroll/service";
 import { listSalaryTemplates } from "@/modules/payroll/salary-template-actions";
 import { AssignTemplateControl } from "@/modules/payroll/components/assign-template-control";
 import { ProposeRevisionControl } from "@/modules/payroll/components/propose-revision-control";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+  actions,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+function Table({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[600px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top",
+          "dark:[&_tbody_td]:border-slate-800",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
 
 export default async function PayrollEmployeeSalaryDetailsPage({
   params,
@@ -32,9 +76,8 @@ export default async function PayrollEmployeeSalaryDetailsPage({
 
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-1 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel className="space-y-1">
+        <SectionHeading
           title="Salary Details"
           actions={
             <div className="flex gap-2">
@@ -45,96 +88,92 @@ export default async function PayrollEmployeeSalaryDetailsPage({
         />
         <div className="flex flex-wrap items-baseline gap-6">
           <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Annual CTC
             </div>
-            <div className="text-2xl font-semibold text-[var(--mnx-text)]">
-              {formatPayrollMoney(employee.salary.annualCtc)} <span className="text-sm font-normal text-[var(--mnx-muted)]">per year</span>
+            <div className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+              {formatPayrollMoney(employee.salary.annualCtc)} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">per year</span>
             </div>
           </div>
           <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Monthly CTC
             </div>
-            <div className="text-2xl font-semibold text-[var(--mnx-text)]">
-              {formatPayrollMoney(employee.salary.monthlyCtc)} <span className="text-sm font-normal text-[var(--mnx-muted)]">per month</span>
+            <div className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+              {formatPayrollMoney(employee.salary.monthlyCtc)} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">per month</span>
             </div>
           </div>
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="02" title="Salary Structure" description="Earnings" />
+      <Panel>
+        <SectionHeading title="Salary Structure" description="Earnings" />
         {employee.salary.components.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No salary components configured yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No salary components configured yet.</p>
         ) : (
-          <PeopleTable>
-            <PeopleTableHeader>
-              <PeopleTableRow>
-                <PeopleTableHead>Salary Components</PeopleTableHead>
-                <PeopleTableHead>Monthly Amount</PeopleTableHead>
-                <PeopleTableHead>Annual Amount</PeopleTableHead>
-              </PeopleTableRow>
-            </PeopleTableHeader>
-            <PeopleTableBody>
+          <Table>
+            <thead>
+              <tr>
+                <th>Salary Components</th>
+                <th>Monthly Amount</th>
+                <th>Annual Amount</th>
+              </tr>
+            </thead>
+            <tbody>
               {employee.salary.components.map((component) => (
-                <PeopleTableRow key={component.label}>
-                  <PeopleTableCell>{component.label}</PeopleTableCell>
-                  <PeopleTableCell>{formatPayrollMoney(component.monthly)}</PeopleTableCell>
-                  <PeopleTableCell>{formatPayrollMoney(component.annual)}</PeopleTableCell>
-                </PeopleTableRow>
+                <tr key={component.label}>
+                  <td>{component.label}</td>
+                  <td>{formatPayrollMoney(component.monthly)}</td>
+                  <td>{formatPayrollMoney(component.annual)}</td>
+                </tr>
               ))}
-              <PeopleTableRow>
-                <PeopleTableCell className="font-semibold text-[var(--mnx-text)]">
+              <tr>
+                <td className="font-semibold text-slate-900 dark:text-slate-100">
                   Cost to Company
-                </PeopleTableCell>
-                <PeopleTableCell className="font-semibold text-[var(--mnx-text)]">
+                </td>
+                <td className="font-semibold text-slate-900 dark:text-slate-100">
                   {formatPayrollMoney(employee.salary.monthlyCtc)}
-                </PeopleTableCell>
-                <PeopleTableCell className="font-semibold text-[var(--mnx-text)]">
+                </td>
+                <td className="font-semibold text-slate-900 dark:text-slate-100">
                   {formatPayrollMoney(employee.salary.annualCtc)}
-                </PeopleTableCell>
-              </PeopleTableRow>
-            </PeopleTableBody>
-          </PeopleTable>
+                </td>
+              </tr>
+            </tbody>
+          </Table>
         )}
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="03" title="Salary Revision History" />
+      <Panel>
+        <SectionHeading title="Salary Revision History" />
         {revisions.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No salary revisions on record.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No salary revisions on record.</p>
         ) : (
-          <PeopleTable>
-            <PeopleTableHeader>
-              <PeopleTableRow>
-                <PeopleTableHead>Previous CTC</PeopleTableHead>
-                <PeopleTableHead>Revised CTC</PeopleTableHead>
-                <PeopleTableHead>Change</PeopleTableHead>
-                <PeopleTableHead>Effective From</PeopleTableHead>
-                <PeopleTableHead>Status</PeopleTableHead>
-              </PeopleTableRow>
-            </PeopleTableHeader>
-            <PeopleTableBody>
+          <Table>
+            <thead>
+              <tr>
+                <th>Previous CTC</th>
+                <th>Revised CTC</th>
+                <th>Change</th>
+                <th>Effective From</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
               {revisions.map((revision) => (
-                <PeopleTableRow key={revision.id}>
-                  <PeopleTableCell>
-                    {revision.ctcAnnual != null ? formatPayrollMoney(revision.ctcAnnual) : "—"}
-                  </PeopleTableCell>
-                  <PeopleTableCell>
+                <tr key={revision.id}>
+                  <td>{revision.ctcAnnual != null ? formatPayrollMoney(revision.ctcAnnual) : "—"}</td>
+                  <td>
                     {revision.revisedCtcAnnual != null ? formatPayrollMoney(revision.revisedCtcAnnual) : "—"}
-                  </PeopleTableCell>
-                  <PeopleTableCell>
-                    {revision.revisionPercent != null ? `${revision.revisionPercent.toFixed(2)}%` : "—"}
-                  </PeopleTableCell>
-                  <PeopleTableCell>{revision.effectiveLabel}</PeopleTableCell>
-                  <PeopleTableCell>{revision.statusLabel}</PeopleTableCell>
-                </PeopleTableRow>
+                  </td>
+                  <td>{revision.revisionPercent != null ? `${revision.revisionPercent.toFixed(2)}%` : "—"}</td>
+                  <td>{revision.effectiveLabel}</td>
+                  <td>{revision.statusLabel}</td>
+                </tr>
               ))}
-            </PeopleTableBody>
-          </PeopleTable>
+            </tbody>
+          </Table>
         )}
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

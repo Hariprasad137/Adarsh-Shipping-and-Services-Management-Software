@@ -3,22 +3,11 @@ import { can } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
-  CheckCircle2,
   CheckSquare,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  WorkspaceMetric,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspaceSectionHeading,
-} from "@/components/layout/workspace";
-import { WorkspaceEmptyState } from "@/components/feedback/workspace-states";
-import { ChaTable } from "@/modules/cha/components/workspace/cha-workspace";
 import {
   listManagerChecklistApprovals,
   listManagerJobDeletionRequests,
@@ -28,19 +17,26 @@ function QueueBadge({
   count,
   emptyLabel,
   activeLabel,
-  variant,
 }: {
   count: number;
   emptyLabel: string;
   activeLabel: string;
-  variant: "secondary" | "warning";
 }) {
   return (
-    <Badge variant={count > 0 ? variant : "secondary"}>
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+        count > 0
+          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+      }`}
+    >
       {count > 0 ? `${count} ${activeLabel}` : emptyLabel}
-    </Badge>
+    </span>
   );
 }
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
 
 export default async function ChaApprovalsPage() {
   const session = await getSession();
@@ -63,94 +59,82 @@ export default async function ChaApprovalsPage() {
     : [];
 
   return (
-    <WorkspacePage className="mx-auto w-full max-w-[100rem]">
-      <WorkspacePageHeader
-        eyebrow="Controlled decisions"
-        title="Checklist Approvals"
-        description="Review checklist submissions and job deletion requests from one decision queue with clearer operational context."
-        icon={<CheckCircle2 size={20} />}
-      />
-
-      <section className="mnx-workspace-metrics">
-        <WorkspaceMetric
-          label="Checklist audits"
-          value={approvals.length}
-          detail="Assigned checklist submissions awaiting your review."
-          icon={<CheckSquare size={18} />}
-        />
-        <WorkspaceMetric
-          label="Deletion requests"
-          value={deletionRequests.length}
-          detail="Destructive job removal requests requiring direct manager approval."
-          icon={<Trash2 size={18} />}
-        />
-        <WorkspaceMetric
-          label="Approval scope"
-          value={canDeleteApprove ? "Full" : "Checklist"}
-          detail={
-            canDeleteApprove
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <CheckSquare size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Checklist audits</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{approvals.length}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Assigned checklist submissions awaiting your review.</p>
+        </div>
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <Trash2 size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Deletion requests</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{deletionRequests.length}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Destructive job removal requests requiring direct manager approval.</p>
+        </div>
+        <div className={`${cardClass} p-4`}>
+          <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+            <ShieldCheck size={16} />
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Approval scope</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{canDeleteApprove ? "Full" : "Checklist"}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {canDeleteApprove
               ? "You can approve checklist audits and CHA job deletion reviews."
-              : "Your queue is limited to checklist audit sign-off."
-          }
-          icon={<ShieldCheck size={18} />}
-        />
-      </section>
+              : "Your queue is limited to checklist audit sign-off."}
+          </p>
+        </div>
+      </div>
 
-      <section className="grid gap-6 xl:grid-cols-2">
-        <WorkspacePanel className="overflow-hidden">
-          <div className="border-b mnx-border px-5 py-5">
-            <WorkspaceSectionHeading
-              className="mnx-cha-outside-heading"
-              index="01"
-              title="Pending Approvals"
-              description="Checklist audits routed to you for review, verification, and approval."
-              badge={
-                <QueueBadge
-                  count={approvals.length}
-                  emptyLabel="Queue clear"
-                  activeLabel="awaiting review"
-                  variant="warning"
-                />
-              }
-            />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <div className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Pending Approvals</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Checklist audits routed to you for review, verification, and approval.</p>
+            </div>
+            <QueueBadge count={approvals.length} emptyLabel="Queue clear" activeLabel="awaiting review" />
           </div>
 
           {approvals.length === 0 ? (
-            <div className="mnx-panel-state">
-              <WorkspaceEmptyState
-                title="No checklist approvals are waiting"
-                description="When a job checklist audit is submitted to your approval queue, it will appear here with the linked job and reviewer context."
-              />
+            <div className="p-10 text-center">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No checklist approvals are waiting</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">When a job checklist audit is submitted to your approval queue, it will appear here with the linked job and reviewer context.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <ChaTable className="mnx-cha-table">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr>
-                    <th className="px-6 py-4">Job Number</th>
-                    <th className="px-6 py-4">Job Scope / Title</th>
-                    <th className="px-6 py-4">Customer Account</th>
-                    <th className="px-6 py-4">Uploaded By</th>
-                    <th className="px-6 py-4">Date Submitted</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                  <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                    <th className="px-5 py-3">Job Number</th>
+                    <th className="px-5 py-3">Job Scope / Title</th>
+                    <th className="px-5 py-3">Customer Account</th>
+                    <th className="px-5 py-3">Uploaded By</th>
+                    <th className="px-5 py-3">Date Submitted</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {approvals.map((app) => {
                     const job = app.checklistImport.job;
                     return (
-                      <tr key={app.id} className="mnx-hover-accent transition-colors">
-                        <td className="px-6 py-4 font-semibold mnx-text-accent">
+                      <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <td className="px-5 py-3 font-semibold text-(--frappe-primary)">
                           {job.jobNumber}
                         </td>
-                        <td className="px-6 py-4 max-w-xs truncate font-medium mnx-text-primary">
+                        <td className="px-5 py-3 max-w-xs truncate font-medium text-slate-800 dark:text-slate-100">
                           {job.title}
                         </td>
-                        <td className="px-6 py-4 mnx-text-muted">{job.customer.name}</td>
-                        <td className="px-6 py-4 mnx-text-muted">
+                        <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{job.customer.name}</td>
+                        <td className="px-5 py-3 text-slate-500 dark:text-slate-400">
                           {app.checklistImport.uploadedBy?.name || "System"}
                         </td>
-                        <td className="px-6 py-4 mnx-numeric mnx-text-muted">
+                        <td className="px-5 py-3 text-slate-500 dark:text-slate-400">
                           {new Date(app.checklistImport.uploadedAt).toLocaleDateString(
                             "en-IN",
                             {
@@ -160,7 +144,7 @@ export default async function ChaApprovalsPage() {
                             },
                           )}
                         </td>
-                        <td className="px-6 py-4 text-right">
+                        <td className="px-5 py-3 text-right">
                           <ButtonLink
                             href={`/cha/jobs/${job.id}`}
                             size="sm"
@@ -173,66 +157,55 @@ export default async function ChaApprovalsPage() {
                     );
                   })}
                 </tbody>
-              </ChaTable>
+              </table>
             </div>
           )}
-        </WorkspacePanel>
+        </div>
 
-        <WorkspacePanel className="overflow-hidden">
-          <div className="border-b mnx-border px-5 py-5">
-            <WorkspaceSectionHeading
-              className="mnx-cha-outside-heading"
-              index="02"
-              title="Job Deletion Requests"
-              description="High-risk CHA deletion approvals assigned to you as the controlling manager."
-              badge={
-                <QueueBadge
-                  count={deletionRequests.length}
-                  emptyLabel="No requests"
-                  activeLabel="pending deletion reviews"
-                  variant="warning"
-                />
-              }
-            />
+        <div className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Job Deletion Requests</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">High-risk CHA deletion approvals assigned to you as the controlling manager.</p>
+            </div>
+            <QueueBadge count={deletionRequests.length} emptyLabel="No requests" activeLabel="pending deletion reviews" />
           </div>
 
           {deletionRequests.length === 0 ? (
-            <div className="mnx-panel-state">
-              <WorkspaceEmptyState
-                title="No job deletion requests are waiting"
-                description="If a destructive CHA job deletion request is routed to you, it will appear here with the requester, customer, and job reference."
-              />
+            <div className="p-10 text-center">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No job deletion requests are waiting</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">If a destructive CHA job deletion request is routed to you, it will appear here with the requester, customer, and job reference.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <ChaTable className="mnx-cha-table">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr>
-                    <th className="px-6 py-4">Job Number</th>
-                    <th className="px-6 py-4">Customer</th>
-                    <th className="px-6 py-4">Requested By</th>
-                    <th className="px-6 py-4">Requested At</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                  <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                    <th className="px-5 py-3">Job Number</th>
+                    <th className="px-5 py-3">Customer</th>
+                    <th className="px-5 py-3">Requested By</th>
+                    <th className="px-5 py-3">Requested At</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {deletionRequests.map((request) => (
-                    <tr key={request.id} className="mnx-hover-accent transition-colors">
-                      <td className="px-6 py-4 font-semibold mnx-text-danger">
+                    <tr key={request.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                      <td className="px-5 py-3 font-semibold text-rose-600 dark:text-rose-400">
                         {request.jobNumberSnapshot}
                       </td>
-                      <td className="px-6 py-4 mnx-text-muted">{request.job.customer.name}</td>
-                      <td className="px-6 py-4 mnx-text-muted">{request.requestedBy.name}</td>
-                      <td className="px-6 py-4 mnx-numeric mnx-text-muted">
+                      <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{request.job.customer.name}</td>
+                      <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{request.requestedBy.name}</td>
+                      <td className="px-5 py-3 text-slate-500 dark:text-slate-400">
                         {new Date(request.requestedAt).toLocaleString("en-IN")}
                       </td>
-                      <td className="px-6 py-4">
-                        <Badge variant="warning" className="uppercase">
+                      <td className="px-5 py-3">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
                           {request.status.replaceAll("_", " ")}
-                        </Badge>
+                        </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-5 py-3 text-right">
                         <ButtonLink
                           href={`/cha/jobs/${request.jobId}`}
                           size="sm"
@@ -245,11 +218,11 @@ export default async function ChaApprovalsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </ChaTable>
+              </table>
             </div>
           )}
-        </WorkspacePanel>
-      </section>
-    </WorkspacePage>
+        </div>
+      </div>
+    </div>
   );
 }

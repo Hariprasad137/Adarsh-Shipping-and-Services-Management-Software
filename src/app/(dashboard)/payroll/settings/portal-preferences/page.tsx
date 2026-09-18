@@ -1,14 +1,54 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { WorkspaceAlert, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { Button } from "@/components/ui/button";
 import {
   getPayrollPortalPreferences,
   savePayrollPortalPreferencesAction,
   type PayrollPortalPreferences,
 } from "@/modules/payroll/portal-preferences";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+function Alert({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+    >
+      {children}
+    </div>
+  );
+}
 
 const TOGGLES: { key: keyof PayrollPortalPreferences; label: string; description: string }[] = [
   {
@@ -65,27 +105,26 @@ export default async function PayrollPortalPreferencesSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel>
+        <SectionHeading
           title="Portal Preferences"
           description="Controls what the Employee Portal would expose to employees, once one exists."
         />
-        <WorkspaceAlert variant="warning">
+        <Alert>
           Not yet enforced: this repository has no Employee Portal route
           (/payroll/my). These toggles are saved for when one is built, but
           nothing currently reads them to hide or show anything.
-        </WorkspaceAlert>
+        </Alert>
         <form action={saveAction} className="space-y-3">
           {TOGGLES.map((toggle) => (
             <label
               key={toggle.key}
-              className="flex items-start gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm"
+              className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm"
             >
               <input
                 defaultChecked={preferences[toggle.key]}
@@ -94,14 +133,14 @@ export default async function PayrollPortalPreferencesSettingsPage() {
                 className="mt-0.5"
               />
               <span>
-                <span className="block font-medium text-[var(--mnx-text)]">{toggle.label}</span>
-                <span className="text-[var(--mnx-muted)]">{toggle.description}</span>
+                <span className="block font-medium text-slate-900 dark:text-slate-100">{toggle.label}</span>
+                <span className="text-slate-500 dark:text-slate-400">{toggle.description}</span>
               </span>
             </label>
           ))}
           <Button type="submit">Save preferences</Button>
         </form>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

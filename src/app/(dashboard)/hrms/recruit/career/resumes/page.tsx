@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
-
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Add, DocumentAdd, Star, StarFilled } from "@carbon/icons-react";
 
@@ -18,6 +14,20 @@ type Resume = {
   createdAt: string;
   updatedAt: string;
 };
+
+const cardClass =
+  "rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </label>
+  );
+}
 
 export default function CareerResumesPage() {
   const [resumes, setResumes] = useState<Resume[]>([]);
@@ -51,7 +61,6 @@ export default function CareerResumesPage() {
     e.preventDefault();
     if (!addForm.name || !addForm.fileName) return;
     setAdding(true);
-    // fileKey defaults to fileName for manual entries (upload flow handled elsewhere)
     const res = await fetch("/api/recruit/jobseeker/resumes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -89,97 +98,81 @@ export default function CareerResumesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mnx-title-1 text-mono-text">My Resumes</h1>
-          <p className="text-sm text-mono-muted">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            My Resumes
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Manage your resume versions — private to you
           </p>
         </div>
-        <MnxAction
-          onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] uppercase tracking-wide transition hover:bg-[var(--mnx-accent-soft)]"
-        >
+        <Button type="button" onClick={() => setShowAdd(!showAdd)}>
           <Add size={16} />
           Add Resume
-        </MnxAction>
+        </Button>
       </div>
 
       {showAdd && (
-        <form
-          onSubmit={handleAdd}
-          className="rounded-xl border border-mono-border bg-mono-card p-5 space-y-3"
-        >
-          <h3 className="mnx-title-3 text-mono-text">Register Resume</h3>
-          <p className="text-xs text-mono-muted">
+        <form onSubmit={handleAdd} className={`space-y-3 p-5 ${cardClass}`}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Register Resume</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Register an existing resume file by name. File upload integration
             connects here.
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Label / Version Name *
-              </label>
-              <MnxInput
+              <FieldLabel>Label / Version Name *</FieldLabel>
+              <input
                 required
                 value={addForm.name}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, name: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="e.g. Senior Engineer v3"
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                File Name *
-              </label>
-              <MnxInput
+              <FieldLabel>File Name *</FieldLabel>
+              <input
                 required
                 value={addForm.fileName}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, fileName: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="resume-2026.pdf"
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-mono-text">
-            <MnxInput
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+            <input
               type="checkbox"
               checked={addForm.isBase}
               onChange={(e) =>
                 setAddForm((f) => ({ ...f, isBase: e.target.checked }))
               }
-              className="h-4 w-4 rounded"
+              className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
             />
             Mark as base / master resume
           </label>
           <div className="flex gap-2">
-            <MnxAction
-              type="submit"
-              disabled={adding}
-              className="rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] hover:bg-[var(--mnx-accent-soft)] disabled:opacity-50"
-            >
+            <Button type="submit" disabled={adding}>
               {adding ? "Saving..." : "Save"}
-            </MnxAction>
-            <MnxAction
-              type="button"
-              onClick={() => setShowAdd(false)}
-              className="rounded-xl border border-mono-border px-4 py-2 text-sm text-mono-muted"
-            >
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setShowAdd(false)}>
               Cancel
-            </MnxAction>
+            </Button>
           </div>
         </form>
       )}
 
       {loading ? (
-        <p className="text-sm text-mono-muted">Loading resumes...</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Loading resumes...</p>
       ) : resumes.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-mono-border bg-mono-card p-12 text-center">
-          <DocumentAdd size={40} className="mx-auto mb-3 text-outline" />
-          <p className="font-medium text-mono-text">No resumes yet</p>
-          <p className="mt-1 text-sm text-mono-muted">
+        <div className={`border-dashed p-12 text-center ${cardClass}`}>
+          <DocumentAdd size={40} className="mx-auto mb-3 text-slate-400" />
+          <p className="font-bold text-slate-800 dark:text-slate-100">No resumes yet</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Register your first resume to start tracking tailored versions
           </p>
         </div>
@@ -188,45 +181,44 @@ export default function CareerResumesPage() {
           {resumes.map((r) => (
             <div
               key={r.id}
-              className={`relative flex flex-col gap-3 rounded-xl border bg-mono-card p-4 ${
-                r.isBase
-                  ? "border-[var(--mnx-accent)]/40 shadow-sm"
-                  : "border-mono-border"
-              }`}
+              className={`relative flex flex-col gap-3 p-4 ${
+                r.isBase ? "border-(--frappe-primary) shadow-xs" : "border-slate-200/90 dark:border-slate-800"
+              } rounded-2xl border bg-white dark:bg-slate-900`}
             >
               {r.isBase && (
-                <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[var(--mnx-accent)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--mnx-accent)]">
+                <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-(--frappe-primary-soft) px-2 py-0.5 text-[10px] font-bold text-(--frappe-primary-strong)">
                   <StarFilled size={10} />
                   BASE
                 </span>
               )}
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--mnx-accent)]/10">
-                  <DocumentAdd size={18} className="text-[var(--mnx-accent)]" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-(--frappe-primary-soft)">
+                  <DocumentAdd size={18} className="text-(--frappe-primary)" />
                 </div>
                 <div className="min-w-0 flex-1 pr-12">
-                  <p className="truncate font-medium text-mono-text">
+                  <p className="truncate font-bold text-slate-800 dark:text-slate-100">
                     {r.name}
                   </p>
-                  <p className="mnx-dashboard-spec-label mt-0.5">
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                     v{r.version}
                   </p>
                 </div>
               </div>
-              <div className="text-xs text-mono-muted">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Updated {new Date(r.updatedAt).toLocaleDateString()}
                 <span className="ml-2">
                   · {Math.round(r.sizeBytes / 1024)} KB
                 </span>
               </div>
               {!r.isBase && (
-                <MnxAction
+                <button
+                  type="button"
                   onClick={() => setBase(r.id)}
-                  className="flex items-center gap-1 text-xs text-mono-muted hover:text-[var(--mnx-accent)]"
+                  className="flex items-center gap-1 text-xs text-slate-500 hover:text-(--frappe-primary) dark:text-slate-400"
                 >
                   <Star size={12} />
                   Set as base
-                </MnxAction>
+                </button>
               )}
             </div>
           ))}

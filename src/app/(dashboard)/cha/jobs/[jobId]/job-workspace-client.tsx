@@ -1,26 +1,19 @@
 "use client";
 
-import {
-  ChaDropdownSelect as DropdownSelect,
-  ChaModal as Modal,
-  ChaNativeSelect as NativeSelect,
-  ChaTable,
-} from "@/modules/cha/components/workspace/cha-workspace";
 import { Textarea } from "@/components/ui/textarea";
 import { DateInput } from "@/components/ui/date-input";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { NativeSelect as BaseNativeSelect } from "@/components/ui/native-select";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
 import { FileText, Upload, CheckCircle2, AlertTriangle, FolderOpen, ArrowRight, ShieldCheck, AlertCircle, Plus, Trash2, Check, Database, ExternalLink, Undo2, RotateCcw, Mail, History, ChevronDown, ChevronLeft, ChevronRight, Pencil, Lock, BarChart2, CreditCard, ClipboardList, HelpCircle, Clock3, LockKeyhole, Search, Copy, UserRound, CalendarDays, Building2, Package, MapPin, Plane, Ship, Bookmark, RefreshCcw, Zap, Boxes, X, } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Switch } from "@/components/ui/switch";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
 import { Input } from "@/components/ui/input";
-import { WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import * as actions from "@/modules/cha/actions";
 import { DoValidityPanel } from "./do-validity-panel";
 import {
@@ -38,6 +31,250 @@ import {
   getChaJobStatusBadgeVariant,
 } from "@/lib/cha-badges";
 import { cn } from "@/lib/utils";
+
+/* ------------------------------------------------------------------ *
+ * Stitch design-system local helpers (bypasses the legacy monolith    *
+ * mnx- / ds- design system for this file, per product direction).     *
+ * These are drop-in replacements matching the legacy component prop   *
+ * signatures 1:1, so the ~900 legacy JSX call sites below did not      *
+ * need to change — only these definitions and the imports above did. *
+ * ------------------------------------------------------------------ */
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const inputClass =
+  "h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft)";
+const textareaClass =
+  "w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft)";
+const selectClass =
+  "h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+type LocalCardProps = React.HTMLAttributes<HTMLDivElement> & {
+  variant?: "interactive" | "flat" | "plain" | "default";
+  pad?: "none" | "sm" | "md" | "lg";
+  as?: string;
+  interactive?: boolean;
+  href?: string;
+};
+
+function Card({ className, variant, pad, as, interactive, href, ...props }: LocalCardProps) {
+  const isPlain = variant === "plain";
+  return (
+    <div
+      className={cn(isPlain ? "bg-transparent" : cardClass, className)}
+      {...props}
+    />
+  );
+}
+
+function Badge({
+  variant = "default",
+  className,
+  children,
+}: {
+  variant?: "default" | "secondary" | "success" | "warning" | "destructive" | "outline";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const toneClass =
+    variant === "success"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
+      : variant === "warning"
+        ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800"
+        : variant === "destructive"
+          ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800"
+          : variant === "secondary" || variant === "outline"
+            ? "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+            : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+        toneClass,
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Alert({
+  tone = "neutral",
+  title,
+  children,
+  className,
+}: {
+  tone?: "success" | "danger" | "warning" | "accent" | "neutral";
+  title?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  const toneClass =
+    tone === "success"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+      : tone === "danger"
+        ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+        : tone === "warning"
+          ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          : tone === "accent"
+            ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+            : "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300";
+  return (
+    <div className={cn("rounded-2xl border p-4", toneClass, className)}>
+      {title ? <p className="text-[11px] uppercase tracking-wider font-semibold mb-1">{title}</p> : null}
+      {children}
+    </div>
+  );
+}
+
+function MetricTile({
+  icon,
+  title,
+  value,
+  note,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  value: React.ReactNode;
+  note?: React.ReactNode;
+}) {
+  return (
+    <div className={cn(cardClass, "p-4")}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{title}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      {note ? <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{note}</p> : null}
+    </div>
+  );
+}
+
+function Person({ name, secondary }: { name: React.ReactNode; secondary?: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{name}</p>
+      {secondary ? <p className="truncate text-xs text-slate-500 dark:text-slate-400">{secondary}</p> : null}
+    </div>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  message,
+}: {
+  icon?: React.ReactNode;
+  title: React.ReactNode;
+  message?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center">
+      {icon ? <span className="text-slate-400">{icon}</span> : null}
+      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{title}</p>
+      {message ? <p className="text-xs text-slate-500 dark:text-slate-400">{message}</p> : null}
+    </div>
+  );
+}
+
+function ProgressBar({ percent }: { percent: number }) {
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div
+        className="h-full rounded-full bg-(--frappe-primary) transition-all duration-500"
+        style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
+      />
+    </div>
+  );
+}
+
+/** Filing checklist / requirement card — border + left accent bar driven by state. */
+function filingCardClasses(state: "active" | "complete" | "incomplete" | "error" | "locked") {
+  const stateClass =
+    state === "active"
+      ? "border-(--frappe-primary) before:bg-(--frappe-primary)"
+      : state === "complete"
+        ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 before:bg-emerald-500"
+        : state === "incomplete" || state === "error"
+          ? "border-rose-300 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/20 before:bg-rose-500"
+          : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 opacity-75 before:bg-slate-300 dark:before:bg-slate-700";
+  return cn(
+    "relative block rounded-xl border bg-white dark:bg-slate-900 py-4 pl-[26px] pr-4 space-y-3",
+    "before:absolute before:inset-y-4 before:left-[10px] before:w-[3px] before:rounded-full before:content-['']",
+    stateClass,
+  );
+}
+
+function NativeSelect({ className, ...props }: React.ComponentProps<typeof BaseNativeSelect>) {
+  return <BaseNativeSelect {...props} className={cn(selectClass, className)} />;
+}
+
+function ChaTable({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <table
+      className={cn(
+        "w-full text-sm border-collapse [&_th]:text-left [&_th]:text-[11px] [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-semibold [&_th]:text-slate-500 [&_th]:dark:text-slate-400 [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-slate-100 [&_tr]:dark:border-slate-800 [&_tbody_tr:last-child]:border-b-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  className,
+  titleClassName,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  className?: string;
+  titleClassName?: string;
+  children: React.ReactNode;
+}) {
+  const generatedId = useId().replace(/:/g, "");
+  const titleId = `job-workspace-modal-title-${generatedId}`;
+  if (!open) return null;
+  return (
+    <WorkspaceDialogLayer
+      open={open}
+      onClose={onClose}
+      labelledBy={titleId}
+      className={cn(
+        "w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl",
+        className,
+      )}
+    >
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          {title ? (
+            <h2 id={titleId} className={cn("text-lg font-semibold text-slate-900 dark:text-slate-100", titleClassName)}>
+              {title}
+            </h2>
+          ) : null}
+          {description ? <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p> : null}
+        </div>
+        <Button
+          type="button"
+          onClick={onClose}
+          aria-label="Close dialog"
+          variant="outline"
+          className="shrink-0 rounded-lg border-transparent p-1.5 text-slate-400 shadow-none hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+        >
+          <X size={18} />
+        </Button>
+      </div>
+      {children}
+    </WorkspaceDialogLayer>
+  );
+}
 
 interface JobWorkspaceClientProps {
   job: any;
@@ -107,51 +344,51 @@ const WORKFLOW_UI_STAGES = [
 
 const CHA_OVERVIEW_BANNER_ART = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" fill="none">
-  <rect width="1600" height="420" fill="var(--mnx-surface)"/>
-  <path d="M0 112C148 76 280 70 412 88C544 106 690 148 862 136C1034 124 1224 52 1600 76V420H0V112Z" fill="var(--mnx-accent)"/>
-  <path d="M0 150C162 126 314 132 490 158C666 184 806 212 968 194C1130 176 1298 108 1600 118V420H0V150Z" fill="var(--mnx-accent)"/>
-  <path d="M1210 116H1248V258H1210V116Z" fill="var(--mnx-info)"/>
-  <path d="M1272 82H1310V258H1272V82Z" fill="var(--mnx-info)"/>
-  <path d="M1370 108H1408V258H1370V108Z" fill="var(--mnx-info)"/>
-  <path d="M1248 116L1338 168H1158L1248 116Z" fill="var(--mnx-info)"/>
-  <path d="M1310 82L1422 152H1198L1310 82Z" fill="var(--mnx-info)"/>
-  <path d="M1408 108L1512 170H1304L1408 108Z" fill="var(--mnx-info)"/>
-  <path d="M934 116L1088 104L1222 138L1314 160L1268 296L866 296L894 178L934 116Z" fill="var(--mnx-text)"/>
-  <path d="M922 178H1288L1262 314H840L856 274L922 178Z" fill="var(--mnx-text)"/>
-  <rect x="962" y="96" width="30" height="80" rx="4" fill="var(--mnx-surface)"/>
-  <rect x="1044" y="76" width="22" height="98" rx="4" fill="var(--mnx-surface)"/>
-  <path d="M1054 70C1064 58 1072 42 1074 24C1078 46 1088 60 1102 72L1054 70Z" fill="var(--mnx-surface)"/>
-  <rect x="928" y="148" width="52" height="30" fill="var(--mnx-danger)"/>
-  <rect x="980" y="148" width="52" height="30" fill="var(--mnx-accent)"/>
-  <rect x="1032" y="148" width="52" height="30" fill="var(--mnx-info)"/>
-  <rect x="1084" y="148" width="52" height="30" fill="var(--mnx-danger)"/>
-  <rect x="1136" y="148" width="52" height="30" fill="var(--mnx-info)"/>
-  <rect x="926" y="118" width="58" height="30" fill="var(--mnx-info)"/>
-  <rect x="984" y="118" width="58" height="30" fill="var(--mnx-accent)"/>
-  <rect x="1042" y="118" width="58" height="30" fill="var(--mnx-info)"/>
-  <rect x="1100" y="118" width="58" height="30" fill="var(--mnx-danger)"/>
-  <rect x="1158" y="118" width="58" height="30" fill="var(--mnx-info)"/>
-  <path d="M0 322C194 294 394 288 608 304C822 320 1124 352 1600 330V420H0V322Z" fill="var(--mnx-info)"/>
-  <path d="M0 342C188 322 438 316 664 334C890 352 1148 388 1600 360V420H0V342Z" fill="var(--mnx-info)"/>
-  <path d="M754 60C800 18 884 10 930 56" stroke="var(--mnx-accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
-  <path d="M742 84C828 30 930 26 1016 74" stroke="var(--mnx-accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>
+  <rect width="1600" height="420" fill="#ffffff"/>
+  <path d="M0 112C148 76 280 70 412 88C544 106 690 148 862 136C1034 124 1224 52 1600 76V420H0V112Z" fill="var(--frappe-primary)"/>
+  <path d="M0 150C162 126 314 132 490 158C666 184 806 212 968 194C1130 176 1298 108 1600 118V420H0V150Z" fill="var(--frappe-primary)"/>
+  <path d="M1210 116H1248V258H1210V116Z" fill="var(--frappe-primary)"/>
+  <path d="M1272 82H1310V258H1272V82Z" fill="var(--frappe-primary)"/>
+  <path d="M1370 108H1408V258H1370V108Z" fill="var(--frappe-primary)"/>
+  <path d="M1248 116L1338 168H1158L1248 116Z" fill="var(--frappe-primary)"/>
+  <path d="M1310 82L1422 152H1198L1310 82Z" fill="var(--frappe-primary)"/>
+  <path d="M1408 108L1512 170H1304L1408 108Z" fill="var(--frappe-primary)"/>
+  <path d="M934 116L1088 104L1222 138L1314 160L1268 296L866 296L894 178L934 116Z" fill="#1e293b"/>
+  <path d="M922 178H1288L1262 314H840L856 274L922 178Z" fill="#1e293b"/>
+  <rect x="962" y="96" width="30" height="80" rx="4" fill="#ffffff"/>
+  <rect x="1044" y="76" width="22" height="98" rx="4" fill="#ffffff"/>
+  <path d="M1054 70C1064 58 1072 42 1074 24C1078 46 1088 60 1102 72L1054 70Z" fill="#ffffff"/>
+  <rect x="928" y="148" width="52" height="30" fill="#e11d48"/>
+  <rect x="980" y="148" width="52" height="30" fill="var(--frappe-primary)"/>
+  <rect x="1032" y="148" width="52" height="30" fill="var(--frappe-primary)"/>
+  <rect x="1084" y="148" width="52" height="30" fill="#e11d48"/>
+  <rect x="1136" y="148" width="52" height="30" fill="var(--frappe-primary)"/>
+  <rect x="926" y="118" width="58" height="30" fill="var(--frappe-primary)"/>
+  <rect x="984" y="118" width="58" height="30" fill="var(--frappe-primary)"/>
+  <rect x="1042" y="118" width="58" height="30" fill="var(--frappe-primary)"/>
+  <rect x="1100" y="118" width="58" height="30" fill="#e11d48"/>
+  <rect x="1158" y="118" width="58" height="30" fill="var(--frappe-primary)"/>
+  <path d="M0 322C194 294 394 288 608 304C822 320 1124 352 1600 330V420H0V322Z" fill="var(--frappe-primary)"/>
+  <path d="M0 342C188 322 438 316 664 334C890 352 1148 388 1600 360V420H0V342Z" fill="var(--frappe-primary)"/>
+  <path d="M754 60C800 18 884 10 930 56" stroke="var(--frappe-primary)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+  <path d="M742 84C828 30 930 26 1016 74" stroke="var(--frappe-primary)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>
 </svg>
 `)}`;
 
 const CHA_OVERVIEW_MAP_ART = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
-  <rect width="900" height="420" rx="30" fill="var(--mnx-surface)"/>
-  <path d="M98 250C180 192 250 176 338 170C446 162 560 198 650 182C714 170 764 140 818 92" stroke="var(--mnx-info)" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 14"/>
-  <circle cx="126" cy="250" r="14" fill="var(--mnx-success)"/>
-  <circle cx="126" cy="250" r="26" fill="var(--mnx-success)" fill-opacity=".14"/>
-  <circle cx="792" cy="96" r="14" fill="var(--mnx-info)"/>
-  <circle cx="792" cy="96" r="26" fill="var(--mnx-info)" fill-opacity=".14"/>
-  <circle cx="470" cy="188" r="16" fill="var(--mnx-info)"/>
-  <circle cx="470" cy="188" r="34" fill="var(--mnx-info)" fill-opacity=".12"/>
+  <rect width="900" height="420" rx="30" fill="#ffffff"/>
+  <path d="M98 250C180 192 250 176 338 170C446 162 560 198 650 182C714 170 764 140 818 92" stroke="var(--frappe-primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 14"/>
+  <circle cx="126" cy="250" r="14" fill="#059669"/>
+  <circle cx="126" cy="250" r="26" fill="#059669" fill-opacity=".14"/>
+  <circle cx="792" cy="96" r="14" fill="var(--frappe-primary)"/>
+  <circle cx="792" cy="96" r="26" fill="var(--frappe-primary)" fill-opacity=".14"/>
+  <circle cx="470" cy="188" r="16" fill="var(--frappe-primary)"/>
+  <circle cx="470" cy="188" r="34" fill="var(--frappe-primary)" fill-opacity=".12"/>
   <path d="M454 188H486" stroke="white" stroke-width="4" stroke-linecap="round"/>
   <path d="M462 180L486 188L462 196" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M132 130C240 76 374 54 520 72C644 88 742 136 828 204" stroke="var(--mnx-accent)" stroke-width="2.5" stroke-dasharray="10 12"/>
-  <path d="M86 328C210 258 338 244 512 270C632 288 728 326 820 300" stroke="var(--mnx-accent)" stroke-width="2.5" stroke-dasharray="8 12"/>
+  <path d="M132 130C240 76 374 54 520 72C644 88 742 136 828 204" stroke="var(--frappe-primary)" stroke-width="2.5" stroke-dasharray="10 12"/>
+  <path d="M86 328C210 258 338 244 512 270C632 288 728 326 820 300" stroke="var(--frappe-primary)" stroke-width="2.5" stroke-dasharray="8 12"/>
 </svg>
 `)}`;
 
@@ -465,9 +702,9 @@ function AdditionalDataStatCard({
   numeric?: boolean;
 }) {
   return (
-    <div className="mnx-bg-surface mnx-border mnx-bg-surface mnx-border mnx-border-accent rounded-xl border mnx-border mnx-bg-surface p-3 shadow-sm">
-      <span className="mnx-label">{label}</span>
-      <p className={`mt-1 text-sm mnx-text-primary ${numeric ? "mnx-numeric" : ""}`}>{value}</p>
+    <div className={cn(cardClass, "p-3")}>
+      <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+      <p className={cn("mt-1 text-sm text-slate-800 dark:text-slate-100", numeric && "tabular-nums")}>{value}</p>
     </div>
   );
 }
@@ -484,12 +721,16 @@ function SectionHeading({
   aside?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <WorkspaceSectionHeading
-        index={index}
-        title={title}
-        description={description ?? "Complete the controlled operation for this job stage."}
-      />
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex min-w-0 items-baseline gap-3">
+        <span className="shrink-0 text-[10px] font-bold tracking-[0.1em] text-(--frappe-primary-strong)">{index}</span>
+        <div className="min-w-0 space-y-0.5">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {description ?? "Complete the controlled operation for this job stage."}
+          </p>
+        </div>
+      </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}
     </div>
   );
@@ -513,18 +754,20 @@ function WarningNoteToggle({
         aria-label={title}
         aria-expanded={open}
         onClick={onToggle}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border mnx-border-warning mnx-bg-warning mnx-text-warning shadow-sm transition-transform duration-200 hover:scale-105 focus-visible:scale-105 focus-visible:outline-none focus-visible:ring-2 mnx-focus-accent"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shadow-sm transition-transform duration-200 hover:scale-105 focus-visible:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--frappe-primary-soft)"
       >
         <AlertTriangle size={14} strokeWidth={2.2} />
       </Button>
       <div
-        className={`mnx-floating-surface mnx-cha-popover absolute right-0 top-full z-20 mt-2 w-[20rem] max-w-[calc(100vw-2rem)] px-4 py-3 transition-all duration-200 ${open
+        className={cn(
+          "absolute right-0 top-full z-20 mt-2 w-[20rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-lg transition-all duration-200",
+          open
             ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-1 opacity-0 group-hover/warning-note:pointer-events-auto group-hover/warning-note:translate-y-0 group-hover/warning-note:opacity-100"
-          }`}
+            : "pointer-events-none translate-y-1 opacity-0 group-hover/warning-note:pointer-events-auto group-hover/warning-note:translate-y-0 group-hover/warning-note:opacity-100",
+        )}
       >
-        <h4 className="mnx-label mnx-text-warning">{title}</h4>
-        <p className="mt-2 text-sm leading-relaxed mnx-text-primary">{description}</p>
+        <h4 className="text-[11px] uppercase tracking-wider font-semibold text-amber-600 dark:text-amber-400">{title}</h4>
+        <p className="mt-2 text-sm leading-relaxed text-slate-800 dark:text-slate-100">{description}</p>
       </div>
     </div>
   );
@@ -548,18 +791,20 @@ function InfoNoteToggle({
         aria-label={title}
         aria-expanded={open}
         onClick={onToggle}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border mnx-border-accent mnx-bg-accent-soft mnx-text-accent shadow-sm transition-transform duration-200 hover:scale-105 focus-visible:scale-105 focus-visible:outline-none focus-visible:ring-2 mnx-focus-accent"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shadow-sm transition-transform duration-200 hover:scale-105 focus-visible:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--frappe-primary-soft)"
       >
         <AlertCircle size={14} strokeWidth={2.2} />
       </Button>
       <div
-        className={`mnx-floating-surface mnx-cha-popover absolute right-0 top-full z-20 mt-2 w-[20rem] max-w-[calc(100vw-2rem)] px-4 py-3 transition-all duration-200 ${open
+        className={cn(
+          "absolute right-0 top-full z-20 mt-2 w-[20rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-lg transition-all duration-200",
+          open
             ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-1 opacity-0 group-hover/info-note:pointer-events-auto group-hover/info-note:translate-y-0 group-hover/info-note:opacity-100"
-          }`}
+            : "pointer-events-none translate-y-1 opacity-0 group-hover/info-note:pointer-events-auto group-hover/info-note:translate-y-0 group-hover/info-note:opacity-100",
+        )}
       >
-        <h4 className="mnx-label mnx-text-accent">{title}</h4>
-        <p className="mt-2 text-sm leading-relaxed mnx-text-primary">{description}</p>
+        <h4 className="text-[11px] uppercase tracking-wider font-semibold text-(--frappe-primary-strong)">{title}</h4>
+        <p className="mt-2 text-sm leading-relaxed text-slate-800 dark:text-slate-100">{description}</p>
       </div>
     </div>
   );
@@ -630,96 +875,107 @@ function MilestoneCard({
   isSpotlit = false,
   onToggle,
 }: MilestoneCardProps) {
-  const badgeVariant = "secondary";
+  const milestoneStateClass =
+    isActive
+      ? "border-(--frappe-primary)"
+      : isCompleted
+        ? "border-emerald-300 dark:border-emerald-800"
+        : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40";
 
   return (
     <div
       id={`workflow-stage-${stageKey.toLowerCase()}`}
       data-stage-key={stageKey}
-      className={cn("mnx-panel mnx-milestone scroll-mt-32", isSpotlit && "mnx-milestone--spotlit")}
-      data-variant="flat"
-      data-milestone-state={isActive ? "active" : isCompleted ? "complete" : "locked"}
+      className={cn(
+        "relative overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 scroll-mt-32",
+        milestoneStateClass,
+        isSpotlit && "ring-2 ring-(--frappe-primary-soft) ring-offset-2 ring-offset-white dark:ring-offset-slate-950",
+      )}
     >
       <div
         onClick={() => {
           if (isLocked) return;
           onToggle(stageKey);
         }}
-        className={`select-none flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center lg:justify-between ${isLocked ? "cursor-not-allowed" : "cursor-pointer mnx-hover-accent"
-          }`}
+        className={cn(
+          "select-none flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center lg:justify-between",
+          isLocked ? "cursor-not-allowed" : "cursor-pointer hover:bg-(--frappe-primary-soft)",
+        )}
       >
         <div className="flex min-w-0 items-center gap-4 lg:flex-1">
           <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-xs transition-all ${isCompleted
-                ? "border mnx-border-accent mnx-bg-surface mnx-text-accent"
-                : isActive
-                  ? "border mnx-border-accent mnx-bg-surface mnx-text-accent"
-                  : "border mnx-border mnx-bg-surface mnx-text-muted"
-              }`}
+            className={cn(
+              "flex size-11 shrink-0 items-center justify-center rounded-full border text-xs transition-all",
+              isCompleted || isActive
+                ? "border-(--frappe-primary) bg-white dark:bg-slate-900 text-(--frappe-primary-strong)"
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400",
+            )}
           >
             {isCompleted ? <Check size={14} /> : isLocked ? <Lock size={12} /> : percentage + "%"}
           </span>
           <div className="grid min-w-0 flex-1 grid-cols-[4px_minmax(0,1fr)] items-start gap-x-4 gap-y-1">
             <div aria-hidden="true" />
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mnx-label">Workflow Stage</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Workflow Stage</span>
               <Badge
-                variant={badgeVariant}
-                className={`uppercase tracking-wider text-[10px] ${isCompleted || isActive ? "mnx-border-accent !bg-transparent mnx-text-accent" : ""
-                  }`}
+                variant="secondary"
+                className={cn(
+                  "uppercase tracking-wider text-[10px]",
+                  (isCompleted || isActive) && "border-(--frappe-primary-soft-border) !bg-transparent text-(--frappe-primary-strong)",
+                )}
               >
                 {statusLabel ?? (isCompleted ? "Completed" : isActive ? "Active" : "Locked")}
               </Badge>
               {assignedUser ? (
-                <span className="rounded-full border mnx-border mnx-bg-soft px-2.5 py-1 text-[10px] font-medium mnx-text-muted">
+                <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-[10px] font-medium text-slate-500 dark:text-slate-400">
                   {assignedUser}
                 </span>
               ) : null}
             </div>
-            <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
+            <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
             <div>
-              <h3 className="mnx-heading-3 mnx-text-primary">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 {title}
               </h3>
             </div>
             <div aria-hidden="true" />
-            <p className="max-w-xl text-sm leading-snug mnx-text-muted">{description}</p>
+            <p className="max-w-xl text-sm leading-snug text-slate-500 dark:text-slate-400">{description}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-4 self-end lg:self-center">
           {/* Inline Stats */}
-          <dl className="mnx-milestone-stats">
-            <div className="mnx-milestone-stat">
-              <dt>Readiness</dt>
-              <dd>{validationState}</dd>
+          <dl className="hidden sm:flex items-stretch overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+            <div className="min-w-[5.5rem] px-3 py-1.5 text-right">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Readiness</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100">{validationState}</dd>
             </div>
-            <div className="mnx-milestone-stat">
-              <dt>Progress</dt>
-              <dd className="mnx-numeric mnx-text-accent">{percentage}%</dd>
+            <div className="min-w-[5.5rem] border-l border-slate-200 dark:border-slate-800 px-3 py-1.5 text-right">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progress</dt>
+              <dd className="mt-0.5 tabular-nums text-xs font-semibold text-(--frappe-primary-strong)">{percentage}%</dd>
             </div>
-            <div className="mnx-milestone-stat">
-              <dt>{isCompleted ? "Closed" : "Due"}</dt>
-              <dd>{isCompleted ? (completedAt || "Pending") : (dueDate || "Open")}</dd>
+            <div className="min-w-[5.5rem] border-l border-slate-200 dark:border-slate-800 px-3 py-1.5 text-right">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{isCompleted ? "Closed" : "Due"}</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100">{isCompleted ? (completedAt || "Pending") : (dueDate || "Open")}</dd>
             </div>
           </dl>
           {!isLocked && (
             <ChevronDown
               size={18}
-              className={`mnx-text-muted transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
+              className={cn("text-slate-500 dark:text-slate-400 transition-transform duration-300", isExpanded && "rotate-180")}
             />
           )}
         </div>
       </div>
 
       {isExpanded && !isLocked && (
-        <div className="space-y-4 border-t mnx-border px-5 py-5">
+        <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 px-5 py-5">
           {children}
         </div>
       )}
 
       {!isExpanded && isCompleted && summary && (
-        <div className="border-t mnx-border mnx-bg-soft px-5 py-3">
+        <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-5 py-3">
           {summary}
         </div>
       )}
@@ -758,54 +1014,53 @@ function FilingWorkflowStatusBanner({
 
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)_32px_minmax(0,1fr)] lg:items-center">
-      <div className="flex min-h-[92px] min-w-0 items-center gap-3 rounded-xl border mnx-border mnx-bg-surface px-4 py-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border mnx-border-accent mnx-bg-accent-soft mnx-text-accent">
+      <div className="flex min-h-[92px] min-w-0 items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
           <CheckCircle2 size={17} strokeWidth={2.2} />
         </span>
         <div className="min-w-0 space-y-0.5">
-          <span className="mnx-label mnx-text-accent">Previous</span>
-          <p className="truncate text-sm font-medium mnx-text-primary">
+          <span className="text-[11px] uppercase tracking-wider font-semibold text-(--frappe-primary-strong)">Previous</span>
+          <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
             {latestCompletedStep
               ? `${latestCompletedStep.nodeName}${latestCompletedStep.status === "SKIPPED" ? " (Skipped)" : ""}`
               : "No prior stage"}
           </p>
-          <p className="truncate text-xs mnx-text-muted">
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
             {latestCompletedDateLabel ? [latestCompletedDateLabel, latestCompletedTimeLabel].filter(Boolean).join(" | ") : "First active stage"}
           </p>
         </div>
       </div>
 
       <div className="hidden items-center lg:flex">
-        <span className="h-px w-full bg-outline-variant/70" />
+        <span className="h-px w-full bg-slate-200 dark:bg-slate-800" />
       </div>
 
-      <div className="relative flex min-h-[92px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border mnx-border-accent mnx-bg-accent-soft px-4 py-3">
-        <span className="absolute inset-x-4 top-0 h-0.5 rounded-b-full mnx-bg-accent-soft" aria-hidden="true" />
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border mnx-border-accent mnx-bg-surface mnx-text-accent">
+      <div className="relative flex min-h-[92px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-(--frappe-primary) bg-(--frappe-primary-soft) px-4 py-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-(--frappe-primary-soft-border) bg-white dark:bg-slate-900 text-(--frappe-primary-strong)">
           <FolderOpen size={17} />
         </span>
         <div className="min-w-0 space-y-0.5">
-          <span className="mnx-label mnx-text-accent">{statusLabel}</span>
-          <p className="truncate text-sm font-medium mnx-text-primary">
-            {activeNodeSequence ? <span className="mnx-numeric mr-1.5 mnx-text-accent">{String(activeNodeSequence).padStart(2, "0")}.</span> : null}
+          <span className="text-[11px] uppercase tracking-wider font-semibold text-(--frappe-primary-strong)">{statusLabel}</span>
+          <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+            {activeNodeSequence ? <span className="tabular-nums mr-1.5 text-(--frappe-primary-strong)">{String(activeNodeSequence).padStart(2, "0")}.</span> : null}
             {activeNodeName}
           </p>
-          <p className="truncate text-xs mnx-text-muted">{activeDescription}</p>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{activeDescription}</p>
         </div>
       </div>
 
       <div className="hidden items-center lg:flex">
-        <span className="h-px w-full bg-outline-variant/70" />
+        <span className="h-px w-full bg-slate-200 dark:bg-slate-800" />
       </div>
 
-      <div className="flex min-h-[92px] min-w-0 items-center gap-3 rounded-xl border mnx-border mnx-bg-surface px-4 py-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border mnx-border mnx-bg-soft mnx-text-muted">
+      <div className="flex min-h-[92px] min-w-0 items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
           <ArrowRight size={17} />
         </span>
         <div className="min-w-0 space-y-0.5">
-          <span className="mnx-label mnx-text-muted">Up Next</span>
-          <p className="truncate text-sm font-medium mnx-text-primary">{nextStageName || "Workflow Completion"}</p>
-          <p className="truncate text-xs mnx-text-muted">{nextStageName ? "Unlocks after completion" : "Finalizes after this step"}</p>
+          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Up Next</span>
+          <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{nextStageName || "Workflow Completion"}</p>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{nextStageName ? "Unlocks after completion" : "Finalizes after this step"}</p>
         </div>
       </div>
     </div>
@@ -933,9 +1188,10 @@ function SlideToComplete({
       aria-busy={isSubmitting}
       data-rejected={isRejected ? "true" : undefined}
       className={cn(
-        "mnx-slide-to-complete relative h-[60px] w-full overflow-visible rounded-full border mnx-border-accent mnx-bg-surface mnx-shadow-panel outline-none select-none",
+        "relative h-[60px] w-full overflow-visible rounded-full border border-(--frappe-primary) bg-white dark:bg-slate-900 shadow-sm outline-none select-none transition-shadow",
         disabled || isSubmitting ? "cursor-not-allowed opacity-70" : "cursor-ew-resize touch-none",
-        "focus-visible:ring-2 mnx-focus-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "focus-visible:ring-2 focus-visible:ring-(--frappe-primary-soft) focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        isRejected && "border-rose-500 ring-2 ring-rose-300 animate-pulse",
       )}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -964,38 +1220,38 @@ function SlideToComplete({
       }}
     >
       <div
-        className="absolute inset-y-[6px] left-[6px] rounded-full bg-[linear-gradient(90deg,color-mix(in srgb, var(--mnx-surface) 72%, transparent),color-mix(in srgb, var(--mnx-surface) 72%, transparent))] transition-[width] duration-300 ease-out"
+        className="absolute inset-y-[6px] left-[6px] rounded-full bg-(--frappe-primary-soft) transition-[width] duration-300 ease-out"
         style={{ width: `${Math.max(thumbWidth, sliderPos + thumbWidth)}px` }}
       />
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 hidden items-center text-sm mnx-text-accent md:flex"
+        className="pointer-events-none absolute inset-y-0 left-0 hidden items-center text-sm text-(--frappe-primary-strong) md:flex"
         style={{ paddingLeft: `${contentStart}px` }}
       >
-        <span className="animate-[workflow-chevron_1.15s_ease-in-out_infinite] font-semibold">{">"}</span>
-        <span className="ml-2 animate-[workflow-chevron_1.15s_ease-in-out_infinite_0.12s] font-semibold">{">"}</span>
-        <span className="ml-2 animate-[workflow-chevron_1.15s_ease-in-out_infinite_0.24s] font-semibold">{">"}</span>
+        <span className="animate-pulse font-semibold">{">"}</span>
+        <span className="ml-2 animate-pulse font-semibold">{">"}</span>
+        <span className="ml-2 animate-pulse font-semibold">{">"}</span>
       </div>
       <div
         className={cn(
-          "absolute left-[6px] top-[6px] flex h-[48px] w-[80px] items-center justify-center rounded-full border mnx-border-accent bg-[linear-gradient(135deg,var(--mnx-accent),var(--mnx-accent))] mnx-shadow-panel",
+          "absolute left-[6px] top-[6px] flex h-[48px] w-[80px] items-center justify-center rounded-full border border-(--frappe-primary) bg-(--frappe-primary) shadow-sm",
           isDragging ? "" : "transition-transform duration-300 ease-out",
         )}
         style={{ transform: `translateX(${sliderPos}px) scale(${isDragging ? 1.04 : 1})` }}
       >
-        <ArrowRight size={22} className="mnx-text-muted shrink-0" style={{ color: 'var(--mnx-surface)', stroke: 'var(--mnx-surface)' }} />
+        <ArrowRight size={22} className="shrink-0 text-white" />
       </div>
       <div
         className="relative z-10 grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pr-4 sm:pr-6"
         style={{ paddingLeft: `${mobileContentStart}px` }}
       >
         <div className="min-w-0 justify-self-center text-center leading-none">
-          <p className="text-[10px] font-normal uppercase tracking-[0.12em] mnx-text-accent">{isSubmitting ? actionVerbProgress : "Slide to"}</p>
-          <p className="mt-1 truncate text-sm font-normal uppercase tracking-[0.04em] mnx-text-primary">
-            <span className="mnx-text-accent">{isSubmitting ? actionVerbGerund : actionVerbPresent}</span> {actionObject}
+          <p className="text-[10px] font-normal uppercase tracking-[0.12em] text-(--frappe-primary-strong)">{isSubmitting ? actionVerbProgress : "Slide to"}</p>
+          <p className="mt-1 truncate text-sm font-normal uppercase tracking-[0.04em] text-slate-800 dark:text-slate-100">
+            <span className="text-(--frappe-primary-strong)">{isSubmitting ? actionVerbGerund : actionVerbPresent}</span> {actionObject}
           </p>
         </div>
-        <span className="hidden items-center gap-1.5 text-[11px] mnx-text-muted sm:inline-flex">
-          <LockKeyhole size={12} className="mnx-text-accent" />
+        <span className="hidden items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 sm:inline-flex">
+          <LockKeyhole size={12} className="text-(--frappe-primary-strong)" />
           {helperText}
         </span>
       </div>
@@ -1031,9 +1287,9 @@ function FilingAttachmentValidityRow({
   const validityEnabled = hasValidityDate || isEditingValidity;
 
   return (
-    <div className="rounded-xl border mnx-border mnx-bg-surface px-3 py-3">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-3">
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border mnx-border-accent mnx-bg-accent-soft mnx-text-accent">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
           <FileText className="size-4" aria-hidden={true} />
         </span>
         <div className="min-w-0 flex-1 space-y-2">
@@ -1043,23 +1299,25 @@ function FilingAttachmentValidityRow({
                 href={attachment.fileKey}
                 target="_blank"
                 rel="noreferrer"
-                className="block truncate pr-2 text-sm font-medium mnx-text-primary transition-colors mnx-hover-accent hover:underline"
+                className="block truncate pr-2 text-sm font-medium text-slate-800 dark:text-slate-100 transition-colors hover:text-(--frappe-primary-strong) hover:underline"
               >
                 {attachment.fileName}
               </a>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs mnx-text-muted">
-                <span className="mnx-label">Selected</span>
-                <span className="mnx-numeric">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Selected</span>
+                <span className="tabular-nums">
                   {attachment.uploadedAt ? `Uploaded ${new Date(attachment.uploadedAt).toLocaleDateString("en-IN")}` : "Uploaded"}
                 </span>
                 {validitySummary ? (
                   <span
-                    className={`rounded-full px-2 py-0.5 uppercase tracking-[0.12em] ${validitySummary.tone === "destructive"
-                        ? "mnx-bg-danger mnx-text-danger"
+                    className={cn(
+                      "rounded-full px-2 py-0.5 uppercase tracking-[0.12em]",
+                      validitySummary.tone === "destructive"
+                        ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
                         : validitySummary.tone === "warning"
-                          ? "mnx-bg-warning mnx-text-warning"
-                          : "mnx-bg-soft mnx-text-muted"
-                      }`}
+                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                          : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400",
+                    )}
                   >
                     {validitySummary.label}
                   </span>
@@ -1080,7 +1338,7 @@ function FilingAttachmentValidityRow({
                 aria-label="Remove file"
                 title="Remove file"
                 onClick={onRemove}
-                className="group mnx-plain inline-flex size-8 shrink-0 items-center justify-center rounded-xl border mnx-border mnx-bg-surface mnx-text-muted transition-all duration-200 mnx-hover-danger mnx-hover-danger mnx-hover-danger focus-visible:outline-none focus-visible:ring-2 mnx-focus-accent"
+                className="group inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 transition-all duration-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--frappe-primary-soft)"
               >
                 <X className="size-3.5 shrink-0 transition-transform duration-200 group-hover:rotate-90" aria-hidden={true} />
               </Button>
@@ -1115,10 +1373,10 @@ function FilingAttachmentValidityRow({
                 </Button>
               </div>
             ) : (
-              <span className="text-[10px] mnx-text-muted">Optional validity date</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">Optional validity date</span>
             )}
             {validityEnabled && validitySummary?.detail ? (
-              <span className="text-[10px] mnx-text-muted">{validitySummary.detail}</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">{validitySummary.detail}</span>
             ) : null}
           </div>
         </div>
@@ -5957,20 +6215,20 @@ export function JobWorkspaceClient({
     { label: "Job Activity", note: "View all activities", icon: <History size={16} />, onClick: () => navigateToWorkspaceTab("audit"), accent: "cyan" as const, visible: true },
   ].filter((action) => action.visible);
   return (
-    <main className="mnx-cha-workspace w-full space-y-5 overflow-x-hidden pb-6">
+    <main className=" w-full space-y-5 overflow-x-hidden pb-6">
       <div className="space-y-4">
           <section
-            className="mnx-bg-surface mnx-border relative overflow-hidden"
+            className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 relative overflow-hidden"
             style={{
-              backgroundImage: `linear-gradient(90deg, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 0%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 46%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 68%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 100%), url("${CHA_OVERVIEW_BANNER_ART}")`,
+              backgroundImage: `linear-gradient(90deg, color-mix(in srgb, #ffffff 72%, transparent) 0%, color-mix(in srgb, #ffffff 72%, transparent) 46%, color-mix(in srgb, #ffffff 72%, transparent) 68%, color-mix(in srgb, #ffffff 72%, transparent) 100%), url("${CHA_OVERVIEW_BANNER_ART}")`,
               backgroundPosition: "right center",
               backgroundSize: "cover",
             }}
           >
-            <div className="absolute inset-0 hidden dark:block" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 0%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 48%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 74%, color-mix(in srgb, var(--mnx-surface) 72%, transparent) 100%)" }} />
-            <div className="mnx-cha-job-hero relative px-5 py-5">
-              <div className="mnx-cha-job-hero-header">
-                <div className="mnx-cha-job-hero-identity">
+            <div className="absolute inset-0 hidden dark:block" style={{ background: "linear-gradient(90deg, color-mix(in srgb, #0f172a 72%, transparent) 0%, color-mix(in srgb, #0f172a 72%, transparent) 48%, color-mix(in srgb, #0f172a 72%, transparent) 74%, color-mix(in srgb, #0f172a 72%, transparent) 100%)" }} />
+            <div className="relative grid gap-[22px] px-5 py-5">
+              <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="min-w-0 grid gap-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {topJobBadges.map((badge) => (
                       <Badge key={`${badge.label}-${badge.variant}`} variant={badge.variant} className="uppercase">
@@ -5978,29 +6236,29 @@ export function JobWorkspaceClient({
                       </Badge>
                     ))}
                   </div>
-                  <div className="mnx-cha-job-hero-title-row">
-                    <h1 className="mnx-cha-job-hero-title mnx-heading-1 mnx-numeric mnx-text-primary">{job.jobNumber}</h1>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="m-0 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">{job.jobNumber}</h1>
                     <Button
                       type="button"
                       onClick={async () => {
                         await navigator.clipboard.writeText(job.jobNumber);
                         toast.success("Job number copied.");
                       }}
-                      className="mnx-cha-job-copy-button mnx-plain"
+                      className="flex size-[38px] items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 transition-colors hover:border-(--frappe-primary) hover:text-(--frappe-primary-strong)"
                       aria-label="Copy job number"
                     >
                       <Copy size={14} />
                     </Button>
                   </div>
-                  <p className="mnx-cha-job-hero-subtitle text-sm mnx-text-muted">{job.title}</p>
+                  <p className="m-0 max-w-[72ch] text-sm leading-relaxed text-slate-500 dark:text-slate-400">{job.title}</p>
                 </div>
 
-                <div className="mnx-cha-job-hero-actions">
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
                   {canDeleteJob ? (
                     <Button
                       variant="outline"
                       size="sm"
-                      className="shrink-0 mnx-border-danger mnx-bg-soft mnx-text-danger mnx-hover-danger mnx-hover-accent mnx-hover-danger mnx-bg-surface mnx-text-danger [&_svg]:!stroke-red-500"
+                      className="shrink-0 border-rose-300 dark:border-rose-800 bg-slate-50 dark:bg-slate-800/60 text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-(--frappe-primary-soft) hover:text-rose-600 dark:hover:text-rose-400 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 [&_svg]:!stroke-red-500"
                       disabled={loading !== null || Boolean(activeDeletionRequest)}
                       onClick={() => setDeleteModalMode("delete")}
                     >
@@ -6011,19 +6269,22 @@ export function JobWorkspaceClient({
                 </div>
               </div>
 
-              <div className="mnx-cha-job-meta-board">
-                <div className="mnx-cha-job-meta-grid">
+              <div className="bg-transparent">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
                   {overviewMetaItems.map((item) => (
-                    <div key={item.label} className="mnx-cha-job-meta-card">
-                      <span className="mnx-cha-job-meta-icon">
+                    <div
+                      key={item.label}
+                      className="relative flex min-w-0 items-start gap-3 rounded-[14px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-3.5 pl-[18px] pr-4 shadow-xs before:absolute before:inset-y-3.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-(--frappe-primary-soft-border)"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[9px] border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) [&>svg]:size-[15px]">
                         {item.icon}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="mnx-label">{item.label}</p>
-                        <p className="mnx-cha-job-meta-value">{item.value}</p>
+                        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{item.label}</p>
+                        <p className="mt-0.5 break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{item.value}</p>
                         {item.secondary ? (
                           <p
-                            className="mnx-cha-job-meta-secondary"
+                            className="mt-0.5 text-[11px] leading-tight text-slate-500 dark:text-slate-400"
                             title={item.secondary}
                           >
                             {item.secondary}
@@ -6035,7 +6296,7 @@ export function JobWorkspaceClient({
                             variant="outline"
                             size="sm"
                             onClick={() => setIsEditingManager(true)}
-                            className="mnx-cha-job-meta-action"
+                            className="mt-2 h-auto min-h-6 self-start rounded-full px-3 py-0.5 text-[11px] font-semibold normal-case"
                           >
                             Change
                           </Button>
@@ -6048,14 +6309,14 @@ export function JobWorkspaceClient({
             </div>
           </section>
 
-          <section className="mnx-bg-surface mnx-border px-4 py-4">
+          <section className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-4 py-4">
             <div className="mb-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="mnx-label">Progress</p>
-                <p className="mnx-numeric text-sm mnx-text-accent">{stageProgress}%</p>
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Progress</p>
+                <p className="tabular-nums text-sm text-(--frappe-primary-strong)">{stageProgress}%</p>
               </div>
-              <div className="mnx-progress mt-2 w-full">
-                <span style={{ width: `${stageProgress}%` }} />
+              <div className="mt-2 w-full">
+                <ProgressBar percent={stageProgress} />
               </div>
             </div>
 
@@ -6065,7 +6326,7 @@ export function JobWorkspaceClient({
                   type="button"
                   aria-label="Scroll workflow stages left"
                   onClick={() => overviewStageScrollerRef.current?.scrollBy({ left: -320, behavior: "smooth" })}
-                  className="mnx-plain mnx-workflow-link flex size-8 shrink-0 items-center justify-center mnx-text-muted mnx-hover-accent"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-(--frappe-primary-strong)"
                 >
                   <ChevronLeft size={18} />
                 </Button>
@@ -6077,17 +6338,17 @@ export function JobWorkspaceClient({
                           type="button"
                           onClick={stage.onClick}
                           className={cn(
-                            "mnx-plain mnx-workflow-link flex items-center gap-3 rounded-full px-3 py-2 text-left",
-                            (stage.isCompleted || stage.isCurrent) && "mnx-bg-accent-soft",
+                            "flex items-center gap-3 rounded-full px-3 py-2 text-left text-slate-500 dark:text-slate-400 hover:text-(--frappe-primary-strong)",
+                            (stage.isCompleted || stage.isCurrent) && "bg-(--frappe-primary-soft)",
                           )}
                         >
                           <span
                             className={cn(
-                              "flex size-7 items-center justify-center rounded-full border text-[11px] font-semibold mnx-numeric",
-                              stage.isCurrent && "animate-current-stage-number",
+                              "flex size-7 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800",
+                              stage.isCurrent && "animate-pulse",
                               stage.isCompleted || stage.isCurrent
-                                ? "mnx-workflow-dot-active mnx-bg-surface"
-                                : "mnx-workflow-dot",
+                                ? "border-(--frappe-primary) bg-white dark:bg-slate-900 text-(--frappe-primary-strong)"
+                                : "",
                             )}
                           >
                             {stage.isCompleted ? <Check size={12} /> : index}
@@ -6096,13 +6357,13 @@ export function JobWorkspaceClient({
                             <span className={cn(
                               "whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em]",
                               stage.isCompleted || stage.isCurrent
-                                ? "mnx-text-accent"
-                                : "mnx-text-primary",
+                                ? "text-(--frappe-primary-strong)"
+                                : "text-slate-800 dark:text-slate-100",
                             )}>
                               {stage.label}
                             </span>
                             {typeof stage.percent === "number" ? (
-                              <span className="mnx-numeric text-[10px] mnx-text-accent">{stage.percent}%</span>
+                              <span className="tabular-nums text-[10px] text-(--frappe-primary-strong)">{stage.percent}%</span>
                             ) : null}
                           </span>
                         </Button>
@@ -6117,7 +6378,7 @@ export function JobWorkspaceClient({
                   type="button"
                   aria-label="Scroll workflow stages right"
                   onClick={() => overviewStageScrollerRef.current?.scrollBy({ left: 320, behavior: "smooth" })}
-                  className="mnx-plain mnx-workflow-link flex size-8 shrink-0 items-center justify-center mnx-text-muted mnx-hover-accent"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-(--frappe-primary-strong)"
                 >
                   <ChevronRight size={18} />
                 </Button>
@@ -6140,40 +6401,40 @@ export function JobWorkspaceClient({
       ))}
 
       {filingValidationWarning ? (
-        <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border-danger mnx-bg-surface p-4 mnx-shadow-panel">
+        <Card className="p-4 shadow-sm">
           <div className="flex items-start gap-3">
-            <span className="mnx-icon-badge animate-pulse-red shrink-0" style={{ background: "color-mix(in srgb, var(--mnx-surface) 72%, transparent)", color: "var(--mnx-danger)" }}>
+            <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) animate-pulse-red shrink-0" style={{ background: "color-mix(in srgb, #ffffff 72%, transparent)", color: "#e11d48" }}>
               <AlertTriangle size={18} />
             </span>
             <div className="min-w-0 space-y-2">
-              <p className="mnx-label mnx-text-danger">Filing Stage Warning</p>
-              <p className="text-sm font-medium mnx-text-primary">{filingValidationWarning.message}</p>
-              <ul className="grid gap-1 text-xs mnx-text-muted md:grid-cols-2">
+              <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-rose-600 dark:text-rose-400">Filing Stage Warning</p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{filingValidationWarning.message}</p>
+              <ul className="grid gap-1 text-xs text-slate-500 dark:text-slate-400 md:grid-cols-2">
                 {filingValidationWarning.details.slice(0, 6).map((detail) => (
                   <li key={detail}>{detail}</li>
                 ))}
               </ul>
             </div>
           </div>
-        </div>
+        </Card>
       ) : null}
 
       {!job.assignedManagerId && (
-        <div className="rounded-2xl border mnx-border-warning mnx-bg-warning p-4">
+        <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
-              <span className="mnx-label mnx-text-warning">Job Settings Alert</span>
-              <p className="text-sm font-semibold mnx-text-primary">
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Job Settings Alert</span>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 No manager assigned for this job.
               </p>
-              <p className="text-xs mnx-text-muted">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 An assigned manager is required to proceed with checklist upload and approval.
               </p>
             </div>
             {canUpdateJob && (
               <Button
                 variant="outline"
-                className="mnx-border-warning mnx-text-warning mnx-hover-warning shrink-0"
+                className="border-amber-300 dark:border-amber-800 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 shrink-0"
                 onClick={() => setIsEditingManager(true)}
               >
                 Assign Manager
@@ -6184,16 +6445,16 @@ export function JobWorkspaceClient({
       )}
 
       {activeDeletionRequest ? (
-        <div className="rounded-2xl border mnx-border-warning mnx-bg-warning p-4">
+        <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
-              <span className="mnx-label mnx-text-warning">Deletion Workflow</span>
-              <p className="text-sm font-medium mnx-text-primary">
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Deletion Workflow</span>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                 {activeDeletionRequest.status === "PENDING"
                   ? `Deletion request is pending with ${activeDeletionRequest.assignedManager?.name || "the assigned manager"}.`
                   : "Deletion request has been approved and is awaiting execution."}
               </p>
-              <p className="text-xs mnx-text-muted">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Requested by {activeDeletionRequest.requestedBy?.name || "Unknown"} on{" "}
                 {new Date(activeDeletionRequest.requestedAt).toLocaleString("en-IN")}
               </p>
@@ -6203,7 +6464,7 @@ export function JobWorkspaceClient({
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  className="mnx-border-danger mnx-text-danger mnx-hover-danger"
+                  className="border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400"
                   disabled={loading !== null}
                   onClick={() => setDeleteModalMode("reject")}
                 >
@@ -6224,9 +6485,9 @@ export function JobWorkspaceClient({
 
       <div className="space-y-3">
         <aside className="hidden">
-          <div className="border-b mnx-border px-2 pb-3">
-            <h2 className="mnx-heading-3 mnx-text-primary">Workflow</h2>
-            <p className="mt-1 text-xs mnx-text-muted">Secondary stage navigator</p>
+          <div className="border-b border-slate-200 dark:border-slate-800 px-2 pb-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Workflow</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Secondary stage navigator</p>
           </div>
 
           <nav className="space-y-2 pt-3">
@@ -6239,102 +6500,102 @@ export function JobWorkspaceClient({
 
               let percent = 0;
               let valState = "";
-              let statusColor = "mnx-text-muted";
-              let statusBg = "mnx-bg-soft";
+              let statusColor = "text-slate-500 dark:text-slate-400";
+              let statusBg = "bg-slate-50 dark:bg-slate-800/60";
               let statusLabel = "Pending";
 
               if (stage.key === "DOCUMENT_COLLECTION") {
                 percent = docPercentage;
                 valState = docValidationState;
                 if (isCompleted) {
-                  statusColor = "mnx-text-success";
-                  statusBg = "mnx-bg-success";
+                  statusColor = "text-emerald-600 dark:text-emerald-400";
+                  statusBg = "bg-emerald-50 dark:bg-emerald-950/40";
                   statusLabel = "Completed";
                 } else {
-                  statusColor = "mnx-text-accent";
-                  statusBg = "mnx-bg-accent-soft";
+                  statusColor = "text-(--frappe-primary-strong)";
+                  statusBg = "bg-(--frappe-primary-soft)";
                   statusLabel = "In Progress";
                 }
               } else if (stage.key === "ADDITIONAL_DATA") {
                 percent = additionalDataPercentage;
                 valState = additionalDataValidationState;
                 if (isCompleted) {
-                  statusColor = "mnx-text-success";
-                  statusBg = "mnx-bg-success";
+                  statusColor = "text-emerald-600 dark:text-emerald-400";
+                  statusBg = "bg-emerald-50 dark:bg-emerald-950/40";
                   statusLabel = "Completed";
                 } else if (isActive) {
-                  statusColor = "mnx-text-accent";
-                  statusBg = "mnx-bg-accent-soft";
+                  statusColor = "text-(--frappe-primary-strong)";
+                  statusBg = "bg-(--frappe-primary-soft)";
                   statusLabel = "In Progress";
                 } else {
-                  statusColor = "mnx-text-muted";
-                  statusBg = "mnx-bg-soft";
+                  statusColor = "text-slate-500 dark:text-slate-400";
+                  statusBg = "bg-slate-50 dark:bg-slate-800/60";
                   statusLabel = "Locked";
                 }
               } else if (stage.key === "CHECKLIST") {
                 percent = checklistCombinedPercentage;
                 valState = checklistCombinedValidationState;
                 if (isCompleted) {
-                  statusColor = "mnx-text-success";
-                  statusBg = "mnx-bg-success";
+                  statusColor = "text-emerald-600 dark:text-emerald-400";
+                  statusBg = "bg-emerald-50 dark:bg-emerald-950/40";
                   statusLabel = "Completed";
                 } else if (isActive) {
                   if (checklistWorkflow?.currentApprovalStage === "CUSTOMER") {
-                    statusColor = "mnx-text-accent";
-                    statusBg = "mnx-bg-accent-soft";
+                    statusColor = "text-(--frappe-primary-strong)";
+                    statusBg = "bg-(--frappe-primary-soft)";
                     statusLabel = "Awaiting Customer";
                   } else if (currentChecklistVersion) {
-                    statusColor = "mnx-text-warning";
-                    statusBg = "mnx-bg-warning";
+                    statusColor = "text-amber-600 dark:text-amber-400";
+                    statusBg = "bg-amber-50 dark:bg-amber-950/40";
                     statusLabel = "Awaiting Internal";
                   } else {
-                    statusColor = "mnx-text-accent";
-                    statusBg = "mnx-bg-accent-soft";
+                    statusColor = "text-(--frappe-primary-strong)";
+                    statusBg = "bg-(--frappe-primary-soft)";
                     statusLabel = "Awaiting Upload";
                   }
                 } else {
-                  statusColor = "mnx-text-muted";
-                  statusBg = "mnx-bg-soft";
+                  statusColor = "text-slate-500 dark:text-slate-400";
+                  statusBg = "bg-slate-50 dark:bg-slate-800/60";
                   statusLabel = "Locked";
                 }
               } else if (stage.key === "FILING") {
                 percent = filingPercentage;
                 valState = filingValidationState;
                 if (isCompleted) {
-                  statusColor = "mnx-text-success";
-                  statusBg = "mnx-bg-success";
+                  statusColor = "text-emerald-600 dark:text-emerald-400";
+                  statusBg = "bg-emerald-50 dark:bg-emerald-950/40";
                   statusLabel = "Completed";
                 } else if (isActive) {
-                  statusColor = "mnx-text-accent";
-                  statusBg = "mnx-bg-accent-soft";
+                  statusColor = "text-(--frappe-primary-strong)";
+                  statusBg = "bg-(--frappe-primary-soft)";
                   statusLabel = "In Progress";
                 } else {
-                  statusColor = "mnx-text-muted";
-                  statusBg = "mnx-bg-soft";
+                  statusColor = "text-slate-500 dark:text-slate-400";
+                  statusBg = "bg-slate-50 dark:bg-slate-800/60";
                   statusLabel = "Locked";
                 }
               } else if (stage.key === "FILED") {
                 percent = filedPercentage;
                 valState = filedValidationState;
                 if (isCompleted) {
-                  statusColor = "mnx-text-success";
-                  statusBg = "mnx-bg-success";
+                  statusColor = "text-emerald-600 dark:text-emerald-400";
+                  statusBg = "bg-emerald-50 dark:bg-emerald-950/40";
                   statusLabel = "Filed";
                 } else {
-                  statusColor = "mnx-text-muted";
-                  statusBg = "mnx-bg-soft";
+                  statusColor = "text-slate-500 dark:text-slate-400";
+                  statusBg = "bg-slate-50 dark:bg-slate-800/60";
                   statusLabel = "Locked";
                 }
               } else if (stage.key === "EXPENSES") {
                 percent = 0;
                 valState = "Open";
                 if (isActive) {
-                  statusColor = "mnx-text-accent";
-                  statusBg = "mnx-bg-accent-soft";
+                  statusColor = "text-(--frappe-primary-strong)";
+                  statusBg = "bg-(--frappe-primary-soft)";
                   statusLabel = "Open";
                 } else {
-                  statusColor = "mnx-text-accent";
-                  statusBg = "mnx-bg-accent-soft";
+                  statusColor = "text-(--frappe-primary-strong)";
+                  statusBg = "bg-(--frappe-primary-soft)";
                   statusLabel = "Open";
                 }
               }
@@ -6363,31 +6624,31 @@ export function JobWorkspaceClient({
                     }}
                     disabled={isLocked}
                     className={`group relative flex w-full flex-col gap-2 rounded-[18px] p-3 text-left transition-all ${isHighlighted
-                        ? "mnx-bg-accent-soft mnx-text-accent"
+                        ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
                         : isLocked
                           ? "cursor-not-allowed opacity-50"
-                          : "mnx-hover-accent"
+                          : "hover:bg-(--frappe-primary-soft)"
                       }`}
                   >
                     {/* Left border indicator for highlighted step */}
                     {isHighlighted && (
-                      <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-md mnx-bg-accent-soft" />
+                      <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-md bg-(--frappe-primary-soft)" />
                     )}
 
                     {/* Header block with circle and stage label */}
                     <div className="flex items-center gap-2.5 w-full">
                       <span
                         className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-all ${isCompleted
-                            ? "mnx-bg-success mnx-text-muted mnx-shadow-panel"
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-slate-500 dark:text-slate-400 shadow-sm"
                             : isHighlighted
-                              ? "mnx-bg-soft mnx-text-accent"
-                              : "border mnx-border mnx-bg-surface mnx-text-muted"
+                              ? "bg-slate-50 dark:bg-slate-800/60 text-(--frappe-primary-strong)"
+                              : "border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
                           }`}
                       >
                         {isCompleted ? <Check size={11} /> : isLocked ? <Lock size={9} /> : index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-xs font-bold uppercase tracking-wide truncate ${isHighlighted ? "mnx-text-accent" : "mnx-text-primary"
+                        <p className={`text-xs font-bold uppercase tracking-wide truncate ${isHighlighted ? "text-(--frappe-primary-strong)" : "text-slate-800 dark:text-slate-100"
                           }`}>
                           {stage.label}
                         </p>
@@ -6395,27 +6656,27 @@ export function JobWorkspaceClient({
                     </div>
 
                     {/* Stage parameters info block */}
-                    <div className="w-full space-y-1 pl-7 text-[10px] mnx-text-muted">
+                    <div className="w-full space-y-1 pl-7 text-[10px] text-slate-500 dark:text-slate-400">
                       {/* Status badge and progress */}
                       <div className="flex items-center justify-between gap-2">
                         <span className={`inline-block rounded-full px-2 py-1 text-[8px] font-bold uppercase tracking-[0.16em] ${statusBg} ${statusColor}`}>
                           {statusLabel}
                         </span>
                         {!isLocked && (
-                          <span className="mnx-numeric font-mono text-[10px] mnx-text-primary font-semibold">{percent}%</span>
+                          <span className="tabular-nums font-mono text-[10px] text-slate-800 dark:text-slate-100 font-semibold">{percent}%</span>
                         )}
                       </div>
 
                       {/* Owner / Assignee */}
                       <div className="flex items-center justify-between text-[9px] opacity-80">
                         <span>Owner:</span>
-                        <span className="font-medium mnx-text-primary truncate max-w-[100px]">{job.primaryOwner.name}</span>
+                        <span className="font-medium text-slate-800 dark:text-slate-100 truncate max-w-[100px]">{job.primaryOwner.name}</span>
                       </div>
 
                       {/* Due date or completion date */}
                       <div className="flex items-center justify-between text-[9px] opacity-80">
                         <span>{isCompleted ? "Closed:" : "Due:"}</span>
-                        <span className="mnx-numeric mnx-text-primary">
+                        <span className="tabular-nums text-slate-800 dark:text-slate-100">
                           {isCompleted
                             ? formattedDate.split(" - ")[0]
                             : job.estimatedClosureDate
@@ -6427,7 +6688,7 @@ export function JobWorkspaceClient({
 
                       {/* Validation Text */}
                       {valState && (
-                        <div className="text-[8px] mnx-text-muted italic truncate">
+                        <div className="text-[8px] text-slate-500 dark:text-slate-400 italic truncate">
                           {valState}
                         </div>
                       )}
@@ -6436,7 +6697,7 @@ export function JobWorkspaceClient({
 
                   {/* Connector line */}
                   {index < WORKFLOW_UI_STAGES.length - 1 && (
-                    <div className={`ml-[15px] h-4 w-[2px] rounded-full ${index < workflowUiActiveStageIndex ? "mnx-bg-success" : index === workflowUiActiveStageIndex ? "mnx-bg-accent-soft" : "bg-outline-variant/40"
+                    <div className={`ml-[15px] h-4 w-[2px] rounded-full ${index < workflowUiActiveStageIndex ? "bg-emerald-50 dark:bg-emerald-950/40" : index === workflowUiActiveStageIndex ? "bg-(--frappe-primary-soft)" : "bg-outline-variant/40"
                       }`} />
                   )}
                 </div>
@@ -6444,7 +6705,7 @@ export function JobWorkspaceClient({
             })}
 
             {/* Divider: Utility sections */}
-            <div className="my-2 border-t mnx-border" />
+            <div className="my-2 border-t border-slate-200 dark:border-slate-800" />
             {([
               { key: "advances" as WorkspaceTab, label: "Advances", icon: <CreditCard size={13} /> },
               { key: "expenses" as WorkspaceTab, label: "Expenses", icon: <BarChart2 size={13} />, count: job.expenseRequests?.length || 0 },
@@ -6455,19 +6716,19 @@ export function JobWorkspaceClient({
                 type="button"
                 onClick={() => navigateToWorkspaceTab(item.key)}
                 className={`flex w-full items-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left transition-all ${activeTab === item.key
-                    ? "mnx-bg-accent-soft mnx-text-accent"
-                    : "mnx-hover-accent mnx-text-muted"
+                    ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                    : "hover:bg-(--frappe-primary-soft) text-slate-500 dark:text-slate-400"
                   }`}
               >
                 <span className={`flex size-6 shrink-0 items-center justify-center rounded-lg ${activeTab === item.key
-                    ? "mnx-bg-accent-soft mnx-text-accent"
-                    : "mnx-bg-soft mnx-text-muted"
+                    ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                    : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400"
                   }`}>
                   {item.icon}
                 </span>
                 <span className="text-xs font-semibold uppercase tracking-wider">{item.label}</span>
                 {item.count !== undefined && item.count > 0 && (
-                  <span className={`ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold mnx-numeric ${activeTab === item.key ? "mnx-bg-accent-soft mnx-text-muted" : "mnx-bg-soft mnx-text-muted"
+                  <span className={`ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold tabular-nums ${activeTab === item.key ? "bg-(--frappe-primary-soft) text-slate-500 dark:text-slate-400" : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400"
                     }`}>
                     {item.count}
                   </span>
@@ -6477,16 +6738,16 @@ export function JobWorkspaceClient({
           </nav>
 
           {/* Overall Progress footer */}
-          <div className="border-t mnx-border px-4 py-4">
-            <p className="mnx-label mnx-text-muted">Overall Progress</p>
-            <p className="mnx-numeric mt-1 text-3xl font-bold mnx-text-accent">{stageProgress}%</p>
+          <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-4">
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Overall Progress</p>
+            <p className="tabular-nums mt-1 text-3xl font-bold text-(--frappe-primary-strong)">{stageProgress}%</p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-outline-variant/25">
               <div
-                className="h-full rounded-full mnx-bg-accent transition-all duration-500"
+                className="h-full rounded-full bg-(--frappe-primary) transition-all duration-500"
                 style={{ width: `${stageProgress}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[10px] mnx-text-muted">
+            <p className="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">
               {workflowUiActiveStageIndex} of {WORKFLOW_UI_STAGES.length} stages completed
             </p>
           </div>
@@ -6518,23 +6779,23 @@ export function JobWorkspaceClient({
             const displayTitle = stageNum ? `${stageNum}. ${stageTitle}` : stageTitle;
 
             return (
-              <div className="rounded-[28px] border mnx-border mnx-bg-surface px-6 py-5 mnx-shadow-panel">
+              <div className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <span className="flex size-12 items-center justify-center rounded-[18px] mnx-bg-soft mnx-text-accent">
+                    <span className="flex size-12 items-center justify-center rounded-[18px] bg-slate-50 dark:bg-slate-800/60 text-(--frappe-primary-strong)">
                       {stageIcons[activeTab]}
                     </span>
                     <div>
-                      <h2 className="mnx-heading-2 mnx-text-primary">{displayTitle}</h2>
-                      <p className="mt-1 text-sm leading-relaxed mnx-text-muted">{stageDescriptions[activeTab]}</p>
+                      <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">{displayTitle}</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{stageDescriptions[activeTab]}</p>
                     </div>
                   </div>
                   <a
                     href="#"
                     onClick={(e) => { e.preventDefault(); toast.info("Help instructions loading..."); }}
-                    className="flex items-center gap-1.5 rounded-full border mnx-border-accent mnx-bg-accent-soft px-3 py-2 text-xs font-bold mnx-text-accent transition-colors mnx-hover-accent"
+                    className="flex items-center gap-1.5 rounded-full border border-(--frappe-primary) bg-(--frappe-primary-soft) px-3 py-2 text-xs font-bold text-(--frappe-primary-strong) transition-colors hover:bg-(--frappe-primary-soft)"
                   >
-                    <HelpCircle size={15} className="rounded-full border mnx-border-accent p-0.5" />
+                    <HelpCircle size={15} className="rounded-full border border-(--frappe-primary) p-0.5" />
                     Help
                   </a>
                 </div>
@@ -6577,7 +6838,7 @@ export function JobWorkspaceClient({
                     ).length;
                     return (
                       <div className="flex flex-wrap gap-2 text-xs">
-                        <span className="mnx-text-muted font-medium">Uploaded:</span>
+                        <span className="text-slate-500 dark:text-slate-400 font-medium">Uploaded:</span>
                         {docCollectionReqs
                           .filter((r: any) => r.status === "UPLOADED")
                           .map((r: any) => (
@@ -6586,7 +6847,7 @@ export function JobWorkspaceClient({
                             </Badge>
                           ))}
                         {exceptionCount > 0 && (
-                          <span className="mnx-text-warning font-medium">({exceptionCount} exceptions)</span>
+                          <span className="text-amber-600 dark:text-amber-400 font-medium">({exceptionCount} exceptions)</span>
                         )}
                       </div>
                     );
@@ -6600,7 +6861,7 @@ export function JobWorkspaceClient({
                             variant="outline"
                             onClick={handleMarkAllNotAvailable}
                             disabled={loading !== null || bulkNaEligibleRequirements.length === 0}
-                            className="mnx-border-warning mnx-text-warning mnx-hover-accent"
+                            className="border-amber-300 dark:border-amber-800 text-amber-600 dark:text-amber-400 hover:bg-(--frappe-primary-soft)"
                           >
                             {loading === "na-all" ? "Marking..." : "Mark All N/A"}
                           </Button>
@@ -6611,8 +6872,8 @@ export function JobWorkspaceClient({
                             disabled={loading !== null || !canUpdateJob}
                             className={
                               section49Flag?.isEnabled
-                                ? "mnx-border-accent mnx-text-accent mnx-hover-accent"
-                                : "mnx-border-warning mnx-text-warning mnx-hover-accent"
+                                ? "border-(--frappe-primary) text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)"
+                                : "border-amber-300 dark:border-amber-800 text-amber-600 dark:text-amber-400 hover:bg-(--frappe-primary-soft)"
                             }
                           >
                             {section49Flag?.isEnabled ? "Deactivate Section 49" : "Activate Section 49"}
@@ -6673,22 +6934,22 @@ export function JobWorkspaceClient({
                             }}
                           />
                         ) : (
-                          <div className="flex items-center justify-center gap-3 rounded-xl border border-dashed mnx-border mnx-bg-surface p-8 text-center text-sm mnx-text-muted mnx-shadow-panel">
-                            <Search size={18} className="shrink-0 mnx-text-accent" />
+                          <Card className="flex items-center justify-center gap-3 border-dashed p-8 text-center text-sm text-slate-500 dark:text-slate-400 shadow-sm">
+                            <Search size={18} className="shrink-0 text-(--frappe-primary-strong)" />
                             <span>No document requirements match the current search and filter state.</span>
-                          </div>
+                          </Card>
                         )}
 
                         {section49Requirement ? (
-                          <div className="rounded-[24px] border mnx-border mnx-bg-surface p-5 mnx-shadow-panel">
+                          <div className="rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
                             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                               <div>
-                                <p className="mnx-label mnx-text-accent">Section 49 Controls</p>
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-(--frappe-primary-strong)">Section 49 Controls</p>
                                 <div className="mt-2 grid grid-cols-[4px_minmax(0,1fr)] items-center gap-4">
-                                  <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                                  <h3 className="mnx-heading-3 mnx-text-primary">Manage Section 49 validity and extension workflow</h3>
+                                  <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Manage Section 49 validity and extension workflow</h3>
                                 </div>
-                                <p className="mt-1 text-sm mnx-text-muted">
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                   Keep the saved validity date current and attach extension evidence when customs warns of expiry.
                                 </p>
                               </div>
@@ -6709,10 +6970,10 @@ export function JobWorkspaceClient({
 
                             <div className="mt-4 space-y-4">
                               {section49Flag?.validityDate ? (
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border mnx-border mnx-bg-soft px-4 py-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
                                   <div>
-                                    <p className="mnx-label">Saved Section 49 Validity</p>
-                                    <p className="mt-1 mnx-numeric text-sm mnx-text-primary">
+                                    <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Saved Section 49 Validity</p>
+                                    <p className="mt-1 tabular-nums text-sm text-slate-800 dark:text-slate-100">
                                       {new Date(section49Flag.validityDate).toLocaleDateString("en-IN")}
                                     </p>
                                   </div>
@@ -6727,14 +6988,14 @@ export function JobWorkspaceClient({
                                   </Button>
                                 </div>
                               ) : (
-                                <div className="grid gap-3 rounded-[20px] border mnx-border mnx-bg-soft p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                                <div className="grid gap-3 rounded-[20px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                                   <label className="space-y-1">
-                                    <span className="mnx-label">Section 49 Validity Date</span>
+                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Section 49 Validity Date</span>
                                     <DateInput
                                       value={section49ValidityDate}
                                       onChange={(e) => setSection49ValidityDate(e.target.value)}
                                       disabled={loading !== null || !canUpdateJob}
-                                      className="w-full mnx-numeric"
+                                      className="w-full tabular-nums"
                                     />
                                   </label>
                                   <Button
@@ -6749,15 +7010,15 @@ export function JobWorkspaceClient({
                               )}
 
                               {section49Flag?.validityDate ? (
-                                <div className="space-y-3 rounded-[20px] border mnx-border mnx-bg-soft p-4">
+                                <div className="space-y-3 rounded-[20px] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4">
                                   <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] lg:items-end">
                                     <label className="space-y-1">
-                                      <span className="mnx-label">New Validity Date</span>
+                                      <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">New Validity Date</span>
                                       <DateInput
                                         value={section49ExtensionDate}
                                         onChange={(e) => setSection49ExtensionDate(e.target.value)}
                                         disabled={loading !== null || !canUpdateJob}
-                                        className="w-full mnx-numeric"
+                                        className="w-full tabular-nums"
                                       />
                                     </label>
                                     <FileUploadField
@@ -6796,18 +7057,18 @@ export function JobWorkspaceClient({
                                       {loading === "section49-extension" ? "Applying..." : "Apply Extension"}
                                     </Button>
                                   </div>
-                                  <p className="text-xs mnx-text-muted">
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">
                                     {section49WarningActive
                                       ? "An extension document and new validity date are required to apply the extension."
                                       : "Extension submission becomes available only within four days of expiry or after expiry."}
                                   </p>
 
                                   {Array.isArray(job.section49Extensions) && job.section49Extensions.length > 0 ? (
-                                    <div className="space-y-2 border-t mnx-border pt-3">
-                                      <p className="mnx-label">Extension History</p>
+                                    <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+                                      <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Extension History</p>
                                       {job.section49Extensions.slice(0, 3).map((extension: any) => (
-                                        <div key={extension.id} className="flex flex-wrap items-center justify-between gap-2 text-sm mnx-text-muted">
-                                          <span className="mnx-numeric">
+                                        <div key={extension.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
+                                          <span className="tabular-nums">
                                             {new Date(extension.extensionDate).toLocaleDateString("en-IN")}
                                           </span>
                                           {extension.fileKey ? (
@@ -6815,7 +7076,7 @@ export function JobWorkspaceClient({
                                               href={extension.fileKey}
                                               target="_blank"
                                               rel="noreferrer"
-                                              className="mnx-text-accent hover:underline"
+                                              className="text-(--frappe-primary-strong) hover:underline"
                                             >
                                               {extension.fileName || "View document"}
                                             </a>
@@ -6831,15 +7092,15 @@ export function JobWorkspaceClient({
                         ) : null}
 
                         {activeExceptionRequirement ? (
-                          <div className="rounded-[24px] border mnx-border mnx-bg-surface p-5 mnx-shadow-panel">
+                          <div className="rounded-[24px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
                             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                               <div>
-                                <p className="mnx-label mnx-text-warning">Exemption Draft</p>
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Exemption Draft</p>
                                 <div className="mt-2 grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                                  <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                                  <h3 className="mnx-heading-3 mnx-text-primary">{activeExceptionRequirement.name}</h3>
+                                  <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">{activeExceptionRequirement.name}</h3>
                                 </div>
-                                <p className="mt-1 text-sm mnx-text-muted">
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                   Record the business reason for handling this requirement without a file upload.
                                 </p>
                               </div>
@@ -6850,7 +7111,7 @@ export function JobWorkspaceClient({
                                 value={exceptionReason}
                                 onChange={(event) => setExceptionReason(event.target.value)}
                                 placeholder="Enter detailed reason for exemption..."
-                                className="min-h-28 w-full rounded-[20px] border mnx-border mnx-bg-surface px-4 py-3 text-sm mnx-text-primary"
+                                className="min-h-28 w-full rounded-[20px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100"
                               />
                               <div className="flex flex-wrap justify-end gap-3">
                                 <Button
@@ -6872,10 +7133,10 @@ export function JobWorkspaceClient({
                         ) : null}
 
                         {job.stage === "DOCUMENT_COLLECTION" && (
-                          <div className="flex flex-col gap-3 border-t mnx-border pt-4 sm:items-end">
+                          <div className="flex flex-col gap-3 border-t border-slate-200 dark:border-slate-800 pt-4 sm:items-end">
                             {proceedErrors ? (
-                              <div className="w-full rounded-[20px] border mnx-border-warning mnx-bg-warning p-4 text-xs mnx-text-warning sm:max-w-xl">
-                                <p className="mnx-label mb-1 mnx-text-warning">Proceed Blocked</p>
+                              <div className="w-full rounded-[20px] border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-600 dark:text-amber-400 sm:max-w-xl">
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mb-1 text-amber-600 dark:text-amber-400">Proceed Blocked</p>
                                 <p>{proceedErrors[0]}</p>
                               </div>
                             ) : null}
@@ -6915,23 +7176,23 @@ export function JobWorkspaceClient({
                   summary={
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                       <div>
-                        <span className="mnx-text-muted block text-[10px] uppercase">Vessel Inward Date</span>
-                        <span className="font-semibold mnx-text-primary mnx-numeric">{vesselInwardDate ? new Date(vesselInwardDate).toLocaleDateString("en-IN") : "-"}</span>
+                        <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">Vessel Inward Date</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">{vesselInwardDate ? new Date(vesselInwardDate).toLocaleDateString("en-IN") : "-"}</span>
                       </div>
                       <div>
-                        <span className="mnx-text-muted block text-[10px] uppercase">DO Validity</span>
-                        <span className="font-semibold mnx-text-primary mnx-numeric">{deliveryOrderValidity ? new Date(deliveryOrderValidity).toLocaleDateString("en-IN") : "-"}</span>
+                        <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">DO Validity</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">{deliveryOrderValidity ? new Date(deliveryOrderValidity).toLocaleDateString("en-IN") : "-"}</span>
                       </div>
                       {requiresIgm && (
                         <div>
-                          <span className="mnx-text-muted block text-[10px] uppercase">IGM Number</span>
-                          <span className="font-semibold mnx-text-primary font-mono">{importGeneralManifest || "-"}</span>
+                          <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">IGM Number</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 font-mono">{importGeneralManifest || "-"}</span>
                         </div>
                       )}
                       {requiresEgm && (
                         <div>
-                          <span className="mnx-text-muted block text-[10px] uppercase">EGM Number</span>
-                          <span className="font-semibold mnx-text-primary font-mono">{exportGeneralManifest || "-"}</span>
+                          <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">EGM Number</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 font-mono">{exportGeneralManifest || "-"}</span>
                         </div>
                       )}
                     </div>
@@ -6939,11 +7200,11 @@ export function JobWorkspaceClient({
                 >
                   <div className="space-y-4">
                     {job.stage === "DOCUMENT_COLLECTION" ? (
-                      <div className="flex items-start gap-3 rounded-2xl border mnx-border-warning mnx-bg-surface p-4">
-                        <AlertTriangle size={22} className="mt-0.5 shrink-0 mnx-text-warning" />
+                      <div className="flex items-start gap-3 rounded-2xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-4">
+                        <AlertTriangle size={22} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
                         <div>
-                          <h4 className="text-sm font-bold uppercase tracking-wide mnx-text-warning">DOCUMENT GATE REQUIRED</h4>
-                          <p className="mt-1 text-xs leading-relaxed mnx-text-muted">
+                          <h4 className="text-sm font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">DOCUMENT GATE REQUIRED</h4>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                             Complete Document Collection before saving or completing Additional Data.
                           </p>
                         </div>
@@ -6951,11 +7212,11 @@ export function JobWorkspaceClient({
                     ) : null}
 
                     {manifestConfigMissing ? (
-                      <div className="flex items-start gap-3 rounded-2xl border mnx-border-warning mnx-bg-surface p-4">
-                        <AlertTriangle size={22} className="mt-0.5 shrink-0 mnx-text-warning" />
+                      <div className="flex items-start gap-3 rounded-2xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-4">
+                        <AlertTriangle size={22} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
                         <div>
-                          <h4 className="text-sm font-bold uppercase tracking-wide mnx-text-warning">Manifest Configuration Required</h4>
-                          <p className="mt-1 text-xs leading-relaxed mnx-text-muted">
+                          <h4 className="text-sm font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Manifest Configuration Required</h4>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                             This clearance type is missing manifest configuration. Please update it in CHA settings before continuing.
                           </p>
                         </div>
@@ -6979,7 +7240,7 @@ export function JobWorkspaceClient({
 
                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(360px,1fr)]">
                       <div className="space-y-4">
-                        <div className="mnx-bg-surface mnx-border-accent rounded-xl border p-4 shadow-sm">
+                        <Card className="p-4">
                           <SectionHeading
                             index="01"
                             title="Core Filing Data"
@@ -6987,7 +7248,7 @@ export function JobWorkspaceClient({
                           />
                           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
                             <label className="space-y-1.5 xl:col-span-4">
-                              <span className="mnx-label">Vessel Inward Date</span>
+                              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Vessel Inward Date</span>
                               <DateInput
                                 value={vesselInwardDate}
                                 onChange={(e) => setVesselInwardDate(e.target.value)}
@@ -6997,7 +7258,7 @@ export function JobWorkspaceClient({
                               />
                             </label>
                             <label className="space-y-1.5 xl:col-span-4">
-                              <span className="mnx-label">Delivery Order Validity</span>
+                              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Delivery Order Validity</span>
                               <DateInput
                                 id="deliveryOrderValidity"
                                 value={deliveryOrderValidity}
@@ -7009,7 +7270,7 @@ export function JobWorkspaceClient({
                             </label>
                             {requiresIgm ? (
                               <label className="space-y-1.5 xl:col-span-4">
-                                <span className="mnx-label">IGM Number</span>
+                                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">IGM Number</span>
                                 <Input
                                   type="text"
                                   inputMode="text"
@@ -7025,7 +7286,7 @@ export function JobWorkspaceClient({
                             ) : null}
                             {requiresEgm ? (
                               <label className="space-y-1.5 xl:col-span-4">
-                                <span className="mnx-label">EGM Number</span>
+                                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">EGM Number</span>
                                 <Input
                                   type="text"
                                   inputMode="text"
@@ -7041,7 +7302,7 @@ export function JobWorkspaceClient({
                             ) : null}
                             {requiresCustomManifest ? (
                               <label className="space-y-1.5 xl:col-span-4">
-                                <span className="mnx-label">{customManifestLabel}</span>
+                                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{customManifestLabel}</span>
                                 <Input
                                   type="text"
                                   value={customManifestValue}
@@ -7055,7 +7316,7 @@ export function JobWorkspaceClient({
                             ) : null}
                           </div>
                           {job.additionalData ? (
-                            <div className="mt-4 border-t mnx-border pt-4">
+                            <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-4">
                               <DoValidityPanel
                                 key={job.additionalData.deliveryOrderExtensionDate ?? "no-do-extension-date"}
                                 jobId={job.id}
@@ -7071,11 +7332,11 @@ export function JobWorkspaceClient({
                               />
                             </div>
                           ) : null}
-                        </div>
+                        </Card>
                       </div>
 
                       <div className="space-y-4">
-                        <div className="mnx-bg-surface mnx-border-accent rounded-xl border p-4 shadow-sm">
+                        <Card className="p-4">
                           <SectionHeading
                             index="02"
                             title="BL References"
@@ -7083,7 +7344,7 @@ export function JobWorkspaceClient({
                           />
                           <div className="mt-4 grid grid-cols-1 gap-4">
                             <label className="space-y-1.5">
-                              <span className="mnx-label">MBL</span>
+                              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">MBL</span>
                               <Input
                                 type="text"
                                 value={mblNumber}
@@ -7094,7 +7355,7 @@ export function JobWorkspaceClient({
                               />
                             </label>
                             <label className="space-y-1.5">
-                              <span className="mnx-label">HBL</span>
+                              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">HBL</span>
                               <Input
                                 type="text"
                                 value={hblNumber}
@@ -7105,9 +7366,9 @@ export function JobWorkspaceClient({
                               />
                             </label>
                           </div>
-                        </div>
+                        </Card>
 
-                        <div className="mnx-bg-surface mnx-border-accent rounded-xl border p-4 shadow-sm">
+                        <Card className="p-4">
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <SectionHeading
                               index="03"
@@ -7130,7 +7391,7 @@ export function JobWorkspaceClient({
                             {containerEntries.map((entry, index) => (
                               <div key={`container-${index}`} className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_64px] md:items-end">
                                 <label className="space-y-1.5">
-                                  <span className="mnx-label">Container {index + 1}</span>
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Container {index + 1}</span>
                                   <Input
                                     type="text"
                                     value={entry.containerNumber}
@@ -7148,7 +7409,7 @@ export function JobWorkspaceClient({
                                     onClick={() => removeContainerEntry(index)}
                                     disabled={job.stage === "DOCUMENT_COLLECTION" || additionalDataLocked}
                                     aria-label={`Remove container ${index + 1}`}
-                                    className="h-11 w-full mnx-border mnx-text-muted mnx-hover-danger mnx-hover-accent mnx-hover-danger md:w-16"
+                                    className="h-11 w-full border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-(--frappe-primary-soft) hover:text-rose-600 dark:hover:text-rose-400 md:w-16"
                                   >
                                     <Trash2 className="size-5" strokeWidth={2.2} />
                                   </Button>
@@ -7156,7 +7417,7 @@ export function JobWorkspaceClient({
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </Card>
                       </div>
                     </div>
 
@@ -7230,18 +7491,18 @@ export function JobWorkspaceClient({
                   summary={
                     <div className="grid gap-3 text-xs sm:grid-cols-3">
                       <div className="sm:col-span-2">
-                        <span className="mnx-text-muted">Checklist File:</span>{" "}
+                        <span className="text-slate-500 dark:text-slate-400">Checklist File:</span>{" "}
                         {currentChecklistVersion ? (
-                          <span className="font-mono font-semibold mnx-text-primary">{currentChecklistVersion.originalFileName} (V{currentChecklistVersion.versionNumber})</span>
+                          <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">{currentChecklistVersion.originalFileName} (V{currentChecklistVersion.versionNumber})</span>
                         ) : (
-                          <span className="italic mnx-text-danger">No checklist uploaded yet</span>
+                          <span className="italic text-rose-600 dark:text-rose-400">No checklist uploaded yet</span>
                         )}
                       </div>
                       <div className="flex gap-4 sm:justify-end">
-                        <span className={approvedInternalDecision ? "mnx-text-success" : "mnx-text-warning"}>
+                        <span className={approvedInternalDecision ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}>
                           Internal: {approvedInternalDecision ? "Approved" : "Pending"}
                         </span>
-                        <span className={approvedCustomerDecision ? "mnx-text-success" : "mnx-text-warning"}>
+                        <span className={approvedCustomerDecision ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}>
                           Customer: {approvedCustomerDecision ? "Approved" : "Pending"}
                         </span>
                       </div>
@@ -7250,18 +7511,18 @@ export function JobWorkspaceClient({
                 >
                   <div className="space-y-5">
                     {!job.assignedManagerId && (
-                      <div className="mnx-bg-surface border mnx-border-warning p-4 rounded-2xl flex items-start gap-3">
-                        <AlertTriangle size={24} className="mnx-text-warning shrink-0 mt-0.5" />
+                      <div className="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 p-4 rounded-2xl flex items-start gap-3">
+                        <AlertTriangle size={24} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                         <div>
-                          <h4 className="font-bold text-sm uppercase mnx-text-warning">Manager Assignment Recommended</h4>
-                          <p className="text-xs mnx-text-muted mt-1 leading-relaxed">
+                          <h4 className="font-bold text-sm uppercase text-amber-600 dark:text-amber-400">Manager Assignment Recommended</h4>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                             No manager has been assigned to this job yet. Internal approval can still be completed by the job owner, or route through the owner&apos;s Manager or TL if configured in HRMS, but assigning a manager keeps responsibility explicit.
                           </p>
                           {canUpdateJob && (
                             <Button
                               type="button"
                               onClick={() => setIsEditingManager(true)}
-                              className="mnx-plain mnx-text-accent mt-2 text-xs font-semibold hover:underline uppercase tracking-wider"
+                              className=" text-(--frappe-primary-strong) mt-2 text-xs font-semibold hover:underline uppercase tracking-wider"
                             >
                               Assign Manager Now -&gt;
                             </Button>
@@ -7272,23 +7533,23 @@ export function JobWorkspaceClient({
 
                     <div className="space-y-4">
                       <div className="space-y-1">
-                        <span className="mnx-label">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
                           {currentChecklistVersion ? "Replacement Upload" : "Checklist Upload"}
                         </span>
-                        <p className="text-xs mnx-text-muted">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           Any file format is allowed here. The uploaded file will move into internal approval automatically.
                         </p>
 
                         {isChecklistCustomerReworkRequired ? (
-                          <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border-danger mnx-bg-danger p-4">
+                          <div className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-amber-300 dark:border-amber-800 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4">
                             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                               <div className="space-y-1">
-                                <p className="text-sm font-medium mnx-text-primary">Customer rejected the latest checklist.</p>
-                                <p className="text-xs mnx-text-muted">
+                                <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Customer rejected the latest checklist.</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                   Upload a reworked checklist file here. The replacement will restart internal approval and will move directly to Filing after employee approval.
                                 </p>
                                 {rejectedCustomerDecision?.remarks ? (
-                                  <p className="text-xs mnx-text-primary">
+                                  <p className="text-xs text-slate-800 dark:text-slate-100">
                                     Reason: {rejectedCustomerDecision.remarks}
                                   </p>
                                 ) : null}
@@ -7326,7 +7587,7 @@ export function JobWorkspaceClient({
                           disabled={internalApproversCount === 0}
                           onChange={(e) => setChecklistRemarks(e.target.value)}
                           placeholder="Optional upload remarks"
-                          className="mnx-field-textarea w-full disabled:opacity-50"
+                          className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full disabled:opacity-50"
                         />
                       </div>
 
@@ -7334,12 +7595,12 @@ export function JobWorkspaceClient({
                         <div className="space-y-4">
                           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div>
-                              <span className="mnx-label">Current File</span>
+                              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Current File</span>
                             </div>
                           </div>
 
-                          <div className="overflow-hidden rounded-xl border mnx-border">
-                            <ChaTable className="mnx-cha-table">
+                          <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+                            <ChaTable className="">
                               <thead>
                                 <tr>
                                   <th>Version</th>
@@ -7354,11 +7615,11 @@ export function JobWorkspaceClient({
                                   const versionStatus = getChecklistVersionStatus(version.id);
                                   return (
                                     <tr key={version.id}>
-                                      <td className="mnx-numeric font-medium">V{version.versionNumber}</td>
+                                      <td className="tabular-nums font-medium">V{version.versionNumber}</td>
                                       <td className="text-xs">
                                         <Button
                                           type="button"
-                                          className="mnx-plain mnx-text-accent text-xs font-medium"
+                                          className=" text-(--frappe-primary-strong) text-xs font-medium"
                                           onClick={() => setViewingVersion({
                                             ...version,
                                             type: "checklist",
@@ -7370,17 +7631,17 @@ export function JobWorkspaceClient({
                                           {version.originalFileName}
                                         </Button>
                                       </td>
-                                      <td className="text-xs mnx-text-primary">
+                                      <td className="text-xs text-slate-800 dark:text-slate-100">
                                         {versionStatus ? (
                                           <Badge variant={versionStatus.variant} className="uppercase">
                                             {versionStatus.label}
                                           </Badge>
                                         ) : (
-                                          <span className="mnx-text-muted">Pending</span>
+                                          <span className="text-slate-500 dark:text-slate-400">Pending</span>
                                         )}
                                       </td>
-                                      <td className="text-xs mnx-text-primary">{getUserName(version.uploadedById)}</td>
-                                      <td className="text-xs mnx-text-primary mnx-numeric">
+                                      <td className="text-xs text-slate-800 dark:text-slate-100">{getUserName(version.uploadedById)}</td>
+                                      <td className="text-xs text-slate-800 dark:text-slate-100 tabular-nums">
                                         {new Date(version.uploadedAt).toLocaleString("en-IN")}
                                       </td>
                                     </tr>
@@ -7393,9 +7654,9 @@ export function JobWorkspaceClient({
                       ) : null}
                     </div>
                   </div>
-                  <div className="border-t mnx-border pt-5">
+                  <div className="border-t border-slate-200 dark:border-slate-800 pt-5">
                   <div className="space-y-4">
-                    <div className="mnx-approval-card rounded-xl border mnx-border mnx-bg-surface p-4 space-y-3 shadow-sm">
+                    <Card className=" p-4 space-y-3">
                       <div className="space-y-2">
                         <SectionHeading
                           index="04"
@@ -7419,7 +7680,7 @@ export function JobWorkspaceClient({
                             </Badge>
                           }
                         />
-                        <p className="text-sm font-semibold mnx-text-primary">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                           {!checklistWorkflow
                             ? "Starts after checklist upload."
                             : approvedInternalDecision
@@ -7430,23 +7691,23 @@ export function JobWorkspaceClient({
                         </p>
 
                         {approvedInternalDecision ? (
-                          <p className="text-xs mnx-text-muted">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {getInternalApproverRole(approvedInternalDecision)} approval recorded on{" "}
-                            <span className="mnx-text-primary mnx-numeric">
+                            <span className="text-slate-800 dark:text-slate-100 tabular-nums">
                               {approvedInternalDecision.actedAt
                                 ? new Date(approvedInternalDecision.actedAt).toLocaleString("en-IN")
                                 : "Pending"}
                             </span>
                           </p>
                         ) : (
-                          <div className="rounded-xl border mnx-border mnx-bg-soft p-3 space-y-1.5">
-                            <p className="text-xs mnx-text-muted">
-                              Eligible: <span className="mnx-text-primary">{eligibleInternalApproverLabels.join(", ") || "Owner, Manager, or TL"}</span>
+                          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 space-y-1.5">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              Eligible: <span className="text-slate-800 dark:text-slate-100">{eligibleInternalApproverLabels.join(", ") || "Owner, Manager, or TL"}</span>
                             </p>
                             {checklistWorkflow?.currentApprovalStage === "INTERNAL" && !approvedInternalDecision ? (
-                              <p className="text-xs mnx-text-muted">
+                              <p className="text-xs text-slate-500 dark:text-slate-400">
                                 Pending:{" "}
-                                <span className="mnx-text-primary">
+                                <span className="text-slate-800 dark:text-slate-100">
                                   {Array.from(
                                     new Set(
                                       currentInternalApprovals
@@ -7467,7 +7728,7 @@ export function JobWorkspaceClient({
                             value={internalApprovalRemarks}
                             onChange={(e) => setInternalApprovalRemarks(e.target.value)}
                             placeholder="Required for rejection, optional for approval"
-                            className="mnx-field-textarea w-full"
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full"
                           />
                           <div className="flex justify-end gap-2">
                             <Button
@@ -7488,9 +7749,9 @@ export function JobWorkspaceClient({
                           </div>
                         </>
                       ) : null}
-                    </div>
+                    </Card>
 
-                    <div className="mnx-approval-card rounded-xl border mnx-border mnx-bg-surface p-4 space-y-3 shadow-sm">
+                    <Card className=" p-4 space-y-3">
                       <div className="space-y-2">
                         <SectionHeading
                           index="05"
@@ -7510,7 +7771,7 @@ export function JobWorkspaceClient({
                             )
                           }
                         />
-                        <p className="text-sm mnx-text-primary">
+                        <p className="text-sm text-slate-800 dark:text-slate-100">
                           {rejectedCustomerDecision
                             ? `Rejected by ${getDecisionActorLabel(rejectedCustomerDecision)} on ${rejectedCustomerDecision.actedAt ? new Date(rejectedCustomerDecision.actedAt).toLocaleString("en-IN") : "recorded time unavailable"}. Reworked upload is required.`
                             : approvedCustomerDecision
@@ -7526,7 +7787,7 @@ export function JobWorkspaceClient({
                                     : "Customer approval starts after the first successful internal approval and mail dispatch."}
                         </p>
                         {latestCustomerMailLog ? (
-                          <p className="text-xs mnx-text-muted">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Mail recipients: {(latestCustomerMailLog.recipients || []).join(", ")}. Attachment: {latestCustomerMailLog.attachmentFileName || currentChecklistVersion?.originalFileName || "Checklist file"}.
                           </p>
                         ) : null}
@@ -7534,14 +7795,14 @@ export function JobWorkspaceClient({
                           <div className={cn(
                             "rounded-xl border px-4 py-3 text-xs",
                             finalCustomerDecision.action === "REJECTED"
-                              ? "mnx-border-danger mnx-bg-danger mnx-text-primary"
-                              : "mnx-border-success mnx-bg-success mnx-text-primary",
+                              ? "border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-slate-800 dark:text-slate-100"
+                              : "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-slate-800 dark:text-slate-100",
                           )}>
                             Customer remarks: {finalCustomerDecision.remarks}
                           </div>
                         ) : null}
                         {checklistWorkflow?.currentApprovalStage === "CUSTOMER" && !approvedCustomerDecision ? (
-                          <p className="text-xs mnx-text-muted">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Eligible approvers: any concerned user linked to this job, including the job owner.
                             {pendingCustomerApproverNames.length > 0 ? ` Current linked users: ${pendingCustomerApproverNames.join(", ")}` : ""}
                           </p>
@@ -7550,7 +7811,7 @@ export function JobWorkspaceClient({
                       {checklistWorkflow?.currentApprovalStage === "CUSTOMER" && !latestCustomerMailLog ? (
                         <div className="space-y-3">
                           <div className="space-y-1.5">
-                            <label className="mnx-label block">Email Subject</label>
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Email Subject</label>
                             <Input
                               value={customerMailSubject}
                               onChange={(e) => setCustomerMailSubject(e.target.value)}
@@ -7559,15 +7820,15 @@ export function JobWorkspaceClient({
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <label className="mnx-label block">Email Content</label>
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Email Content</label>
                             <Textarea
                               rows={5}
                               value={customerMailBody}
                               onChange={(e) => setCustomerMailBody(e.target.value)}
                               placeholder={`Please review the attached approved checklist for job ${job.jobNumber}.`}
-                              className="mnx-field-textarea w-full"
+                              className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full"
                             />
-                            <p className="text-xs mnx-text-muted">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               This content is placed inside the branded customer email template.
                             </p>
                           </div>
@@ -7588,7 +7849,7 @@ export function JobWorkspaceClient({
                             }))}
                           />
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                            <p className="max-w-xl text-xs mnx-text-muted">
+                            <p className="max-w-xl text-xs text-slate-500 dark:text-slate-400">
                               The latest approved checklist file will be attached automatically, customer recipients will be fetched from the customer record, and any files above will be included after you send the mail.
                             </p>
                             <Button
@@ -7610,7 +7871,7 @@ export function JobWorkspaceClient({
                             value={customerApprovalRemarks}
                             onChange={(e) => setCustomerApprovalRemarks(e.target.value)}
                             placeholder="Required for rejection, optional for approval"
-                            className="mnx-field-textarea w-full"
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full"
                           />
                           <div className="flex justify-end gap-2">
                             <Button
@@ -7631,17 +7892,17 @@ export function JobWorkspaceClient({
                           </div>
                         </>
                       ) : null}
-                    </div>
+                    </Card>
 
-                    <div className="mnx-bg-surface mnx-border rounded-xl border mnx-border mnx-bg-surface p-4 space-y-4 shadow-sm">
+                    <Card className="p-4 space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="mnx-label">Approval History</span>
-                        <span className="text-[11px] mnx-text-muted">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Approval History</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           {displayChecklistApprovals.length} entries
                         </span>
                       </div>
                       {displayChecklistApprovals.length === 0 ? (
-                        <p className="text-xs mnx-text-muted">No approval history recorded yet.</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">No approval history recorded yet.</p>
                       ) : (
                         <div className="space-y-4">
                           {displayChecklistApprovals
@@ -7650,7 +7911,7 @@ export function JobWorkspaceClient({
                             .map((approval: any, index: number, approvals: any[]) => (
                               <div key={approval.id} className="grid grid-cols-[18px_minmax(0,1fr)] gap-3">
                                 <div className="flex flex-col items-center">
-                                  <span className="mt-1 h-3.5 w-3.5 rounded-full border-2 border-surface mnx-bg-accent-soft" />
+                                  <span className="mt-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-(--frappe-primary-soft)" />
                                   {index < approvals.length - 1 ? (
                                     <span className="mt-1 w-px flex-1 bg-outline-variant/60" />
                                   ) : null}
@@ -7658,35 +7919,35 @@ export function JobWorkspaceClient({
                                 <div className="space-y-2 pb-1">
                                   <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                                     <div className="space-y-1">
-                                      <p className="text-sm font-semibold mnx-text-primary">
+                                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                         {approval.stage.replace(/_/g, " ")} - {approval.action.replace(/_/g, " ")}
                                       </p>
-                                      <p className="text-xs mnx-text-muted">
+                                      <p className="text-xs text-slate-500 dark:text-slate-400">
                                         {approval.source === "CUSTOMER_PORTAL" ? (
                                           <>
-                                            Submitted by <span className="mnx-text-primary">{getDecisionActorLabel(approval)}</span>
+                                            Submitted by <span className="text-slate-800 dark:text-slate-100">{getDecisionActorLabel(approval)}</span>
                                           </>
                                         ) : (
                                           <>
-                                            Assigned to <span className="mnx-text-primary">{getUserName(approval.assignedToId)}</span>
+                                            Assigned to <span className="text-slate-800 dark:text-slate-100">{getUserName(approval.assignedToId)}</span>
                                             {approval.actedById ? ` - acted by ${getUserName(approval.actedById)}` : ""}
                                           </>
                                         )}
                                       </p>
                                     </div>
                                     <span className={cn(
-                                      "text-[11px] mnx-numeric md:text-right",
+                                      "text-[11px] tabular-nums md:text-right",
                                       approval.action === "REJECTED"
-                                        ? "mnx-text-danger"
+                                        ? "text-rose-600 dark:text-rose-400"
                                         : approval.action === "APPROVED"
-                                          ? "mnx-text-accent"
-                                          : "mnx-text-muted",
+                                          ? "text-(--frappe-primary-strong)"
+                                          : "text-slate-500 dark:text-slate-400",
                                     )}>
                                       {approval.actedAt ? new Date(approval.actedAt).toLocaleString("en-IN") : "Pending"}
                                     </span>
                                   </div>
                                   {approval.remarks ? (
-                                    <p className="text-xs mnx-text-muted">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
                                       {approval.remarks}
                                     </p>
                                   ) : null}
@@ -7695,7 +7956,7 @@ export function JobWorkspaceClient({
                             ))}
                         </div>
                       )}
-                    </div>
+                    </Card>
                   </div>
                   </div>
                 </MilestoneCard>
@@ -7723,70 +7984,70 @@ export function JobWorkspaceClient({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                       {job.filing?.billOfEntryNumber && (
                         <div>
-                          <span className="mnx-text-muted block text-[10px] uppercase">BOE Number</span>
-                          <span className="font-semibold mnx-text-primary mnx-numeric">{job.filing.billOfEntryNumber}</span>
+                          <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">BOE Number</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">{job.filing.billOfEntryNumber}</span>
                         </div>
                       )}
                       {job.filing?.shippingBillNumber && (
                         <div>
-                          <span className="mnx-text-muted block text-[10px] uppercase">Shipping Bill Number</span>
-                          <span className="font-semibold mnx-text-primary mnx-numeric">{job.filing.shippingBillNumber}</span>
+                          <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">Shipping Bill Number</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">{job.filing.shippingBillNumber}</span>
                         </div>
                       )}
                       <div>
-                        <span className="mnx-text-muted block text-[10px] uppercase">Filing Date</span>
-                        <span className="font-semibold mnx-text-primary mnx-numeric">{job.filing?.actualFilingDate ? new Date(job.filing.actualFilingDate).toLocaleDateString("en-IN") : "-"}</span>
+                        <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase">Filing Date</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">{job.filing?.actualFilingDate ? new Date(job.filing.actualFilingDate).toLocaleDateString("en-IN") : "-"}</span>
                       </div>
                     </div>
                   }
                 >
                   <div className="space-y-4">
                     {overdueChecklistCount > 0 && (
-                      <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
+                      <Card className="p-4">
                         <div className="flex items-start gap-3">
-                          <AlertTriangle size={20} className="mt-0.5 shrink-0 mnx-text-warning" />
+                          <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
                           <div className="space-y-1">
-                            <h4 className="mnx-label mnx-text-warning">Overdue Filing Checklist Items</h4>
-                            <p className="text-sm mnx-text-primary">
+                            <h4 className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Overdue Filing Checklist Items</h4>
+                            <p className="text-sm text-slate-800 dark:text-slate-100">
                               {overdueChecklistCount} Filing checklist item{overdueChecklistCount > 1 ? "s are" : " is"} overdue.
                             </p>
-                            <p className="text-xs mnx-text-muted">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Delay remarks are required before overdue items can be completed.
                             </p>
                           </div>
                         </div>
-                      </div>
+                      </Card>
                     )}
 
                     {activeStepIndex < filingStageIndex ? (
-                      <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
+                      <Card className="p-4">
                         <div className="flex items-start gap-3">
                           <span
-                            className="mnx-icon-badge mt-0.5 shrink-0"
-                            style={{ background: "color-mix(in srgb, var(--mnx-surface) 72%, transparent)", color: "var(--mnx-warning)" }}
+                            className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) mt-0.5 shrink-0"
+                            style={{ background: "color-mix(in srgb, #ffffff 72%, transparent)", color: "#d97706" }}
                           >
                             <AlertTriangle size={18} />
                           </span>
                           <div className="space-y-1">
-                            <h4 className="mnx-label mnx-text-warning">Filing Stage Locked</h4>
-                            <p className="text-sm mnx-text-muted leading-relaxed">
+                            <h4 className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Filing Stage Locked</h4>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                               Clearance files can only be submitted to customs after the checklist is approved. Complete all prior checklist preparation and approvals.
                             </p>
                           </div>
                         </div>
-                      </div>
+                      </Card>
                     ) : (
                       <div className="space-y-4">
                         {!filingInstance ? (
-                          <div className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl border mnx-border mnx-bg-surface p-5 shadow-sm">
+                          <Card className="p-5">
                             <SectionHeading index="06" title="Filing Workflow" />
                             {loading === "filing-load" ? (
-                              <p className="mt-4 text-xs mnx-text-muted">Loading filing workflow...</p>
+                              <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Loading filing workflow...</p>
                             ) : (
                               <div className="mt-4 space-y-4">
-                                <p className="max-w-3xl text-sm mnx-text-muted leading-relaxed">
+                                <p className="max-w-3xl text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                                   No active filing workflow instance found. Ensure a workflow is published in{" "}
-                                  <Link href="/cha/settings/filing-workflows" className="mnx-text-accent underline underline-offset-2">
+                                  <Link href="/cha/settings/filing-workflows" className="text-(--frappe-primary-strong) underline underline-offset-2">
                                     CHA Settings -&gt; Filing Workflows
                                   </Link>
                                   , then start the workflow below.
@@ -7799,7 +8060,7 @@ export function JobWorkspaceClient({
                                 </Button>
                               </div>
                             )}
-                          </div>
+                          </Card>
                         ) : (
                           <div className="space-y-4">
                             {activeNodeRun ? (
@@ -7814,7 +8075,7 @@ export function JobWorkspaceClient({
                                   onSubmit={handleCompleteFilingNode}
                                   className="grid gap-5 pt-2 xl:grid-cols-[minmax(0,680px)_minmax(0,1fr)] xl:items-start"
                                 >
-                                  <div ref={filingActiveNodeCardRef} className={cn("mnx-panel mnx-filing-node-panel", filingPrimaryColumnClass, "space-y-4")} data-variant="flat">
+                                  <div ref={filingActiveNodeCardRef} className={cn(cardClass, "p-5 sm:p-4", filingPrimaryColumnClass, "space-y-4")}>
                                     <SectionHeading
                                       index="07"
                                       title="Stage Checklist Verification"
@@ -7835,15 +8096,15 @@ export function JobWorkspaceClient({
                                       {activeNodeRun.node.canBeSkipped ? <Badge variant="warning">Optional / Skippable</Badge> : null}
                                     </div>
                                     {overdueChecklistCount > 0 && (
-                                      <p className="pl-[17px] text-xs mnx-text-warning">
+                                      <p className="pl-[17px] text-xs text-amber-600 dark:text-amber-400">
                                         {overdueChecklistCount} overdue checklist item{overdueChecklistCount > 1 ? "s" : ""} in this active stage.
                                       </p>
                                     )}
                                     {isActiveStageBlocked ? (
-                                      <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border-warning mnx-bg-surface px-4 py-4 space-y-3">
+                                      <div className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-amber-300 dark:border-amber-800 rounded-xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 px-4 py-4 space-y-3">
                                         <div className="space-y-1">
-                                          <p className="mnx-label mnx-text-warning">Stage Blocked</p>
-                                          <p className="text-sm mnx-text-primary">
+                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Stage Blocked</p>
+                                          <p className="text-sm text-slate-800 dark:text-slate-100">
                                             This stage is blocked until {activeNodePrerequisiteStatus?.mode === "ANY" ? "one of these stages is completed" : "all required stages are completed"}: {(activeNodePrerequisiteStatus?.missingNodeNames || []).join(", ")}.
                                           </p>
                                         </div>
@@ -7864,11 +8125,11 @@ export function JobWorkspaceClient({
                                       </div>
                                     ) : null}
                                     {pendingBlockedStage && canResumePendingBlockedStage ? (
-                                      <div className="rounded-xl border mnx-border-accent mnx-bg-soft px-4 py-3">
+                                      <div className="rounded-xl border border-(--frappe-primary) bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                           <div className="space-y-1">
-                                            <p className="mnx-label mnx-text-accent">Blocked Stage Ready</p>
-                                            <p className="text-sm mnx-text-primary">{pendingBlockedStage.nodeName} can now be resumed.</p>
+                                            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-(--frappe-primary-strong)">Blocked Stage Ready</p>
+                                            <p className="text-sm text-slate-800 dark:text-slate-100">{pendingBlockedStage.nodeName} can now be resumed.</p>
                                           </div>
                                           <Button type="button" disabled={loading !== null} onClick={() => void handleResumeBlockedStage()}>
                                             Resume {pendingBlockedStage.nodeName}
@@ -7879,7 +8140,7 @@ export function JobWorkspaceClient({
                                     <div className={`space-y-3 ${isActiveStageBlocked ? "pointer-events-none opacity-60" : ""}`}>
                                       {activeNodeRun.node.nodeType === "DECISION" && outgoingEdges.length > 0 ? (
                                         <div className="space-y-2">
-                                          <label className="mnx-label mnx-text-primary block">Decision *</label>
+                                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-800 dark:text-slate-100 block">Decision *</label>
                                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             {outgoingEdges.map((edge: any) => {
                                               const targetNode = targetNodesMap.get(edge.targetKey);
@@ -7890,12 +8151,12 @@ export function JobWorkspaceClient({
                                                   type="button"
                                                   onClick={() => setSelectedNextNodeKey(edge.targetKey)}
                                                   className={`rounded-xl border px-4 py-3 text-left transition ${isSelected
-                                                      ? "mnx-border-accent mnx-bg-accent-soft mnx-shadow-panel"
-                                                      : "mnx-border mnx-bg-surface mnx-hover-accent mnx-hover-accent"
+                                                      ? "border-(--frappe-primary) bg-(--frappe-primary-soft) shadow-sm"
+                                                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-(--frappe-primary-soft) hover:bg-(--frappe-primary-soft)"
                                                     }`}
                                                 >
-                                                  <span className="mnx-label block">{edge.label || "Choice"}</span>
-                                                  <span className="mt-1 block text-sm font-medium mnx-text-primary">
+                                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">{edge.label || "Choice"}</span>
+                                                  <span className="mt-1 block text-sm font-medium text-slate-800 dark:text-slate-100">
                                                     {targetNode?.name || edge.targetKey}
                                                   </span>
                                                 </Button>
@@ -7905,24 +8166,24 @@ export function JobWorkspaceClient({
                                         </div>
                                       ) : null}
                                       {isFinalFilingNode ? (
-                                        <div className="space-y-3 mnx-bg-surface p-4 transition-all">
+                                        <div className="space-y-3 bg-white dark:bg-slate-900 p-4 transition-all">
                                           <div className="flex items-start gap-3">
-                                            <span className="mnx-icon-badge shrink-0">
+                                            <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shrink-0">
                                               <ShieldCheck size={18} />
                                             </span>
                                             <div className="min-w-0 space-y-1">
-                                              <h4 className="mnx-heading-3 mnx-text-primary">Final Filing Closure</h4>
-                                              <p className="text-sm leading-5 mnx-text-muted">
+                                              <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Final Filing Closure</h4>
+                                              <p className="text-sm leading-5 text-slate-500 dark:text-slate-400">
                                                 Review every completed filing stage before submitting this final step. Submitting this stage will close the filing workflow, record the audit event, and move the job to FILED.
                                               </p>
                                             </div>
                                           </div>
 
-                                          <div className="space-y-3 rounded-xl border mnx-border mnx-bg-soft p-3">
+                                          <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
                                             <div className="flex flex-wrap items-center justify-between gap-3">
                                               <div className="space-y-1">
-                                                <p className="mnx-label mnx-text-muted">Completed Stage Overview</p>
-                                                <p className="text-sm mnx-text-primary">
+                                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Completed Stage Overview</p>
+                                                <p className="text-sm text-slate-800 dark:text-slate-100">
                                                   {finalFilingReviewStages.length} stage{finalFilingReviewStages.length === 1 ? "" : "s"} ready for final review.
                                                 </p>
                                               </div>
@@ -7944,86 +8205,86 @@ export function JobWorkspaceClient({
                                                 {finalFilingReviewStages.map((stage: any) => (
                                                   <details
                                                     key={stage.id}
-                                                    className="group overflow-hidden rounded-xl border mnx-border mnx-bg-surface"
+                                                    className="group overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                                                     open={stage.sequence <= 3}
                                                   >
-                                                    <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-3 py-3 mnx-hover-accent">
+                                                    <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-3 py-3 hover:bg-(--frappe-primary-soft)">
                                                       <div className="flex min-w-0 items-start gap-3">
-                                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border mnx-border-accent mnx-bg-accent-soft mnx-text-accent">
-                                                          <span className="mnx-numeric text-xs">{String(stage.sequence).padStart(2, "0")}</span>
+                                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--frappe-primary) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
+                                                          <span className="tabular-nums text-xs">{String(stage.sequence).padStart(2, "0")}</span>
                                                         </span>
                                                         <div className="min-w-0 space-y-1">
                                                           <div className="flex flex-wrap items-center gap-2">
-                                                            <h5 className="truncate text-sm font-medium mnx-text-primary">{stage.nodeName}</h5>
+                                                            <h5 className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{stage.nodeName}</h5>
                                                             <Badge variant={stage.status === "SKIPPED" ? "secondary" : "success"}>{stage.status}</Badge>
                                                           </div>
                                                           {stage.sectionLabel ? (
-                                                            <p className="mnx-label mnx-text-muted">{stage.sectionLabel}</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">{stage.sectionLabel}</p>
                                                           ) : null}
-                                                          <p className="text-xs mnx-text-muted">
+                                                          <p className="text-xs text-slate-500 dark:text-slate-400">
                                                             {stage.completedAt ? `Completed ${new Date(stage.completedAt).toLocaleString("en-IN")}` : "Completion time not recorded"}
                                                             {stage.completedByName ? ` by ${stage.completedByName}` : ""}
                                                           </p>
                                                         </div>
                                                       </div>
                                                       <div className="flex shrink-0 items-center gap-2">
-                                                        <span className="mnx-numeric text-xs mnx-text-muted">
+                                                        <span className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
                                                           {stage.checklistCompletedCount}/{stage.checklistTotalCount || 0}
                                                         </span>
-                                                        <ChevronRight className="mt-1 size-4 mnx-text-muted transition-transform group-open:hidden" />
-                                                        <ChevronDown className="mt-1 hidden size-4 mnx-text-muted group-open:block" />
+                                                        <ChevronRight className="mt-1 size-4 text-slate-500 dark:text-slate-400 transition-transform group-open:hidden" />
+                                                        <ChevronDown className="mt-1 hidden size-4 text-slate-500 dark:text-slate-400 group-open:block" />
                                                       </div>
                                                     </summary>
 
-                                                    <div className="space-y-3 border-t mnx-border px-3 py-3">
+                                                    <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 px-3 py-3">
                                                       <div className="grid gap-2 sm:grid-cols-3">
-                                                        <div className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
-                                                          <p className="mnx-label mnx-text-muted">Checks</p>
-                                                          <p className="mnx-numeric mt-1 text-sm mnx-text-primary">{stage.checklistCompletedCount}/{stage.checklistTotalCount || 0}</p>
+                                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Checks</p>
+                                                          <p className="tabular-nums mt-1 text-sm text-slate-800 dark:text-slate-100">{stage.checklistCompletedCount}/{stage.checklistTotalCount || 0}</p>
                                                         </div>
-                                                        <div className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
-                                                          <p className="mnx-label mnx-text-muted">Files</p>
-                                                          <p className="mnx-numeric mt-1 text-sm mnx-text-primary">{stage.attachments.length}</p>
+                                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Files</p>
+                                                          <p className="tabular-nums mt-1 text-sm text-slate-800 dark:text-slate-100">{stage.attachments.length}</p>
                                                         </div>
-                                                        <div className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
-                                                          <p className="mnx-label mnx-text-muted">Queries</p>
-                                                          <p className="mnx-numeric mt-1 text-sm mnx-text-primary">{stage.queries.length} total / {stage.openQueryCount} open</p>
+                                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Queries</p>
+                                                          <p className="tabular-nums mt-1 text-sm text-slate-800 dark:text-slate-100">{stage.queries.length} total / {stage.openQueryCount} open</p>
                                                         </div>
                                                       </div>
 
                                                       {stage.remarks || stage.delayRemarks ? (
                                                         <div className="space-y-2">
                                                           {stage.remarks ? (
-                                                            <div className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
-                                                              <p className="mnx-label mnx-text-muted">Remarks</p>
-                                                              <p className="mt-1 text-sm leading-5 mnx-text-primary">{stage.remarks}</p>
+                                                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                                                              <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Remarks</p>
+                                                              <p className="mt-1 text-sm leading-5 text-slate-800 dark:text-slate-100">{stage.remarks}</p>
                                                             </div>
                                                           ) : null}
                                                           {stage.delayRemarks ? (
-                                                            <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border-warning mnx-bg-surface px-3 py-2">
-                                                              <p className="mnx-label mnx-text-warning">Delay Remarks</p>
-                                                              <p className="mt-1 text-sm leading-5 mnx-text-primary">{stage.delayRemarks}</p>
+                                                            <div className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-amber-300 dark:border-amber-800 rounded-xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 px-3 py-2">
+                                                              <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400">Delay Remarks</p>
+                                                              <p className="mt-1 text-sm leading-5 text-slate-800 dark:text-slate-100">{stage.delayRemarks}</p>
                                                             </div>
                                                           ) : null}
                                                         </div>
                                                       ) : (
-                                                        <div className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2 text-sm mnx-text-muted">
+                                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-sm text-slate-500 dark:text-slate-400">
                                                           No remarks recorded for this stage.
                                                         </div>
                                                       )}
 
                                                       {stage.completedResponses.length > 0 ? (
                                                         <div className="space-y-2">
-                                                          <p className="mnx-label mnx-text-muted">Completed Checklist</p>
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Completed Checklist</p>
                                                           <div className="grid gap-2 md:grid-cols-2">
                                                             {stage.completedResponses.slice(0, 6).map((response: any) => (
-                                                              <div key={response.id || response.checklistItemId} className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
+                                                              <div key={response.id || response.checklistItemId} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
                                                                 <div className="flex items-start gap-2">
-                                                                  <CheckCircle2 size={14} className="mt-0.5 shrink-0 mnx-text-accent" />
+                                                                  <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-(--frappe-primary-strong)" />
                                                                   <div className="min-w-0">
-                                                                    <p className="text-sm mnx-text-primary">{response.checklistItem?.label || "Checklist item"}</p>
+                                                                    <p className="text-sm text-slate-800 dark:text-slate-100">{response.checklistItem?.label || "Checklist item"}</p>
                                                                     {response.remarks ? (
-                                                                      <p className="mt-1 text-xs leading-4 mnx-text-muted">{response.remarks}</p>
+                                                                      <p className="mt-1 text-xs leading-4 text-slate-500 dark:text-slate-400">{response.remarks}</p>
                                                                     ) : null}
                                                                   </div>
                                                                 </div>
@@ -8031,7 +8292,7 @@ export function JobWorkspaceClient({
                                                             ))}
                                                           </div>
                                                           {stage.completedResponses.length > 6 ? (
-                                                            <p className="text-xs mnx-text-muted">
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                                               +{stage.completedResponses.length - 6} more checklist item{stage.completedResponses.length - 6 === 1 ? "" : "s"} completed.
                                                             </p>
                                                           ) : null}
@@ -8040,12 +8301,12 @@ export function JobWorkspaceClient({
 
                                                       {stage.fieldValues.length > 0 ? (
                                                         <div className="space-y-2">
-                                                          <p className="mnx-label mnx-text-muted">Captured Data</p>
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Captured Data</p>
                                                           <div className="grid gap-2 md:grid-cols-2">
                                                             {stage.fieldValues.slice(0, 6).map((field: any) => (
-                                                              <div key={field.id || field.fieldKey} className="rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
-                                                                <p className="mnx-label mnx-text-muted">{String(field.fieldKey || "Field").replace(/_/g, " ")}</p>
-                                                                <p className="mt-1 truncate text-sm mnx-text-primary">
+                                                              <div key={field.id || field.fieldKey} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                                                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">{String(field.fieldKey || "Field").replace(/_/g, " ")}</p>
+                                                                <p className="mt-1 truncate text-sm text-slate-800 dark:text-slate-100">
                                                                   {field.valueJson === null || field.valueJson === undefined || field.valueJson === ""
                                                                     ? "Not recorded"
                                                                     : typeof field.valueJson === "object"
@@ -8060,7 +8321,7 @@ export function JobWorkspaceClient({
 
                                                       {stage.attachments.length > 0 ? (
                                                         <div className="space-y-2">
-                                                          <p className="mnx-label mnx-text-muted">Uploaded Files</p>
+                                                          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">Uploaded Files</p>
                                                           <div className="grid gap-2 md:grid-cols-2">
                                                             {stage.attachments.map((attachment: any) => (
                                                               <a
@@ -8068,12 +8329,12 @@ export function JobWorkspaceClient({
                                                                 href={attachment.fileKey}
                                                                 target="_blank"
                                                                 rel="noreferrer"
-                                                                className="flex min-w-0 items-start gap-2 rounded-xl border mnx-border mnx-bg-soft px-3 py-2 text-sm mnx-text-primary transition mnx-hover-accent mnx-hover-accent"
+                                                                className="flex min-w-0 items-start gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 transition hover:bg-(--frappe-primary-soft) hover:bg-(--frappe-primary-soft)"
                                                               >
-                                                                <ExternalLink size={14} className="mt-0.5 shrink-0 mnx-text-accent" />
+                                                                <ExternalLink size={14} className="mt-0.5 shrink-0 text-(--frappe-primary-strong)" />
                                                                 <span className="min-w-0 flex-1">
                                                                   <span className="block truncate">{attachment.fileName || "Uploaded file"}</span>
-                                                                  <span className="mt-0.5 block truncate text-xs mnx-text-muted">
+                                                                  <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
                                                                     {[attachment.checklistItem?.label, attachment.photoRequirement?.label, attachment.uploadedBy?.name ? `by ${attachment.uploadedBy.name}` : null]
                                                                       .filter(Boolean)
                                                                       .join(" / ") || "Workflow upload"}
@@ -8089,7 +8350,7 @@ export function JobWorkspaceClient({
                                                 ))}
                                               </div>
                                             ) : (
-                                              <div className="rounded-xl border border-dashed mnx-border px-4 py-5 text-sm mnx-text-muted">
+                                              <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-5 text-sm text-slate-500 dark:text-slate-400">
                                                 No completed filing stages are available yet.
                                               </div>
                                             )}
@@ -8110,17 +8371,17 @@ export function JobWorkspaceClient({
                                                     key={field.key}
                                                     className={cn(
                                                       "space-y-1 rounded-xl transition-all",
-                                                      isMissingField && "animate-pulse-red border mnx-border-danger mnx-bg-surface p-2",
+                                                      isMissingField && "animate-pulse-red border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-2",
                                                     )}
                                                   >
-                                                    <label className="mnx-label block mnx-text-muted">
+                                                    <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">
                                                       {field.label} {field.required !== false ? "*" : ""}
                                                     </label>
                                                     {field.type === "DATE" ? (
                                                       <DateInput
                                                         value={filingFieldValues[field.key] || ""}
                                                         onChange={(e) => setFilingFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                                                        className={cn("w-full", isMissingField && "mnx-border-danger")}
+                                                        className={cn("w-full", isMissingField && "border-rose-300 dark:border-rose-800")}
                                                       />
                                                     ) : (
                                                       <Input
@@ -8131,7 +8392,7 @@ export function JobWorkspaceClient({
                                                             : setFilingFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                                                         }
                                                         placeholder={field.placeholder || field.label}
-                                                        className={cn("w-full text-sm", isMissingField && "mnx-border-danger")}
+                                                        className={cn("w-full text-sm", isMissingField && "border-rose-300 dark:border-rose-800")}
                                                       />
                                                     )}
                                                   </div>
@@ -8152,29 +8413,26 @@ export function JobWorkspaceClient({
                                             );
 
                                             return (
-                                              <div className="space-y-4 pt-4 border-t mnx-border mt-4">
+                                              <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800 mt-4">
                                                 <div
                                                   className={cn(
-                                                    "mnx-filing-card",
-                                                    hasMissingStandaloneDocuments && "animate-pulse-red",
+                                                    filingCardClasses(isCompleted ? "complete" : hasMissingStandaloneDocuments ? "error" : "active"),
+                                                    hasMissingStandaloneDocuments && "animate-pulse",
                                                   )}
-                                                  data-state={
-                                                    isCompleted ? "complete" : hasMissingStandaloneDocuments ? "error" : "active"
-                                                  }
                                                 >
                                                   <div className="flex w-full items-center gap-3 bg-transparent text-left">
                                                     <div className="flex min-w-0 flex-1 items-center gap-3">
                                                       <span
                                                         className={cn(
-                                                          "mnx-icon-badge shrink-0",
-                                                          isCompleted && "mnx-icon-badge-success",
+                                                          "inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shrink-0",
+                                                          isCompleted && "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
                                                         )}
                                                       >
                                                         {isCompleted ? <Check size={16} /> : <Upload size={16} />}
                                                       </span>
                                                       <div className="flex min-h-9 min-w-0 flex-1 items-center">
-                                                      <div className="text-base font-normal uppercase leading-none tracking-[0.04em] mnx-text-primary">
-                                                          Filing Document Verification <span className="mnx-text-danger">*</span>
+                                                      <div className="text-base font-normal uppercase leading-none tracking-[0.04em] text-slate-800 dark:text-slate-100">
+                                                          Filing Document Verification <span className="text-rose-600 dark:text-rose-400">*</span>
                                                         </div>
                                                       </div>
                                                     </div>
@@ -8182,7 +8440,7 @@ export function JobWorkspaceClient({
 
                                                   <div className="ml-12 mt-3 space-y-3">
                                                     <div>
-                                                      <label className="mnx-label block">Required Document</label>
+                                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Required Document</label>
                                                     </div>
                                                     <div className="space-y-3">
                                                         {activeNodeDocumentRequirements.map((requirement: any) => {
@@ -8195,7 +8453,7 @@ export function JobWorkspaceClient({
                                                             key={requirement.key}
                                                             className={cn(
                                                               "space-y-2 rounded-xl transition-all",
-                                                              isMissingDocument && "animate-pulse-red border mnx-border-danger mnx-bg-surface p-2",
+                                                              isMissingDocument && "animate-pulse-red border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-2",
                                                             )}
                                                           >
                                                             <FileUploadField
@@ -8319,16 +8577,10 @@ export function JobWorkspaceClient({
                                                 <div
                                                   key={item.id}
                                                   className={cn(
-                                                    "mnx-filing-card",
-                                                    hasValidationMissingChecklistItem && "animate-pulse-red",
+                                                    filingCardClasses(isLockedItem ? "locked" : checklistItemComplete ? "complete" : "incomplete"),
+                                                    hasValidationMissingChecklistItem && "animate-pulse",
+                                                    canVerifyChecklistItem && "cursor-pointer transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--frappe-primary-soft)",
                                                   )}
-                                                  data-state={
-                                                    isLockedItem
-                                                      ? "locked"
-                                                      : checklistItemComplete
-                                                        ? "complete"
-                                                        : "incomplete"
-                                                  }
                                                   data-interactive={canVerifyChecklistItem ? "true" : undefined}
                                                   role={canVerifyChecklistItem ? "button" : undefined}
                                                   tabIndex={canVerifyChecklistItem ? 0 : undefined}
@@ -8336,7 +8588,7 @@ export function JobWorkspaceClient({
                                                   onClick={(event) => {
                                                     if (
                                                       (event.target as HTMLElement).closest(
-                                                        'input,textarea,button,a,label,select,[role="switch"],[contenteditable="true"],.mnx-field-textarea',
+                                                        'input,textarea,button,a,label,select,[role="switch"],[contenteditable="true"]',
                                                       )
                                                     ) {
                                                       return;
@@ -8380,10 +8632,10 @@ export function JobWorkspaceClient({
                                                     )}
                                                     label={
                                                       <span className="block min-w-0 flex-1 space-y-1">
-                                                        <span className="mnx-label block mnx-text-primary">
-                                                          {item.label} {item.isMandatory && <span className="mnx-text-danger">*</span>}
+                                                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">
+                                                          {item.label} {item.isMandatory && <span className="text-rose-600 dark:text-rose-400">*</span>}
                                                         </span>
-                                                        <span className="block max-w-3xl text-sm font-normal leading-5 mnx-text-muted">
+                                                        <span className="block max-w-3xl text-sm font-normal leading-5 text-slate-500 dark:text-slate-400">
                                                           {checklistItemDescription}
                                                         </span>
                                                       </span>
@@ -8391,7 +8643,7 @@ export function JobWorkspaceClient({
                                                   />
 
                                                   {isLockedItem && (
-                                                    <div className="rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-[11px] mnx-text-muted">
+                                                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">
                                                       Complete the current checklist item first to unlock this step.
                                                     </div>
                                                   )}
@@ -8399,7 +8651,7 @@ export function JobWorkspaceClient({
                                                   {!isLockedItem && isCurrentItem && activeNodeDocumentRequirements.length > 0 && (
                                                     <div className="ml-10 space-y-2">
                                                       <div>
-                                                        <label className="mnx-label block">Required Documents</label>
+                                                        <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Required Documents</label>
                                                       </div>
                                                       <div className="space-y-2.5">
                                                           {activeNodeDocumentRequirements.map((requirement: any) => {
@@ -8412,7 +8664,7 @@ export function JobWorkspaceClient({
                                                               key={requirement.key}
                                                               className={cn(
                                                                 "space-y-2 rounded-xl transition-all",
-                                                                isMissingDocument && "animate-pulse-red border mnx-border-danger p-2",
+                                                                isMissingDocument && "animate-pulse-red border border-rose-300 dark:border-rose-800 p-2",
                                                               )}
                                                             >
                                                               <FileUploadField
@@ -8466,10 +8718,10 @@ export function JobWorkspaceClient({
 
                                                   {!isLockedItem && overdueMeta && (
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                                                      <span className="font-semibold uppercase tracking-wide mnx-text-warning">Overdue</span>
-                                                      <span className="mnx-numeric mnx-text-muted">Due {new Date(overdueMeta.dueAt).toLocaleDateString("en-IN")}</span>
-                                                      <span className="mnx-numeric mnx-text-muted">{overdueMeta.daysDelayed} day(s) delayed</span>
-                                                      <span className="mnx-text-muted">— record the reason in Stage Delay Remarks below.</span>
+                                                      <span className="font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Overdue</span>
+                                                      <span className="tabular-nums text-slate-500 dark:text-slate-400">Due {new Date(overdueMeta.dueAt).toLocaleDateString("en-IN")}</span>
+                                                      <span className="tabular-nums text-slate-500 dark:text-slate-400">{overdueMeta.daysDelayed} day(s) delayed</span>
+                                                      <span className="text-slate-500 dark:text-slate-400">— record the reason in Stage Delay Remarks below.</span>
                                                     </div>
                                                   )}
 
@@ -8479,10 +8731,10 @@ export function JobWorkspaceClient({
                                                         "ml-10 space-y-1.5 rounded-xl transition-all",
                                                         filingValidationWarning?.checklistRemarkItemIds.includes(item.id) &&
                                                         !resp.remarks?.trim() &&
-                                                          "animate-pulse-red border mnx-border-danger mnx-bg-surface p-2",
+                                                          "animate-pulse-red border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-2",
                                                       )}
                                                     >
-                                                      <label className="mnx-label block">Remarks / Notes *</label>
+                                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Remarks / Notes *</label>
                                                       <Input
                                                         type="text"
                                                         required
@@ -8501,7 +8753,7 @@ export function JobWorkspaceClient({
                                                           "w-full text-xs",
                                                           filingValidationWarning?.checklistRemarkItemIds.includes(item.id) &&
                                                           !resp.remarks?.trim() &&
-                                                            "mnx-border-danger",
+                                                            "border-rose-300 dark:border-rose-800",
                                                         )}
                                                       />
                                                     </div>
@@ -8512,12 +8764,12 @@ export function JobWorkspaceClient({
                                                       className={cn(
                                                         "ml-10 space-y-2 rounded-xl transition-all",
                                                         !checklistUploadsReady &&
-                                                          "animate-pulse-red border mnx-border-danger mnx-bg-surface p-2",
+                                                          "animate-pulse-red border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-2",
                                                       )}
                                                     >
                                                       <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <label className="mnx-label block">Supporting File / Photo</label>
-                                                        <span className="text-[11px] mnx-text-muted mnx-numeric">
+                                                        <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Supporting File / Photo</label>
+                                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                                                           Uploaded {checklistItemAttachments.length} / Minimum {item.minUploads || 0}
                                                         </span>
                                                       </div>
@@ -8581,11 +8833,11 @@ export function JobWorkspaceClient({
 
                                   {visibleNodeConditionalSections.length > 0 && (
                                     <div className={`${filingPrimaryColumnClass} space-y-2.5 pt-0.5 ${isActiveStageBlocked ? "pointer-events-none opacity-60" : ""}`}>
-                                      <h4 className="mnx-label mnx-text-primary">Conditional Sections & Documents</h4>
+                                      <h4 className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-800 dark:text-slate-100">Conditional Sections & Documents</h4>
                                       <div className="space-y-2.5">
                                         {visibleNodeConditionalSections.map((section: any) => (
-                                          <div key={section.key} className="rounded-xl border mnx-border mnx-bg-soft p-3 space-y-2.5">
-                                            <div className="flex items-center gap-3 text-sm mnx-text-primary">
+                                          <div key={section.key} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 space-y-2.5">
+                                            <div className="flex items-center gap-3 text-sm text-slate-800 dark:text-slate-100">
                                               <NeonCheckbox
                                                 checked={!!filingToggleStates[section.key]}
                                                 onChange={(e) => {
@@ -8613,24 +8865,24 @@ export function JobWorkspaceClient({
                                                       key={field.key}
                                                       className={cn(
                                                         "space-y-1 rounded-xl transition-all",
-                                                        isMissingField && "animate-pulse-red border mnx-border-danger mnx-bg-surface p-2",
+                                                        isMissingField && "animate-pulse-red border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-2",
                                                       )}
                                                     >
-                                                      <label className="mnx-label block mnx-text-muted">
+                                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">
                                                         {field.label} {field.required !== false ? "*" : ""}
                                                       </label>
                                                       {field.type === "DATE" ? (
                                                         <DateInput
                                                           value={filingFieldValues[field.key] || ""}
                                                           onChange={(e) => setFilingFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                                                          className={cn("w-full", isMissingField && "mnx-border-danger")}
+                                                          className={cn("w-full", isMissingField && "border-rose-300 dark:border-rose-800")}
                                                         />
                                                       ) : (
                                                         <Input
                                                           value={filingFieldValues[field.key] || ""}
                                                           onChange={(e) => setFilingFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
                                                           placeholder={field.placeholder || field.label}
-                                                          className={cn("w-full text-sm", isMissingField && "mnx-border-danger")}
+                                                          className={cn("w-full text-sm", isMissingField && "border-rose-300 dark:border-rose-800")}
                                                         />
                                                       )}
                                                     </div>
@@ -8649,13 +8901,13 @@ export function JobWorkspaceClient({
                                                   <div
                                                     key={requirement.key}
                                                     className={cn(
-                                                      "rounded-xl border mnx-border mnx-bg-surface p-3",
-                                                      isMissingDocument && "animate-pulse-red mnx-border-danger",
+                                                      "rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3",
+                                                      isMissingDocument && "animate-pulse-red border-rose-300 dark:border-rose-800",
                                                     )}
                                                   >
                                                     <div className="flex items-center justify-between gap-3">
                                                       <div>
-                                                        <div className="text-xs font-semibold mnx-text-primary">
+                                                        <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                                           {requirement.label} {requirement.required !== false ? "*" : ""}
                                                         </div>
                                                       </div>
@@ -8734,10 +8986,10 @@ export function JobWorkspaceClient({
                                                   : "secondary";
                                           return (
                                         <Card variant="flat" pad="none" className="overflow-hidden">
-                                          <div className="flex items-start justify-between gap-3 border-b mnx-border px-5 py-4">
+                                          <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
                                             <div className="min-w-0 flex-1 space-y-1">
-                                              <h3 className="mnx-card-title">Query Processing</h3>
-                                              <p className="text-sm mnx-text-muted">
+                                              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Query Processing</h3>
+                                              <p className="text-sm text-slate-500 dark:text-slate-400">
                                                 {activeNodeOpenQueries.length > 0
                                                   ? `${activeNodeOpenQueries.length} active quer${activeNodeOpenQueries.length > 1 ? "ies require" : "y requires"} attention.`
                                                   : queryProcessingStage === "CLEARED"
@@ -8776,11 +9028,11 @@ export function JobWorkspaceClient({
                                               .map((card) => (
                                                 <Card key={card.key} variant="plain" pad="none">
                                                   <div className="flex items-start gap-2.5 px-3 py-3">
-                                                    <span className="mnx-icon-badge shrink-0">{card.icon}</span>
+                                                    <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shrink-0">{card.icon}</span>
                                                     <div className="min-w-0 flex-1 space-y-0.5">
-                                                      <p className="mnx-label mnx-text-muted">{card.title}</p>
-                                                      <p className="text-sm font-semibold leading-5 mnx-text-primary">{card.value}</p>
-                                                      <p className="text-[11px] leading-4 mnx-text-muted">{card.note}</p>
+                                                      <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">{card.title}</p>
+                                                      <p className="text-sm font-semibold leading-5 text-slate-800 dark:text-slate-100">{card.value}</p>
+                                                      <p className="text-[11px] leading-4 text-slate-500 dark:text-slate-400">{card.note}</p>
                                                     </div>
                                                   </div>
                                                 </Card>
@@ -8809,8 +9061,8 @@ export function JobWorkspaceClient({
                                                   ["Days open", primaryMeta ? String(primaryMeta.daysOpen) : "0"],
                                                 ] as [string, string][]).map(([label, value]) => (
                                                   <div key={label} className="flex items-baseline justify-between gap-3">
-                                                    <span className="mnx-label mnx-text-muted">{label}</span>
-                                                    <span className="text-sm font-medium mnx-text-primary">{value}</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">{label}</span>
+                                                    <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{value}</span>
                                                   </div>
                                                 ))}
                                               </div>
@@ -8827,7 +9079,7 @@ export function JobWorkspaceClient({
                                               </div>
                                             </div>
                                           ) : (
-                                            <div className="px-4 pb-4 pt-1 text-sm mnx-text-muted">
+                                            <div className="px-4 pb-4 pt-1 text-sm text-slate-500 dark:text-slate-400">
                                               Turn on queries to record customs queries, track response SLAs, and manage replies for this filing step.
                                             </div>
                                           )}
@@ -8847,7 +9099,7 @@ export function JobWorkspaceClient({
 
                                               {queryProcessingEnabled && queryProcessingStage === "CLEARED" ? (
                                                 <Card variant="plain">
-                                                  <div className="space-y-3 p-4 text-sm mnx-text-primary">
+                                                  <div className="space-y-3 p-4 text-sm text-slate-800 dark:text-slate-100">
                                                     <p>
                                                       All customs queries are cleared for this workflow stage. You can continue to the next stage or record an additional query if customs raises another one.
                                                     </p>
@@ -8872,11 +9124,11 @@ export function JobWorkspaceClient({
                                                 </Card>
                                               ) : null}
 
-                                              <div className="space-y-4 mnx-form-section">
+                                              <div className="space-y-4 grid gap-4 rounded-2xl border-t border-slate-200 dark:border-slate-800 py-5">
                                                 <div className="flex items-start justify-between gap-3">
                                                   <div>
                                                     <h4>Create Query</h4>
-                                                    <p className="pl-[13px] text-sm mnx-text-muted">
+                                                    <p className="pl-[13px] text-sm text-slate-500 dark:text-slate-400">
                                                       Capture the customs note, reference number, officer, and received date.
                                                     </p>
                                                   </div>
@@ -8884,7 +9136,7 @@ export function JobWorkspaceClient({
                                                 </div>
                                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                                   <label className="space-y-1">
-                                                    <span className="mnx-label block mnx-text-muted">Query Title *</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Query Title *</span>
                                                     <Input
                                                       value={filingQueryTitle}
                                                       onChange={(e) => setFilingQueryTitle(e.target.value)}
@@ -8893,7 +9145,7 @@ export function JobWorkspaceClient({
                                                     />
                                                   </label>
                                                   <label className="space-y-1">
-                                                    <span className="mnx-label block mnx-text-muted">Reference Number</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Reference Number</span>
                                                     <Input
                                                       value={filingQueryReferenceNumber}
                                                       onChange={(e) => setFilingQueryReferenceNumber(e.target.value)}
@@ -8902,7 +9154,7 @@ export function JobWorkspaceClient({
                                                     />
                                                   </label>
                                                   <label className="space-y-1">
-                                                    <span className="mnx-label block mnx-text-muted">Customs Officer</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Customs Officer</span>
                                                     <Input
                                                       value={filingQueryOfficerName}
                                                       onChange={(e) => setFilingQueryOfficerName(e.target.value)}
@@ -8911,14 +9163,14 @@ export function JobWorkspaceClient({
                                                     />
                                                   </label>
                                                   <label className="space-y-1">
-                                                    <span className="mnx-label block mnx-text-muted">Received Date</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Received Date</span>
                                                     <DateInput
                                                       value={filingQueryReceivedAt}
                                                       onChange={(e) => setFilingQueryReceivedAt(e.target.value)}
                                                     />
                                                   </label>
                                                   <label className="space-y-1">
-                                                    <span className="mnx-label block mnx-text-muted">Response Due</span>
+                                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Response Due</span>
                                                     <DateInput
                                                       value={filingQueryResponseDueAt}
                                                       onChange={(e) => setFilingQueryResponseDueAt(e.target.value)}
@@ -8926,7 +9178,7 @@ export function JobWorkspaceClient({
                                                   </label>
                                                 </div>
                                                 <label className="space-y-1">
-                                                  <span className="mnx-label block mnx-text-muted">Query Details *</span>
+                                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Query Details *</span>
                                                   <Textarea
                                                     rows={3}
                                                     value={filingQueryDetails}
@@ -8935,7 +9187,7 @@ export function JobWorkspaceClient({
                                                       setFilingFieldValues((current) => ({ ...current, query_notes: e.target.value }));
                                                     }}
                                                     placeholder="Record customs query details, offline response notes, or follow-up context..."
-                                                    className="mnx-field-textarea w-full px-4 py-3 text-sm"
+                                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full px-4 py-3 text-sm"
                                                   />
                                                 </label>
                                                 <div className="flex justify-end">
@@ -8945,11 +9197,11 @@ export function JobWorkspaceClient({
                                                 </div>
                                               </div>
 
-                                              <div className="space-y-3 mnx-form-section">
+                                              <div className="space-y-3 grid gap-4 rounded-2xl border-t border-slate-200 dark:border-slate-800 py-5">
                                                 <div className="flex items-center justify-between gap-3">
                                                   <div>
                                                     <h4>Query Cases</h4>
-                                                    <p className="pl-[13px] text-sm mnx-text-muted">
+                                                    <p className="pl-[13px] text-sm text-slate-500 dark:text-slate-400">
                                                       View responses, respond offline, submit updates, clear, or reopen any customs query.
                                                     </p>
                                                   </div>
@@ -8971,19 +9223,18 @@ export function JobWorkspaceClient({
                                                   return (
                                                     <details
                                                       key={query.id}
-                                                      className="mnx-panel group overflow-hidden"
-                                                      data-variant="plain"
+                                                      className="group overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800"
                                                     >
                                                       <summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3">
                                                         <div className="min-w-0 space-y-1.5">
                                                           <div className="flex flex-wrap items-center gap-2">
-                                                            <p className="text-sm font-semibold mnx-text-primary">{query.title}</p>
+                                                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{query.title}</p>
                                                             <Badge variant={meta.statusTone === "success" ? "success" : meta.statusTone === "info" ? "secondary" : "warning"}>
                                                               {meta.statusLabel}
                                                             </Badge>
                                                             {meta.slaLabel ? <Badge variant={slaBadgeVariant}>{meta.slaLabel}</Badge> : null}
                                                           </div>
-                                                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] mnx-text-muted">
+                                                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                                                             {meta.reference ? <span>Ref: {meta.reference}</span> : null}
                                                             {meta.officer ? <span>Officer: {meta.officer}</span> : null}
                                                             {meta.receivedAt ? <span>Received {meta.receivedAt.toLocaleDateString("en-IN")}</span> : null}
@@ -8995,19 +9246,19 @@ export function JobWorkspaceClient({
                                                           <Badge variant={isClosed ? "success" : "secondary"}>
                                                             {queryMessages.length} update{queryMessages.length === 1 ? "" : "s"}
                                                           </Badge>
-                                                          <ChevronRight className="mt-0.5 size-4 shrink-0 mnx-text-muted transition-transform group-open:hidden" />
-                                                          <ChevronDown className="mt-0.5 hidden size-4 shrink-0 mnx-text-muted group-open:block" />
+                                                          <ChevronRight className="mt-0.5 size-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:hidden" />
+                                                          <ChevronDown className="mt-0.5 hidden size-4 shrink-0 text-slate-500 dark:text-slate-400 group-open:block" />
                                                         </div>
                                                       </summary>
-                                                      <div className="space-y-4 border-t mnx-border px-4 py-4">
+                                                      <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 px-4 py-4">
                                                         <Card variant="plain" pad="none">
-                                                          <p className="p-3 text-sm mnx-text-primary">{query.details}</p>
+                                                          <p className="p-3 text-sm text-slate-800 dark:text-slate-100">{query.details}</p>
                                                         </Card>
                                                         {query.responseText ? (
                                                           <div className="space-y-1">
-                                                            <span className="mnx-label block mnx-text-muted">Last recorded response</span>
+                                                            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Last recorded response</span>
                                                             <Card variant="plain" pad="none">
-                                                              <p className="p-3 text-sm mnx-text-primary">{query.responseText}</p>
+                                                              <p className="p-3 text-sm text-slate-800 dark:text-slate-100">{query.responseText}</p>
                                                             </Card>
                                                           </div>
                                                         ) : null}
@@ -9026,7 +9277,7 @@ export function JobWorkspaceClient({
                                                           </div>
                                                         ) : null}
                                                         <div className="space-y-2">
-                                                          <label className="mnx-label block mnx-text-muted">Response / status update</label>
+                                                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Response / status update</label>
                                                           <Textarea
                                                             rows={3}
                                                             value={filingQueryStatusUpdates[query.id] || ""}
@@ -9034,12 +9285,12 @@ export function JobWorkspaceClient({
                                                               setFilingQueryStatusUpdates((current) => ({ ...current, [query.id]: e.target.value }))
                                                             }
                                                             placeholder="Record the response shared with customs or the latest status update..."
-                                                            className="mnx-field-textarea w-full px-4 py-3 text-sm"
+                                                            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full px-4 py-3 text-sm"
                                                           />
                                                         </div>
                                                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                                           <label className="space-y-1">
-                                                            <span className="mnx-label block mnx-text-muted">Responder name</span>
+                                                            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Responder name</span>
                                                             <Input
                                                               value={filingQueryResponderNames[query.id] || ""}
                                                               onChange={(e) =>
@@ -9107,15 +9358,15 @@ export function JobWorkspaceClient({
                                                         </div>
                                                         {queryMessages.length > 0 ? (
                                                           <div className="space-y-2">
-                                                            <span className="mnx-label block mnx-text-muted">Timeline</span>
-                                                            <ol className="mnx-query-timeline">
+                                                            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Timeline</span>
+                                                            <ol className="relative m-0 list-none space-y-3.5 pl-5 before:absolute before:inset-y-1.5 before:left-[5px] before:w-px before:rounded-full before:bg-slate-200 before:dark:bg-slate-800 before:content-['']">
                                                               {queryMessages.map((message: any) => (
-                                                                <li key={message.id} className="mnx-query-timeline-item">
-                                                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mnx-text-muted">
+                                                                <li key={message.id} className="relative before:absolute before:-left-5 before:top-1.5 before:size-2 before:rounded-full before:bg-(--frappe-primary) before:ring-2 before:ring-white before:dark:ring-slate-900 before:content-['']">
+                                                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                                                                     <span>{message.actorName || message.authorName || "System"}</span>
                                                                     <span>{new Date(message.createdAt).toLocaleString("en-IN")}</span>
                                                                   </div>
-                                                                  <p className="mt-1 text-sm mnx-text-primary">{message.body || message.remarks}</p>
+                                                                  <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">{message.body || message.remarks}</p>
                                                                 </li>
                                                               ))}
                                                             </ol>
@@ -9140,17 +9391,17 @@ export function JobWorkspaceClient({
                                           <div className="space-y-5">
                                             <Card variant="plain" pad="none">
                                               <div className="p-4">
-                                                <p className="text-sm font-medium mnx-text-primary">
+                                                <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                                                   Query processing can be turned off for this filing stage after adding operational remarks.
                                                 </p>
-                                                <p className="mt-1 text-xs mnx-text-muted">
+                                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                                   Existing query records remain in the audit trail; this only closes the active query-processing path.
                                                 </p>
                                               </div>
                                             </Card>
 
                                             <div className="space-y-2">
-                                              <label className="mnx-label block mnx-text-muted">
+                                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">
                                                 Remarks for turning off query processing *
                                               </label>
                                               <Textarea
@@ -9158,12 +9409,12 @@ export function JobWorkspaceClient({
                                                 value={queryToggleOffRemarks}
                                                 onChange={(e) => setQueryToggleOffRemarks(e.target.value)}
                                                 placeholder="Explain why query processing is being turned off..."
-                                                className="mnx-field-textarea w-full px-4 py-3 text-sm"
+                                                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft) w-full px-4 py-3 text-sm"
                                                 disabled={loading === "filing-toggle-query_processing"}
                                               />
                                             </div>
 
-                                            <div className="flex justify-end gap-2 border-t mnx-border pt-4">
+                                            <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
                                               <Button
                                                 type="button"
                                                 variant="outline"
@@ -9185,14 +9436,14 @@ export function JobWorkspaceClient({
                                         <Card variant="plain" pad="none" className="flex flex-1">
                                           <div className="flex flex-1 flex-col gap-5 p-5">
                                             <div className="flex items-start gap-3">
-                                              <span className="mnx-icon-badge shrink-0">
+                                              <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shrink-0">
                                                 <ClipboardList size={18} />
                                               </span>
                                               <div className="space-y-1">
-                                                <h3 className="mnx-card-title">
-                                                  {isFinalFilingNode ? "Final Filing Remarks" : "Completion Comments / Remarks"} {activeNodeRun.node.commentsRequired ? <span className="mnx-text-danger">*</span> : null}
+                                                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                                  {isFinalFilingNode ? "Final Filing Remarks" : "Completion Comments / Remarks"} {activeNodeRun.node.commentsRequired ? <span className="text-rose-600 dark:text-rose-400">*</span> : null}
                                                 </h3>
-                                                <p className="text-sm mnx-text-muted">
+                                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                                   {isFinalFilingNode
                                                     ? "Record the final filing outcome or any closing note for the audit trail."
                                                     : "Provide checklist execution remarks or record the final outcome."}
@@ -9210,7 +9461,7 @@ export function JobWorkspaceClient({
                                                 "w-full resize-y",
                                                 filingValidationWarning?.miscKeys.includes("nodeRemarks") &&
                                                 !nodeRemarks.trim() &&
-                                                  "animate-pulse-red mnx-border-danger",
+                                                  "animate-pulse-red border-rose-300 dark:border-rose-800",
                                               )}
                                               disabled={loading !== null || isActiveStageBlocked}
                                               required={activeNodeRun.node.commentsRequired}
@@ -9219,17 +9470,16 @@ export function JobWorkspaceClient({
                                             {activeNodeIsOverdue ? (
                                               <div
                                                 className={cn(
-                                                  "mnx-attention-card space-y-2 p-4",
-                                                  activeNodeDelayRemarksRequired && !nodeDelayRemarks.trim() && "mnx-attention-card--pulse",
+                                                  "space-y-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-4 shadow-[0_0_0_3px_rgba(217,119,6,0.15)]",
+                                                  activeNodeDelayRemarksRequired && !nodeDelayRemarks.trim() && "animate-pulse",
                                                 )}
-                                                data-tone="warning"
                                               >
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                                  <label className="mnx-label block mnx-text-warning">
+                                                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-amber-600 dark:text-amber-400">
                                                     Stage Delay Remarks {activeNodeDelayRemarksRequired ? "*" : ""}
                                                   </label>
                                                   {activeNodeSlaDueDate ? (
-                                                    <span className="text-xs mnx-text-muted">
+                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
                                                       Due {activeNodeSlaDueDate.toLocaleDateString("en-IN")} · {activeNodeDelayDays} day(s) delayed
                                                     </span>
                                                   ) : null}
@@ -9247,7 +9497,7 @@ export function JobWorkspaceClient({
                                             ) : null}
 
                                             {isFinalFilingNode ? (
-                                              <p className="mnx-filing-subcard text-sm mnx-text-muted">
+                                              <p className="border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-sm text-slate-500 dark:text-slate-400">
                                                 Completing this node will finalize the filing workflow and transition the job stage to <strong>FILED</strong>.
                                               </p>
                                             ) : null}
@@ -9309,7 +9559,7 @@ export function JobWorkspaceClient({
                                                 setSelectedJumpBackNodeKey(jumpBackTargets[0]?.nodeKey || "");
                                                 setGoBackOpen(true);
                                               }}
-                                              className="gap-2 rounded-[16px] mnx-border-accent mnx-bg-accent-soft px-5 mnx-text-accent"
+                                              className="gap-2 rounded-[16px] border-(--frappe-primary) bg-(--frappe-primary-soft) px-5 text-(--frappe-primary-strong)"
                                             >
                                               <Undo2 size={16} />
                                               Jump Back to Earlier Stage
@@ -9321,7 +9571,7 @@ export function JobWorkspaceClient({
                                               variant="outline"
                                               disabled={loading !== null}
                                               onClick={() => void handleReturnToCurrentStage()}
-                                              className="gap-2 rounded-[16px] mnx-border-info mnx-bg-info px-5 mnx-text-info mnx-text-accent"
+                                              className="gap-2 rounded-[16px] border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 px-5 text-sky-600 dark:text-sky-400 text-(--frappe-primary-strong)"
                                             >
                                               <RotateCcw size={16} />
                                               {loading === "filing-go-back" ? "Returning..." : "Jump Back to Current Stage"}
@@ -9334,8 +9584,8 @@ export function JobWorkspaceClient({
 
                                   {/* Node Photo / File Upload Requirements */}
                                   {activeNodeRun.node.photoRequirements?.length > 0 && (
-                                    <div className={`${filingPrimaryColumnClass} space-y-4 border-t mnx-border pt-4 ${isActiveStageBlocked ? "pointer-events-none opacity-60" : ""}`}>
-                                      <h4 className="mnx-label mnx-text-primary">Required Photograph / Document Uploads</h4>
+                                    <div className={`${filingPrimaryColumnClass} space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4 ${isActiveStageBlocked ? "pointer-events-none opacity-60" : ""}`}>
+                                      <h4 className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-800 dark:text-slate-100">Required Photograph / Document Uploads</h4>
                                       <div className="space-y-4">
                                         {activeNodeRun.node.photoRequirements.map((pr: any) => {
                                           const reqAttachments = filingInstance.attachments?.filter(
@@ -9348,16 +9598,16 @@ export function JobWorkspaceClient({
                                             <div
                                               key={pr.id}
                                               className={cn(
-                                                "p-4 rounded-2xl border border-dashed mnx-border mnx-bg-surface space-y-3",
-                                                isMissingPhotoRequirement && "animate-pulse-red mnx-border-danger",
+                                                "p-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3",
+                                                isMissingPhotoRequirement && "animate-pulse-red border-rose-300 dark:border-rose-800",
                                               )}
                                             >
                                               <div>
-                                                <h5 className="text-xs font-semibold mnx-text-primary">
-                                                  {pr.label} {pr.isMandatory && <span className="mnx-text-danger font-bold">*</span>}
+                                                <h5 className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                                  {pr.label} {pr.isMandatory && <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>}
                                                 </h5>
-                                                {pr.description && <p className="text-[11px] mnx-text-muted mt-0.5">{pr.description}</p>}
-                                                <p className="text-[10px] mnx-text-muted mnx-numeric mt-1 font-mono">
+                                                {pr.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{pr.description}</p>}
+                                                <p className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums mt-1 font-mono">
                                                   (Requires: min {pr.minPhotos} {pr.maxPhotos ? `max ${pr.maxPhotos}` : ""})
                                                 </p>
                                               </div>
@@ -9381,8 +9631,8 @@ export function JobWorkspaceClient({
 
                                               {/* Uploaded Attachments list */}
                                               {reqAttachments.length > 0 && (
-                                                <div className="overflow-hidden rounded-xl border mnx-border">
-                                                  <ChaTable className="mnx-cha-table">
+                                                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+                                                  <ChaTable className="">
                                                     <thead>
                                                       <tr>
                                                         <th>File Name</th>
@@ -9394,12 +9644,12 @@ export function JobWorkspaceClient({
                                                     <tbody>
                                                       {reqAttachments.map((a: any) => (
                                                         <tr key={a.id}>
-                                                          <td className="truncate max-w-[200px] text-xs font-medium mnx-text-primary">
-                                                            <a href={a.fileKey} target="_blank" rel="noreferrer" className="mnx-text-accent hover:underline flex items-center gap-1 font-semibold">
+                                                          <td className="truncate max-w-[200px] text-xs font-medium text-slate-800 dark:text-slate-100">
+                                                            <a href={a.fileKey} target="_blank" rel="noreferrer" className="text-(--frappe-primary-strong) hover:underline flex items-center gap-1 font-semibold">
                                                               <ExternalLink size={12} className="shrink-0" /> {a.fileName}
                                                             </a>
                                                           </td>
-                                                          <td className="mnx-numeric text-xs font-mono">{(a.fileSize / 1024).toFixed(1)} KB</td>
+                                                          <td className="tabular-nums text-xs font-mono">{(a.fileSize / 1024).toFixed(1)} KB</td>
                                                           <td className="text-xs">{a.uploadedBy?.name || "Unknown"}</td>
                                                           <td>
                                                             <Button
@@ -9408,7 +9658,7 @@ export function JobWorkspaceClient({
                                                               size="sm"
                                                               onClick={() => handleDeleteFilingPhoto(a.id)}
                                                               disabled={loading === `filing-delete-${a.id}`}
-                                                              className="mnx-text-danger mnx-hover-danger mnx-hover-danger p-1"
+                                                              className="text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400 p-1"
                                                             >
                                                               Delete
                                                             </Button>
@@ -9446,12 +9696,12 @@ export function JobWorkspaceClient({
                                 >
                                   <div className="space-y-4">
                                     {goBackMode === "return" && returnToCurrentTarget ? (
-                                      <div className="rounded-2xl border mnx-border-info mnx-bg-info px-4 py-3">
+                                      <div className="rounded-2xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 px-4 py-3">
                                         <div className="space-y-1">
-                                          <span className="mnx-label mnx-text-info mnx-text-accent">Returning To</span>
-                                          <p className="text-sm font-semibold mnx-text-primary">{returnToCurrentTarget.nodeName}</p>
+                                          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-sky-600 dark:text-sky-400 text-(--frappe-primary-strong)">Returning To</span>
+                                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{returnToCurrentTarget.nodeName}</p>
                                           {returnToCurrentTarget.completedAt ? (
-                                            <p className="text-xs mnx-text-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               Last cancelled on {new Date(returnToCurrentTarget.completedAt).toLocaleString("en-IN")}
                                             </p>
                                           ) : null}
@@ -9459,29 +9709,32 @@ export function JobWorkspaceClient({
                                       </div>
                                     ) : (
                                       <label className="block space-y-1.5">
-                                        <span className="mnx-label">Select Earlier Stage *</span>
-                                        <DropdownSelect
-                                          ariaLabel="Select earlier filing stage"
+                                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Select Earlier Stage *</span>
+                                        <NativeSelect
+                                          aria-label="Select earlier filing stage"
                                           value={selectedJumpBackNodeKey}
-                                          onValueChange={setSelectedJumpBackNodeKey}
-                                          placeholder="Choose earlier stage"
-                                          options={jumpBackTargets.map((target: any) => ({
-                                            value: target.nodeKey,
-                                            label: `${target.nodeName}${target.completedAt ? ` (${new Date(target.completedAt).toLocaleString("en-IN")})` : ""}`,
-                                          }))}
-                                          triggerClassName="rounded-xl"
-                                          contentClassName="rounded-xl mnx-border-accent"
-                                        />
+                                          onChange={(e) => setSelectedJumpBackNodeKey(e.target.value)}
+                                        >
+                                          <option value="" disabled>
+                                            Choose earlier stage
+                                          </option>
+                                          {jumpBackTargets.map((target: any) => (
+                                            <option key={target.nodeKey} value={target.nodeKey}>
+                                              {target.nodeName}
+                                              {target.completedAt ? ` (${new Date(target.completedAt).toLocaleString("en-IN")})` : ""}
+                                            </option>
+                                          ))}
+                                        </NativeSelect>
                                       </label>
                                     )}
                                     <label className="block space-y-1.5">
-                                      <span className="mnx-label">{goBackMode === "return" ? "Reason for return *" : "Reason for jump-back *"}</span>
+                                      <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{goBackMode === "return" ? "Reason for return *" : "Reason for jump-back *"}</span>
                                       <Textarea
                                         rows={3}
                                         value={goBackReason}
                                         onChange={(e) => setGoBackReason(e.target.value)}
                                         placeholder={goBackMode === "return" ? "Explain why the workflow should return to the current filing stage..." : "Explain why this filing stage must be reworked..."}
-                                        className="min-h-28 w-full resize-none rounded-xl border mnx-border-accent mnx-bg-surface px-4 py-3 text-sm mnx-text-primary mnx-shadow-panel outline-none transition placeholder:text-placeholder mnx-focus-accent mnx-shadow-panel"
+                                        className="min-h-28 w-full resize-none rounded-xl border border-(--frappe-primary) bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 shadow-sm outline-none transition placeholder:text-placeholder focus-visible:ring-(--frappe-primary-soft) shadow-sm"
                                         required
                                       />
                                     </label>
@@ -9514,35 +9767,35 @@ export function JobWorkspaceClient({
                                 </Modal>
                               </div>
                             ) : (
-                              <div className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl border mnx-border mnx-bg-surface p-5 space-y-4 shadow-sm">
+                              <Card className="p-5 space-y-4">
                                 <div className="flex flex-wrap items-center gap-3">
-                                  <span className="mnx-icon-badge">
+                                  <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                                     <CheckCircle2 size={18} />
                                   </span>
                                   <div className="space-y-1">
                                     <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                                      <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                                      <h4 className="mnx-heading-3 mnx-text-primary">Customs Filing Workflow Complete</h4>
+                                      <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                                      <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Customs Filing Workflow Complete</h4>
                                     </div>
                                     <Badge variant="success">Filed</Badge>
                                   </div>
                                 </div>
-                                <p className="max-w-xl text-sm mnx-text-muted">
+                                <p className="max-w-xl text-sm text-slate-500 dark:text-slate-400">
                                   All blueprint checklist checks have been completed and the customs submission has been filed. The job stage is updated to <strong>FILED</strong>.
                                 </p>
-                                <div className="grid grid-cols-2 gap-4 rounded-xl border mnx-border mnx-bg-soft p-4 text-xs max-w-md">
+                                <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 text-xs max-w-md">
                                   <div>
-                                    <span className="mnx-label block mnx-text-muted">Actual Filing Date</span>
-                                    <span className="font-medium mnx-text-primary mnx-numeric">
+                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Actual Filing Date</span>
+                                    <span className="font-medium text-slate-800 dark:text-slate-100 tabular-nums">
                                       {job.filing.actualFilingDate ? new Date(job.filing.actualFilingDate).toLocaleDateString("en-IN") : "Completed"}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="mnx-label block mnx-text-muted">Filing Reference ID</span>
-                                    <span className="font-medium mnx-text-primary mnx-numeric">{job.filing.filingRef || "Completed"}</span>
+                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Filing Reference ID</span>
+                                    <span className="font-medium text-slate-800 dark:text-slate-100 tabular-nums">{job.filing.filingRef || "Completed"}</span>
                                   </div>
                                 </div>
-                              </div>
+                              </Card>
                             )}
                           </div>
                         )}
@@ -9574,14 +9827,14 @@ export function JobWorkspaceClient({
                 >
                   <div className="grid gap-6 xl:grid-cols-[minmax(360px,0.95fr)_minmax(420px,1.05fr)] xl:gap-0">
                     {canCreateExpenseRequests ? (
-                    <div className="space-y-4 mnx-bg-surface xl:pr-6">
+                    <div className="space-y-4 bg-white dark:bg-slate-900 xl:pr-6">
                       <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                        <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                        <h4 className="mnx-heading-3 mnx-text-primary">New Clearance Expense Request</h4>
+                        <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                        <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">New Clearance Expense Request</h4>
                       </div>
 
                       <form onSubmit={handleCreateExpenseRequest} className="space-y-4">
-                        <div className="flex flex-col justify-between gap-4 rounded-xl border mnx-border mnx-bg-surface p-4">
+                        <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                           <div className="flex items-start space-x-3">
                             <NeonCheckbox
                               checked={expenseUrgent}
@@ -9589,8 +9842,8 @@ export function JobWorkspaceClient({
                               className="mt-1"
                               label={
                                 <div>
-                                  <span className="block text-sm font-semibold mnx-text-primary">Escalate to URGENT Payment</span>
-                                  <span className="text-xs mnx-text-muted">
+                                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">Escalate to URGENT Payment</span>
+                                  <span className="text-xs text-slate-500 dark:text-slate-400">
                                     Request accounts to disburse payment immediately to resolve critical port blocks.
                                   </span>
                                 </div>
@@ -9600,7 +9853,7 @@ export function JobWorkspaceClient({
 
                           {expenseUrgent ? (
                             <div className="max-w-md flex-1 space-y-1">
-                              <label className="mnx-label block mnx-text-warning">
+                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-amber-600 dark:text-amber-400">
                                 Urgency Explanation Justification (REQUIRED) *
                               </label>
                               <Input
@@ -9609,7 +9862,7 @@ export function JobWorkspaceClient({
                                 placeholder="e.g. Demurrage free days end tomorrow"
                                 value={expenseUrgencyReason}
                                 onChange={(e) => setExpenseUrgencyReason(e.target.value)}
-                                className="w-full mnx-border-warning text-xs font-sans"
+                                className="w-full border-amber-300 dark:border-amber-800 text-xs font-sans"
                               />
                             </div>
                           ) : null}
@@ -9617,7 +9870,7 @@ export function JobWorkspaceClient({
 
                         <div className="grid gap-3 md:grid-cols-2">
                           <div className="space-y-1">
-                            <label className="mnx-label">UPI Number</label>
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI Number</label>
                             <Input
                               type="text"
                               placeholder="Payee mobile number"
@@ -9627,7 +9880,7 @@ export function JobWorkspaceClient({
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="mnx-label">UPI ID</label>
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI ID</label>
                             <Input
                               type="text"
                               placeholder="name@bank"
@@ -9639,14 +9892,14 @@ export function JobWorkspaceClient({
                         </div>
 
                         <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b mnx-border pb-2">
-                            <span className="mnx-label">Expense Line Items</span>
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Expense Line Items</span>
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
                               onClick={handleAddExpenseLine}
-                              className="flex items-center gap-1 mnx-border-accent mnx-text-accent"
+                              className="flex items-center gap-1 border-(--frappe-primary) text-(--frappe-primary-strong)"
                             >
                               <Plus size={12} /> Add Line Item
                             </Button>
@@ -9654,9 +9907,9 @@ export function JobWorkspaceClient({
 
                           <div className="space-y-3">
                             {expenseLines.map((line, index) => (
-                              <div key={index} className="grid grid-cols-1 items-end gap-3 border-b mnx-border pb-3 md:grid-cols-2 md:border-b-0 md:pb-0">
+                              <div key={index} className="grid grid-cols-1 items-end gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 md:grid-cols-2 md:border-b-0 md:pb-0">
                                 <div className="space-y-1">
-                                  <label className="mnx-label">Category</label>
+                                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Category</label>
                                   <NativeSelect
                                     value={line.category}
                                     onChange={(e) => handleExpenseLineChange(index, "category", e.target.value)}
@@ -9671,7 +9924,7 @@ export function JobWorkspaceClient({
                                 </div>
 
                                 <div className="space-y-1">
-                                  <label className="mnx-label">Purpose / Purpose *</label>
+                                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Purpose / Purpose *</label>
                                   <Input
                                     type="text"
                                     required
@@ -9683,19 +9936,19 @@ export function JobWorkspaceClient({
                                 </div>
 
                                 <div className="space-y-1">
-                                  <label className="mnx-label">Amount (Rs.) *</label>
+                                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Amount (Rs.) *</label>
                                   <Input
                                     type="number"
                                     required
                                     placeholder="Amount"
                                     value={line.amount}
                                     onChange={(e) => handleExpenseLineChange(index, "amount", e.target.value)}
-                                    className="h-9 w-full text-xs font-mono mnx-numeric"
+                                    className="h-9 w-full text-xs font-mono tabular-nums"
                                   />
                                 </div>
 
                                 <div className="space-y-1">
-                                  <label className="mnx-label">Required Date</label>
+                                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Required Date</label>
                                   <DateInput
                                     value={line.requiredDate}
                                     onChange={(e) => handleExpenseLineChange(index, "requiredDate", e.target.value)}
@@ -9753,7 +10006,7 @@ export function JobWorkspaceClient({
                                     <Button
                                       type="button"
                                       onClick={() => handleRemoveExpenseLine(index)}
-                                      className="p-1.5 mnx-text-danger mnx-hover-danger"
+                                      className="p-1.5 text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400"
                                     >
                                       <Trash2 size={16} />
                                     </Button>
@@ -9772,22 +10025,22 @@ export function JobWorkspaceClient({
                       </form>
                     </div>
                     ) : (
-                      <div className="mnx-bg-surface xl:pr-6">
-                        <p className="text-sm font-medium mnx-text-primary">Expense records are view-only for your role.</p>
-                        <p className="mt-1 text-xs mnx-text-muted">
+                      <div className="bg-white dark:bg-slate-900 xl:pr-6">
+                        <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Expense records are view-only for your role.</p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           You can track status, line items, payout details, and approval history after the filing stage is complete.
                         </p>
                       </div>
                     )}
 
-                    <div className="space-y-4 mnx-bg-surface xl:border-l mnx-border xl:pl-6">
+                    <div className="space-y-4 bg-white dark:bg-slate-900 xl:border-l border-slate-200 dark:border-slate-800 xl:pl-6">
                       <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                        <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                        <h4 className="mnx-heading-3 mnx-text-primary">Expenses Queue</h4>
+                        <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                        <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Expenses Queue</h4>
                       </div>
 
                       {job.expenseRequests?.length === 0 ? (
-                        <p className="text-xs italic mnx-text-muted">No expenses requested for this job clearance.</p>
+                        <p className="text-xs italic text-slate-500 dark:text-slate-400">No expenses requested for this job clearance.</p>
                       ) : (
                         <div className="space-y-3">
                           {job.expenseRequests.map((request: any) => {
@@ -9803,11 +10056,11 @@ export function JobWorkspaceClient({
                               canProcessExpensePayments &&
                               ["APPROVED", "READY_FOR_DISBURSEMENT"].includes(String(request.status));
                             return (
-                              <div key={request.id} className="space-y-3 rounded-xl border mnx-border mnx-bg-surface p-4">
+                              <div key={request.id} className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div>
-                                    <p className="text-sm font-medium mnx-text-primary mnx-numeric">Rs. {amount.toLocaleString("en-IN")}</p>
-                                    <p className="mt-0.5 text-xs mnx-text-muted">
+                                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100 tabular-nums">Rs. {amount.toLocaleString("en-IN")}</p>
+                                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                       Ref: {request.id} - Requested by {request.requestedBy?.name || "Team Member"}
                                     </p>
                                   </div>
@@ -9815,10 +10068,10 @@ export function JobWorkspaceClient({
                                 </div>
                                 <div className="grid gap-2 md:grid-cols-2">
                                   {request.lines.map((line: any) => (
-                                    <div key={line.id} className="rounded-lg border mnx-border mnx-bg-soft p-3">
-                                      <p className="mnx-label">{line.category}</p>
-                                      <p className="mt-1 text-xs mnx-text-primary">{line.purpose}</p>
-                                      <p className="mt-2 text-xs mnx-text-muted mnx-numeric">
+                                    <div key={line.id} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3">
+                                      <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{line.category}</p>
+                                      <p className="mt-1 text-xs text-slate-800 dark:text-slate-100">{line.purpose}</p>
+                                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                         Rs. {Number(line.amount).toLocaleString("en-IN")} due {new Date(line.requiredDate).toLocaleDateString("en-IN")}
                                       </p>
                                       {getReceiptLinks(line.supportingDocumentKey).length ? (
@@ -9829,7 +10082,7 @@ export function JobWorkspaceClient({
                                               href={receiptLink}
                                               target="_blank"
                                               rel="noreferrer"
-                                              className="inline-flex text-xs font-medium mnx-text-accent hover:underline"
+                                              className="inline-flex text-xs font-medium text-(--frappe-primary-strong) hover:underline"
                                             >
                                               Receipt {receiptIndex + 1}
                                             </a>
@@ -9840,23 +10093,23 @@ export function JobWorkspaceClient({
                                   ))}
                                 </div>
                                 {request.upiNumber || request.upiId ? (
-                                  <div className="grid gap-2 rounded-lg border mnx-border mnx-bg-surface p-3 md:grid-cols-2">
+                                  <div className="grid gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-2">
                                     {request.upiNumber ? (
                                       <div>
-                                        <p className="mnx-label">UPI Number</p>
-                                        <p className="mt-1 text-xs mnx-text-primary mnx-numeric">{request.upiNumber}</p>
+                                        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI Number</p>
+                                        <p className="mt-1 text-xs text-slate-800 dark:text-slate-100 tabular-nums">{request.upiNumber}</p>
                                       </div>
                                     ) : null}
                                     {request.upiId ? (
                                       <div>
-                                        <p className="mnx-label">UPI ID</p>
-                                        <p className="mt-1 text-xs mnx-text-primary">{request.upiId}</p>
+                                        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI ID</p>
+                                        <p className="mt-1 text-xs text-slate-800 dark:text-slate-100">{request.upiId}</p>
                                       </div>
                                     ) : null}
                                   </div>
                                 ) : null}
                                 {request.payments?.length ? (
-                                  <div className="rounded-lg border mnx-border-success mnx-bg-success p-3 text-xs mnx-text-primary">
+                                  <div className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-slate-800 dark:text-slate-100">
                                     {request.payments.map((payment: any) => (
                                       <div key={payment.id}>
                                         <p>
@@ -9871,7 +10124,7 @@ export function JobWorkspaceClient({
                                                 href={proofLink}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="inline-flex text-xs font-medium mnx-text-accent hover:underline"
+                                                className="inline-flex text-xs font-medium text-(--frappe-primary-strong) hover:underline"
                                               >
                                                 View payment proof {index + 1}
                                               </a>
@@ -9883,10 +10136,10 @@ export function JobWorkspaceClient({
                                   </div>
                                 ) : null}
                                 {request.statusHistory?.length ? (
-                                  <div className="space-y-1 border-t mnx-border pt-3">
-                                    <p className="mnx-label">Approval History</p>
+                                  <div className="space-y-1 border-t border-slate-200 dark:border-slate-800 pt-3">
+                                    <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Approval History</p>
                                     {request.statusHistory.slice(0, 4).map((entry: any) => (
-                                      <p key={entry.id} className="text-xs mnx-text-muted">
+                                      <p key={entry.id} className="text-xs text-slate-500 dark:text-slate-400">
                                         {String(entry.status).replace(/_/g, " ")} - {entry.remarks || "No remarks"} -{" "}
                                         {new Date(entry.createdAt).toLocaleString("en-IN")}
                                       </p>
@@ -9894,7 +10147,7 @@ export function JobWorkspaceClient({
                                   </div>
                                 ) : null}
                                 {expReviewId === request.id ? (
-                                  <div className="grid gap-2 rounded-lg border mnx-border mnx-bg-surface p-3 md:grid-cols-[minmax(0,1fr)_auto]">
+                                  <div className="grid gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-[minmax(0,1fr)_auto]">
                                     <Input
                                       type="text"
                                       value={expReviewRemarks}
@@ -9908,7 +10161,7 @@ export function JobWorkspaceClient({
                                   </div>
                                 ) : null}
                                 {expenseClarificationId === request.id ? (
-                                  <div className="grid gap-2 rounded-lg border mnx-border mnx-bg-surface p-3 md:grid-cols-[minmax(0,1fr)_auto]">
+                                  <div className="grid gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-[minmax(0,1fr)_auto]">
                                     <Input
                                       type="text"
                                       value={expenseClarificationText}
@@ -9922,14 +10175,14 @@ export function JobWorkspaceClient({
                                   </div>
                                 ) : null}
                                 {payRequestId === request.id ? (
-                                  <form onSubmit={handlePostExpensePayment} className="grid gap-2 rounded-lg border mnx-border mnx-bg-surface p-3 md:grid-cols-6">
+                                  <form onSubmit={handlePostExpensePayment} className="grid gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-6">
                                     <Input
                                       type="number"
                                       required
                                       value={payAmount}
                                       onChange={(e) => setPayAmount(e.target.value)}
                                       placeholder="Amount paid"
-                                      className="h-10 text-xs mnx-numeric"
+                                      className="h-10 text-xs tabular-nums"
                                     />
                                     <DateInput required value={payDate} onChange={(e) => setPayDate(e.target.value)} className="h-10 text-xs" />
                                     <NativeSelect
@@ -9975,7 +10228,7 @@ export function JobWorkspaceClient({
                                   </form>
                                 ) : null}
                                 {canReviewThisExpense || canClarifyThisExpense || canMarkReadyThisExpense || canPayThisExpense ? (
-                                  <div className="flex flex-wrap justify-end gap-2 border-t mnx-border pt-3">
+                                  <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
                                     {canReviewThisExpense ? (
                                       <>
                                         <Button type="button" variant="outline" size="sm" onClick={() => {
@@ -10059,18 +10312,18 @@ export function JobWorkspaceClient({
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl mnx-bg-success mnx-text-success">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
                         <Check size={20} />
                       </span>
                       <div className="space-y-1">
                         <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                          <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                          <h4 className="mnx-heading-3 mnx-text-primary">Customs Filing Complete</h4>
+                          <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                          <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Customs Filing Complete</h4>
                         </div>
                         <Badge variant="success">Filed</Badge>
                       </div>
                     </div>
-                    <p className="max-w-xl text-sm mnx-text-accent font-medium font-sans">
+                    <p className="max-w-xl text-sm text-(--frappe-primary-strong) font-medium font-sans">
                       All checklist preparation checks have been validated and the customs declaration has been filed.
                     </p>
                   </div>
@@ -10081,22 +10334,22 @@ export function JobWorkspaceClient({
             <div
               className={cn(
                 "min-h-[320px] rounded-xl",
-                activeTab === "overview" ? "bg-transparent p-0 shadow-none" : "mnx-bg-surface p-6 shadow-sm",
+                activeTab === "overview" ? "bg-transparent p-0 shadow-none" : "bg-white dark:bg-slate-900 p-6 shadow-sm",
               )}
             >
 
               {activeTab === "overview" && (
                 <div id="workflow-stage-overview" className="scroll-mt-32 space-y-6">
                   <div className="grid items-stretch gap-4 xl:grid-cols-3">
-                    <section className="mnx-bg-surface mnx-border h-full p-5">
-                      <div className="mnx-cha-section-header flex items-center justify-between gap-3">
+                    <section className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 h-full p-5">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <span className="mnx-icon-badge">
+                          <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                             <Package size={16} />
                           </span>
                           <div className="space-y-0.5">
-                            <h3 className="mnx-heading-3 mnx-text-primary">Job Summary</h3>
-                            <p className="text-xs mnx-text-muted">Key shipment and clearance details for this job.</p>
+                            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Job Summary</h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Key shipment and clearance details for this job.</p>
                           </div>
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={() => navigateToWorkspaceTab("additionalData")}>
@@ -10107,12 +10360,12 @@ export function JobWorkspaceClient({
                         {overviewSummaryItems.map((item) => (
                           <div key={item.label} className="px-3 py-3">
                             <div className="flex items-start gap-3">
-                              <span className="mnx-icon-badge !size-8">
+                              <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) !size-8">
                                 {item.icon}
                               </span>
                               <div className="min-w-0">
-                                <p className="mnx-label">{item.label}</p>
-                                <p className={cn("mt-1 text-sm mnx-text-primary", item.numeric && "mnx-numeric")}>{item.value}</p>
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{item.label}</p>
+                                <p className={cn("mt-1 text-sm text-slate-800 dark:text-slate-100", item.numeric && "tabular-nums")}>{item.value}</p>
                               </div>
                             </div>
                           </div>
@@ -10120,38 +10373,38 @@ export function JobWorkspaceClient({
                       </div>
                     </section>
 
-                    <section className="mnx-bg-surface mnx-border h-full p-5">
-                      <div className="mnx-cha-section-header flex items-center gap-3">
-                        <span className="mnx-icon-badge">
+                    <section className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 h-full p-5">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-3 flex items-center gap-3">
+                        <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                           <CalendarDays size={16} />
                         </span>
                         <div className="space-y-0.5">
-                          <h3 className="mnx-heading-3 mnx-text-primary">Important Dates</h3>
-                          <p className="text-xs mnx-text-muted">Validity and deadline signals for this shipment.</p>
+                          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Important Dates</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">Validity and deadline signals for this shipment.</p>
                         </div>
                       </div>
                       <div className="mt-4 space-y-3">
                         {overviewDateItems.map((item) => (
-                          <div key={item.label} className="mnx-bg-soft mnx-border flex items-center justify-between gap-3 px-3 py-3">
+                          <div key={item.label} className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 px-3 py-3">
                             <div className="flex min-w-0 items-center gap-3">
-                              <span className="mnx-icon-badge !size-8">
+                              <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) !size-8">
                                 {item.icon}
                               </span>
                               <div className="min-w-0">
-                                <p className="mnx-label">{item.label}</p>
-                                <p className="mnx-numeric mt-1 text-sm mnx-text-primary">{item.value}</p>
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{item.label}</p>
+                                <p className="tabular-nums mt-1 text-sm text-slate-800 dark:text-slate-100">{item.value}</p>
                               </div>
                             </div>
                             <span
                               className={cn(
                                 "shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold",
                                 item.badge.tone === "destructive"
-                                  ? "mnx-bg-danger mnx-text-danger"
+                                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
                                   : item.badge.tone === "warning"
-                                    ? "mnx-bg-warning mnx-text-warning"
+                                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
                                     : item.badge.tone === "success"
-                                      ? "mnx-bg-success mnx-text-success"
-                                      : "mnx-bg-soft mnx-text-muted",
+                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                                      : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400",
                               )}
                             >
                               {item.badge.label}
@@ -10161,36 +10414,36 @@ export function JobWorkspaceClient({
                       </div>
                     </section>
 
-                    <section className="mnx-bg-surface mnx-border h-full p-5">
-                      <div className="mnx-cha-section-header flex items-center gap-3">
-                        <span className="mnx-icon-badge">
+                    <section className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 h-full p-5">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-3 flex items-center gap-3">
+                        <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                           <Zap size={16} />
                         </span>
                         <div className="space-y-0.5">
-                          <h3 className="mnx-heading-3 mnx-text-primary">Quick Actions</h3>
-                          <p className="text-xs mnx-text-muted">Common job actions and workspace shortcuts.</p>
+                          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Quick Actions</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">Common job actions and workspace shortcuts.</p>
                         </div>
                       </div>
                       <div className="mt-4 grid gap-3">
                         {workspaceQuickActions.map((action) => (
                           <div
                             key={action.label}
-                            className="mnx-bg-soft mnx-border flex min-h-[76px] items-center justify-between gap-3 px-3 py-2 text-left"
+                            className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 flex min-h-[76px] items-center justify-between gap-3 px-3 py-2 text-left"
                           >
                             <div className="flex min-w-0 items-center gap-3">
-                              <span className="mnx-icon-badge">
+                              <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                                 {action.icon}
                               </span>
                               <div className="min-w-0">
-                                <p className="text-sm mnx-text-primary">{action.label}</p>
-                                <p className="mt-1 text-xs mnx-text-muted">{action.note}</p>
+                                <p className="text-sm text-slate-800 dark:text-slate-100">{action.label}</p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{action.note}</p>
                               </div>
                             </div>
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="h-auto w-fit shrink-0 !border-transparent !bg-transparent px-0 py-0 text-xs uppercase tracking-[0.14em] mnx-text-accent !shadow-none hover:!border-transparent hover:!bg-transparent mnx-hover-accent hover:!shadow-none"
+                              className="h-auto w-fit shrink-0 !border-transparent !bg-transparent px-0 py-0 text-xs uppercase tracking-[0.14em] text-(--frappe-primary-strong) !shadow-none hover:!border-transparent hover:!bg-transparent hover:bg-(--frappe-primary-soft) hover:!shadow-none"
                               onClick={action.onClick}
                             >
                               Open
@@ -10202,13 +10455,13 @@ export function JobWorkspaceClient({
                     </section>
                   </div>
 
-                  <section className="mnx-bg-surface mnx-border p-5">
-                    <div className="mnx-cha-section-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <section className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-5">
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
-                        <span className="mnx-icon-badge">
+                        <span className="inline-flex items-center justify-center size-9 shrink-0 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                           <History size={16} />
                         </span>
-                        <h3 className="mnx-heading-3 mnx-text-primary">Recent Activity</h3>
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Recent Activity</h3>
                       </div>
                       <Button type="button" variant="outline" onClick={() => navigateToWorkspaceTab("audit")}>
                         View All Activity
@@ -10216,7 +10469,7 @@ export function JobWorkspaceClient({
                     </div>
                     <div className="mt-4 overflow-hidden rounded-[20px]">
                       {overviewRecentLogs.length === 0 ? (
-                        <div className="px-4 py-6 text-sm mnx-text-muted">
+                        <div className="px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
                           No recent job activity has been recorded yet.
                         </div>
                       ) : (
@@ -10227,25 +10480,25 @@ export function JobWorkspaceClient({
                                 <span className={cn(
                                   "flex size-8 shrink-0 items-center justify-center rounded-full",
                                   String(log.event || "").includes("QUERY") || String(log.event || "").includes("query")
-                                    ? "mnx-bg-warning mnx-text-warning"
-                                    : "mnx-bg-accent-soft mnx-text-accent",
+                                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                                    : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
                                 )}>
                                   {String(log.event || "").includes("QUERY") || String(log.event || "").includes("query") ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
                                 </span>
-                                <p className="mnx-label mnx-text-primary">{String(log.event || "Activity").replace(/_/g, " ")}</p>
+                                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-slate-800 dark:text-slate-100">{String(log.event || "Activity").replace(/_/g, " ")}</p>
                               </div>
-                              <p className="text-sm mnx-text-muted">{log.remarks || "Operational update recorded for this job."}</p>
-                              <p className="mnx-numeric text-sm mnx-text-muted">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">{log.remarks || "Operational update recorded for this job."}</p>
+                              <p className="tabular-nums text-sm text-slate-500 dark:text-slate-400">
                                 {log.timestamp ? new Date(log.timestamp).toLocaleDateString("en-IN") : "Not available"}
                               </p>
-                              <p className="mnx-numeric text-sm mnx-text-muted">
+                              <p className="tabular-nums text-sm text-slate-500 dark:text-slate-400">
                                 {log.timestamp ? new Date(log.timestamp).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : ""}
                               </p>
                               <div className="flex items-center justify-between gap-2 md:justify-end">
-                                <span className="inline-flex rounded-full mnx-bg-soft px-2.5 py-1 text-xs font-medium mnx-text-muted">
+                                <span className="inline-flex rounded-full bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                                   {log.actor?.name || "System"}
                                 </span>
-                                <span className="size-2 rounded-full mnx-bg-success" />
+                                <span className="size-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40" />
                               </div>
                             </div>
                           ))}
@@ -10261,10 +10514,10 @@ export function JobWorkspaceClient({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                      <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                      <h3 className="mnx-heading-3 mnx-text-primary">Client Advance Collections</h3>
+                      <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Client Advance Collections</h3>
                     </div>
-                    <span className={`text-xs font-bold uppercase tracking-wider ${job.customerAdvance.status === "FULLY_RECEIVED" ? "mnx-text-success" : "mnx-text-warning"
+                    <span className={`text-xs font-bold uppercase tracking-wider ${job.customerAdvance.status === "FULLY_RECEIVED" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
                       }`}>
                       Collection: {job.customerAdvance.status.replace(/_/g, " ")}
                     </span>
@@ -10273,21 +10526,21 @@ export function JobWorkspaceClient({
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {/* Expected settings */}
                     <div className="space-y-4">
-                      <div className="border mnx-border p-4 rounded-2xl space-y-4">
-                        <span className="mnx-label block mnx-text-primary">Billing expected terms</span>
+                      <div className="border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-4">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">Billing expected terms</span>
 
                         <div className="space-y-1">
-                          <label className="mnx-label block">Expected Advance Amount (Rs.) *</label>
+                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Expected Advance Amount (Rs.) *</label>
                           <Input
                             type="number"
                             value={expectedAdvance}
                             onChange={(e) => setExpectedAdvance(parseFloat(e.target.value) || 0)}
-                            className="w-full text-xs font-mono mnx-numeric"
+                            className="w-full text-xs font-mono tabular-nums"
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label className="mnx-label block">Advance Due Date</label>
+                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Advance Due Date</label>
                           <DateInput
                             value={advanceDueDate}
                             onChange={(e) => setAdvanceDueDate(e.target.value)}
@@ -10296,7 +10549,7 @@ export function JobWorkspaceClient({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="mnx-label block">Assigned Collections Agent</label>
+                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Assigned Collections Agent</label>
                           <NativeSelect
                             value={advanceAssigneeId}
                             onChange={(e) => setAdvanceAssigneeId(e.target.value)}
@@ -10318,7 +10571,7 @@ export function JobWorkspaceClient({
                           <Button
                             variant="outline"
                             onClick={() => setShowWaiveAdvance(!showWaiveAdvance)}
-                            className="flex-1 text-xs h-9 mnx-text-danger mnx-border-danger"
+                            className="flex-1 text-xs h-9 text-rose-600 dark:text-rose-400 border-rose-300 dark:border-rose-800"
                           >
                             Waive Collection
                           </Button>
@@ -10327,8 +10580,8 @@ export function JobWorkspaceClient({
 
                       {/* Waive advance drawer */}
                       {showWaiveAdvance && (
-                        <div className="border mnx-border-danger mnx-bg-danger p-4 rounded-2xl space-y-3">
-                          <span className="mnx-label mnx-text-danger block">Exempt / Waive Advance Requirement</span>
+                        <div className="border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4 rounded-2xl space-y-3">
+                          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-rose-600 dark:text-rose-400 block">Exempt / Waive Advance Requirement</span>
                           <Input
                             type="text"
                             placeholder="Explain why client advance is not required..."
@@ -10352,22 +10605,22 @@ export function JobWorkspaceClient({
                     <div className="space-y-4">
                       {/* Form to add receipts */}
                       {job.customerAdvance.status !== "NOT_REQUIRED" && job.customerAdvance.status !== "FULLY_RECEIVED" && (
-                        <form onSubmit={handleRecordAdvanceReceipt} className="border mnx-border p-4 rounded-2xl space-y-4">
-                          <span className="mnx-label block mnx-text-primary">Record Received Receipt</span>
+                        <form onSubmit={handleRecordAdvanceReceipt} className="border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-4">
+                          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">Record Received Receipt</span>
 
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
-                              <label className="mnx-label block">Amount Paid (Rs.) *</label>
+                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Amount Paid (Rs.) *</label>
                               <Input
                                 type="number"
                                 required
                                 value={receiptAmount}
                                 onChange={(e) => setReceiptAmount(e.target.value)}
-                                className="w-full text-xs font-mono mnx-numeric"
+                                className="w-full text-xs font-mono tabular-nums"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="mnx-label block">Date Received *</label>
+                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Date Received *</label>
                               <DateInput
                                 required
                                 value={receiptDate}
@@ -10379,7 +10632,7 @@ export function JobWorkspaceClient({
 
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
-                              <label className="mnx-label block">Payment Method *</label>
+                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Payment Method *</label>
                               <NativeSelect
                                 value={receiptMethod}
                                 onChange={(e) => setReceiptMethod(e.target.value)}
@@ -10393,7 +10646,7 @@ export function JobWorkspaceClient({
                               </NativeSelect>
                             </div>
                             <div className="space-y-1">
-                              <label className="mnx-label block">Txn Reference Ref</label>
+                              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Txn Reference Ref</label>
                               <Input
                                 type="text"
                                 placeholder="e.g. IMPS992812"
@@ -10405,7 +10658,7 @@ export function JobWorkspaceClient({
                           </div>
 
                           <div className="space-y-1">
-                            <label className="mnx-label block">Remarks</label>
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Remarks</label>
                             <Input
                               type="text"
                               placeholder="e.g. Paid online"
@@ -10423,20 +10676,20 @@ export function JobWorkspaceClient({
 
                       {/* Receipts list */}
                       <div className="space-y-3">
-                        <span className="mnx-label block mnx-text-primary">Payment Receipts Catalog</span>
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">Payment Receipts Catalog</span>
                         {job.customerAdvance.receipts?.length === 0 ? (
-                          <p className="text-xs mnx-text-muted italic">No receipts recorded for this job advance.</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 italic">No receipts recorded for this job advance.</p>
                         ) : (
                           <div className="space-y-2">
                             {job.customerAdvance.receipts.map((r: any) => (
-                              <div key={r.id} className="p-3 mnx-bg-soft border mnx-border rounded-2xl flex items-center justify-between text-xs">
+                              <div key={r.id} className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-between text-xs">
                                 <div>
-                                  <span className="font-bold mnx-text-accent block">Rs. {Number(r.amount).toLocaleString("en-IN")}</span>
-                                  <span className="text-[10px] mnx-text-muted block uppercase mt-0.5">
+                                  <span className="font-bold text-(--frappe-primary-strong) block">Rs. {Number(r.amount).toLocaleString("en-IN")}</span>
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block uppercase mt-0.5">
                                     {r.paymentMethod} - Ref: {r.referenceNumber || "-"}
                                   </span>
                                 </div>
-                                <span className="text-[10px] mnx-text-muted font-mono">
+                                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                                   {new Date(r.receivedDate).toDateString()}
                                 </span>
                               </div>
@@ -10453,15 +10706,15 @@ export function JobWorkspaceClient({
               {activeTab === "expenses" && (
                 <div className="space-y-4">
                   {/* Create expense request */}
-                  <div className="space-y-4 rounded-xl border mnx-border mnx-bg-surface p-4">
+                  <div className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                     <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                      <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                      <h3 className="mnx-heading-3 mnx-text-primary">New Clearance Expense Request</h3>
+                      <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">New Clearance Expense Request</h3>
                     </div>
 
                     <form onSubmit={handleCreateExpenseRequest} className="space-y-4">
                       {/* Urgent switch */}
-                      <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between p-4 border mnx-border rounded-2xl mnx-bg-surface">
+                      <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between p-4 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900">
                         <div className="flex items-start space-x-3">
                           <NeonCheckbox
                             checked={expenseUrgent}
@@ -10469,8 +10722,8 @@ export function JobWorkspaceClient({
                             className="mt-1"
                             label={
                               <div>
-                                <span className="text-sm font-semibold mnx-text-primary block">Escalate to URGENT Payment</span>
-                                <span className="text-xs mnx-text-muted">
+                                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 block">Escalate to URGENT Payment</span>
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   Request accounts to disburse payment immediately to resolve critical port blocks.
                                 </span>
                               </div>
@@ -10480,7 +10733,7 @@ export function JobWorkspaceClient({
 
                         {expenseUrgent && (
                           <div className="flex-1 max-w-md space-y-1">
-                            <label className="mnx-label block mnx-text-warning">
+                            <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-amber-600 dark:text-amber-400">
                               Urgency Explanation Justification (REQUIRED) *
                             </label>
                             <Input
@@ -10489,7 +10742,7 @@ export function JobWorkspaceClient({
                               placeholder="e.g. Demurrage free days end tomorrow"
                               value={expenseUrgencyReason}
                               onChange={(e) => setExpenseUrgencyReason(e.target.value)}
-                              className="w-full text-xs font-sans mnx-border-warning"
+                              className="w-full text-xs font-sans border-amber-300 dark:border-amber-800"
                             />
                           </div>
                         )}
@@ -10497,7 +10750,7 @@ export function JobWorkspaceClient({
 
                       <div className="grid gap-3 md:grid-cols-2">
                         <div className="space-y-1">
-                          <label className="mnx-label">UPI Number</label>
+                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI Number</label>
                           <Input
                             type="text"
                             placeholder="Payee mobile number"
@@ -10507,7 +10760,7 @@ export function JobWorkspaceClient({
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="mnx-label">UPI ID</label>
+                          <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI ID</label>
                           <Input
                             type="text"
                             placeholder="name@bank"
@@ -10520,14 +10773,14 @@ export function JobWorkspaceClient({
 
                       {/* Multi-lines lists */}
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between border-b mnx-border pb-2">
-                          <span className="mnx-label">Expense Line Items</span>
+                        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Expense Line Items</span>
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             onClick={handleAddExpenseLine}
-                            className="flex items-center gap-1 mnx-border-accent mnx-text-accent"
+                            className="flex items-center gap-1 border-(--frappe-primary) text-(--frappe-primary-strong)"
                           >
                             <Plus size={12} /> Add Line Item
                           </Button>
@@ -10535,10 +10788,10 @@ export function JobWorkspaceClient({
 
                         <div className="space-y-3">
                           {expenseLines.map((line, index) => (
-                            <div key={index} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end border-b mnx-border pb-3 md:pb-0 md:border-b-0">
+                            <div key={index} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end border-b border-slate-200 dark:border-slate-800 pb-3 md:pb-0 md:border-b-0">
                               {/* category */}
                               <div className="space-y-1 md:col-span-1">
-                                <label className="mnx-label">Category</label>
+                                <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Category</label>
                                 <NativeSelect
                                   value={line.category}
                                   onChange={(e) => handleExpenseLineChange(index, "category", e.target.value)}
@@ -10554,7 +10807,7 @@ export function JobWorkspaceClient({
 
                               {/* Purpose */}
                               <div className="space-y-1 md:col-span-2">
-                                <label className="mnx-label">Purpose / Purpose *</label>
+                                <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Purpose / Purpose *</label>
                                 <Input
                                   type="text"
                                   required
@@ -10567,20 +10820,20 @@ export function JobWorkspaceClient({
 
                               {/* Amount */}
                               <div className="space-y-1 md:col-span-1">
-                                <label className="mnx-label">Amount (Rs.) *</label>
+                                <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Amount (Rs.) *</label>
                                 <Input
                                   type="number"
                                   required
                                   placeholder="Amount"
                                   value={line.amount}
                                   onChange={(e) => handleExpenseLineChange(index, "amount", e.target.value)}
-                                  className="w-full text-xs font-mono mnx-numeric h-9"
+                                  className="w-full text-xs font-mono tabular-nums h-9"
                                 />
                               </div>
 
                               {/* Required Date */}
                               <div className="space-y-1 md:col-span-1">
-                                <label className="mnx-label">Required Date</label>
+                                <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Required Date</label>
                                 <DateInput
                                   value={line.requiredDate}
                                   onChange={(e) => handleExpenseLineChange(index, "requiredDate", e.target.value)}
@@ -10638,7 +10891,7 @@ export function JobWorkspaceClient({
                                   <Button
                                     type="button"
                                     onClick={() => handleRemoveExpenseLine(index)}
-                                    className="mnx-text-danger mnx-hover-danger p-1.5"
+                                    className="text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5"
                                   >
                                     <Trash2 size={16} />
                                   </Button>
@@ -10659,13 +10912,13 @@ export function JobWorkspaceClient({
 
                   {/* List of requested expenses */}
                   <div className="space-y-4">
-                    <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3 border-b mnx-border pb-2">
-                      <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                      <h3 className="mnx-heading-3 mnx-text-primary">Expenses Queue</h3>
+                    <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+                      <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Expenses Queue</h3>
                     </div>
 
                     {job.expenseRequests?.length === 0 ? (
-                      <p className="text-xs mnx-text-muted italic">No expenses requested for this job clearance.</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 italic">No expenses requested for this job clearance.</p>
                     ) : (
                       <div className="space-y-4">
                         {job.expenseRequests.map((req: any) => {
@@ -10682,33 +10935,33 @@ export function JobWorkspaceClient({
                           return (
                             <div
                               key={req.id}
-                              className={`overflow-hidden rounded-xl border mnx-bg-surface transition-all ${req.isUrgent
-                                  ? "mnx-border-danger mnx-bg-danger"
-                                  : "mnx-border"
+                              className={`overflow-hidden rounded-xl border bg-white dark:bg-slate-900 transition-all ${req.isUrgent
+                                  ? "border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40"
+                                  : "border-slate-200 dark:border-slate-800"
                                 }`}
                             >
                               {/* Title Bar */}
-                              <div className="grid gap-3 mnx-bg-surface px-4 py-3 md:grid-cols-[minmax(0,1.3fr)_110px_110px_auto] md:items-center">
+                              <div className="grid gap-3 bg-white dark:bg-slate-900 px-4 py-3 md:grid-cols-[minmax(0,1.3fr)_110px_110px_auto] md:items-center">
                                 <Button
                                   type="button"
                                   onClick={() => setExpandedJobExpenseId(isExpanded ? null : req.id)}
-                                  className="mnx-plain flex min-w-0 items-start gap-3 text-left"
+                                  className=" flex min-w-0 items-start gap-3 text-left"
                                 >
-                                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border mnx-border mnx-bg-surface mnx-text-muted">
+                                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">
                                     <ChevronDown size={15} className={`transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                                   </span>
                                   <span className="min-w-0">
-                                    <span className="block truncate text-xs mnx-text-muted">
+                                    <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
                                       Ref: {req.id}
                                     </span>
-                                    <span className="mt-0.5 block truncate text-sm font-medium mnx-text-primary">
+                                    <span className="mt-0.5 block truncate text-sm font-medium text-slate-800 dark:text-slate-100">
                                       {req.lines[0]?.category || "Expense"} • {req.lines.length} line{req.lines.length === 1 ? "" : "s"}
                                     </span>
-                                    <span className="mt-0.5 block truncate text-xs mnx-text-muted">
+                                    <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
                                       Requested by {req.requestedBy?.name || "Team Member"}
                                     </span>
                                     {req.isUrgent && (
-                                      <span className="mt-1 inline-flex rounded-full border mnx-border-danger mnx-bg-danger px-2 py-0.5 text-[10px] uppercase mnx-text-danger">
+                                      <span className="mt-1 inline-flex rounded-full border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[10px] uppercase text-rose-600 dark:text-rose-400">
                                         URGENT
                                       </span>
                                     )}
@@ -10716,19 +10969,19 @@ export function JobWorkspaceClient({
                                 </Button>
 
                                 <div className="flex items-center justify-between gap-2 md:block">
-                                  <span className="mnx-label md:hidden">Amount</span>
-                                  <span className="text-sm mnx-text-accent mnx-numeric">Rs. {sum.toLocaleString("en-IN")}</span>
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 md:hidden">Amount</span>
+                                  <span className="text-sm text-(--frappe-primary-strong) tabular-nums">Rs. {sum.toLocaleString("en-IN")}</span>
                                 </div>
 
                                 <div className="flex items-center justify-between gap-2 md:block md:text-center">
-                                  <span className="mnx-label md:hidden">Status</span>
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 md:hidden">Status</span>
                                   <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isAck
-                                      ? "mnx-bg-success mnx-text-success"
+                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
                                       : isPaid
-                                        ? "mnx-bg-accent-soft mnx-text-accent"
+                                        ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
                                         : isQuery
-                                          ? "mnx-bg-warning mnx-text-warning"
-                                          : "mnx-bg-soft mnx-text-muted border mnx-border"
+                                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                                          : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800"
                                     }`}>
                                     Status: {req.status.replace(/_/g, " ")}
                                   </span>
@@ -10752,14 +11005,14 @@ export function JobWorkspaceClient({
                               </div>
 
                               {isExpanded ? (
-                              <div className="space-y-4 border-t mnx-border p-4">
+                              <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 p-4">
                               {/* Lines lists */}
-                              <div className="space-y-1.5 pl-2 border-l mnx-border">
+                              <div className="space-y-1.5 pl-2 border-l border-slate-200 dark:border-slate-800">
                                 {req.lines.map((l: any) => (
                                   <div key={l.id} className="flex flex-col gap-1 text-xs md:flex-row md:items-center md:justify-between">
                                     <div>
-                                      <span className="mnx-text-primary">
-                                        <strong className="mnx-text-muted uppercase">{l.category}</strong>: {l.purpose}
+                                      <span className="text-slate-800 dark:text-slate-100">
+                                        <strong className="text-slate-500 dark:text-slate-400 uppercase">{l.category}</strong>: {l.purpose}
                                       </span>
                                       {getReceiptLinks(l.supportingDocumentKey).length ? (
                                         <span className="ml-0 inline-flex flex-wrap gap-2 md:ml-2">
@@ -10769,7 +11022,7 @@ export function JobWorkspaceClient({
                                               href={receiptLink}
                                               target="_blank"
                                               rel="noreferrer"
-                                              className="font-medium mnx-text-accent hover:underline"
+                                              className="font-medium text-(--frappe-primary-strong) hover:underline"
                                             >
                                               Receipt {receiptIndex + 1}
                                             </a>
@@ -10777,23 +11030,23 @@ export function JobWorkspaceClient({
                                         </span>
                                       ) : null}
                                     </div>
-                                    <span className="font-mono mnx-numeric mnx-text-muted">Rs. {Number(l.amount).toLocaleString("en-IN")}</span>
+                                    <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">Rs. {Number(l.amount).toLocaleString("en-IN")}</span>
                                   </div>
                                 ))}
                               </div>
 
                               {req.upiNumber || req.upiId ? (
-                                <div className="grid gap-2 rounded-lg border mnx-border mnx-bg-surface p-3 md:grid-cols-2">
+                                <div className="grid gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-2">
                                   {req.upiNumber ? (
                                     <div>
-                                      <p className="mnx-label">UPI Number</p>
-                                      <p className="mt-1 text-xs mnx-text-primary mnx-numeric">{req.upiNumber}</p>
+                                      <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI Number</p>
+                                      <p className="mt-1 text-xs text-slate-800 dark:text-slate-100 tabular-nums">{req.upiNumber}</p>
                                     </div>
                                   ) : null}
                                   {req.upiId ? (
                                     <div>
-                                      <p className="mnx-label">UPI ID</p>
-                                      <p className="mt-1 text-xs mnx-text-primary">{req.upiId}</p>
+                                      <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">UPI ID</p>
+                                      <p className="mt-1 text-xs text-slate-800 dark:text-slate-100">{req.upiId}</p>
                                     </div>
                                   ) : null}
                                 </div>
@@ -10801,27 +11054,27 @@ export function JobWorkspaceClient({
 
                               {/* Rework / Escalation Alerts */}
                               {req.isUrgent && req.urgencyReason && (
-                                <div className="p-3 mnx-bg-danger border mnx-border-danger rounded-lg text-xs leading-relaxed mnx-text-danger">
+                                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 rounded-lg text-xs leading-relaxed text-rose-600 dark:text-rose-400">
                                   <strong>Urgent escalation reason:</strong> &quot;{req.urgencyReason}&quot;
                                 </div>
                               )}
 
                               {/* Query loop visibility */}
                               {req.queries?.map((q: any) => (
-                                <div key={q.id} className="p-3 mnx-bg-warning border mnx-border-warning rounded-lg text-xs space-y-2">
+                                <div key={q.id} className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-lg text-xs space-y-2">
                                   <div>
-                                    <strong className="mnx-text-warning">DISBURSEMENT QUERY:</strong>
-                                    <p className="mnx-text-primary italic mt-0.5">&quot;{q.queryText}&quot;</p>
-                                    <span className="text-[10px] mnx-text-muted block mt-0.5">Raised by: {q.author?.name}</span>
+                                    <strong className="text-amber-600 dark:text-amber-400">DISBURSEMENT QUERY:</strong>
+                                    <p className="text-slate-800 dark:text-slate-100 italic mt-0.5">&quot;{q.queryText}&quot;</p>
+                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">Raised by: {q.author?.name}</span>
                                   </div>
 
                                   {q.resolved ? (
-                                    <div className="border-t mnx-border-warning pt-2 text-[11px] mnx-text-success">
+                                    <div className="border-t border-amber-300 dark:border-amber-800 pt-2 text-[11px] text-emerald-600 dark:text-emerald-400">
                                       <strong>Resolution:</strong> &quot;{q.resolutionText}&quot; (Resolved by {q.resolvedBy?.name})
                                     </div>
                                   ) : (
                                     resolveQueryId === q.id ? (
-                                      <div className="space-y-2 border-t mnx-border-warning pt-2">
+                                      <div className="space-y-2 border-t border-amber-300 dark:border-amber-800 pt-2">
                                         <Input
                                           type="text"
                                           placeholder="Enter query resolution details..."
@@ -10844,7 +11097,7 @@ export function JobWorkspaceClient({
                                           setResolveQueryId(q.id);
                                           setResolutionText("");
                                         }}
-                                        className="text-xs font-semibold mnx-text-warning hover:underline"
+                                        className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline"
                                       >
                                         Resolve Query
                                       </Button>
@@ -10855,10 +11108,10 @@ export function JobWorkspaceClient({
 
                               {/* Payments Posted */}
                               {req.payments?.map((p: any) => (
-                                <div key={p.id} className="p-3 mnx-bg-success border mnx-border-success rounded-lg text-xs flex flex-col md:flex-row md:items-center justify-between gap-2">
+                                <div key={p.id} className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg text-xs flex flex-col md:flex-row md:items-center justify-between gap-2">
                                   <div>
-                                    <span className="font-semibold mnx-text-success block">Payment Disbursed via {p.paymentMethod}</span>
-                                    <span className="text-[10px] mnx-text-muted">
+                                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 block">Payment Disbursed via {p.paymentMethod}</span>
+                                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
                                       Txn Ref: {p.transactionReference} - Paid by {p.paidBy?.name}
                                     </span>
                                     {getPaymentProofLinks(p.paymentProofKey).length ? (
@@ -10869,7 +11122,7 @@ export function JobWorkspaceClient({
                                             href={proofLink}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="inline-flex font-medium mnx-text-accent hover:underline"
+                                            className="inline-flex font-medium text-(--frappe-primary-strong) hover:underline"
                                           >
                                             View payment proof {index + 1}
                                           </a>
@@ -10877,7 +11130,7 @@ export function JobWorkspaceClient({
                                       </div>
                                     ) : null}
                                   </div>
-                                  <span className="text-[10px] mnx-text-muted font-mono font-bold">
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold">
                                     {new Date(p.paymentDate).toDateString()}
                                   </span>
                                 </div>
@@ -10885,8 +11138,8 @@ export function JobWorkspaceClient({
 
                               {/* Escalation dialog popup */}
                               {escRequestId === req.id && (
-                                <div className="p-4 border mnx-border-warning mnx-bg-warning rounded-2xl space-y-3">
-                                  <span className="mnx-label mnx-text-warning font-bold block">Escalate Request to Urgent</span>
+                                <div className="p-4 border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 rounded-2xl space-y-3">
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400 font-bold block">Escalate Request to Urgent</span>
                                   <Input
                                     type="text"
                                     placeholder="Reason for immediate payment request..."
@@ -10907,8 +11160,8 @@ export function JobWorkspaceClient({
 
                               {/* Review Action Drawer Popup */}
                               {expReviewId === req.id && (
-                                <div className="p-4 border mnx-border mnx-bg-surface rounded-2xl space-y-3">
-                                  <span className="mnx-label block mnx-text-primary">Administrative Expense Review</span>
+                                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl space-y-3">
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">Administrative Expense Review</span>
                                   <Input
                                     type="text"
                                     placeholder={expReviewStatus === "REJECTED" ? "Rejection reason..." : "Clarification required..."}
@@ -10928,8 +11181,8 @@ export function JobWorkspaceClient({
                               )}
 
                               {expenseClarificationId === req.id && (
-                                <div className="p-4 border mnx-border mnx-bg-surface rounded-2xl space-y-3">
-                                  <span className="mnx-label block mnx-text-primary">Clarification Response</span>
+                                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl space-y-3">
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-800 dark:text-slate-100">Clarification Response</span>
                                   <Input
                                     type="text"
                                     placeholder="Enter clarification response..."
@@ -10950,21 +11203,21 @@ export function JobWorkspaceClient({
 
                               {/* Post Payout Form Popup */}
                               {payRequestId === req.id && (
-                                <form onSubmit={handlePostExpensePayment} className="p-4 border mnx-border-accent mnx-bg-accent-soft rounded-2xl space-y-4">
-                                  <span className="mnx-label mnx-text-accent block">Post Payment Disbursement Confirmation</span>
+                                <form onSubmit={handlePostExpensePayment} className="p-4 border border-(--frappe-primary) bg-(--frappe-primary-soft) rounded-2xl space-y-4">
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-(--frappe-primary-strong) block">Post Payment Disbursement Confirmation</span>
                                   <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                                     <div>
-                                      <label className="mnx-label block">Amount Disbursed (Rs.) *</label>
+                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Amount Disbursed (Rs.) *</label>
                                       <Input
                                         type="number"
                                         required
                                         value={payAmount}
                                         onChange={(e) => setPayAmount(e.target.value)}
-                                        className="w-full text-xs font-mono mnx-numeric h-8"
+                                        className="w-full text-xs font-mono tabular-nums h-8"
                                       />
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">Date Paid *</label>
+                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Date Paid *</label>
                                       <DateInput
                                         required
                                         value={payDate}
@@ -10973,7 +11226,7 @@ export function JobWorkspaceClient({
                                       />
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">Payment Method *</label>
+                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Payment Method *</label>
                                       <NativeSelect
                                         value={payMethod}
                                         onChange={(e) => setPayMethod(e.target.value)}
@@ -10986,7 +11239,7 @@ export function JobWorkspaceClient({
                                       </NativeSelect>
                                     </div>
                                     <div>
-                                      <label className="mnx-label block">Txn Reference ID *</label>
+                                      <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Txn Reference ID *</label>
                                       <Input
                                         type="text"
                                         required
@@ -11032,8 +11285,8 @@ export function JobWorkspaceClient({
 
                               {/* Query Form Popup */}
                               {queryRequestId === req.id && (
-                                <div className="p-4 border mnx-border-warning mnx-bg-warning rounded-2xl space-y-3">
-                                  <span className="mnx-label mnx-text-warning font-bold block">Raise Payment Discrepancy Query</span>
+                                <div className="p-4 border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 rounded-2xl space-y-3">
+                                  <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-amber-600 dark:text-amber-400 font-bold block">Raise Payment Discrepancy Query</span>
                                   <Input
                                     type="text"
                                     placeholder="What discrepancy is there in the posted payment details?..."
@@ -11053,7 +11306,7 @@ export function JobWorkspaceClient({
                               )}
 
                               {/* Action buttons footer */}
-                              <div className="flex justify-end gap-2 border-t mnx-border pt-3 text-xs">
+                              <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs">
                                 {canReviewThisExpense ? (
                                   <>
                                     <Button
@@ -11062,7 +11315,7 @@ export function JobWorkspaceClient({
                                         setExpReviewStatus("CLARIFICATION_REQUIRED");
                                         setExpReviewRemarks("");
                                       }}
-                                      className="mnx-plain mnx-text-accent hover:underline font-semibold"
+                                      className=" text-(--frappe-primary-strong) hover:underline font-semibold"
                                     >
                                       Require Clarification
                                     </Button>
@@ -11072,14 +11325,14 @@ export function JobWorkspaceClient({
                                         setExpReviewStatus("REJECTED");
                                         setExpReviewRemarks("");
                                       }}
-                                      className="mnx-plain mnx-text-danger hover:underline font-semibold"
+                                      className=" text-rose-600 dark:text-rose-400 hover:underline font-semibold"
                                     >
                                       Reject
                                     </Button>
                                     <Button
                                       onClick={() => handleExpenseReview(req.id, "APPROVED", "")}
                                       disabled={loading !== null}
-                                      className="mnx-plain mnx-text-accent hover:underline font-bold"
+                                      className=" text-(--frappe-primary-strong) hover:underline font-bold"
                                     >
                                       Approve
                                     </Button>
@@ -11092,7 +11345,7 @@ export function JobWorkspaceClient({
                                       setExpenseClarificationId(req.id);
                                       setExpenseClarificationText(req.clarificationResponse || "");
                                     }}
-                                    className="mnx-plain mnx-text-accent hover:underline font-semibold"
+                                    className=" text-(--frappe-primary-strong) hover:underline font-semibold"
                                   >
                                     Submit Clarification
                                   </Button>
@@ -11102,7 +11355,7 @@ export function JobWorkspaceClient({
                                   <Button
                                     onClick={() => handleReadyForExpenseDisbursement(req.id)}
                                     disabled={loading !== null}
-                                    className="mnx-plain mnx-text-accent hover:underline font-semibold"
+                                    className=" text-(--frappe-primary-strong) hover:underline font-semibold"
                                   >
                                     Ready for Disbursement
                                   </Button>
@@ -11117,7 +11370,7 @@ export function JobWorkspaceClient({
                                       setPayRef("");
                                       setPayProofFiles([]);
                                     }}
-                                    className="mnx-plain mnx-text-accent hover:underline font-bold"
+                                    className=" text-(--frappe-primary-strong) hover:underline font-bold"
                                   >
                                     Register Payout
                                   </Button>
@@ -11131,14 +11384,14 @@ export function JobWorkspaceClient({
                                         setQueryRequestId(req.id);
                                         setQueryText("");
                                       }}
-                                      className="mnx-text-warning hover:underline font-semibold"
+                                      className="text-amber-600 dark:text-amber-400 hover:underline font-semibold"
                                     >
                                       Raise Query
                                     </Button>
                                     <Button
                                       onClick={() => handleAcknowledgeExpense(req.id)}
                                       disabled={loading !== null}
-                                      className="mnx-text-success hover:underline font-bold"
+                                      className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold"
                                     >
                                       Acknowledge Receipt
                                     </Button>
@@ -11160,31 +11413,31 @@ export function JobWorkspaceClient({
               {activeTab === "audit" && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                    <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                    <h3 className="mnx-heading-3 mnx-text-primary">Job Auditing History Trail</h3>
+                    <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Job Auditing History Trail</h3>
                   </div>
 
                   {job.auditLogs?.length === 0 ? (
-                    <p className="text-xs mnx-text-muted">No audit log records for this clearance.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">No audit log records for this clearance.</p>
                   ) : (
                     <div className="relative pl-6 space-y-4 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-outline-variant/40">
                       {job.auditLogs.map((log: any) => (
                         <div key={log.id} className="relative space-y-1 text-xs">
                           {/* Dot */}
-                          <span className="absolute -left-[20px] top-1.5 w-3.5 h-3.5 rounded-full mnx-bg-accent-soft border-2 border-surface mnx-shadow-panel" />
+                          <span className="absolute -left-[20px] top-1.5 w-3.5 h-3.5 rounded-full bg-(--frappe-primary-soft) border-2 border-surface shadow-sm" />
 
                           <div className="flex items-center justify-between">
-                            <span className="font-bold mnx-text-primary">{log.event.replace(/_/g, " ")}</span>
-                            <span className="text-[10px] mnx-text-muted font-mono">
+                            <span className="font-bold text-slate-800 dark:text-slate-100">{log.event.replace(/_/g, " ")}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                               {new Date(log.timestamp).toLocaleString("en-IN")}
                             </span>
                           </div>
 
-                          <p className="mnx-text-muted leading-relaxed">
+                          <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                             {log.remarks}
                           </p>
 
-                          <div className="flex gap-4 text-[10px] mnx-text-muted pt-0.5">
+                          <div className="flex gap-4 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
                             <span>Actor: <strong>{log.actor?.name || "System"}</strong></span>
                             {log.newState && (
                               <span>New State: <strong>{log.newState}</strong></span>
@@ -11208,7 +11461,7 @@ export function JobWorkspaceClient({
           >
             <div className="space-y-4">
               {filingInstance?.nodeRuns?.length === 0 ? (
-                <div className="rounded-xl border border-dashed mnx-border px-4 py-5 text-sm mnx-text-muted">
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-4 py-5 text-sm text-slate-500 dark:text-slate-400">
                   No workflow checks executed yet.
                 </div>
               ) : (
@@ -11217,42 +11470,42 @@ export function JobWorkspaceClient({
                   const runBadgeVariant =
                     run.status === "ACTIVE" ? "default" : run.completedAt ? "success" : "secondary";
                   return (
-                    <div key={run.id} className="rounded-xl border mnx-border mnx-bg-surface p-4">
+                    <div key={run.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className={`text-sm font-medium ${isCurrent ? "mnx-text-accent" : "mnx-text-primary"}`}>
+                            <h4 className={`text-sm font-medium ${isCurrent ? "text-(--frappe-primary-strong)" : "text-slate-800 dark:text-slate-100"}`}>
                               {run.node?.name || run.nodeKey}
                             </h4>
                             <Badge variant={runBadgeVariant}>{run.status}</Badge>
                           </div>
                           {(run.node?.sectionName || run.node?.branchName) && (
-                            <p className="mt-1 text-[11px] uppercase tracking-[0.12em] mnx-text-muted">
+                            <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                               {[run.node?.sectionName, run.node?.branchName].filter(Boolean).join(" / ")}
                             </p>
                           )}
                         </div>
-                        <span className="text-[11px] mnx-text-muted">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           Started {new Date(run.startedAt).toLocaleString("en-IN")}
                           {run.completedAt ? ` - Finished ${new Date(run.completedAt).toLocaleString("en-IN")}` : ""}
                         </span>
                       </div>
 
                       {run.completedBy ? (
-                        <p className="mt-3 text-xs mnx-text-muted">
-                          Completed by: <strong className="mnx-text-primary">{run.completedBy.name}</strong>
+                        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                          Completed by: <strong className="text-slate-800 dark:text-slate-100">{run.completedBy.name}</strong>
                         </p>
                       ) : null}
 
                       {run.remarks ? (
-                        <div className="mt-3 rounded-xl border mnx-border mnx-bg-soft p-3 text-xs italic mnx-text-muted">
+                        <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 text-xs italic text-slate-500 dark:text-slate-400">
                           &quot;{run.remarks}&quot;
                         </div>
                       ) : null}
 
                       {run.attachments?.length > 0 ? (
                         <div className="mt-4 space-y-2">
-                          <span className="mnx-label block mnx-text-muted">Attachments</span>
+                          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block text-slate-500 dark:text-slate-400">Attachments</span>
                           <div className="space-y-2">
                             {run.attachments.map((att: any) => (
                               <a
@@ -11260,7 +11513,7 @@ export function JobWorkspaceClient({
                                 href={att.fileKey}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="flex items-center gap-2 rounded-lg border mnx-border mnx-bg-soft px-3 py-2 text-xs font-medium mnx-text-accent hover:underline"
+                                className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-(--frappe-primary-strong) hover:underline"
                               >
                                 <ExternalLink size={12} className="shrink-0" />
                                 <span className="truncate">{att.fileName}</span>
@@ -11289,18 +11542,18 @@ export function JobWorkspaceClient({
             className="max-w-2xl"
           >
             <div className="space-y-4">
-              <div className="rounded-2xl border mnx-border-danger mnx-bg-danger p-4 text-sm mnx-text-primary">
-                <p className="mnx-label mnx-text-danger">Permanent action</p>
-                <p className="mt-1 mnx-text-muted">
+              <div className="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-slate-800 dark:text-slate-100">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-rose-600 dark:text-rose-400">Permanent action</p>
+                <p className="mt-1 text-slate-500 dark:text-slate-400">
                   Deleting this job affects linked CHA workflows, audit visibility, and operational references.
                 </p>
-                <p className="mt-3 mnx-text-muted">
+                <p className="mt-3 text-slate-500 dark:text-slate-400">
                   Type the exact job number{" "}
-                  <span className="inline-flex rounded-md mnx-bg-soft px-2 py-0.5 mnx-text-primary mnx-numeric">
+                  <span className="inline-flex rounded-md bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 text-slate-800 dark:text-slate-100 tabular-nums">
                     {job.jobNumber}
                   </span>{" "}
                   and the confirmation phrase{" "}
-                  <span className="inline-flex rounded-md mnx-bg-soft px-2 py-0.5 mnx-text-primary">
+                  <span className="inline-flex rounded-md bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 text-slate-800 dark:text-slate-100">
                     delete job
                   </span>{" "}
                   to continue.
@@ -11309,7 +11562,7 @@ export function JobWorkspaceClient({
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Type Exact Job Number</label>
+                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Type Exact Job Number</label>
                   <Input
                     type="text"
                     value={deleteConfirmJobNumber}
@@ -11319,7 +11572,7 @@ export function JobWorkspaceClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Type Confirmation Phrase</label>
+                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Type Confirmation Phrase</label>
                   <Input
                     type="text"
                     value={deleteConfirmPhrase}
@@ -11327,8 +11580,8 @@ export function JobWorkspaceClient({
                     placeholder="delete job"
                     className="text-sm"
                   />
-                  <p className="text-xs mnx-text-muted">
-                    Enter exactly: <span className="mnx-text-primary">delete job</span>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Enter exactly: <span className="text-slate-800 dark:text-slate-100">delete job</span>
                   </p>
                 </div>
               </div>
@@ -11367,16 +11620,16 @@ export function JobWorkspaceClient({
             className="max-w-2xl"
           >
             <div className="space-y-4">
-              <div className="rounded-2xl border mnx-border-danger mnx-bg-danger p-4 text-sm mnx-text-primary">
-                <p className="mnx-label mnx-text-danger">Manager approval required</p>
-                <p className="mt-1 mnx-text-muted">
-                  Confirm the exact job number and type <span className="mnx-text-primary">delete job</span> to execute this deletion request.
+              <div className="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-slate-800 dark:text-slate-100">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 text-rose-600 dark:text-rose-400">Manager approval required</p>
+                <p className="mt-1 text-slate-500 dark:text-slate-400">
+                  Confirm the exact job number and type <span className="text-slate-800 dark:text-slate-100">delete job</span> to execute this deletion request.
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Type Exact Job Number</label>
+                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Type Exact Job Number</label>
                   <Input
                     type="text"
                     value={deleteConfirmJobNumber}
@@ -11386,7 +11639,7 @@ export function JobWorkspaceClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Type Confirmation Phrase</label>
+                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Type Confirmation Phrase</label>
                   <Input
                     type="text"
                     value={deleteConfirmPhrase}
@@ -11396,13 +11649,13 @@ export function JobWorkspaceClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Approval Note (Optional)</label>
+                  <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Approval Note (Optional)</label>
                   <Textarea
                     rows={3}
                     value={deleteDecisionRemarks}
                     onChange={(e) => setDeleteDecisionRemarks(e.target.value)}
                     placeholder="Add any execution note for the audit trail..."
-                    className="w-full rounded-xl border mnx-border-accent mnx-bg-surface px-4 py-3 text-sm mnx-text-primary placeholder:text-[var(--color-placeholder)] mnx-hover-accent focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
+                    className="w-full rounded-xl border border-(--frappe-primary) bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-[var(--color-placeholder)] hover:bg-(--frappe-primary-soft) focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -11437,13 +11690,13 @@ export function JobWorkspaceClient({
           >
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="mnx-label block">Rejection Reason</label>
+                <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Rejection Reason</label>
                 <Textarea
                   rows={4}
                   value={deleteDecisionRemarks}
                   onChange={(e) => setDeleteDecisionRemarks(e.target.value)}
                   placeholder="Explain why this CHA job should not be deleted..."
-                  className="w-full rounded-xl border mnx-border-accent mnx-bg-surface px-4 py-3 text-sm mnx-text-primary placeholder:text-[var(--color-placeholder)] mnx-hover-accent focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  className="w-full rounded-xl border border-(--frappe-primary) bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-[var(--color-placeholder)] hover:bg-(--frappe-primary-soft) focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </div>
 
@@ -11477,10 +11730,10 @@ export function JobWorkspaceClient({
               className="max-w-md"
             >
               <div className="space-y-4">
-                <p className="text-sm mnx-text-primary">
-                  File: <strong className="mnx-text-muted font-medium">{deleteDocModal.fileName}</strong>
+                <p className="text-sm text-slate-800 dark:text-slate-100">
+                  File: <strong className="text-slate-500 dark:text-slate-400 font-medium">{deleteDocModal.fileName}</strong>
                 </p>
-                <p className="text-xs mnx-text-danger font-medium">
+                <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
                   This action is permanent and cannot be undone. If this is a mandatory document requirement, the workflow stage may revert to Document Collection.
                 </p>
                 <div className="flex justify-end gap-2">
@@ -11549,15 +11802,15 @@ export function JobWorkspaceClient({
             titleClassName="text-lg font-medium leading-none tracking-[0.075em]"
           >
             <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border mnx-border-warning mnx-bg-warning px-4 py-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border mnx-border-warning mnx-bg-warning mnx-text-warning">
+              <div className="flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
                   <AlertTriangle size={18} />
                 </span>
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium mnx-text-primary">
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                     Mark {bulkNaEligibleRequirements.length} visible pending document requirement(s) as N/A?
                   </p>
-                  <p className="text-xs leading-5 mnx-text-muted">
+                  <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                     This will record each selected requirement as not available and add an audit entry. Uploaded or already resolved documents will not be changed.
                   </p>
                 </div>
@@ -11578,7 +11831,7 @@ export function JobWorkspaceClient({
                   onClick={handleConfirmMarkAllNotAvailable}
                   disabled={loading === "na-all" || bulkNaEligibleRequirements.length === 0}
                   variant="outline"
-                  className="rounded-xl mnx-border-warning mnx-bg-surface px-5 text-xs font-medium uppercase tracking-[0.12em] mnx-text-warning !shadow-none mnx-hover-warning mnx-hover-accent mnx-hover-warning mnx-shadow-panel hover:!animate-none mnx-focus-accent"
+                  className="rounded-xl border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 px-5 text-xs font-medium uppercase tracking-[0.12em] text-amber-600 dark:text-amber-400 !shadow-none hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:bg-(--frappe-primary-soft) hover:bg-amber-50 dark:hover:bg-amber-950/40 shadow-sm hover:!animate-none focus-visible:ring-(--frappe-primary-soft)"
                 >
                   {loading === "na-all" ? "Marking..." : "Mark As N/A"}
                 </Button>
@@ -11599,15 +11852,15 @@ export function JobWorkspaceClient({
           className="max-w-lg"
         >
           <div className="space-y-5">
-            <div className="flex items-start gap-3 rounded-xl border mnx-border-warning mnx-bg-surface px-4 py-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border mnx-border-warning mnx-bg-warning mnx-text-warning">
+            <div className="flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 px-4 py-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
                 <AlertTriangle size={18} />
               </span>
               <div className="min-w-0 space-y-1">
-                <p className="text-sm font-medium mnx-text-primary">
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                   {activeNodeRun?.node?.name || "This stage"} is waiting on {(activeNodePrerequisiteStatus?.missingNodeNames || []).join(", ") || "a prerequisite stage"}.
                 </p>
-                <p className="text-xs leading-5 mnx-text-muted">
+                <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                   A skipped prerequisite does not count as completed. Go to the required stage, tick the required work, complete it, then return here to continue.
                 </p>
               </div>
@@ -11654,20 +11907,20 @@ export function JobWorkspaceClient({
           className="max-w-xl"
         >
           <div className="space-y-4">
-            <div className="rounded-xl border mnx-border mnx-bg-soft p-4 text-xs mnx-text-muted">
-              This custom document name is job-specific and will appear only inside <strong className="mnx-text-primary">this CHA job</strong>, under the <strong className="mnx-text-primary">User Uploads</strong> section.
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 text-xs text-slate-500 dark:text-slate-400">
+              This custom document name is job-specific and will appear only inside <strong className="text-slate-800 dark:text-slate-100">this CHA job</strong>, under the <strong className="text-slate-800 dark:text-slate-100">User Uploads</strong> section.
             </div>
 
             <div className="space-y-4">
               <label className="space-y-1.5">
-                <span className="mnx-label">Custom Document Name</span>
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Custom Document Name</span>
                 <Input
                   type="text"
                   value={customDocumentName}
                   onChange={(e) => setCustomDocumentName(e.target.value)}
                   placeholder="Example: Supplier Email Approval"
                   maxLength={120}
-                  className="w-full rounded-2xl border mnx-border mnx-bg-surface px-3 py-2.5 text-sm mnx-text-primary"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100"
                 />
               </label>
 
@@ -11691,7 +11944,7 @@ export function JobWorkspaceClient({
               />
             </div>
 
-            <div className="flex justify-end gap-2 border-t mnx-border pt-4">
+            <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -11743,13 +11996,13 @@ export function JobWorkspaceClient({
             const canPreview = isImage || isPdf;
 
             return (
-              <div className="relative h-[60vh] flex flex-col mnx-bg-surface border mnx-border rounded-2xl overflow-hidden">
+              <div className="relative h-[60vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                 {canPreview ? (
                   <>
                     {loadingPreview && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center mnx-bg-surface backdrop-blur-[1px] z-10 gap-3">
-                        <div className="w-8 h-8 rounded-full border-2 mnx-border-accent border-r-transparent mnx-border-accent border-l-transparent animate-spin" />
-                        <span className="text-xs mnx-text-muted font-sans">Loading preview...</span>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-white dark:bg-slate-900 backdrop-blur-[1px] z-10 gap-3">
+                        <div className="w-8 h-8 rounded-full border-2 border-(--frappe-primary) border-r-transparent border-(--frappe-primary) border-l-transparent animate-spin" />
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-sans">Loading preview...</span>
                       </div>
                     )}
                     {isImage ? (
@@ -11773,29 +12026,29 @@ export function JobWorkspaceClient({
                   </>
                 ) : (
                   <div className="flex-1 flex flex-col items-center justify-center p-4 text-center space-y-4">
-                    <div className="w-16 h-16 rounded-2xl mnx-bg-accent-soft mnx-text-accent flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-2xl bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center">
                       <FileText size={32} />
                     </div>
                     <div className="space-y-2 max-w-md">
                       <div className="grid grid-cols-[4px_minmax(0,1fr)] items-center gap-3">
-                        <span className="h-7 w-1 rounded-sm mnx-bg-accent-soft" aria-hidden="true" />
-                        <h4 className="mnx-heading-3 mnx-text-primary">Preview Unavailable</h4>
+                        <span className="h-7 w-1 rounded-sm bg-(--frappe-primary-soft)" aria-hidden="true" />
+                        <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 text-slate-800 dark:text-slate-100">Preview Unavailable</h4>
                       </div>
-                      <p className="text-xs mnx-text-muted leading-relaxed font-sans">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-sans">
                         Word, Excel, or binary formats cannot be previewed directly in the browser. You can download this file to view it locally.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl border mnx-border mnx-bg-soft text-left text-xs space-y-2 w-full max-w-md">
-                      <p className="font-semibold mnx-text-primary uppercase mnx-label">File Details</p>
-                      <div className="grid grid-cols-2 gap-2 mnx-text-muted">
+                    <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-left text-xs space-y-2 w-full max-w-md">
+                      <p className="font-semibold text-slate-800 dark:text-slate-100 uppercase text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">File Details</p>
+                      <div className="grid grid-cols-2 gap-2 text-slate-500 dark:text-slate-400">
                         <span>Filename:</span>
-                        <span className="mnx-text-primary truncate font-sans">{viewingVersion.fileName}</span>
+                        <span className="text-slate-800 dark:text-slate-100 truncate font-sans">{viewingVersion.fileName}</span>
                         <span>Size:</span>
-                        <span className="mnx-text-primary mnx-numeric font-sans">{(viewingVersion.sizeBytes / 1024).toFixed(1)} KB</span>
+                        <span className="text-slate-800 dark:text-slate-100 tabular-nums font-sans">{(viewingVersion.sizeBytes / 1024).toFixed(1)} KB</span>
                         <span>Uploaded By:</span>
-                        <span className="mnx-text-primary font-sans">{viewingVersion.uploadedBy?.name || "System"}</span>
+                        <span className="text-slate-800 dark:text-slate-100 font-sans">{viewingVersion.uploadedBy?.name || "System"}</span>
                         <span>Uploaded At:</span>
-                        <span className="mnx-text-primary mnx-numeric font-sans">
+                        <span className="text-slate-800 dark:text-slate-100 tabular-nums font-sans">
                           {viewingVersion.uploadedAt ? new Date(viewingVersion.uploadedAt).toLocaleString("en-IN") : "N/A"}
                         </span>
                       </div>
@@ -11803,7 +12056,7 @@ export function JobWorkspaceClient({
                     <a
                       href={downloadUrl}
                       download={previewUrl?.startsWith("blob:") ? viewingVersion.fileName : undefined}
-                      className="inline-flex items-center justify-center mnx-bg-accent-soft mnx-text-muted mnx-hover-accent mnx-shadow-panel px-4 py-2 rounded-2xl text-xs uppercase tracking-wide transition-all font-medium"
+                      className="inline-flex items-center justify-center bg-(--frappe-primary-soft) text-slate-500 dark:text-slate-400 hover:bg-(--frappe-primary-soft) shadow-sm px-4 py-2 rounded-2xl text-xs uppercase tracking-wide transition-all font-medium"
                     >
                       Download File
                     </a>
@@ -11825,7 +12078,7 @@ export function JobWorkspaceClient({
         >
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <label className="mnx-label block">Select Manager</label>
+              <label className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 block">Select Manager</label>
               <NativeSelect
                 value={selectedManagerId}
                 onChange={(e) => setSelectedManagerId(e.target.value)}
@@ -11872,17 +12125,17 @@ export function JobWorkspaceClient({
           className="max-w-md"
         >
           <div className="space-y-4 pt-2">
-            <p className="text-xs mnx-text-muted font-sans">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
               Are you sure you want to {section49Flag?.isEnabled ? "deactivate" : "activate"} Section 49 customs bond filing status? This change will be logged in the audit trail.
             </p>
             <div className="space-y-1.5">
-              <span className="mnx-label">Remarks / Explanation *</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Remarks / Explanation *</span>
               <Textarea
                 rows={3}
                 value={section49Remarks}
                 onChange={(e) => setSection49Remarks(e.target.value)}
                 placeholder="Provide justification or remarks for this status change..."
-                className="w-full resize-none rounded-xl border mnx-border-accent mnx-bg-surface px-[14px] py-[10px] text-sm mnx-text-primary placeholder:text-placeholder outline-none transition-colors mnx-hover-accent mnx-focus-accent mnx-shadow-panel"
+                className="w-full resize-none rounded-xl border border-(--frappe-primary) bg-white dark:bg-slate-900 px-[14px] py-[10px] text-sm text-slate-800 dark:text-slate-100 placeholder:text-placeholder outline-none transition-colors hover:bg-(--frappe-primary-soft) focus-visible:ring-(--frappe-primary-soft) shadow-sm"
                 required
               />
             </div>
@@ -11899,7 +12152,7 @@ export function JobWorkspaceClient({
               <Button
                 disabled={loading !== null || !section49Remarks.trim()}
                 onClick={handleToggleSection49}
-                className="mnx-bg-accent-soft mnx-text-muted mnx-hover-accent"
+                className="bg-(--frappe-primary-soft) text-slate-500 dark:text-slate-400 hover:bg-(--frappe-primary-soft)"
               >
                 {loading === "section49-toggle" ? "Updating..." : "Confirm Change"}
               </Button>

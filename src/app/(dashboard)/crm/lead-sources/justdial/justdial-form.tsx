@@ -19,6 +19,9 @@ interface JustdialFormProps {
   employees: { id: string; name: string }[];
 }
 
+const fieldClassName =
+  "w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-(--frappe-primary)";
+
 export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -47,17 +50,17 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 rounded-xl p-6 shadow-2xl max-w-4xl"
+      className="space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm max-w-4xl"
     >
-      <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-4">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-2">
           <Link
             href="/crm/lead-sources"
-            className="p-1.5 text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)] rounded hover:bg-[var(--mnx-soft)] cursor-pointer"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <ArrowLeft className="size-4" />
           </Link>
-          <h3 className="font-bold text-base text-[var(--mnx-text-strong)]">
+          <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
             Configure Justdial Lead Importer
           </h3>
         </div>
@@ -66,7 +69,7 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Dashboard URL */}
         <div className="md:col-span-2 space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Justdial Leads Dashboard URL
           </label>
           <CrmInput
@@ -78,9 +81,9 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
               "https://wap.justdial.com/analytics/leadsdashboard?el=0&min=1&docid=044PXX44.XX44.101103084537.I5S5&hide_header=1&old=1&source=77"
             }
             placeholder="https://wap.justdial.com/analytics/leadsdashboard?el=0&min=1&docid=..."
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           />
-          <p className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">
             Provide the exact mobile leads URL visible when logged into your
             merchant portal.
           </p>
@@ -88,13 +91,13 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Import Mode */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Import Trigger Mode
           </label>
           <NativeSelect
             name="importMode"
             defaultValue={initialConfig?.importMode || "MANUAL"}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           >
             <option value="MANUAL">Manual Execution Only</option>
             <option value="SCHEDULED">Scheduled Automatic Sync</option>
@@ -103,13 +106,13 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Schedule Interval */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Sync Interval (If Scheduled)
           </label>
           <NativeSelect
             name="scheduleInterval"
             defaultValue={initialConfig?.scheduleInterval || "1h"}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           >
             <option value="5m">Every 5 Minutes</option>
             <option value="15m">Every 15 Minutes</option>
@@ -120,7 +123,7 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Max Leads per Run */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Max Leads Per Scan
           </label>
           <CrmInput
@@ -129,19 +132,19 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
             min={5}
             max={100}
             defaultValue={initialConfig?.maxLeads || 50}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           />
         </div>
 
         {/* Duplicate Handling */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             On Duplicate Found
           </label>
           <NativeSelect
             name="duplicateHandling"
             defaultValue={initialConfig?.duplicateHandling || "UPDATE_EXISTING"}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           >
             <option value="UPDATE_EXISTING">
               Update Timeline & Last Seen (Recommended)
@@ -152,13 +155,13 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Default Owner */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Default Lead Owner
           </label>
           <NativeSelect
             name="defaultOwnerId"
             defaultValue={initialConfig?.defaultOwnerId || ""}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           >
             <option value="">Select Assignee...</option>
             {employees.map((e) => (
@@ -171,13 +174,13 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Default Stage */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Default Pipeline Stage
           </label>
           <NativeSelect
             name="defaultStage"
             defaultValue={initialConfig?.defaultStage || "NEW"}
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+            className={fieldClassName}
           >
             <option value="NEW">New Lead</option>
             <option value="CONTACTED">Contacted</option>
@@ -193,11 +196,11 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
             name="isActive"
             value="true"
             defaultChecked={initialConfig ? initialConfig.isActive : true}
-            className="h-4 w-4 rounded border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-accent)] focus:ring-0 cursor-pointer"
+            className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-(--frappe-primary) focus:ring-0 cursor-pointer"
           />
           <label
             htmlFor="isActive"
-            className="text-xs font-semibold text-[var(--mnx-muted)] select-none cursor-pointer"
+            className="text-xs font-semibold text-slate-500 dark:text-slate-400 select-none cursor-pointer"
           >
             Enable importer synchronization processes
           </label>
@@ -205,7 +208,7 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
 
         {/* Cookies JSON */}
         <div className="md:col-span-2 space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--mnx-muted)]">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Session Cookies JSON Array
           </label>
           <CrmTextarea
@@ -213,9 +216,9 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
             rows={8}
             defaultValue={initialConfig?.cookiesJson || ""}
             placeholder='[{"name": "MP_city", "value": "Chennai", "domain": ".justdial.com", "path": "/"}, ...]'
-            className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs font-mono text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] leading-relaxed"
+            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-(--frappe-primary) leading-relaxed"
           />
-          <p className="text-[10px] text-[var(--mnx-muted)]">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">
             Paste the cookies array exported from your browser. In development,
             it defaults to Cookie.txt in the current user&apos;s Downloads
             folder if left empty.
@@ -223,17 +226,17 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
         </div>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-[var(--mnx-border)]/30 pt-5 mt-4">
+      <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-5 mt-4">
         <Link
           href="/crm/lead-sources"
-          className="px-4 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] rounded-lg text-sm font-semibold transition-all cursor-pointer"
+          className="px-4 py-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-lg text-sm font-semibold transition-all cursor-pointer"
         >
           Cancel
         </Link>
         <CrmButton
           type="submit"
           disabled={isPending}
-          className="flex items-center gap-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] px-5 py-2 rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="flex items-center gap-2 bg-(--frappe-primary) hover:bg-(--frappe-primary) disabled:opacity-50 text-white px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-sm cursor-pointer"
         >
           {isPending ? (
             <Loader2 className="size-4 animate-spin" />

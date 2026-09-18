@@ -37,7 +37,7 @@ export function OrgTaxProfileClient({
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">PAN*</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">PAN*</span>
           <PeopleControlInput
             value={form.pan}
             onChange={(e) => setForm((f) => ({ ...f, pan: e.target.value.toUpperCase() }))}
@@ -45,21 +45,21 @@ export function OrgTaxProfileClient({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">TAN</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">TAN</span>
           <PeopleControlInput value={form.tan} onChange={(e) => setForm((f) => ({ ...f, tan: e.target.value.toUpperCase() }))} />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">TDS circle / AO code</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">TDS circle / AO code</span>
           <PeopleControlInput value={form.tdsCircleAoCode} onChange={(e) => setForm((f) => ({ ...f, tdsCircleAoCode: e.target.value }))} />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Tax payment frequency</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Tax payment frequency</span>
           <PeopleControlInput value={form.taxPaymentFrequency} onChange={(e) => setForm((f) => ({ ...f, taxPaymentFrequency: e.target.value }))} placeholder="e.g. Monthly" />
         </label>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-[var(--mnx-text)]">Deductor&apos;s Type</legend>
+        <legend className="text-sm font-medium text-slate-900 dark:text-slate-100">Deductor&apos;s Type</legend>
         <div className="flex gap-4 text-sm">
           <label className="flex items-center gap-2">
             {/* eslint-disable-next-line no-restricted-syntax -- native radio group, not a text field */}
@@ -84,11 +84,11 @@ export function OrgTaxProfileClient({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Deductor&apos;s Name</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Deductor&apos;s Name</span>
           <PeopleControlInput value={form.deductorName} onChange={(e) => setForm((f) => ({ ...f, deductorName: e.target.value }))} />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Deductor&apos;s Father&apos;s Name</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Deductor&apos;s Father&apos;s Name</span>
           <PeopleControlInput value={form.deductorFatherName} onChange={(e) => setForm((f) => ({ ...f, deductorFatherName: e.target.value }))} />
         </label>
       </div>

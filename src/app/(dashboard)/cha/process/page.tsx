@@ -1,18 +1,7 @@
-import { WorkspaceEmptyState } from "@/components/feedback/workspace-states";
 import { ButtonLink } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { requirePermission } from "@/lib/rbac";
 import { listPendingChaQuoteProcesses } from "@/modules/crm/quote-process";
-import {
-  ChaMetricCard,
-  ChaMetrics,
-  ChaPageHeader,
-} from "@/modules/cha/components/workspace/cha-operations-shared";
-import {
-  ChaSection,
-  ChaStatus,
-  ChaTable,
-} from "@/modules/cha/components/workspace/cha-workspace";
 import { redirect } from "next/navigation";
 
 function formatQueueDate(value: Date | string) {
@@ -32,6 +21,9 @@ function formatWaiting(value: Date | string) {
   return `${days} days`;
 }
 
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4";
+
 export default async function ChaProcessPage() {
   const session = await getSession();
   if (!session?.user) redirect("/login");
@@ -49,103 +41,102 @@ export default async function ChaProcessPage() {
   const distinctCustomers = new Set(items.map((item) => item.customerName)).size;
 
   return (
-    <div className="space-y-8">
-      <ChaPageHeader
-        eyebrow="Customs operations"
-        title="Process"
-        description="Approved quotations land here first for customs processing. Open a quotation to create the real CHA job and complete the remaining operational details."
-      />
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className={cardClass}>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{items.length}</p>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1">Awaiting Processing</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Approved quotations not yet converted into a CHA job</p>
+        </div>
+        <div className={cardClass}>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{distinctCustomers}</p>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1">Customers Waiting</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Distinct customer accounts in the processing queue</p>
+        </div>
+        <div className={cardClass}>
+          <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{oldest ? formatWaiting(oldest) : "—"}</p>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1">Oldest In Queue</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Time the earliest quotation has been waiting for processing</p>
+        </div>
+      </div>
 
-      <ChaMetrics>
-        <ChaMetricCard
-          title="Awaiting Processing"
-          value={items.length}
-          note="Approved quotations not yet converted into a CHA job"
-        />
-        <ChaMetricCard
-          title="Customers Waiting"
-          value={distinctCustomers}
-          note="Distinct customer accounts in the processing queue"
-        />
-        <ChaMetricCard
-          title="Oldest In Queue"
-          value={oldest ? formatWaiting(oldest) : "—"}
-          note="Time the earliest quotation has been waiting for processing"
-        />
-      </ChaMetrics>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Approved Quotations</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Open a quotation to create the CHA job and capture the remaining operational details.
+          </p>
+        </div>
 
-      <ChaSection
-        index="01"
-        title="Approved Quotations"
-        description="Open a quotation to create the CHA job and capture the remaining operational details."
-      >
         {items.length === 0 ? (
-          <div className="mnx-panel-state">
-            <WorkspaceEmptyState
-              title="No CHA quotations are waiting for processing"
-              description="New customs quotations from CRM will appear here after booking creation."
-            />
-            <div className="mt-4 flex justify-center">
-              <ButtonLink href="/crm/quotes" variant="accent">
-                Review quotations
-              </ButtonLink>
+          <div className="py-12 flex flex-col items-center text-center gap-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No CHA quotations are waiting for processing</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">New customs quotations from CRM will appear here after booking creation.</p>
             </div>
+            <ButtonLink href="/crm/quotes" variant="accent">
+              Review quotations
+            </ButtonLink>
           </div>
         ) : (
-          <ChaTable aria-label="CHA process queue table">
-            <thead>
-              <tr>
-                <th>Quotation</th>
-                <th>Customer</th>
-                <th>Reference</th>
-                <th>Location</th>
-                <th>Commodity</th>
-                <th>Waiting</th>
-                <th>Status</th>
-                <th className="text-right">Open</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <div className="flex flex-col">
-                      <span className="font-semibold">{item.quoteNumber}</span>
-                      <span className="text-xs mnx-text-muted">
-                        {formatQueueDate(item.createdAt)}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="flex flex-col">
-                      <span>{item.customerName}</span>
-                      <span className="text-xs mnx-text-muted">
-                        {item.ownerName || "Owner not assigned"}
-                      </span>
-                    </div>
-                  </td>
-                  <td>{item.referenceNumber}</td>
-                  <td>{item.location || item.portOfLoading || "Not captured"}</td>
-                  <td>{item.commodity || "Not captured"}</td>
-                  <td className="mnx-text-muted">{formatWaiting(item.createdAt)}</td>
-                  <td>
-                    <ChaStatus>Awaiting processing</ChaStatus>
-                  </td>
-                  <td className="text-right">
-                    <ButtonLink
-                      href={`/cha/process/${item.id}`}
-                      variant="outline"
-                      size="sm"
-                    >
-                      Open
-                    </ButtonLink>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" aria-label="CHA process queue table">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                  <th className="px-4 py-2.5">Quotation</th>
+                  <th className="px-4 py-2.5">Customer</th>
+                  <th className="px-4 py-2.5">Reference</th>
+                  <th className="px-4 py-2.5">Location</th>
+                  <th className="px-4 py-2.5">Commodity</th>
+                  <th className="px-4 py-2.5">Waiting</th>
+                  <th className="px-4 py-2.5">Status</th>
+                  <th className="px-4 py-2.5 text-right">Open</th>
                 </tr>
-              ))}
-            </tbody>
-          </ChaTable>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td className="px-4 py-2.5">
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-slate-800 dark:text-slate-100">{item.quoteNumber}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          {formatQueueDate(item.createdAt)}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <div className="flex flex-col">
+                        <span className="text-slate-700 dark:text-slate-300">{item.customerName}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          {item.ownerName || "Owner not assigned"}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{item.referenceNumber}</td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{item.location || item.portOfLoading || "Not captured"}</td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{item.commodity || "Not captured"}</td>
+                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{formatWaiting(item.createdAt)}</td>
+                    <td className="px-4 py-2.5">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
+                        Awaiting processing
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <ButtonLink
+                        href={`/cha/process/${item.id}`}
+                        variant="outline"
+                        size="sm"
+                      >
+                        Open
+                      </ButtonLink>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </ChaSection>
+      </div>
     </div>
   );
 }

@@ -1,15 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React from "react";
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSalesInvoice } from "@/modules/accounting/service";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { SalesInvoiceDetailClient } from "./detail-client";
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-} from "@/modules/accounting/components/accounting-workspace";
 
 interface SalesInvoiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -77,16 +74,19 @@ export default async function SalesInvoiceDetailPage({ params }: SalesInvoiceDet
   };
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        title={`Invoice ${invoice.invoiceNumber}`}
-        actions={
-          <AccountingActionLink href="/accounting/sales-invoices">
-            Back to sales invoices
-          </AccountingActionLink>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Invoice {invoice.invoiceNumber}
+        </h1>
+        <Link
+          href="/accounting/sales-invoices"
+          className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+        >
+          Back to sales invoices
+        </Link>
+      </div>
       <SalesInvoiceDetailClient invoice={serializedInvoice} />
-    </>
+    </div>
   );
 }

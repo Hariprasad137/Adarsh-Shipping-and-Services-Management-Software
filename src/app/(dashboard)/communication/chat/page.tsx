@@ -28,7 +28,7 @@ function isGroupReadByPartner(group: { messages: any[] }, partnerLastReadTime: s
 
 function ReadReceiptTicks({ read }: { read: boolean }) {
   return read ? (
-    <CheckCheck className="size-3.5 text-[var(--mnx-info)]" aria-label="Read" />
+    <CheckCheck className="size-3.5 text-sky-500" aria-label="Read" />
   ) : (
     <Check className="size-3.5 text-mono-muted/60" aria-label="Sent" />
   );
@@ -949,12 +949,12 @@ export default function MonolithMessenger() {
 
   const getAvatarBg = (name: string) => {
     const tones = [
-      "bg-[var(--mnx-info-bg)] text-[var(--mnx-info)]",
-      "bg-[var(--mnx-info)]/15 text-[var(--mnx-info)]",
-      "bg-[var(--mnx-warning)]/15 text-[var(--mnx-warning)]",
-      "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-      "bg-[var(--mnx-accent)]/15 text-[var(--mnx-accent)]",
-      "bg-[var(--mnx-info)]/15 text-[var(--mnx-info)]",
+      "bg-sky-500/15 text-sky-500",
+      "bg-sky-500/15 text-sky-500",
+      "bg-amber-500/15 text-amber-500",
+      "bg-emerald-500/15 text-emerald-500",
+      "bg-(--frappe-primary-strong)/15 text-(--frappe-primary-strong)",
+      "bg-sky-500/15 text-sky-500",
     ];
     let sum = 0;
     for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
@@ -1219,10 +1219,10 @@ export default function MonolithMessenger() {
                 setChatToasts(prev => prev.filter(t => t.id !== toast.id));
               }}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") e.currentTarget.click(); }}
-              className="pointer-events-auto flex items-start gap-3 bg-mono-card border border-[var(--mnx-accent-text)]/30 rounded-xl px-4 py-3 shadow-lg backdrop-blur-sm animate-in slide-in-from-right duration-300 hover:border-[var(--mnx-accent-text)]/60 hover:shadow-xl transition-all cursor-pointer text-left w-full"
+              className="pointer-events-auto flex items-start gap-3 bg-mono-card border border-(--frappe-primary)/30 rounded-xl px-4 py-3 shadow-lg backdrop-blur-sm animate-in slide-in-from-right duration-300 hover:border-(--frappe-primary)/60 hover:shadow-xl transition-all cursor-pointer text-left w-full"
             >
               <div className="shrink-0 mt-0.5">
-                <Bell className="size-4 text-[var(--mnx-accent-text)]" />
+                <Bell className="size-4 text-(--frappe-primary)" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
@@ -1231,7 +1231,7 @@ export default function MonolithMessenger() {
                 </div>
                 <p className="text-[11px] text-mono-muted mt-0.5 line-clamp-2 leading-snug">{toast.snippet}</p>
                 {toast.spaceName !== toast.sender && (
-                  <span className="text-[9px] text-[var(--mnx-accent-text)] font-medium mt-1 block">in {toast.spaceName}</span>
+                  <span className="text-[9px] text-(--frappe-primary) font-medium mt-1 block">in {toast.spaceName}</span>
                 )}
               </div>
               <CommunicationButton
@@ -1254,7 +1254,7 @@ export default function MonolithMessenger() {
         <div data-communication-chat-sidebar-header="true" className="p-4 border-b border-mono-border bg-mono-card shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 rounded-2xl bg-[var(--mnx-accent-text)]/14 text-[var(--mnx-accent-text)] font-bold flex items-center justify-center text-sm shrink-0 font-display border border-[var(--mnx-accent-text)]/16">
+              <div className="size-10 rounded-2xl bg-(--frappe-primary)/14 text-(--frappe-primary) font-bold flex items-center justify-center text-sm shrink-0 font-display border border-(--frappe-primary)/16">
                 A
               </div>
               <div className="min-w-0">
@@ -1263,10 +1263,10 @@ export default function MonolithMessenger() {
                   <span
                     className={`size-2 rounded-full ${
                       connectionStatus === "connected"
-                        ? "bg-[var(--mnx-success)]"
+                        ? "bg-emerald-500"
                         : connectionStatus === "connecting" || connectionStatus === "reconnecting"
-                          ? "bg-[var(--mnx-warning)]"
-                          : "bg-[var(--mnx-danger)]"
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
                     }`}
                   />
                   <span className="text-[10px] text-mono-muted font-medium">
@@ -1289,7 +1289,7 @@ export default function MonolithMessenger() {
               disabled={syncing}
               size="compact"
               variant="secondary"
-              className={`${syncing ? "animate-spin text-[var(--mnx-accent-text)]" : ""}`}
+              className={`${syncing ? "animate-spin text-(--frappe-primary)" : ""}`}
               title="Sync spaces with Google account"
             >
               <RefreshCw className="size-4" />
@@ -1299,10 +1299,10 @@ export default function MonolithMessenger() {
             type="button"
             onClick={() => setShowNewChatModal(true)}
             variant="secondary"
-            className="mt-4 w-full justify-start gap-3 rounded-[1.35rem] bg-[var(--mnx-accent-text)]/10 px-4 py-4 text-left text-mono-text shadow-none border border-mono-border hover:bg-mono-soft"
+            className="mt-4 w-full justify-start gap-3 rounded-[1.35rem] bg-(--frappe-primary)/10 px-4 py-4 text-left text-mono-text shadow-none border border-mono-border hover:bg-mono-soft"
             title="Compose direct message or space"
           >
-            <MessageSquare className="size-5 text-[var(--mnx-accent-text)]" />
+            <MessageSquare className="size-5 text-(--frappe-primary)" />
             <span className="text-sm font-semibold">New chat</span>
           </CommunicationButton>
         </div>
@@ -1311,8 +1311,8 @@ export default function MonolithMessenger() {
         {syncToast && (
           <div className={`px-3 py-2 text-[10px] font-bold uppercase tracking-wider flex items-center justify-between shrink-0 animate-in slide-in-from-top duration-200 ${
             syncToast.type === "success" 
-              ? "bg-[var(--mnx-accent-text)]/10 text-[var(--mnx-accent-text)] border-b border-[var(--mnx-accent-text)]/20"
-              : "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] border-b border-[var(--mnx-danger)]/20"
+              ? "bg-(--frappe-primary)/10 text-(--frappe-primary) border-b border-(--frappe-primary)/20"
+              : "bg-rose-500/15 text-rose-500 border-b border-rose-500/20"
           }`}>
             <span>{syncToast.message}</span>
             <CommunicationButton onClick={() => setSyncToast(null)} className="p-0.5 hover:bg-mono-soft rounded">
@@ -1329,7 +1329,7 @@ export default function MonolithMessenger() {
               placeholder="Search in chat"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-[11px] bg-mono-card border border-mono-border rounded-lg pl-7 pr-3 py-1.5 focus:outline-none focus:border-[var(--mnx-accent-text)]/70 placeholder:text-mono-muted/40 text-mono-text"
+              className="w-full text-[11px] bg-mono-card border border-mono-border rounded-lg pl-7 pr-3 py-1.5 focus:outline-none focus:border-(--frappe-primary)/70 placeholder:text-mono-muted/40 text-mono-text"
             />
             <Search className="absolute left-2.5 top-2.5 size-3.5 text-mono-muted/50" />
           </div>
@@ -1423,9 +1423,9 @@ export default function MonolithMessenger() {
                       const presenceStatus = entry.employeeId ? presenceByUserId[entry.employeeId] : undefined;
                       const presenceDotColor =
                         presenceStatus === "active"
-                          ? "bg-[var(--mnx-success)]"
+                          ? "bg-emerald-500"
                           : presenceStatus === "idle"
-                            ? "bg-[var(--mnx-warning)]"
+                            ? "bg-amber-500"
                             : "bg-mono-muted/50";
                       return (
                         // eslint-disable-next-line no-restricted-syntax -- flat list row: .mnx-button forces inline-flex/fit-content, which breaks a full-width one-per-line sidebar row
@@ -1439,7 +1439,7 @@ export default function MonolithMessenger() {
                           }`}
                         >
                           <div className="relative shrink-0">
-                            <span className={`flex items-center justify-center size-8 rounded-full font-semibold text-[11px] ${isSelected ? "bg-[var(--mnx-accent-text)]/10 text-[var(--mnx-accent-text)]" : getAvatarBg(entry.name)}`}>
+                            <span className={`flex items-center justify-center size-8 rounded-full font-semibold text-[11px] ${isSelected ? "bg-(--frappe-primary)/10 text-(--frappe-primary)" : getAvatarBg(entry.name)}`}>
                               {getInitials(entry.name)}
                             </span>
                             <span
@@ -1460,15 +1460,15 @@ export default function MonolithMessenger() {
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {ctx.mentionSpaces.has(entry.spaceId) && !isSelected && (
-                              <span className="flex items-center justify-center size-[18px] rounded-full bg-[var(--mnx-warning)] text-[var(--mnx-accent-contrast)] text-[9px] font-bold" title="You were mentioned">
+                              <span className="flex items-center justify-center size-[18px] rounded-full bg-amber-500 text-white text-[9px] font-bold" title="You were mentioned">
                                 <AtSign className="size-2.5" />
                               </span>
                             )}
                             {starredSpaces.has(entry.spaceId) && (
-                              <Pin className={`size-3 ${isSelected ? "text-[var(--mnx-accent-contrast)]" : "text-mono-muted"}`} />
+                              <Pin className={`size-3 ${isSelected ? "text-white" : "text-mono-muted"}`} />
                             )}
                             {unreadCount > 0 && !isSelected && (
-                              <span className="size-2 rounded-full bg-[var(--mnx-accent-text)]" title={`${unreadCount} unread`} />
+                              <span className="size-2 rounded-full bg-(--frappe-primary)" title={`${unreadCount} unread`} />
                             )}
                           </div>
                         </button>
@@ -1520,19 +1520,19 @@ export default function MonolithMessenger() {
                               : "text-mono-muted font-medium hover:bg-mono-soft hover:text-mono-text"
                         }`}
                       >
-                        <Hash className={`size-3.5 shrink-0 ${isSelected ? "text-[var(--mnx-accent-text)]" : "text-[var(--mnx-accent-text)]"}`} />
+                        <Hash className={`size-3.5 shrink-0 ${isSelected ? "text-(--frappe-primary)" : "text-(--frappe-primary)"}`} />
                         <span className="truncate flex-1">{channelName}</span>
                         {unreadCount > 0 && !isSelected && (
-                          <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] text-[9px] font-bold px-1">
+                          <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-(--frappe-primary) text-white text-[9px] font-bold px-1">
                             {unreadCount > 99 ? "99+" : unreadCount}
                           </span>
                         )}
                         {ctx.mentionSpaces.has(job.spaceId) && !isSelected && (
-                          <span className="flex items-center justify-center size-[18px] rounded-full bg-[var(--mnx-warning)] text-[var(--mnx-accent-contrast)] text-[9px] font-bold shrink-0" title="You were mentioned">
+                          <span className="flex items-center justify-center size-[18px] rounded-full bg-amber-500 text-white text-[9px] font-bold shrink-0" title="You were mentioned">
                             <AtSign className="size-2.5" />
                           </span>
                         )}
-                        {starredSpaces.has(job.spaceId) && <Star className={`size-3 ${isSelected ? "text-[var(--mnx-accent-contrast)]" : "text-[var(--mnx-warning)]"} fill-current`} />}
+                        {starredSpaces.has(job.spaceId) && <Star className={`size-3 ${isSelected ? "text-white" : "text-amber-500"} fill-current`} />}
                       </button>
                     );
                   })
@@ -1587,19 +1587,19 @@ export default function MonolithMessenger() {
                               : "text-mono-muted font-medium hover:bg-mono-soft hover:text-mono-text"
                         }`}
                       >
-                        <Users className={`size-3.5 shrink-0 ${isSelected ? "text-[var(--mnx-info)]" : "text-[var(--mnx-info)]"}`} />
+                        <Users className={`size-3.5 shrink-0 ${isSelected ? "text-sky-500" : "text-sky-500"}`} />
                         <span className="truncate flex-1">{space.displayName || "Google Space"}</span>
                         {unreadCount > 0 && !isSelected && (
-                          <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] text-[9px] font-bold px-1">
+                          <span className="flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-(--frappe-primary) text-white text-[9px] font-bold px-1">
                             {unreadCount > 99 ? "99+" : unreadCount}
                           </span>
                         )}
                         {ctx.mentionSpaces.has(space.name) && !isSelected && (
-                          <span className="flex items-center justify-center size-[18px] rounded-full bg-[var(--mnx-warning)] text-[var(--mnx-accent-contrast)] text-[9px] font-bold shrink-0" title="You were mentioned">
+                          <span className="flex items-center justify-center size-[18px] rounded-full bg-amber-500 text-white text-[9px] font-bold shrink-0" title="You were mentioned">
                             <AtSign className="size-2.5" />
                           </span>
                         )}
-                        {starredSpaces.has(space.name) && <Star className={`size-3 ${isSelected ? "text-[var(--mnx-accent-contrast)]" : "text-[var(--mnx-warning)]"} fill-current`} />}
+                        {starredSpaces.has(space.name) && <Star className={`size-3 ${isSelected ? "text-white" : "text-amber-500"} fill-current`} />}
                       </button>
                     );
                   })
@@ -1625,11 +1625,11 @@ export default function MonolithMessenger() {
             {!collapsedSections.apps && (
               <div className="space-y-0.5 pl-1.5 text-xs text-mono-muted font-medium">
                 <div className="flex items-center space-x-2 px-2.5 py-1.5 rounded-lg hover:bg-mono-soft cursor-pointer transition-all">
-                  <span className="size-2 rounded-full bg-[var(--mnx-accent-text)] shrink-0" />
+                  <span className="size-2 rounded-full bg-(--frappe-primary) shrink-0" />
                   <span>Mono AI Bot</span>
                 </div>
                 <div className="flex items-center space-x-2 px-2.5 py-1.5 rounded-lg hover:bg-mono-soft cursor-pointer transition-all">
-                  <span className="size-2 rounded-full bg-[var(--mnx-warning)] shrink-0" />
+                  <span className="size-2 rounded-full bg-amber-500 shrink-0" />
                   <span>Google Drive App</span>
                 </div>
               </div>
@@ -1647,7 +1647,7 @@ export default function MonolithMessenger() {
             {/* Conversation Header */}
             <div data-communication-chat-header="true" className="h-[48px] px-4 border-b border-mono-border bg-mono-card flex justify-between items-center z-10 shrink-0 select-none">
               <div className="flex items-center space-x-3 min-w-0 relative">
-                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full border border-mono-border text-sm font-semibold ${selectedSpaceType === "DM" && selectedEmployee ? getAvatarBg(selectedEmployee.name) : "bg-[var(--mnx-accent-text)]/12 text-[var(--mnx-accent-text)]"}`}>
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full border border-mono-border text-sm font-semibold ${selectedSpaceType === "DM" && selectedEmployee ? getAvatarBg(selectedEmployee.name) : "bg-(--frappe-primary)/12 text-(--frappe-primary)"}`}>
                   {selectedSpaceType === "DM" && selectedEmployee
                     ? getInitials(selectedEmployee.name)
                     : getInitials(selectedSpaceTitle)}
@@ -1660,11 +1660,11 @@ export default function MonolithMessenger() {
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     {selectedSpaceType === "JOB" ? (
-                      <Hash className="size-3.5 text-[var(--mnx-accent-text)] shrink-0" />
+                      <Hash className="size-3.5 text-(--frappe-primary) shrink-0" />
                     ) : selectedSpaceType === "DM" ? (
-                      <span className="size-2 rounded-full bg-[var(--mnx-success)] shrink-0" />
+                      <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
                     ) : (
-                      <Users className="size-3.5 text-[var(--mnx-info)] shrink-0" />
+                      <Users className="size-3.5 text-sky-500 shrink-0" />
                     )}
                     <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.95rem] font-semibold normal-case tracking-normal">{selectedSpaceTitle}</span>
@@ -1689,7 +1689,7 @@ export default function MonolithMessenger() {
                       onClick={() => { setShowCaretDropdown(false); handleOpenDetailsModal(); }}
                       className="w-full"
                     >
-                      <Info className="size-3.5 text-[var(--mnx-accent-text)]" />
+                      <Info className="size-3.5 text-(--frappe-primary)" />
                       <span>Details</span>
                     </button>
                     {selectedSpaceType !== "DM" && (
@@ -1701,7 +1701,7 @@ export default function MonolithMessenger() {
                           onClick={() => { setShowCaretDropdown(false); handleOpenMembersModal(); }}
                           className="w-full"
                         >
-                          <Users className="size-3.5 text-[var(--mnx-info)]" />
+                          <Users className="size-3.5 text-sky-500" />
                           <span>Manage Members</span>
                         </button>
                         {/* eslint-disable-next-line no-restricted-syntax -- Custom menu items intentionally avoid shared filled button chrome. */}
@@ -1711,7 +1711,7 @@ export default function MonolithMessenger() {
                           onClick={() => { setShowCaretDropdown(false); handleOpenSettingsModal(); }}
                           className="w-full"
                         >
-                          <Clock className="size-3.5 text-[var(--mnx-warning)]" />
+                          <Clock className="size-3.5 text-amber-500" />
                           <span>Settings</span>
                         </button>
                       </>
@@ -1723,7 +1723,7 @@ export default function MonolithMessenger() {
                       onClick={() => { setShowCaretDropdown(false); handleCopyLink(); }}
                       className="w-full"
                     >
-                      <ExternalLink className="size-3.5 text-[var(--mnx-success)]" />
+                      <ExternalLink className="size-3.5 text-emerald-500" />
                       <span>Copy Space Link</span>
                     </button>
                     <div data-communication-chat-dropdown-divider="true" />
@@ -1736,7 +1736,7 @@ export default function MonolithMessenger() {
                         onClick={() => { setShowCaretDropdown(false); toggleStarSpace(selectedSpaceId); }}
                         className="w-full"
                       >
-                        <Star className={`size-3.5 ${starredSpaces.has(selectedSpaceId) ? "text-[var(--mnx-warning)] fill-current" : "text-mono-muted"}`} />
+                        <Star className={`size-3.5 ${starredSpaces.has(selectedSpaceId) ? "text-amber-500 fill-current" : "text-mono-muted"}`} />
                         <span>{starredSpaces.has(selectedSpaceId) ? "Unstar" : "Star"}</span>
                       </button>
                       {selectedSpaceType !== "DM" ? (
@@ -1749,7 +1749,7 @@ export default function MonolithMessenger() {
                           onClick={() => { setShowCaretDropdown(false); handleLeaveSpace(); }}
                           className="w-full"
                         >
-                          <AlertCircle className="size-3.5 text-[var(--mnx-danger)]" />
+                          <AlertCircle className="size-3.5 text-rose-500" />
                           <span>Leave Space</span>
                         </button>
                       ) : null}
@@ -1771,13 +1771,13 @@ export default function MonolithMessenger() {
                   className="rounded-full"
                   title={starredSpaces.has(selectedSpaceId) ? "Unstar conversation" : "Star conversation"}
                 >
-                  <Star className={`size-3.5 ${starredSpaces.has(selectedSpaceId) ? "text-[var(--mnx-warning)] fill-current" : ""}`} />
+                  <Star className={`size-3.5 ${starredSpaces.has(selectedSpaceId) ? "text-amber-500 fill-current" : ""}`} />
                 </CommunicationButton>
                 {selectedSpaceType === "JOB" && selectedJob?.workspaceProfile?.rootFolderId && (
                   selectedJob.workspaceProfile.rootFolderId.startsWith("mock-") ? (
                     <Link
                       href={`/communication/drive?jobId=${selectedJob.id}`}
-                      className="inline-flex size-10 items-center justify-center rounded-full border border-mono-border text-[var(--mnx-warning)] transition-colors hover:bg-mono-soft"
+                      className="inline-flex size-10 items-center justify-center rounded-full border border-mono-border text-amber-500 transition-colors hover:bg-mono-soft"
                       title="Google Drive Storage (Sim)"
                     >
                       <Folder className="size-4" />
@@ -1787,7 +1787,7 @@ export default function MonolithMessenger() {
                       href={`https://drive.google.com/drive/folders/${selectedJob.workspaceProfile.rootFolderId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex size-10 items-center justify-center rounded-full border border-mono-border text-[var(--mnx-warning)] transition-colors hover:bg-mono-soft"
+                      className="inline-flex size-10 items-center justify-center rounded-full border border-mono-border text-amber-500 transition-colors hover:bg-mono-soft"
                       title="Open Google Drive Folder"
                     >
                       <Folder className="size-4" />
@@ -1800,7 +1800,7 @@ export default function MonolithMessenger() {
                   variant="outline"
                   size="sm"
                   mode="icon"
-                  className="rounded-full text-[var(--mnx-accent-text)]"
+                  className="rounded-full text-(--frappe-primary)"
                   title="Schedule Google Meet"
                 >
                   <Video className="size-4" />
@@ -1824,7 +1824,7 @@ export default function MonolithMessenger() {
                   onClick={() => setShowDetailsPanel(!showDetailsPanel)}
                   size="compact"
                   variant="secondary"
-                  className={`rounded-full ${showDetailsPanel ? "bg-mono-soft text-[var(--mnx-accent-text)]" : "text-mono-muted"}`}
+                  className={`rounded-full ${showDetailsPanel ? "bg-mono-soft text-(--frappe-primary)" : "text-mono-muted"}`}
                   title="Toggle details panel"
                 >
                   <Info className="size-4" />
@@ -1836,7 +1836,7 @@ export default function MonolithMessenger() {
             <div data-communication-chat-feed="true" className="flex-1 overflow-y-auto bg-mono-card min-h-0 divide-y-0 relative">
               {messagesLoading && messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-xs text-mono-muted space-y-2 h-full">
-                  <RefreshCw className="size-5 animate-spin text-[var(--mnx-accent-text)]" />
+                  <RefreshCw className="size-5 animate-spin text-(--frappe-primary)" />
                   <span>Syncing conversation history...</span>
                 </div>
               ) : messages.length === 0 ? (
@@ -1880,7 +1880,7 @@ export default function MonolithMessenger() {
                           {!isMe && (
                             <div className="shrink-0 self-start pt-3 select-none">
                               {isSystem ? (
-                                <span className="flex items-center justify-center size-8 rounded-full bg-[var(--mnx-accent-text)]/15 border border-[var(--mnx-accent-text)]/20 text-[var(--mnx-accent-text)] font-bold text-xs">
+                                <span className="flex items-center justify-center size-8 rounded-full bg-(--frappe-primary)/15 border border-(--frappe-primary)/20 text-(--frappe-primary) font-bold text-xs">
                                   AI
                                 </span>
                               ) : (
@@ -1899,7 +1899,7 @@ export default function MonolithMessenger() {
                                   {senderLabel}
                                 </span>
                                 {isSystem && (
-                                  <span className="bg-[var(--mnx-accent-text)]/15 text-[var(--mnx-accent-text)] px-1 py-0.5 rounded text-[8px] font-bold uppercase tracking-wide border border-[var(--mnx-accent-text)]/20">
+                                  <span className="bg-(--frappe-primary)/15 text-(--frappe-primary) px-1 py-0.5 rounded text-[8px] font-bold uppercase tracking-wide border border-(--frappe-primary)/20">
                                     Bot
                                   </span>
                                 )}
@@ -1922,13 +1922,13 @@ export default function MonolithMessenger() {
                                     <div
                                       className={`text-sm leading-relaxed break-words px-3.5 py-2 shadow-sm ${
                                         isMe
-                                          ? "bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] rounded-[1.5rem] rounded-br-md"
+                                          ? "bg-(--frappe-primary) text-white rounded-[1.5rem] rounded-br-md"
                                           : "bg-mono-card border border-mono-border text-mono-text rounded-[1.35rem] rounded-bl-md"
                                       }`}
                                     >
                                       {renderMessageText(msg.text)}
                                       {msg.edited && (
-                                        <span className={`text-[9px] ml-1 select-none font-medium ${isMe ? "text-[var(--mnx-accent-contrast)]/70" : "text-mono-muted/50"}`}>(edited)</span>
+                                        <span className={`text-[9px] ml-1 select-none font-medium ${isMe ? "text-white/70" : "text-mono-muted/50"}`}>(edited)</span>
                                       )}
                                     </div>
 
@@ -1969,7 +1969,7 @@ export default function MonolithMessenger() {
                                               href={`${proxyUrl}&download=1`}
                                               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border max-w-[280px] transition-colors ${
                                                 isMe
-                                                  ? "bg-[var(--mnx-accent-contrast)]/10 border-[var(--mnx-accent-contrast)]/20 text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent-contrast)]/15"
+                                                  ? "bg-white/10 border-white/20 text-white hover:bg-white/15"
                                                   : "bg-mono-soft border-mono-border text-mono-text hover:bg-mono-card"
                                               }`}
                                             >
@@ -2009,7 +2009,7 @@ export default function MonolithMessenger() {
                                               setMessages(prev => prev.filter(m => m.name !== msg.name));
                                             }
                                           }}
-                                          className="p-1 hover:bg-mono-soft text-[var(--mnx-danger)] rounded transition-colors"
+                                          className="p-1 hover:bg-mono-soft text-rose-500 rounded transition-colors"
                                           title="Delete message"
                                         >
                                           <Trash2 className="size-3" />
@@ -2069,7 +2069,7 @@ export default function MonolithMessenger() {
               {editingMessageName ? (
                 <div className="mb-2 p-2 bg-mono-soft border border-mono-border rounded-xl flex items-center justify-between text-xs animate-in slide-in-from-bottom duration-100">
                   <div className="flex-1 mr-4">
-                    <span className="text-[10px] uppercase font-bold text-[var(--mnx-accent-text)] block">Editing Message</span>
+                    <span className="text-[10px] uppercase font-bold text-(--frappe-primary) block">Editing Message</span>
                     <CommunicationInput
                       type="text"
                       value={editingMessageText}
@@ -2090,7 +2090,7 @@ export default function MonolithMessenger() {
                         setMessages(prev => prev.map(m => m.name === editingMessageName ? { ...m, text: editingMessageText, edited: true } : m));
                         setEditingMessageName(null);
                       }}
-                      className="bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent)] px-3 py-1 rounded-lg font-bold"
+                      className="bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-strong) px-3 py-1 rounded-lg font-bold"
                     >
                       Save
                     </CommunicationButton>
@@ -2098,7 +2098,7 @@ export default function MonolithMessenger() {
                 </div>
               ) : null}
 
-              <div className="overflow-hidden rounded-[2rem] border border-mono-border focus-within:border-[var(--mnx-accent-text)] focus-within:shadow-ambient-hover transition-all">
+              <div className="overflow-hidden rounded-[2rem] border border-mono-border focus-within:border-(--frappe-primary) focus-within:shadow-ambient-hover transition-all">
                 <CommunicationTextarea
                   ref={composerRef}
                   rows={2}
@@ -2131,7 +2131,7 @@ export default function MonolithMessenger() {
                       <CommunicationButton
                         type="button"
                         onClick={() => setShowPlusMenu(!showPlusMenu)}
-                        className={`p-1.5 rounded hover:bg-mono-soft transition-colors ${showPlusMenu ? "text-[var(--mnx-accent-text)] bg-mono-soft" : ""}`}
+                        className={`p-1.5 rounded hover:bg-mono-soft transition-colors ${showPlusMenu ? "text-(--frappe-primary) bg-mono-soft" : ""}`}
                         title="Add attachment or meeting room"
                       >
                         <Plus className="size-3.5" />
@@ -2143,21 +2143,21 @@ export default function MonolithMessenger() {
                             onClick={() => { setShowPlusMenu(false); alert("To attach Drive file, search files in Job Context panel."); }}
                             className="w-full text-left px-3 py-2 hover:bg-mono-soft flex items-center gap-2"
                           >
-                            <Folder className="size-3.5 text-[var(--mnx-warning)]" />
+                            <Folder className="size-3.5 text-amber-500" />
                             <span>Share from Drive</span>
                           </CommunicationButton>
                           <Link
                             href="/communication/meetings"
                             className="w-full text-left px-3 py-2 hover:bg-mono-soft flex items-center gap-2"
                           >
-                            <Video className="size-3.5 text-[var(--mnx-accent-text)]" />
+                            <Video className="size-3.5 text-(--frappe-primary)" />
                             <span>Create Google Meet</span>
                           </Link>
                           <Link
                             href="/communication/calendar"
                             className="w-full text-left px-3 py-2 hover:bg-mono-soft flex items-center gap-2"
                           >
-                            <Clock className="size-3.5 text-[var(--mnx-info)]" />
+                            <Clock className="size-3.5 text-sky-500" />
                             <span>Schedule Calendar Event</span>
                           </Link>
                         </div>
@@ -2228,7 +2228,7 @@ export default function MonolithMessenger() {
                     <CommunicationButton
                       onClick={() => handleSendMessage()}
                       disabled={sending || !newMessageText.trim()}
-                      className="rounded-full bg-[var(--mnx-accent-text)] px-4 py-2 text-xs font-bold uppercase text-[var(--mnx-accent-contrast)] shadow-sm transition-all hover:bg-[var(--mnx-accent)] disabled:opacity-40 flex items-center space-x-1"
+                      className="rounded-full bg-(--frappe-primary) px-4 py-2 text-xs font-bold uppercase text-white shadow-sm transition-all hover:bg-(--frappe-primary-strong) disabled:opacity-40 flex items-center space-x-1"
                     >
                       <span>Send</span>
                       <Send className="size-3" />
@@ -2275,7 +2275,7 @@ export default function MonolithMessenger() {
                 
                 {/* Job identity */}
                 <div className="mnx-communication-surface  p-3.5 rounded-xl border border-mono-border bg-mono-soft space-y-1">
-                  <span className="text-[9px] uppercase font-bold text-[var(--mnx-accent-text)] tracking-widest block">Linked Job File</span>
+                  <span className="text-[9px] uppercase font-bold text-(--frappe-primary) tracking-widest block">Linked Job File</span>
                   <h5 className="text-xs font-bold text-mono-text font-mono mnx-numeric">JOB-{selectedJob.jobNumber}</h5>
                   <p className="text-[10px] text-mono-muted leading-relaxed font-semibold">{selectedJob.title}</p>
                 </div>
@@ -2291,7 +2291,7 @@ export default function MonolithMessenger() {
                           : `https://drive.google.com/drive/folders/${selectedJob.workspaceProfile.rootFolderId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[9px] font-bold text-[var(--mnx-accent-text)] uppercase hover:underline flex items-center gap-0.5"
+                        className="text-[9px] font-bold text-(--frappe-primary) uppercase hover:underline flex items-center gap-0.5"
                       >
                         <span>Open Drive</span>
                         <ExternalLink className="size-2.5" />
@@ -2302,15 +2302,15 @@ export default function MonolithMessenger() {
                   <div className="bg-mono-soft border border-mono-border/60 rounded-xl p-2.5 space-y-1.5 text-[11px] font-medium text-mono-text">
                     <div className="flex items-center justify-between p-1 hover:bg-mono-soft rounded transition-colors">
                       <span className="truncate">01 Customer KYC</span>
-                      <Check className="size-3 text-[var(--mnx-accent-text)]" />
+                      <Check className="size-3 text-(--frappe-primary)" />
                     </div>
                     <div className="flex items-center justify-between p-1 hover:bg-mono-soft rounded transition-colors">
                       <span className="truncate">02 Job Documents</span>
-                      <Check className="size-3 text-[var(--mnx-accent-text)]" />
+                      <Check className="size-3 text-(--frappe-primary)" />
                     </div>
                     <div className="flex items-center justify-between p-1 hover:bg-mono-soft rounded transition-colors">
                       <span className="truncate">06 Invoices & Billing</span>
-                      <Clock className="size-3 text-[var(--mnx-warning)]" />
+                      <Clock className="size-3 text-amber-500" />
                     </div>
                   </div>
                 </div>
@@ -2320,7 +2320,7 @@ export default function MonolithMessenger() {
                   <span className="mnx-communication-label text-mono-muted font-bold block">Assigned Officers</span>
                   <div className="max-h-32 overflow-y-auto space-y-2 pr-1">
                     <div className="flex items-center space-x-2 bg-mono-soft p-2 rounded-lg border border-mono-border/30">
-                      <span className="size-5 rounded-full bg-[var(--mnx-accent-text)]/15 text-[var(--mnx-accent-text)] font-bold text-[9px] flex items-center justify-center">OP</span>
+                      <span className="size-5 rounded-full bg-(--frappe-primary)/15 text-(--frappe-primary) font-bold text-[9px] flex items-center justify-center">OP</span>
                       <div className="text-[10px] font-semibold text-mono-text">Primary Owner</div>
                     </div>
                   </div>
@@ -2334,7 +2334,7 @@ export default function MonolithMessenger() {
                     size="sm"
                     className="justify-start gap-2 text-xs"
                   >
-                    <Briefcase className="size-4 text-[var(--mnx-accent-text)]" />
+                    <Briefcase className="size-4 text-(--frappe-primary)" />
                     <span>Open CHA Job Profile</span>
                   </ButtonLink>
                   <ButtonLink
@@ -2343,7 +2343,7 @@ export default function MonolithMessenger() {
                     size="sm"
                     className="justify-start gap-2 text-xs"
                   >
-                    <Folder className="size-4 text-[var(--mnx-warning)]" />
+                    <Folder className="size-4 text-amber-500" />
                     <span>View Sync Manager</span>
                   </ButtonLink>
                 </div>
@@ -2357,11 +2357,11 @@ export default function MonolithMessenger() {
                     <span className={`flex items-center justify-center size-14 rounded-full font-bold text-sm select-none ${getAvatarBg(selectedEmployee.name)}`}>
                       {getInitials(selectedEmployee.name)}
                     </span>
-                    <span className="absolute bottom-0 right-0 size-3.5 bg-[var(--mnx-success)] rounded-full border-2 border-surface" />
+                    <span className="absolute bottom-0 right-0 size-3.5 bg-emerald-500 rounded-full border-2 border-surface" />
                   </div>
                   <div>
                     <h5 className="text-xs font-bold text-mono-text uppercase tracking-wide">{selectedEmployee.name}</h5>
-                    <span className="text-[9px] text-[var(--mnx-accent-text)] uppercase font-bold tracking-wider mt-0.5 block">
+                    <span className="text-[9px] text-(--frappe-primary) uppercase font-bold tracking-wider mt-0.5 block">
                       {selectedEmployee.designation || "Staff"}
                     </span>
                   </div>
@@ -2375,7 +2375,7 @@ export default function MonolithMessenger() {
                       href={`mailto:${selectedEmployee.email}`}
                       className="flex items-center space-x-2.5 p-2 rounded-lg border border-mono-border/30 hover:bg-mono-soft"
                     >
-                      <Mail className="size-3.5 text-[var(--mnx-info)]" />
+                      <Mail className="size-3.5 text-sky-500" />
                       <span className="truncate">{selectedEmployee.email}</span>
                     </a>
                     {selectedEmployee.phone && (
@@ -2383,7 +2383,7 @@ export default function MonolithMessenger() {
                         href={`tel:${selectedEmployee.phone}`}
                         className="flex items-center space-x-2.5 p-2 rounded-lg border border-mono-border/30 hover:bg-mono-soft"
                       >
-                        <Phone className="size-3.5 text-[var(--mnx-success)]" />
+                        <Phone className="size-3.5 text-emerald-500" />
                         <span>{selectedEmployee.phone}</span>
                       </a>
                     )}
@@ -2395,7 +2395,7 @@ export default function MonolithMessenger() {
                   <span className="mnx-communication-label text-mono-muted font-bold block">Integrations</span>
                   <div className="flex items-center justify-between p-2 rounded-lg border border-mono-border/30 bg-mono-soft font-bold">
                     <span className="text-mono-muted text-[10px]">Google Connection</span>
-                    <span className="text-[var(--mnx-accent-text)] text-[10px]">ACTIVE</span>
+                    <span className="text-(--frappe-primary) text-[10px]">ACTIVE</span>
                   </div>
                 </div>
               </div>
@@ -2437,7 +2437,7 @@ export default function MonolithMessenger() {
                   <CommunicationInput
                     type="text"
                     placeholder="Enter email or select from below..."
-                    className="w-full text-xs bg-mono-card border border-[var(--mnx-accent-text)]/55 rounded-xl px-3 py-2.5 focus:outline-none"
+                    className="w-full text-xs bg-mono-card border border-(--frappe-primary)/55 rounded-xl px-3 py-2.5 focus:outline-none"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -2447,7 +2447,7 @@ export default function MonolithMessenger() {
               <div className="grid grid-cols-1 gap-2 pt-1">
                 <CommunicationButton
                   onClick={() => { setShowNewChatModal(false); setShowCreateSpaceModal(true); }}
-                  className="w-full text-left px-3 py-2.5 hover:bg-mono-soft rounded-xl text-xs font-semibold flex items-center gap-2 text-[var(--mnx-accent-text)] transition-all"
+                  className="w-full text-left px-3 py-2.5 hover:bg-mono-soft rounded-xl text-xs font-semibold flex items-center gap-2 text-(--frappe-primary) transition-all"
                 >
                   <Users className="size-4" />
                   <span>Create a space</span>
@@ -2513,7 +2513,7 @@ export default function MonolithMessenger() {
                   placeholder="e.g. Freight Forwarding Project"
                   value={newSpaceName}
                   onChange={(e) => setNewSpaceName(e.target.value)}
-                  className="w-full text-xs bg-mono-card border border-[var(--mnx-accent-text)]/55 rounded-xl px-3 py-2.5 focus:outline-none"
+                  className="w-full text-xs bg-mono-card border border-(--frappe-primary)/55 rounded-xl px-3 py-2.5 focus:outline-none"
                 />
               </div>
 
@@ -2527,7 +2527,7 @@ export default function MonolithMessenger() {
                       value="Private"
                       checked={newSpaceAccess === "Private"}
                       onChange={() => setNewSpaceAccess("Private")}
-                      className="mt-0.5 accent-[var(--mnx-accent-text)]"
+                      className="mt-0.5 accent-(--frappe-primary)"
                     />
                     <div>
                       <div className="font-bold">Private</div>
@@ -2541,7 +2541,7 @@ export default function MonolithMessenger() {
                       value="Open"
                       checked={newSpaceAccess === "Open"}
                       onChange={() => setNewSpaceAccess("Open")}
-                      className="mt-0.5 accent-[var(--mnx-accent-text)]"
+                      className="mt-0.5 accent-(--frappe-primary)"
                     />
                     <div>
                       <div className="font-bold">Open</div>
@@ -2560,7 +2560,7 @@ export default function MonolithMessenger() {
                   type="checkbox"
                   checked={newSpaceRequestToJoin}
                   onChange={(e) => setNewSpaceRequestToJoin(e.target.checked)}
-                  className="accent-[var(--mnx-accent-text)] size-4 rounded cursor-pointer"
+                  className="accent-(--frappe-primary) size-4 rounded cursor-pointer"
                 />
               </div>
 
@@ -2580,7 +2580,7 @@ export default function MonolithMessenger() {
                             setNewSpaceInvitees(newSpaceInvitees.filter(id => id !== emp.id));
                           }
                         }}
-                        className="accent-[var(--mnx-accent-text)]"
+                        className="accent-(--frappe-primary)"
                       />
                     </label>
                   ))}
@@ -2598,7 +2598,7 @@ export default function MonolithMessenger() {
                 <CommunicationButton
                   type="submit"
                   disabled={spaceCreating}
-                  className="bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all"
+                  className="bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-strong) disabled:opacity-50 px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all"
                 >
                   {spaceCreating ? "Creating..." : "Create"}
                 </CommunicationButton>
@@ -2633,7 +2633,7 @@ export default function MonolithMessenger() {
                 <CommunicationButton
                   disabled={memberActionLoading}
                   onClick={() => setShowAddMemberPopover(!showAddMemberPopover)}
-                  className="bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent)] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+                  className="bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-strong) px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
                 >
                   <Plus className="size-3.5" /> Add member
                 </CommunicationButton>
@@ -2687,7 +2687,7 @@ export default function MonolithMessenger() {
                         <CommunicationButton
                           disabled={memberActionLoading}
                           onClick={() => handleRemoveMember(m.name)}
-                          className="text-[10px] text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)] px-2.5 py-1 rounded-lg font-bold uppercase transition-all"
+                          className="text-[10px] text-rose-500 hover:bg-rose-500/15 px-2.5 py-1 rounded-lg font-bold uppercase transition-all"
                         >
                           Remove
                         </CommunicationButton>
@@ -2733,7 +2733,7 @@ export default function MonolithMessenger() {
                       value="Private"
                       checked={spaceSettingsAccess === "Private"}
                       onChange={() => setSpaceSettingsAccess("Private")}
-                      className="mt-0.5 accent-[var(--mnx-accent-text)]"
+                      className="mt-0.5 accent-(--frappe-primary)"
                     />
                     <div>
                       <div className="font-bold">Private</div>
@@ -2747,7 +2747,7 @@ export default function MonolithMessenger() {
                       value="Discoverable"
                       checked={spaceSettingsAccess === "Discoverable"}
                       onChange={() => setSpaceSettingsAccess("Discoverable")}
-                      className="mt-0.5 accent-[var(--mnx-accent-text)]"
+                      className="mt-0.5 accent-(--frappe-primary)"
                     />
                     <div>
                       <div className="font-bold">Discoverable</div>
@@ -2766,7 +2766,7 @@ export default function MonolithMessenger() {
                   type="checkbox"
                   checked={spaceSettingsRequestToJoin}
                   onChange={(e) => setSpaceSettingsRequestToJoin(e.target.checked)}
-                  className="accent-[var(--mnx-accent-text)] size-4 rounded cursor-pointer"
+                  className="accent-(--frappe-primary) size-4 rounded cursor-pointer"
                 />
               </div>
 
@@ -2792,7 +2792,7 @@ export default function MonolithMessenger() {
                 <CommunicationButton
                   onClick={handleSaveSpaceSettings}
                   disabled={spaceSettingsSaving}
-                  className="bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 px-4 py-2 rounded-xl font-bold uppercase transition-all"
+                  className="bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-strong) disabled:opacity-50 px-4 py-2 rounded-xl font-bold uppercase transition-all"
                 >
                   {spaceSettingsSaving ? "Saving..." : "Save"}
                 </CommunicationButton>
@@ -2851,7 +2851,7 @@ export default function MonolithMessenger() {
               <div className="flex justify-end pt-2 border-t border-mono-border/60">
                 <CommunicationButton
                   onClick={() => setShowSpaceDetailsModal(false)}
-                  className="bg-[var(--mnx-accent-text)] text-[var(--mnx-accent-contrast)] hover:bg-[var(--mnx-accent)] px-4 py-2 rounded-xl font-bold uppercase transition-all"
+                  className="bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-strong) px-4 py-2 rounded-xl font-bold uppercase transition-all"
                 >
                   Close
                 </CommunicationButton>

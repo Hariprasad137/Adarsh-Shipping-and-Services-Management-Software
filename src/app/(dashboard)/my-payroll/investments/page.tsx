@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { getEmployeeDeclaration } from "@/modules/payroll/investment-declaration-actions";
 import { InvestmentDeclarationClient } from "@/modules/payroll/components/investment-declaration-client";
 
@@ -18,13 +17,13 @@ export default async function PayrollMyInvestmentsPage() {
   const declaration = await getEmployeeDeclaration(session.user.orgId, session.user.id, fiscalYear);
 
   return (
-    <WorkspacePanel className="space-y-4 p-5">
-      <WorkspaceSectionHeading index="01" title="Investment Declaration" />
+    <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Investment Declaration</h2>
       <InvestmentDeclarationClient
         employeeId={session.user.id}
         fiscalYear={fiscalYear}
         declaration={declaration ? { status: declaration.status, lines: declaration.lines } : null}
       />
-    </WorkspacePanel>
+    </section>
   );
 }

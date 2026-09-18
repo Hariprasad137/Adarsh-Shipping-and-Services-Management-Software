@@ -1,10 +1,44 @@
-import { AccountingActionLink, AccountingRoutePageHeader, AccountingSection, CanonicalDocumentRegister } from "@/components/monolith";
+import Link from "next/link";
+
+import { CanonicalDocumentRegister } from "@/modules/accounting/components/accounting-operational-views";
 import { db } from "@/lib/db";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { listCanonicalAccountingDocuments } from "@/modules/accounting/operational-queries";
 import { listCustomerNotes, listVendorNotes } from "@/modules/accounting/service";
 import { CustomerNoteDraftsClient } from "./customer-note-drafts-client";
 import { VendorNoteDraftsClient } from "./vendor-note-drafts-client";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function Section({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`${cardClass} p-5 space-y-4`}>
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+          {eyebrow}
+        </p>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {title}
+        </h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {description}
+        </p>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default async function VendorDebitNotesPage() {
   const { orgId, caps } = await requireAccountingRouteAccess(
@@ -61,22 +95,24 @@ export default async function VendorDebitNotesPage() {
     : new Map<string, string>(),
   ]);
   return (
-    <>
-      <AccountingRoutePageHeader
-        actions={
-          caps["accounting.invoice.create"] ? (
-            <div className="flex gap-2">
-              <AccountingActionLink href="/accounting/debit-notes/new">
-                + Sales Debit Note
-              </AccountingActionLink>
-              <AccountingActionLink href="/accounting/debit-notes/new?type=purchase">
-                + Purchase Debit Note
-              </AccountingActionLink>
-            </div>
-          ) : undefined
-        }
-      />
-      <AccountingSection
+    <div className="space-y-4">
+      {caps["accounting.invoice.create"] ? (
+        <div className="flex justify-end gap-2">
+          <Link
+            href="/accounting/debit-notes/new"
+            className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+          >
+            <span className="whitespace-nowrap">+ Sales Debit Note</span>
+          </Link>
+          <Link
+            href="/accounting/debit-notes/new?type=purchase"
+            className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+          >
+            <span className="whitespace-nowrap">+ Purchase Debit Note</span>
+          </Link>
+        </div>
+      ) : null}
+      <Section
         eyebrow="Draft corrections"
         title="Customer debit-note drafts"
         description="Draft customer debit notes can now be submitted into the canonical correction flow directly from Accounting."
@@ -97,8 +133,8 @@ export default async function VendorDebitNotesPage() {
             canonicalDocumentId: customerCanonicalByLegacyId.get(note.id) ?? null,
           }))}
         />
-      </AccountingSection>
-      <AccountingSection
+      </Section>
+      <Section
         eyebrow="Draft corrections"
         title="Vendor debit-note drafts"
         description="Draft vendor debit notes can now be submitted into the canonical correction flow directly from Accounting."
@@ -119,8 +155,8 @@ export default async function VendorDebitNotesPage() {
             canonicalDocumentId: vendorCanonicalByLegacyId.get(note.id) ?? null,
           }))}
         />
-      </AccountingSection>
-      <AccountingSection
+      </Section>
+      <Section
         eyebrow="Correction documents"
         title="Debit-note register"
         description="Canonical linked corrections remain visible with journal and audit lineage across customer and vendor debits."
@@ -129,7 +165,7 @@ export default async function VendorDebitNotesPage() {
           basePath="/accounting/debit-notes"
           data={notes}
         />
-      </AccountingSection>
-    </>
+      </Section>
+    </div>
   );
 }

@@ -1,16 +1,43 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { getPayrollEmployeeDetail } from "@/modules/payroll/employee-detail-service";
 import { formatPayrollDate } from "@/modules/payroll/service";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  actions,
+}: {
+  title: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
 
 function EditLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--mnx-accent-strong)] hover:underline"
+      className="inline-flex items-center gap-1 text-xs font-medium text-(--frappe-primary-strong) hover:underline"
     >
       <Pencil className="size-3.5" aria-hidden="true" />
       {label}
@@ -21,10 +48,10 @@ function EditLink({ href, label }: { href: string; label: string }) {
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">
+      <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </div>
-      <div className="mt-0.5 text-sm text-[var(--mnx-text)]">{value ?? "—"}</div>
+      <div className="mt-0.5 text-sm text-slate-900 dark:text-slate-100">{value ?? "—"}</div>
     </div>
   );
 }
@@ -43,8 +70,8 @@ export default async function PayrollEmployeeOverviewPage({
 
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="01" title="Basic Information" description="" />
+      <Panel>
+        <SectionHeading title="Basic Information" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Name" value={employee.name} />
           <Field label="Email Address" value={employee.email} />
@@ -55,16 +82,12 @@ export default async function PayrollEmployeeOverviewPage({
           <Field label="Designation" value={employee.designation} />
           <Field label="Department" value={employee.departmentName} />
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="02"
+      <Panel>
+        <SectionHeading
           title="Statutory Information"
-          description=""
-          actions={
-            <EditLink href={`/payroll/employees/${id}/edit-statutory-details`} label="Edit" />
-          }
+          actions={<EditLink href={`/payroll/employees/${id}/edit-statutory-details`} label="Edit" />}
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="EPF" value={employee.statutory.epfEnabled ? "Enabled" : "Disabled"} />
@@ -81,16 +104,12 @@ export default async function PayrollEmployeeOverviewPage({
             value={employee.statutory.professionalTaxEnabled ? "Enabled" : "Disabled"}
           />
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="03"
+      <Panel>
+        <SectionHeading
           title="Personal Information"
-          description=""
-          actions={
-            <EditLink href={`/payroll/employees/${id}/edit-personal-details`} label="Edit" />
-          }
+          actions={<EditLink href={`/payroll/employees/${id}/edit-personal-details`} label="Edit" />}
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Date of Birth" value={formatPayrollDate(employee.dob)} />
@@ -109,10 +128,10 @@ export default async function PayrollEmployeeOverviewPage({
           />
           <Field label="Portal Access" value={employee.active ? "Enabled" : "Disabled"} />
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="04" title="Payment Information" description="" />
+      <Panel>
+        <SectionHeading title="Payment Information" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Payment Mode" value={employee.paymentMode} />
           <Field label="Account Number" value={employee.bankAccountMasked} />
@@ -121,7 +140,7 @@ export default async function PayrollEmployeeOverviewPage({
           <Field label="Bank Name" value={employee.bankName} />
           <Field label="IFSC" value={employee.ifsc} />
         </div>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

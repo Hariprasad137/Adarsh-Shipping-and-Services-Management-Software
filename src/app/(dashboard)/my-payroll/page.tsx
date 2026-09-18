@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getPayrollWorkspaceData } from "@/modules/hrms/payroll";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { formatPayrollMoney } from "@/modules/payroll/service";
 
 function currentFiscalYearStart() {
@@ -41,25 +40,28 @@ export default async function PayrollMyHomePage() {
 
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="01" title="Your Payslips" description={currentWorkspace.period.label} />
+      <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <header>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Your Payslips</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{currentWorkspace.period.label}</p>
+        </header>
         {currentRow ? (
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Take Home</div>
-              <div className="mt-1 text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(currentRow.netPay)}</div>
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Take Home</div>
+              <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(currentRow.netPay)}</div>
             </div>
             <div>
-              <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Deductions</div>
-              <div className="mt-1 text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(currentRow.employeeDeductions)}</div>
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Deductions</div>
+              <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(currentRow.employeeDeductions)}</div>
             </div>
             <div>
-              <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Gross Pay</div>
-              <div className="mt-1 text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(currentRow.grossEarnings)}</div>
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Gross Pay</div>
+              <div className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(currentRow.grossEarnings)}</div>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-[var(--mnx-muted)]">No payroll data for the current period yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No payroll data for the current period yet.</p>
         )}
         <div className="flex flex-wrap gap-2">
           {batches.map((batch) => {
@@ -67,7 +69,7 @@ export default async function PayrollMyHomePage() {
             return (
               <a
                 key={key}
-                className="mnx-button mnx-button-secondary"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 href={`/api/payroll/employees/${employeeId}/payslip?period=${key}`}
               >
                 {new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }).format(batch.month)}
@@ -75,19 +77,19 @@ export default async function PayrollMyHomePage() {
             );
           })}
         </div>
-      </WorkspacePanel>
+      </section>
 
-      <WorkspacePanel className="space-y-2 p-5">
-        <WorkspaceSectionHeading index="02" title="EPF Summary — Year to Date" />
-        <div className="text-xl font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(ytdEpf)}</div>
-        <p className="text-sm text-[var(--mnx-muted)]">Combined employee and employer contribution this financial year.</p>
-      </WorkspacePanel>
+      <section className="space-y-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">EPF Summary — Year to Date</h2>
+        <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(ytdEpf)}</div>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Combined employee and employer contribution this financial year.</p>
+      </section>
 
       <div className="flex flex-wrap gap-2">
-        <Link className="mnx-button mnx-button-secondary" href="/my-payroll/salary-details">
+        <Link className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800" href="/my-payroll/salary-details">
           Salary Details
         </Link>
-        <Link className="mnx-button mnx-button-secondary" href="/my-payroll/investments">
+        <Link className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800" href="/my-payroll/investments">
           Investments
         </Link>
       </div>

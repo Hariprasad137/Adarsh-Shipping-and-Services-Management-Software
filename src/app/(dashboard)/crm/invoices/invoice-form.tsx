@@ -247,7 +247,7 @@ export function InvoiceForm({
     >
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
+        <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered flex items-center gap-2">
           <FileText className="size-4 text-[var(--mnx-accent)]" />
           <span>Basic Document Information</span>
         </h3>
@@ -347,7 +347,7 @@ export function InvoiceForm({
 
       {/* ─── SECTION: RELATED PARTIES ───────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
+        <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered flex items-center gap-2">
           <Building className="size-4 text-[var(--mnx-accent)]" />
           <span>Related Parties & Ownership</span>
         </h3>
@@ -438,7 +438,7 @@ export function InvoiceForm({
       {/* ─── DYNAMIC LINE ITEM EDITOR ─── */}
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-2">
-          <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider flex items-center gap-2">
+          <h3 className="mnx-form-section-heading flex items-center gap-2">
             <span>Line Items (Freight, Local Handling, CHA services)</span>
           </h3>
           <CrmButton

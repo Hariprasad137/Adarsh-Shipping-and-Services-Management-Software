@@ -183,32 +183,32 @@ export function NewItemDialog({ open, onClose, onSaveSuccess, initialName = "", 
           <InventoryInfoBanner />
 
           {/* Primary info card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemPrimaryInfoSection form={form} />
           </div>
 
           {/* Sales info card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemSalesInfoSection form={form} />
           </div>
 
           {/* Price List card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemPriceListSection form={form} />
           </div>
 
           {/* Purchase info card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemPurchaseInfoSection form={form} />
           </div>
 
           {/* Inventory card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemInventorySection form={form} />
           </div>
 
           {/* Logistics card */}
-          <div className="bg-mono-card border border-[var(--mnx-border)] rounded p-6">
+          <div className="bg-[var(--frappe-surface)] border border-[var(--frappe-border)] rounded p-6">
             <ItemLogisticsFieldsSection form={form} />
           </div>
         </div>

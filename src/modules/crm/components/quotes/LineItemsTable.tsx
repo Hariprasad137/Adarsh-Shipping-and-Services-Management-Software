@@ -1,15 +1,13 @@
 "use client";
 
-import { CrmButton, CrmDialog, CrmInput, CrmTable, CrmTextarea } from "@/modules/crm/components/workspace/crm-workspace";
-import { WorkspacePanelHeader } from "@/components/layout/workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
-import { NativeSelect } from "@/components/ui/native-select";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useFieldArray } from "react-hook-form";
-import { GripVertical, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { GripVertical, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { createEmptyLineItem, taxes, tdsOptions, units } from "@/modules/crm/components/quotes/lib/mock-data";
 import { formatMoney } from "@/modules/crm/components/quotes/lib/quote-calculations";
 import type { QuoteFormValues } from "@/modules/crm/components/quotes/lib/types";
@@ -23,6 +21,11 @@ type LineItemsTableProps = {
 };
 
 type RowImageMap = Record<string, string | undefined>;
+
+const selectClass =
+  "h-9 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 text-xs text-slate-800 dark:text-slate-200 outline-none focus:border-(--frappe-primary)";
+const numInputClass =
+  "h-9 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-right text-xs text-slate-800 dark:text-slate-200 outline-none font-mono focus:border-(--frappe-primary)";
 
 function resolveHsn(description: string, fallback?: string) {
   const matchedItem = getAllItems().find((item) => item.name.toLowerCase() === description.trim().toLowerCase());
@@ -107,39 +110,39 @@ export function LineItemRow({
   return (
     <tr
       className={[
-        "border-b border-[var(--mnx-border)] align-top transition-colors",
-        isDragTarget ? "bg-[var(--mnx-accent)]/5" : "bg-[var(--mnx-surface)]",
+        "border-b border-slate-200/90 dark:border-slate-800 align-top transition-colors",
+        isDragTarget ? "bg-(--frappe-primary-soft)" : "bg-white dark:bg-slate-900",
       ].join(" ")}
       onDragOver={(event) => onDragOver(index, event)}
       onDrop={() => onDrop(index)}
       onDragEnd={onDragEnd}
     >
-      <td className="w-10 px-2 py-3 text-[var(--mnx-text-muted)]">
-        <CrmButton
+      <td className="w-10 px-2 py-3 text-slate-400">
+        <button
           type="button"
           draggable
           onDragStart={() => onDragStart(index)}
-          className="rounded-md p-1 text-[var(--mnx-text-muted)] transition-colors hover:bg-[var(--mnx-accent)]/10 hover:text-[var(--mnx-accent)] cursor-grab active:cursor-grabbing"
+          className="rounded-md p-1 text-slate-400 transition-colors hover:bg-(--frappe-primary-soft) hover:text-(--frappe-primary) cursor-grab active:cursor-grabbing"
           aria-label={`Reorder item ${index + 1}`}
           title="Drag to reorder"
         >
           <GripVertical className="size-4" />
-        </CrmButton>
+        </button>
       </td>
-      <td className="min-w-[260px] px-2 py-2 whitespace-nowrap">
+      <td className="min-w-65 px-2 py-2">
         <div className="flex items-start gap-2">
           <div className="shrink-0">
-            <CrmInput
+            <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
               className="hidden"
               onChange={(event) => onImageChange(rowKey, event)}
             />
-            <CrmButton
+            <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex size-9 overflow-hidden items-center justify-center rounded-md border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] transition-colors hover:border-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)]/10 hover:text-[var(--mnx-accent)]"
+              className="flex size-9 overflow-hidden items-center justify-center rounded-md border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400 transition-colors hover:border-(--frappe-primary-soft-border) hover:bg-(--frappe-primary-soft) hover:text-(--frappe-primary)"
               aria-label="Upload item image"
               title="Upload item image"
             >
@@ -148,7 +151,7 @@ export function LineItemRow({
               ) : (
                 <ImagePlus className="size-4" />
               )}
-            </CrmButton>
+            </button>
           </div>
           <div className="min-w-0 flex-1">
             <ItemAutocomplete
@@ -198,16 +201,16 @@ export function LineItemRow({
               }}
               error={errors?.description?.message}
             />
-            <CrmInput type="hidden" {...form.register(`lineItems.${index}.hsnSac`)} />
-            <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-              HSN/SAC: <span className="font-medium text-[var(--mnx-text-strong)]">{effectiveHsn || "—"}</span>
+            <input type="hidden" {...form.register(`lineItems.${index}.hsnSac`)} />
+            <p className="mt-1 text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              HSN/SAC: <span className="font-medium text-slate-800 dark:text-slate-100">{effectiveHsn || "—"}</span>
             </p>
           </div>
         </div>
       </td>
-      <td className="min-w-[90px] px-2 py-2 whitespace-nowrap">
-        <NativeSelect
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-2 text-[12px] text-[var(--mnx-text-strong)] outline-none"
+      <td className="min-w-22.5 px-2 py-2">
+        <select
+          className={selectClass}
           value={currency}
           onChange={(e) => handleCurrencyChange(e.target.value)}
         >
@@ -216,13 +219,13 @@ export function LineItemRow({
               {c.code}
             </option>
           ))}
-        </NativeSelect>
+        </select>
       </td>
-      <td className="min-w-[110px] px-2 py-2 whitespace-nowrap">
-        <CrmInput
+      <td className="min-w-27.5 px-2 py-2">
+        <input
           type="number"
           step="0.0001"
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-3 text-right text-[12px] text-[var(--mnx-text-strong)] outline-none font-mono"
+          className={numInputClass}
           disabled={currency === "INR"}
           value={exchangeRate}
           onChange={(e) => {
@@ -234,9 +237,9 @@ export function LineItemRow({
           }}
         />
       </td>
-      <td className="min-w-[100px] px-2 py-2 whitespace-nowrap">
-        <NativeSelect
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-2 text-[12px] text-[var(--mnx-text-strong)] outline-none"
+      <td className="min-w-25 px-2 py-2">
+        <select
+          className={selectClass}
           {...form.register(`lineItems.${index}.unit`)}
         >
           {units.map((unit) => (
@@ -244,14 +247,14 @@ export function LineItemRow({
               {unit}
             </option>
           ))}
-        </NativeSelect>
+        </select>
       </td>
-      <td className="min-w-[90px] px-2 py-2 whitespace-nowrap">
-        <CrmInput
+      <td className="min-w-22.5 px-2 py-2">
+        <input
           type="number"
           min="0"
           step="0.01"
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-3 text-right text-[12px] text-[var(--mnx-text-strong)] outline-none font-mono"
+          className={numInputClass}
           {...form.register(`lineItems.${index}.quantity`, {
             valueAsNumber: true,
             onChange: (e) => {
@@ -262,14 +265,14 @@ export function LineItemRow({
             },
           })}
         />
-        {errors?.quantity ? <p className="mt-1 text-[11px] text-[var(--mnx-danger)]">{errors.quantity.message}</p> : null}
+        {errors?.quantity ? <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{errors.quantity.message}</p> : null}
       </td>
-      <td className="min-w-[100px] px-2 py-2 whitespace-nowrap">
-        <CrmInput
+      <td className="min-w-25 px-2 py-2">
+        <input
           type="number"
           min="0"
           step="0.01"
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-3 text-right text-[12px] text-[var(--mnx-text-strong)] outline-none font-mono"
+          className={numInputClass}
           {...form.register(`lineItems.${index}.rate`, {
             valueAsNumber: true,
             onChange: (e) => {
@@ -280,11 +283,11 @@ export function LineItemRow({
             },
           })}
         />
-        {errors?.rate ? <p className="mt-1 text-[11px] text-[var(--mnx-danger)]">{errors.rate.message}</p> : null}
+        {errors?.rate ? <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{errors.rate.message}</p> : null}
       </td>
-      <td className="min-w-[110px] px-2 py-2 whitespace-nowrap">
-        <NativeSelect
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-2 text-[12px] text-[var(--mnx-text-strong)] outline-none"
+      <td className="min-w-27.5 px-2 py-2">
+        <select
+          className={selectClass}
           {...form.register(`lineItems.${index}.tax`)}
         >
           <option value="">Select a Tax</option>
@@ -293,11 +296,11 @@ export function LineItemRow({
               {tax}
             </option>
           ))}
-        </NativeSelect>
+        </select>
       </td>
-      <td className="min-w-[110px] px-2 py-2 whitespace-nowrap">
-        <NativeSelect
-          className="h-9 w-full rounded-xl border bg-[var(--mnx-surface)] px-2 text-[12px] text-[var(--mnx-text-strong)] outline-none"
+      <td className="min-w-27.5 px-2 py-2">
+        <select
+          className={selectClass}
           {...form.register(`lineItems.${index}.tds`)}
         >
           {tdsOptions.map((tds) => (
@@ -305,22 +308,22 @@ export function LineItemRow({
               {tds}
             </option>
           ))}
-        </NativeSelect>
+        </select>
       </td>
-      <td className="min-w-[120px] px-2 py-3 whitespace-nowrap text-right text-[13px] font-mono font-medium text-[var(--mnx-text-strong)]">
+      <td className="min-w-30 px-2 py-3 whitespace-nowrap text-right text-[13px] font-mono font-medium text-slate-800 dark:text-slate-100">
         ₹ {formatMoney(amount ?? 0)}
       </td>
-      <td className="min-w-[72px] px-2 py-3 whitespace-nowrap">
+      <td className="min-w-18 px-2 py-3">
         <div className="flex items-center justify-end">
-          <CrmButton
+          <button
             type="button"
             onClick={() => remove(index)}
             disabled={!canRemove}
-            className="rounded p-1 text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)] disabled:cursor-not-allowed disabled:text-[var(--mnx-border)]"
+            className="rounded p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:cursor-not-allowed disabled:text-slate-300 dark:disabled:text-slate-700"
             aria-label="Remove row"
           >
             <Trash2 className="size-4" />
-          </CrmButton>
+          </button>
         </div>
       </td>
     </tr>
@@ -384,49 +387,51 @@ export function LineItemsTable({ form }: LineItemsTableProps) {
   };
 
   return (
-    <div className="p-5">
-      <WorkspacePanelHeader
-        eyebrow="Commercial lines"
-        title="Line items and pricing"
-        description="Build the quote using itemized services, tax selection, currency, and quantity details."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              className="h-9"
-              variant="default"
-              size="sm"
-              onClick={() => append(createEmptyLineItem())}
-            >
-              <Plus className="mr-1 size-4" />
-              Add line
-            </Button>
-            <Button
-              className="h-9"
-              variant="outline"
-              size="sm"
-              onClick={() => setBulkAddOpen(true)}
-            >
-              <Plus className="mr-1 size-4" />
-              Bulk add
-            </Button>
-          </div>
-        }
-      />
-      <div className="overflow-x-auto border border-[var(--mnx-border)]">
-        <CrmTable className="min-w-[1280px] w-full bg-[var(--mnx-surface)]">
-          <thead className="bg-[var(--mnx-surface)] text-left text-[11px] uppercase tracking-[0.08em] text-[var(--mnx-text-muted)] whitespace-nowrap">
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Commercial lines</span>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Line items and pricing</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Build the quote using itemized services, tax selection, currency, and quantity details.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            className="h-9"
+            variant="default"
+            size="sm"
+            onClick={() => append(createEmptyLineItem())}
+          >
+            <Plus className="mr-1 size-4" />
+            Add line
+          </Button>
+          <Button
+            className="h-9"
+            variant="outline"
+            size="sm"
+            onClick={() => setBulkAddOpen(true)}
+          >
+            <Plus className="mr-1 size-4" />
+            Bulk add
+          </Button>
+        </div>
+      </div>
+      <div className="overflow-x-auto border border-slate-200/90 dark:border-slate-800 rounded-xl">
+        <table className="min-w-320 w-full bg-white dark:bg-slate-900">
+          <thead className="bg-slate-50/70 dark:bg-slate-800/40 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400 whitespace-nowrap">
             <tr>
               <th className="w-10 px-2 py-3"></th>
-              <th className="min-w-[260px] px-2 py-3">Item Details</th>
-              <th className="min-w-[90px] px-2 py-3">Currency</th>
-              <th className="min-w-[100px] px-2 py-3 text-right">Ex. Rate</th>
-              <th className="min-w-[100px] px-2 py-3">Unit</th>
-              <th className="min-w-[90px] px-2 py-3 text-right">Quantity</th>
-              <th className="min-w-[100px] px-2 py-3 text-right">Rate</th>
-              <th className="min-w-[110px] px-2 py-3">Tax</th>
-              <th className="min-w-[110px] px-2 py-3">TDS</th>
-              <th className="min-w-[120px] px-2 py-3 text-right">Amount (₹)</th>
-              <th className="min-w-[72px] px-2 py-3 text-right">Actions</th>
+              <th className="min-w-65 px-2 py-3">Item Details</th>
+              <th className="min-w-22.5 px-2 py-3">Currency</th>
+              <th className="min-w-25 px-2 py-3 text-right">Ex. Rate</th>
+              <th className="min-w-25 px-2 py-3">Unit</th>
+              <th className="min-w-22.5 px-2 py-3 text-right">Quantity</th>
+              <th className="min-w-25 px-2 py-3 text-right">Rate</th>
+              <th className="min-w-27.5 px-2 py-3">Tax</th>
+              <th className="min-w-27.5 px-2 py-3">TDS</th>
+              <th className="min-w-30 px-2 py-3 text-right">Amount (₹)</th>
+              <th className="min-w-18 px-2 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -461,37 +466,57 @@ export function LineItemsTable({ form }: LineItemsTableProps) {
               />
             ))}
           </tbody>
-        </CrmTable>
+        </table>
       </div>
       {bulkAddOpen ? (
-        <CrmDialog
+        <WorkspaceDialogLayer
           open
           onClose={() => setBulkAddOpen(false)}
-          title="Bulk add line items"
           size="compact"
-          footer={
-            <div className="flex justify-end gap-3">
-              <CrmButton onClick={() => setBulkAddOpen(false)} variant="secondary">
-                Cancel
-              </CrmButton>
-              <CrmButton onClick={handleBulkAdd}>Add lines</CrmButton>
-            </div>
-          }
+          labelledBy="bulk-add-line-items-title"
         >
-          <div className="space-y-2">
-            <p className="text-sm text-[var(--mnx-text-muted)]">
-              Enter one item description per line. Each line becomes a new line item, which you can
-              then fill in with rate, quantity, tax, etc.
-            </p>
-            <CrmTextarea
-              value={bulkAddText}
-              onChange={(event) => setBulkAddText(event.target.value)}
-              rows={8}
-              placeholder={"Ocean freight charges\nTerminal handling charges\nCustoms clearance fee"}
-              className="w-full rounded-xl"
-            />
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-200/90 dark:border-slate-800">
+              <span id="bulk-add-line-items-title" className="font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+                Bulk add line items
+              </span>
+              <button
+                type="button"
+                onClick={() => setBulkAddOpen(false)}
+                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-2">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Enter one item description per line. Each line becomes a new line item, which you can
+                then fill in with rate, quantity, tax, etc.
+              </p>
+              <textarea
+                value={bulkAddText}
+                onChange={(event) => setBulkAddText(event.target.value)}
+                rows={8}
+                placeholder={"Ocean freight charges\nTerminal handling charges\nCustoms clearance fee"}
+                className="w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary) resize-y"
+              />
+            </div>
+            <div className="flex justify-end gap-2 p-4 border-t border-slate-200/90 dark:border-slate-800">
+              <button
+                onClick={() => setBulkAddOpen(false)}
+                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-sm font-semibold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleBulkAdd}
+                className="px-4 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white rounded-lg text-sm font-semibold shadow-sm transition-colors"
+              >
+                Add lines
+              </button>
+            </div>
           </div>
-        </CrmDialog>
+        </WorkspaceDialogLayer>
       ) : null}
     </div>
   );

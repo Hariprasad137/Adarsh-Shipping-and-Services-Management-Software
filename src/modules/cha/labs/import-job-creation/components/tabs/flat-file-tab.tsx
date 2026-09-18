@@ -2,15 +2,15 @@
 
 import { Download, FileJson, FileText, History, ShieldOff } from "lucide-react";
 import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceCheckbox,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceTextarea,
-} from "@/components/monolith";
+  LabAction,
+  LabAlert,
+  LabCheckbox,
+  LabField,
+  LabInput,
+  LabPanel,
+  LabPanelHeader,
+  LabTextarea,
+} from "../lab-ui";
 import { buildStructuredTestFlatFile } from "../../domain/import-job-serializer";
 import { useImportJobDraft } from "../../state/import-job-draft-context";
 import { ImportJobValidationSummary } from "../import-job-validation-summary";
@@ -55,92 +55,92 @@ export function FlatFileTab() {
 
   return (
     <div className="space-y-5">
-      <WorkspacePanel className="space-y-5">
-        <WorkspacePanelHeader
+      <LabPanel className="space-y-5">
+        <LabPanelHeader
           title="Flat File Controls"
           actions={
             <>
-              <WorkspaceAction disabled={isLocked} size="compact" onClick={generate}>Generate</WorkspaceAction>
-              <WorkspaceAction disabled={!options.lastFlatFile} size="compact" variant="outline" onClick={() => downloadText("import-job-test-flat-file.txt", options.lastFlatFile, "text/plain")}>
-                <FileText aria-hidden="true" />
+              <LabAction disabled={isLocked} onClick={generate}>Generate</LabAction>
+              <LabAction disabled={!options.lastFlatFile} variant="outline" onClick={() => downloadText("import-job-test-flat-file.txt", options.lastFlatFile, "text/plain")}>
+                <FileText size={14} />
                 Download TXT
-              </WorkspaceAction>
-              <WorkspaceAction disabled={!options.lastJson} size="compact" variant="outline" onClick={() => downloadText("import-job-test-inspection.json", options.lastJson, "application/json")}>
-                <FileJson aria-hidden="true" />
+              </LabAction>
+              <LabAction disabled={!options.lastJson} variant="outline" onClick={() => downloadText("import-job-test-inspection.json", options.lastJson, "application/json")}>
+                <FileJson size={14} />
                 Download JSON
-              </WorkspaceAction>
-              <WorkspaceAction disabled size="compact" variant="outline" title="Signing is unavailable in the lab.">
-                <ShieldOff aria-hidden="true" />
+              </LabAction>
+              <LabAction disabled variant="outline" title="Signing is unavailable in the lab.">
+                <ShieldOff size={14} />
                 Sign
-              </WorkspaceAction>
-              <WorkspaceAction disabled size="compact" variant="outline" title="Signing tool integration is unavailable in the lab.">
+              </LabAction>
+              <LabAction disabled variant="outline" title="Signing tool integration is unavailable in the lab.">
                 Sign Tool
-              </WorkspaceAction>
-              <WorkspaceAction size="compact" variant="outline" onClick={() => dispatch({ type: "set-active-tab", tab: "be-main-details" })}>Cancel</WorkspaceAction>
+              </LabAction>
+              <LabAction variant="outline" onClick={() => dispatch({ type: "set-active-tab", tab: "be-main-details" })}>Cancel</LabAction>
             </>
           }
         />
         <div className="grid gap-4 md:grid-cols-3">
-          <WorkspaceField label="Job selector">
-            <WorkspaceInput
+          <LabField label="Job selector">
+            <LabInput
               disabled={isLocked}
               value={options.selectedJobNo}
               onChange={(event) => dispatch({ type: "update-flat-file", value: { selectedJobNo: event.currentTarget.value } })}
             />
-          </WorkspaceField>
-          <WorkspaceField label="Job Date">
-            <WorkspaceInput
+          </LabField>
+          <LabField label="Job Date">
+            <LabInput
               disabled={isLocked}
               type="date"
               value={options.jobDate}
               onChange={(event) => dispatch({ type: "update-flat-file", value: { jobDate: event.currentTarget.value } })}
             />
-          </WorkspaceField>
-          <WorkspaceField label="Dummy Job">
-            <WorkspaceCheckbox
+          </LabField>
+          <LabField label="Dummy Job">
+            <LabCheckbox
               checked={options.dummyJob}
               disabled={isLocked}
               label="Dummy Job"
               onChange={(event) => dispatch({ type: "update-flat-file", value: { dummyJob: event.currentTarget.checked } })}
             />
-          </WorkspaceField>
+          </LabField>
         </div>
-      </WorkspacePanel>
+      </LabPanel>
       <ImportJobValidationSummary draft={draft} />
-      <WorkspaceAlert variant="warning">
+      <LabAlert variant="warning">
         Real ICEGATE submission and digital signing are disabled. Generated files are test artifacts only.
-      </WorkspaceAlert>
+      </LabAlert>
       <div className="grid gap-5 xl:grid-cols-2">
-        <WorkspacePanel>
-          <WorkspacePanelHeader title="Generated Flat File" />
-          <WorkspaceTextarea readOnly rows={14} value={options.lastFlatFile || "Generate a test file to inspect the output."} />
-          <p className="mnx-text-muted">Generated timestamp: {options.lastGeneratedAt || "-"} | Checksum: {options.lastChecksum || "-"}</p>
-        </WorkspacePanel>
-        <WorkspacePanel>
-          <WorkspacePanelHeader title="Validation Report" />
-          <WorkspaceTextarea readOnly rows={14} value={options.lastValidationReport || "No validation report generated yet."} />
-        </WorkspacePanel>
+        <LabPanel>
+          <LabPanelHeader title="Generated Flat File" />
+          <LabTextarea readOnly rows={14} value={options.lastFlatFile || "Generate a test file to inspect the output."} />
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Generated timestamp: {options.lastGeneratedAt || "-"} | Checksum: {options.lastChecksum || "-"}</p>
+        </LabPanel>
+        <LabPanel>
+          <LabPanelHeader title="Validation Report" />
+          <LabTextarea readOnly rows={14} value={options.lastValidationReport || "No validation report generated yet."} />
+        </LabPanel>
       </div>
-      <WorkspacePanel>
-        <WorkspacePanelHeader title="History Drawer" actions={<History aria-hidden="true" />} />
+      <LabPanel>
+        <LabPanelHeader title="History Drawer" actions={<History size={16} />} />
         {options.history.length === 0 ? (
-          <p className="mnx-text-muted">No generated history yet.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">No generated history yet.</p>
         ) : (
           <div className="space-y-2">
             {options.history.map((entry) => (
-              <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-2">
+              <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 py-2 text-xs text-slate-600 dark:text-slate-300">
                 <span>{entry.generatedAt}</span>
                 <span>Checksum {entry.checksum}</span>
                 <span>{entry.validationErrorCount} validation finding(s)</span>
-                <WorkspaceAction size="compact" variant="outline" onClick={() => downloadText(`validation-${entry.checksum}.txt`, options.lastValidationReport, "text/plain")}>
-                  <Download aria-hidden="true" />
+                <LabAction variant="outline" onClick={() => downloadText(`validation-${entry.checksum}.txt`, options.lastValidationReport, "text/plain")}>
+                  <Download size={14} />
                   Report
-                </WorkspaceAction>
+                </LabAction>
               </div>
             ))}
           </div>
         )}
-      </WorkspacePanel>
+      </LabPanel>
     </div>
   );
 }

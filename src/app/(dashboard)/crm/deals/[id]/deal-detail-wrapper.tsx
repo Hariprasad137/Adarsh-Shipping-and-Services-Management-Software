@@ -1,7 +1,5 @@
 "use client";
 
-import { CrmButton } from "@/modules/crm/components/workspace/crm-workspace";
-
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,6 +20,17 @@ interface DealDetailWrapperProps {
   timeline: any[];
   invoice?: any;
 }
+
+const cardClass =
+  "p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4";
+const fieldLabelClass =
+  "text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block";
+const fieldValueClass = "text-slate-800 dark:text-slate-100 font-medium";
+
+const INVOICE_STATUS_STYLE: Record<string, string> = {
+  PAID: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  CANCELLED: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+};
 
 export function DealDetailWrapper({
   deal,
@@ -57,35 +66,37 @@ export function DealDetailWrapper({
     ? new Date(deal.nextFollowUpDate).toLocaleDateString("en-IN")
     : "Not Scheduled";
 
+  const tabs: { key: typeof activeTab; label: string }[] = [
+    { key: "OVERVIEW", label: "Overview" },
+    { key: "NOTES", label: `Notes (${notes.length})` },
+    { key: "ACTIVITIES", label: `Activities (${activities.length})` },
+    { key: "ATTACHMENTS", label: `Files (${attachments.length})` },
+    { key: "TIMELINE", label: "Audit" },
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       {/* ─── SPLIT VIEW LAYOUT ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left Column: Deal overview fields */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* Main Deal Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[var(--mnx-surface)]/30 border border-[var(--mnx-border)]/55 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs text-center">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                Deal Value
-              </span>
-              <span className="text-[var(--mnx-text-strong)] font-bold text-lg">
+              <span className={fieldLabelClass}>Deal Value</span>
+              <span className="text-slate-800 dark:text-slate-100 font-bold text-lg">
                 ₹{deal.amount.toLocaleString("en-IN")}
               </span>
             </div>
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                Win Probability
-              </span>
-              <span className="text-[var(--mnx-accent)] font-bold text-lg">
+              <span className={fieldLabelClass}>Win Probability</span>
+              <span className="text-(--frappe-primary-strong) font-bold text-lg">
                 {deal.probability}%
               </span>
             </div>
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                Close Target
-              </span>
-              <span className="text-[var(--mnx-text-strong)] font-bold text-sm leading-8">
+              <span className={fieldLabelClass}>Close Target</span>
+              <span className="text-slate-800 dark:text-slate-100 font-bold text-sm leading-8">
                 {formattedCloseDate}
               </span>
             </div>
@@ -93,39 +104,35 @@ export function DealDetailWrapper({
           <div className="flex items-center justify-end gap-2">
             <Link
               href={`/crm/deals/${deal.id}/edit`}
-              className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
             >
               <Edit2 className="size-3.5" />
               <span>Edit</span>
             </Link>
-            <CrmButton
+            <button
               onClick={handleDelete}
-              className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-danger-bg)] hover:text-[var(--mnx-danger)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
             >
               <Trash2 className="size-3.5" />
               <span>Delete</span>
-            </CrmButton>
+            </button>
           </div>
 
           {/* Deal Details */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-            <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-              <Info className="size-4.5 text-[var(--mnx-accent)]" />
-              <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                Deal Details
-              </h3>
+          <div className={cardClass}>
+            <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <Info className="size-4.5 text-(--frappe-primary)" />
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Deal Details</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Customer Company
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
+                <span className={fieldLabelClass}>Customer Company</span>
+                <span className={fieldValueClass}>
                   {deal.account ? (
                     <Link
                       href={`/crm/customers/${deal.account.id}`}
-                      className="hover:underline text-[var(--mnx-accent)] font-bold"
+                      className="hover:underline text-(--frappe-primary) font-bold"
                     >
                       {deal.account.name}
                     </Link>
@@ -135,14 +142,12 @@ export function DealDetailWrapper({
                 </span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Primary Contact
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
+                <span className={fieldLabelClass}>Primary Contact</span>
+                <span className={fieldValueClass}>
                   {deal.contact ? (
                     <Link
                       href={`/crm/contacts/${deal.contact.id}`}
-                      className="hover:underline text-[var(--mnx-muted)]"
+                      className="hover:underline text-slate-600 dark:text-slate-300"
                     >
                       {deal.contact.firstName
                         ? `${deal.contact.firstName} `
@@ -155,115 +160,88 @@ export function DealDetailWrapper({
                 </span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Next Follow-Up Date
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {formattedFollowUp}
-                </span>
+                <span className={fieldLabelClass}>Next Follow-Up Date</span>
+                <span className={fieldValueClass}>{formattedFollowUp}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Deal Owner
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {deal.owner.name}
-                </span>
+                <span className={fieldLabelClass}>Deal Owner</span>
+                <span className={fieldValueClass}>{deal.owner.name}</span>
               </div>
             </div>
           </div>
 
           {/* Logistics Categorization */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-            <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-              <Truck className="size-4.5 text-[var(--mnx-accent)]" />
-              <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                Logistics & Service Profile
-              </h3>
+          <div className={cardClass}>
+            <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <Truck className="size-4.5 text-(--frappe-primary)" />
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Logistics &amp; Service Profile</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-y-4 gap-x-6 text-sm">
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Service Category
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {deal.serviceType || "Freight Forwarding"}
-                </span>
+                <span className={fieldLabelClass}>Service Category</span>
+                <span className={fieldValueClass}>{deal.serviceType || "Freight Forwarding"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Logistics Type
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {deal.logisticsCategory || "Import"}
-                </span>
+                <span className={fieldLabelClass}>Logistics Type</span>
+                <span className={fieldValueClass}>{deal.logisticsCategory || "Import"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Competitor
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {deal.competitor || "None Tracked"}
-                </span>
+                <span className={fieldLabelClass}>Competitor</span>
+                <span className={fieldValueClass}>{deal.competitor || "None Tracked"}</span>
               </div>
             </div>
           </div>
 
           {/* Description & Lost reason / Invoice details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-2">
-              <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block border-b border-[var(--mnx-border)]/30 pb-1.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className={cardClass}>
+              <span className={`${fieldLabelClass} border-b border-slate-200/90 dark:border-slate-800 pb-1.5`}>
                 Description
               </span>
-              <p className="text-sm text-[var(--mnx-muted)] whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">
                 {deal.description || "No deal description details provided."}
               </p>
             </div>
             {deal.stage === "LOST" && (
-              <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-2 border-[var(--mnx-danger)]">
-                <span className="text-[11px] font-bold text-[var(--mnx-danger)] uppercase tracking-wider block border-b border-[var(--mnx-danger)] pb-1.5">
+              <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-900 shadow-xs space-y-2">
+                <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block border-b border-rose-200 dark:border-rose-900 pb-1.5">
                   Reason for Loss
                 </span>
-                <p className="text-sm text-[var(--mnx-danger)] whitespace-pre-wrap leading-relaxed">
+                <p className="text-sm text-rose-600 dark:text-rose-400 whitespace-pre-wrap leading-relaxed">
                   {deal.lostReason || "No loss details provided."}
                 </p>
               </div>
             )}
             {deal.stage === "WON" && (
-              <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4 mnx-crm-panel-surface ">
-                <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-                  <Receipt className="size-4.5 text-[var(--mnx-accent)]" />
-                  <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                    Billing & Invoice
-                  </h3>
+              <div className={cardClass}>
+                <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+                  <Receipt className="size-4.5 text-(--frappe-primary)" />
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Billing &amp; Invoice</h3>
                 </div>
                 {invoice ? (
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between items-center">
-                      <span className="text-[var(--mnx-muted)]">Invoice Number:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Invoice Number:</span>
                       <Link
                         href={`/accounting/sales-invoices/${invoice.id}`}
-                        className="text-[var(--mnx-accent)] hover:underline font-mono font-bold"
+                        className="text-(--frappe-primary) hover:underline font-mono font-bold"
                       >
                         {invoice.invoiceNumber}
                       </Link>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[var(--mnx-muted)]">Amount:</span>
-                      <span className="text-[var(--mnx-text-strong)] font-bold font-mono">
+                      <span className="text-slate-500 dark:text-slate-400">Amount:</span>
+                      <span className="text-slate-800 dark:text-slate-100 font-bold font-mono">
                         ₹{Number(invoice.grandTotal).toLocaleString("en-IN")}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[var(--mnx-muted)]">Status:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Status:</span>
                       <span
                         className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider ${
-                          invoice.status === "PAID"
-                            ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
-                            : invoice.status === "CANCELLED"
-                              ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
-                              : "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
+                          INVOICE_STATUS_STYLE[invoice.status] ??
+                          "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
                         }`}
                       >
                         {invoice.status}
@@ -272,7 +250,7 @@ export function DealDetailWrapper({
                     <div className="pt-2">
                       <Link
                         href={`/accounting/sales-invoices/${invoice.id}`}
-                        className="inline-block text-center bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)]  px-4 py-2 rounded-xl text-xs uppercase tracking-wide transition-all w-full"
+                        className="inline-block text-center bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white px-4 py-2 rounded-xl text-xs uppercase tracking-wide transition-colors w-full"
                       >
                         View Invoice Detail
                       </Link>
@@ -280,11 +258,11 @@ export function DealDetailWrapper({
                   </div>
                 ) : (
                   <div className="space-y-3 text-xs">
-                    <p className="text-[var(--mnx-muted)]">
+                    <p className="text-slate-500 dark:text-slate-400">
                       This deal is won. Prepare an immutable invoice request for
                       Accounting to validate, approve, and number.
                     </p>
-                    <CrmButton
+                    <button
                       disabled={isGeneratingInvoice}
                       onClick={async () => {
                         try {
@@ -308,12 +286,12 @@ export function DealDetailWrapper({
                           setIsGeneratingInvoice(false);
                         }
                       }}
-                      className="bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)]  px-4 py-2.5 rounded-xl text-xs uppercase tracking-wide transition-all w-full cursor-pointer disabled:opacity-50"
+                      className="bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white px-4 py-2.5 rounded-xl text-xs uppercase tracking-wide transition-colors w-full disabled:opacity-50"
                     >
                       {isGeneratingInvoice
                         ? "Preparing Request..."
                         : "Prepare Invoice Request"}
-                    </CrmButton>
+                    </button>
                   </div>
                 )}
               </div>
@@ -322,87 +300,46 @@ export function DealDetailWrapper({
         </div>
 
         {/* Right Column: Related Lists & Timeline activities */}
-        <div className="space-y-6">
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-6">
-            <div className="flex border-b border-[var(--mnx-border)]/50 pb-1 gap-4 overflow-x-auto select-none">
-              <CrmButton
-                onClick={() => setActiveTab("OVERVIEW")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "OVERVIEW"
-                    ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                    : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Overview
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("NOTES")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "NOTES"
-                    ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                    : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Notes ({notes.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ACTIVITIES")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "ACTIVITIES"
-                    ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                    : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Activities ({activities.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ATTACHMENTS")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "ATTACHMENTS"
-                    ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                    : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Files ({attachments.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("TIMELINE")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "TIMELINE"
-                    ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                    : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Audit
-              </CrmButton>
+        <div className="space-y-4">
+          <div className={cardClass}>
+            <div className="flex border-b border-slate-200/90 dark:border-slate-800 pb-1 gap-4 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors shrink-0 ${
+                    activeTab === tab.key
+                      ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             <div className="space-y-4">
               {activeTab === "OVERVIEW" && (
                 <div className="space-y-4 text-xs">
-                  <div className="p-3 bg-[var(--mnx-surface)]/60 rounded-lg space-y-2 border border-[var(--mnx-border)]/30">
-                    <span className="font-bold text-[var(--mnx-text-strong)] block uppercase tracking-wider">
+                  <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg space-y-2 border border-slate-200/80 dark:border-slate-800">
+                    <span className="font-bold text-slate-800 dark:text-slate-100 block uppercase tracking-wider">
                       Opportunity Stats
                     </span>
-                    <div className="space-y-1 text-[var(--mnx-muted)]">
+                    <div className="space-y-1 text-slate-500 dark:text-slate-400">
                       <div>
-                        <strong className="text-[var(--mnx-text-strong)]">
-                          Service Type:{" "}
-                        </strong>
+                        <strong className="text-slate-800 dark:text-slate-100">Service Type: </strong>
                         {deal.serviceType || "Freight Forwarding"}
                       </div>
                       <div>
-                        <strong className="text-[var(--mnx-text-strong)]">Category: </strong>
+                        <strong className="text-slate-800 dark:text-slate-100">Category: </strong>
                         {deal.logisticsCategory || "Import"}
                       </div>
                       <div>
-                        <strong className="text-[var(--mnx-text-strong)]">Close Date: </strong>
+                        <strong className="text-slate-800 dark:text-slate-100">Close Date: </strong>
                         {formattedCloseDate}
                       </div>
                       <div>
-                        <strong className="text-[var(--mnx-text-strong)]">
-                          Probability:{" "}
-                        </strong>
+                        <strong className="text-slate-800 dark:text-slate-100">Probability: </strong>
                         {deal.probability}%
                       </div>
                     </div>

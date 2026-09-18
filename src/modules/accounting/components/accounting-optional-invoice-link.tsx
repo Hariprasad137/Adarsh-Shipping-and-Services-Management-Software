@@ -3,11 +3,8 @@
 import { Link2 } from "lucide-react";
 import { useId, useState } from "react";
 
-import {
-  AccountingAction,
-  AccountingField,
-  AccountingSelect,
-} from "./accounting-workspace";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60";
 
 export interface AccountingInvoiceLinkOption {
   id: string;
@@ -29,12 +26,16 @@ export function AccountingOptionalInvoiceLink({
   const [isChoosingInvoice, setIsChoosingInvoice] = useState(Boolean(value));
 
   return (
-    <AccountingField
-      htmlFor={isChoosingInvoice ? selectId : undefined}
-      label="Original invoice (optional)"
-    >
+    <div className="space-y-1">
+      <label
+        htmlFor={isChoosingInvoice ? selectId : undefined}
+        className="text-xs font-medium text-slate-600 dark:text-slate-400"
+      >
+        Original invoice (optional)
+      </label>
       {isChoosingInvoice ? (
-        <AccountingSelect
+        <select
+          className={fieldClass}
           aria-label="Choose original invoice"
           disabled={disabled}
           id={selectId}
@@ -49,19 +50,18 @@ export function AccountingOptionalInvoiceLink({
               {option.label}
             </option>
           ))}
-        </AccountingSelect>
+        </select>
       ) : (
-        <AccountingAction
-          className="w-full justify-center"
-          disabled={disabled}
+        <button
           type="button"
-          variant="secondary"
+          disabled={disabled}
           onClick={() => setIsChoosingInvoice(true)}
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200/90 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60"
         >
-          <Link2 aria-hidden="true" />
+          <Link2 aria-hidden="true" size={14} />
           Link with invoice
-        </AccountingAction>
+        </button>
       )}
-    </AccountingField>
+    </div>
   );
 }

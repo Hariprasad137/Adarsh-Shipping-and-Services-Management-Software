@@ -1,15 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React from "react";
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPurchaseInvoice } from "@/modules/accounting/service";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { PurchaseInvoiceDetailClient } from "./detail-client";
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-} from "@/modules/accounting/components/accounting-workspace";
 
 interface PurchaseInvoiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -76,25 +73,29 @@ export default async function PurchaseInvoiceDetailPage({ params }: PurchaseInvo
   };
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        title={`Invoice ${invoice.invoiceNumber}`}
-        actions={
-          <div className="flex gap-2">
-            {caps["accounting.payment.create"] ? (
-              <AccountingActionLink
-                href={`/accounting/payment-entries/new?type=PAY&partyId=${invoice.supplierId}&invoiceId=${invoice.id}`}
-              >
-                Record vendor payment
-              </AccountingActionLink>
-            ) : null}
-            <AccountingActionLink href="/accounting/purchase-invoices">
-              Back to purchase invoices
-            </AccountingActionLink>
-          </div>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Invoice {invoice.invoiceNumber}
+        </h1>
+        <div className="flex gap-2">
+          {caps["accounting.payment.create"] ? (
+            <Link
+              href={`/accounting/payment-entries/new?type=PAY&partyId=${invoice.supplierId}&invoiceId=${invoice.id}`}
+              className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+            >
+              Record vendor payment
+            </Link>
+          ) : null}
+          <Link
+            href="/accounting/purchase-invoices"
+            className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            Back to purchase invoices
+          </Link>
+        </div>
+      </div>
       <PurchaseInvoiceDetailClient invoice={serializedInvoice} />
-    </>
+    </div>
   );
 }

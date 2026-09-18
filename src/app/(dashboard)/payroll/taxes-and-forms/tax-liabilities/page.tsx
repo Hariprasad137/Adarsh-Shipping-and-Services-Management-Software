@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getPayrollWorkspaceData } from "@/modules/hrms/payroll";
-import { WorkspaceAlert, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import {
   PeopleTable,
   PeopleTableBody,
@@ -14,6 +13,55 @@ import {
   PeopleTableRow,
 } from "@/modules/people/components";
 import { formatPayrollMoney } from "@/modules/payroll/service";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+function Alert({
+  children,
+  variant = "info",
+}: {
+  children: React.ReactNode;
+  variant?: "info" | "warning";
+}) {
+  const tone =
+    variant === "warning"
+      ? "border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300"
+      : "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return (
+    <div role="alert" className={`rounded-xl border px-4 py-3 text-sm ${tone}`}>
+      {children}
+    </div>
+  );
+}
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
@@ -56,18 +104,18 @@ export default async function PayrollTaxLiabilitiesPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/taxes-and-forms"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Taxes &amp; Forms
       </Link>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="01" title="TDS Liabilities — Unpaid" />
+      <Panel>
+        <SectionHeading index="01" title="TDS Liabilities — Unpaid" />
         {rows.length === 0 ? (
           <>
-            <p className="text-sm text-[var(--mnx-muted)]">You have no liabilities as of now</p>
-            <p className="text-sm text-[var(--mnx-muted)]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">You have no liabilities as of now</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Your liabilities will be displayed here after you approve your next pay run.
             </p>
           </>
@@ -97,19 +145,19 @@ export default async function PayrollTaxLiabilitiesPage() {
             </PeopleTableBody>
           </PeopleTable>
         )}
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-2 p-5">
-        <WorkspaceSectionHeading index="02" title="TDS Liabilities — Paid" />
-        <p className="text-sm text-[var(--mnx-muted)]">
+      <Panel className="space-y-2 p-5">
+        <SectionHeading index="02" title="TDS Liabilities — Paid" />
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           No liabilities marked paid yet — this repository has no tax-payment
           association model (Phase 31 gap).
         </p>
-        <WorkspaceAlert variant="info">
+        <Alert variant="info">
           Challan tracking (count/reference against each deposit period) is
           not implemented — Challans always shows 0.
-        </WorkspaceAlert>
-      </WorkspacePanel>
+        </Alert>
+      </Panel>
     </div>
   );
 }

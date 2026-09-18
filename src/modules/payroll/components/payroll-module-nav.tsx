@@ -11,7 +11,7 @@ export function PayrollModuleNav() {
   return (
     <nav
       aria-label="Payroll sections"
-      className="flex flex-wrap items-center gap-2 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-2"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-2"
     >
       {PAYROLL_ROUTE_ITEMS.map((item) => {
         const active =
@@ -23,10 +23,10 @@ export function PayrollModuleNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "rounded-[var(--mn-radius-control)] px-3 py-2 text-sm font-medium transition-colors",
+              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-[var(--mnx-surface)] text-[var(--mnx-accent-strong)] shadow-sm"
-                : "text-[var(--mnx-muted)] hover:bg-[var(--mnx-surface)] hover:text-[var(--mnx-text)]",
+                ? "bg-white dark:bg-slate-800 text-(--frappe-primary-strong) shadow-sm"
+                : "text-slate-500 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100",
             )}
           >
             {item.label}

@@ -1,13 +1,10 @@
 import React from "react";
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPaymentEntry } from "@/modules/accounting/service";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { PaymentEntryDetailClient } from "./detail-client";
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-} from "@/modules/accounting/components/accounting-workspace";
 
 interface PaymentEntryDetailPageProps {
   params: Promise<{ id: string }>;
@@ -52,16 +49,19 @@ export default async function PaymentEntryDetailPage({ params }: PaymentEntryDet
   };
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        title={`Payment ${payment.referenceNo || `PAY-${payment.id.slice(-6).toUpperCase()}`}`}
-        actions={
-          <AccountingActionLink href="/accounting/payment-entries">
-            Back to payments
-          </AccountingActionLink>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Payment {payment.referenceNo || `PAY-${payment.id.slice(-6).toUpperCase()}`}
+        </h1>
+        <Link
+          href="/accounting/payment-entries"
+          className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+        >
+          Back to payments
+        </Link>
+      </div>
       <PaymentEntryDetailClient payment={serializedPayment} />
-    </>
+    </div>
   );
 }

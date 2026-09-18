@@ -1,7 +1,6 @@
 "use client";
 
-import { PeopleControlInput as MnxInput } from "@/modules/people/components/people-controls";
-
+import { ButtonLink } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Add, Search } from "@carbon/icons-react";
@@ -24,6 +23,9 @@ type Candidate = {
   currentCompany: string | null;
   createdAt: string;
 };
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 export default function CandidatesPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -50,31 +52,30 @@ export default function CandidatesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mnx-title-1 text-mono-text">Candidates</h1>
-          <p className="text-sm text-mono-muted">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            Candidates
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Talent pool and candidate profiles
           </p>
         </div>
-        <Link
-          href="/hrms/recruit/employer/candidates/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] uppercase tracking-wide transition hover:bg-[var(--mnx-accent-soft)] hover:shadow-ambient-hover"
-        >
+        <ButtonLink href="/hrms/recruit/employer/candidates/new">
           <Add size={16} />
           Add Candidate
-        </Link>
+        </ButtonLink>
       </div>
 
       <div className="relative max-w-sm">
         <Search
           size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
         />
-        <MnxInput
+        <input
           type="search"
           placeholder="Search by name, email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+          className={`${inputClass} pl-9`}
         />
       </div>
 
@@ -103,32 +104,29 @@ export default function CandidatesPage() {
                     <OperationalTableCell>
                       <Link
                         href={`/hrms/recruit/employer/candidates/${c.id}`}
-                        className="font-medium text-mono-text hover:text-[var(--mnx-accent)]"
+                        className="font-bold text-slate-800 dark:text-slate-100 hover:text-(--frappe-primary)"
                       >
                         {c.fullName}
                       </Link>
                       {c.email && (
-                        <p className="mnx-dashboard-spec-label mt-0.5">
+                        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                           {c.email}
                         </p>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {c.candidateNumber}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {c.currentTitle ?? "—"}
                       {c.currentCompany && (
-                        <span className="text-outline">
-                          {" "}
-                          · {c.currentCompany}
-                        </span>
+                        <span className="text-slate-400 dark:text-slate-500"> · {c.currentCompany}</span>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {c.phone ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(c.createdAt).toLocaleDateString()}
                     </OperationalTableCell>
                   </tr>

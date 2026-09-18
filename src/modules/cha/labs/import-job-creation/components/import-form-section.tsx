@@ -1,15 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  WorkspaceCheckbox,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSelect,
-  WorkspaceTextarea,
-} from "@/components/monolith";
+import { LabCheckbox, LabField, LabInput, LabPanel, LabPanelHeader, LabSelect, LabTextarea } from "./lab-ui";
 import type { FixtureOption } from "../fixtures/import-master-data";
 
 export type LabFieldConfig<T extends string = string> = {
@@ -35,14 +27,10 @@ export function ImportFormSection({
   title,
 }: ImportFormSectionProps) {
   return (
-    <WorkspacePanel className="space-y-5">
-      <WorkspacePanelHeader
-        actions={actions}
-        description={description}
-        title={title}
-      />
+    <LabPanel className="space-y-5">
+      <LabPanelHeader actions={actions} description={description} title={title} />
       {children}
-    </WorkspacePanel>
+    </LabPanel>
   );
 }
 
@@ -70,26 +58,22 @@ export function FieldGrid({
 
         if (field.type === "checkbox") {
           return (
-            <WorkspaceField key={field.name} label={field.label}>
-              <WorkspaceCheckbox
+            <LabField key={field.name} label={field.label}>
+              <LabCheckbox
                 checked={Boolean(value)}
                 disabled={isDisabled}
                 label={field.label}
                 onChange={(event) => onChange(field.name, event.currentTarget.checked)}
               />
-              {error ? <p className="mnx-text-danger">{error}</p> : null}
-            </WorkspaceField>
+              {error ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p> : null}
+            </LabField>
           );
         }
 
         if (field.type === "select") {
           return (
-            <WorkspaceField
-              key={field.name}
-              label={field.label}
-              required={field.required}
-            >
-              <WorkspaceSelect
+            <LabField key={field.name} label={field.label} required={field.required}>
+              <LabSelect
                 disabled={isDisabled}
                 value={String(value ?? "")}
                 onChange={(event) => onChange(field.name, event.currentTarget.value)}
@@ -100,45 +84,36 @@ export function FieldGrid({
                     {option.label}
                   </option>
                 ))}
-              </WorkspaceSelect>
-              {error ? <p className="mnx-text-danger">{error}</p> : null}
-            </WorkspaceField>
+              </LabSelect>
+              {error ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p> : null}
+            </LabField>
           );
         }
 
         if (field.type === "textarea") {
           return (
-            <WorkspaceField
-              key={field.name}
-              className="md:col-span-2 xl:col-span-3"
-              label={field.label}
-              required={field.required}
-            >
-              <WorkspaceTextarea
+            <LabField key={field.name} className="md:col-span-2 xl:col-span-3" label={field.label} required={field.required}>
+              <LabTextarea
                 disabled={isDisabled}
                 rows={3}
                 value={String(value ?? "")}
                 onChange={(event) => onChange(field.name, event.currentTarget.value)}
               />
-              {error ? <p className="mnx-text-danger">{error}</p> : null}
-            </WorkspaceField>
+              {error ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p> : null}
+            </LabField>
           );
         }
 
         return (
-          <WorkspaceField
-            key={field.name}
-            label={field.label}
-            required={field.required}
-          >
-            <WorkspaceInput
+          <LabField key={field.name} label={field.label} required={field.required}>
+            <LabInput
               disabled={isDisabled}
               type={field.type === "date" ? "date" : "text"}
               value={String(value ?? "")}
               onChange={(event) => onChange(field.name, event.currentTarget.value)}
             />
-            {error ? <p className="mnx-text-danger">{error}</p> : null}
-          </WorkspaceField>
+            {error ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p> : null}
+          </LabField>
         );
       })}
     </div>

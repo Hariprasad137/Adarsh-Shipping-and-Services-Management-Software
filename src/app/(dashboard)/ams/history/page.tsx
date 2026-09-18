@@ -8,7 +8,7 @@ import {
   PerformanceTableHeader,
   PerformanceTableRow,
 } from "@/modules/performance/components/performance-workspace";
-import { WorkspaceBadge, WorkspaceState } from "@/components/layout/workspace";
+import { Badge } from "@/components/ui/badge";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
@@ -18,25 +18,25 @@ import { HistoryFilters } from "./history-filters";
 
 const STAGE_COLORS: Record<string, string> = {
   DUE_NOTIFIED:
-    "bg-mono-soft text-mono-muted dark:bg-mono-card dark:text-mono-muted",
+    "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
   REVIEWERS_ASSIGNED:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/30 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/30 dark:text-(--frappe-primary-strong)",
   SELF_ASSESSMENT_OPEN:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/40 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/40 dark:text-(--frappe-primary-strong)",
   REVIEWER_RATING:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)]",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 dark:bg-amber-950/40 dark:text-amber-300",
   MANAGEMENT_REVIEW:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/30 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/30 dark:text-(--frappe-primary-strong)",
   DATE_VOTING:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/30 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/30 dark:text-(--frappe-primary-strong)",
   MEETING_PENDING:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)]",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 dark:bg-amber-950/40 dark:text-amber-300",
   MEETING_LIVE:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/30 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/30 dark:text-(--frappe-primary-strong)",
   HIKE_FINALISATION:
-    "bg-mono-accent/10 text-mono-accent dark:bg-mono-accent/30 dark:text-mono-accent",
+    "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) dark:bg-(--frappe-primary-soft)/30 dark:text-(--frappe-primary-strong)",
   CLOSED:
-    "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] dark:bg-[var(--mnx-success-bg)] dark:text-[var(--mnx-success)]",
+    "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300",
 };
 
 function toTitleCase(str?: string | null): string {
@@ -98,13 +98,15 @@ export default async function HistoryPage({
   const orgId = currentUser.orgId;
   if (!orgId) {
     return (
-      <WorkspaceState
-        variant="danger"
-        eyebrow="Performance reporting"
-        title="Configuration error"
-        description="Organisation configuration is missing."
-        icon={<ShieldAlert aria-hidden="true" />}
-      />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-1">
+        <ShieldAlert size={22} className="text-rose-500 mb-1" aria-hidden="true" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Configuration error
+        </h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          Organisation configuration is missing.
+        </p>
+      </div>
     );
   }
 
@@ -202,9 +204,9 @@ export default async function HistoryPage({
           title="Appraisal history"
           description="Review history and status logs of employee appraisal cycles."
           actions={
-            <WorkspaceBadge variant="accent">
+            <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
               {appraisals.length} record{appraisals.length !== 1 ? "s" : ""}
-            </WorkspaceBadge>
+            </Badge>
           }
         />
 
@@ -222,7 +224,7 @@ export default async function HistoryPage({
           <div className="overflow-x-auto">
             <PerformanceTable className="min-w-[800px] w-full text-left text-sm">
               <PerformanceTableHeader>
-                <PerformanceTableRow className="border-b border-mono-border bg-mono-soft text-xs font-bold text-mono-muted dark:bg-mono-card dark:text-mono-muted">
+                <PerformanceTableRow className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-bold text-slate-500 dark:text-slate-400">
                   <PerformanceTableHead className="px-5 py-3.5 font-semibold">
                     Employee
                   </PerformanceTableHead>
@@ -259,12 +261,12 @@ export default async function HistoryPage({
                   )}
                 </PerformanceTableRow>
               </PerformanceTableHeader>
-              <PerformanceTableBody className="divide-y divide-outline-variant/60 font-medium text-mono-muted dark:text-mono-text">
+              <PerformanceTableBody className="divide-y divide-outline-variant/60 font-medium text-slate-500 dark:text-slate-400 dark:text-slate-100">
                 {appraisals.length === 0 && (
                   <PerformanceTableRow>
                     <PerformanceTableCell
                       colSpan={10}
-                      className="py-16 text-center text-sm font-medium text-mono-muted"
+                      className="py-16 text-center text-sm font-medium text-slate-500 dark:text-slate-400"
                     >
                       No appraisal records found.
                     </PerformanceTableCell>
@@ -283,13 +285,13 @@ export default async function HistoryPage({
                   return (
                     <PerformanceTableRow
                       key={appraisal.id}
-                      className="transition duration-150 hover:bg-mono-soft/30 dark:hover:bg-mono-card"
+                      className="transition duration-150 hover:bg-slate-50 dark:hover:bg-slate-900/40"
                     >
-                      <PerformanceTableCell className="px-5 py-3.5 font-bold text-mono-text dark:text-mono-text">
+                      <PerformanceTableCell className="px-5 py-3.5 font-bold text-slate-900 dark:text-slate-100">
                         {canViewEmployeeDetail ? (
                           <Link
                             href={`/hrms/employees/${appraisal.employee.id}`}
-                            className="text-mono-accent hover:underline"
+                            className="text-(--frappe-primary-strong) hover:underline"
                           >
                             {toTitleCase(appraisal.employee.name)}
                           </Link>
@@ -298,42 +300,42 @@ export default async function HistoryPage({
                         )}
                       </PerformanceTableCell>
                       {(isAdmin || isManagement) && (
-                        <PerformanceTableCell className="px-5 py-3.5 font-semibold text-mono-muted">
+                        <PerformanceTableCell className="px-5 py-3.5 font-semibold text-slate-500 dark:text-slate-400">
                           {appraisal.employee.employeeNumber ?? "-"}
                         </PerformanceTableCell>
                       )}
-                      <PerformanceTableCell className="px-5 py-3.5 text-mono-muted dark:text-mono-muted">
+                      <PerformanceTableCell className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
                         {appraisal.cycle.name} ({appraisal.cycle.year})
                       </PerformanceTableCell>
-                      <PerformanceTableCell className="px-5 py-3.5 font-semibold text-mono-muted">
+                      <PerformanceTableCell className="px-5 py-3.5 font-semibold text-slate-500 dark:text-slate-400">
                         {new Date(appraisal.dueDate).toLocaleDateString("en-IN")}
                       </PerformanceTableCell>
                       <PerformanceTableCell className="px-5 py-3.5">
                         <span
-                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${STAGE_COLORS[appraisal.stage] ?? "bg-mono-soft text-mono-muted"}`}
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${STAGE_COLORS[appraisal.stage] ?? "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"}`}
                         >
                           {appraisal.stage.replace(/_/g, " ")}
                         </span>
                       </PerformanceTableCell>
-                      <PerformanceTableCell className="px-5 py-3.5 font-bold text-mono-text dark:text-mono-text">
+                      <PerformanceTableCell className="px-5 py-3.5 font-bold text-slate-900 dark:text-slate-100">
                         {avg !== null ? avg.toFixed(2) : "-"}
                       </PerformanceTableCell>
                       <PerformanceTableCell className="px-5 py-3.5">
                         {decision?.slab?.grade ? (
-                          <span className="text-xs font-bold text-mono-accent dark:text-mono-accent">
+                          <span className="text-xs font-bold text-(--frappe-primary-strong) dark:text-(--frappe-primary-strong)">
                             {decision.slab.grade}
                           </span>
                         ) : (
                           "-"
                         )}
                       </PerformanceTableCell>
-                      <PerformanceTableCell className="max-w-xs truncate px-5 py-3.5 text-mono-muted dark:text-mono-muted">
+                      <PerformanceTableCell className="max-w-xs truncate px-5 py-3.5 text-slate-500 dark:text-slate-400">
                         {decision?.slab?.label ?? "-"}
                       </PerformanceTableCell>
                       <PerformanceTableCell className="px-5 py-3.5">
                         {hikeAmount !== undefined &&
                         hikePercent !== undefined ? (
-                          <span className="whitespace-nowrap font-bold text-[var(--mnx-success)] dark:text-[var(--mnx-success)]">
+                          <span className="whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-300">
                             +Rs. {Number(hikeAmount).toLocaleString("en-IN")} (
                             {hikePercent}%)
                           </span>
@@ -345,7 +347,7 @@ export default async function HistoryPage({
                         <PerformanceTableCell className="px-5 py-3.5 text-right">
                           <Link
                             href={`/ams/appraisals/${appraisal.id}`}
-                            className="text-xs font-bold text-mono-accent hover:underline"
+                            className="text-xs font-bold text-(--frappe-primary-strong) hover:underline"
                           >
                             {"View details ->"}
                           </Link>

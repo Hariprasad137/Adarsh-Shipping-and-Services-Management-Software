@@ -1,6 +1,14 @@
 # Monolith UI migration handoff
 
-Last updated: 2026-09-03
+Last updated: 2026-09-16
+
+## 2026-09-16 Filing workflow Stitch migration
+
+Completed the final CHA checklist page, `/cha/settings/filing-workflows`, using local typed Tailwind controls and frappe accents. Server actions, permission checks, payloads, validation, and workflow algorithms are preserved. Legacy source backup: `OLD UI code/stitch-2026-09-16-filing-workflows/workflows-client.tsx.bak`.
+
+Type checking and primitive verification pass. Focused ESLint has zero errors and 30 existing warnings. Playwright exercised published-stage inspection, keyboard selection, panels, view controls, and unsaved draft field/document/upload editing. Light/Dark screenshots inspected and actual canvas bounds verified at 320, 768, 1024, and 1440px. Fixed narrow canvas clipping and made closed panels inert. Existing Mona pet hydration mismatch appeared after hot reload; no workflow-specific errors. Stored save/publish/delete actions and Violet theme were not exercised.
+
+CHA is now 17/17 in `TASK.md`, with prior route verification caveats retained. Accounting (0/72 in that checklist) is next in a fresh batch. The current shared Button still has legacy-only classes; inspect source before treating it as Stitch-safe. Route and component/style ownership audits were regenerated across the current working tree, which contains substantial unrelated ongoing work.
 
 ## 2026-09-03 Monolith notification system repair
 

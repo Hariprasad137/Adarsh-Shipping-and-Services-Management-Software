@@ -6,8 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChaFilterMenu as FilterMenu } from "@/modules/cha/components/workspace/cha-workspace";
-import { CategorizedFilterMenuPanel, FilterActiveLinks, type FilterMenuPanelSection } from "@/components/forms/filter-menu";
+import { CategorizedFilterMenuPanel, FilterActiveLinks, FilterMenu, type FilterMenuPanelSection } from "@/components/forms/filter-menu";
 
 type CustomerFilterKey = "status" | "portal" | "balance";
 
@@ -159,10 +158,10 @@ export function CustomersFilterBar({
   ];
 
   return (
-    <div className="mnx-bg-surface mnx-border p-4">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative min-w-0 flex-1 lg:max-w-md">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 mnx-text-muted" />
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
             type="search"
             value={search}

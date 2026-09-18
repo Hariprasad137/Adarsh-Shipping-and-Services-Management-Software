@@ -1,7 +1,6 @@
 import React from "react";
 import { db } from "@/lib/db";
 import { NewCreditNoteClient } from "./new-note-client";
-import { AccountingRoutePageHeader } from "@/components/monolith";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 
 interface PageProps {
@@ -157,7 +156,6 @@ export default async function NewCreditNotePage({ searchParams }: PageProps) {
 
   return (
     <>
-      <AccountingRoutePageHeader />
       <NewCreditNoteClient
         noteKind={noteKind}
         parties={parties}

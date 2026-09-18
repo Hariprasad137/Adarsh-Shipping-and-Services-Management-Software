@@ -1,6 +1,5 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -27,11 +26,6 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  ChaNativeSelect as NativeSelect,
-  ChaPanel,
-  ChaRoutePageHeader,
-} from "@/modules/cha/components/workspace/cha-workspace";
 
 interface UserOption {
   id: string;
@@ -63,6 +57,20 @@ type OpeningBalanceDraft = {
   branch: string;
   amount: string;
 };
+
+// Stitch design system local helpers
+const inputClass =
+  "w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-500";
+const selectClass = inputClass;
+const textareaClass =
+  "w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+const labelClass =
+  "text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5";
+const sectionHeadingClass =
+  "text-sm font-bold text-slate-800 dark:text-slate-100";
+const choiceControlClass = "size-4 accent-(--frappe-primary)";
+const fileInputClass =
+  "w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-(--frappe-primary-soft) file:text-(--frappe-primary) hover:file:bg-(--frappe-primary-soft-border)";
 
 function splitContactName(fullName: string) {
   const trimmed = fullName.trim();
@@ -649,33 +657,27 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
   return (
     <div className="min-w-0 space-y-8">
-      {/* Wizard Header */}
-      <ChaRoutePageHeader
-        actions={
-          <>
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.back()}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={currentStep === 7 ? handleSubmit : handleNext}
-              disabled={isSubmitting}
-            >
-              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              {currentStep === 7 ? "Save Customer" : "Continue"}
-            </Button>
-          </>
-        }
-      />
+      {/* Wizard Actions */}
+      <div className="flex items-center justify-end gap-3">
+        <Button variant="outline" type="button" onClick={() => router.back()}>
+          <span className="whitespace-nowrap">Cancel</span>
+        </Button>
+        <Button
+          type="button"
+          onClick={currentStep === 7 ? handleSubmit : handleNext}
+          disabled={isSubmitting}
+        >
+          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+          <span className="whitespace-nowrap">
+            {currentStep === 7 ? "Save Customer" : "Continue"}
+          </span>
+        </Button>
+      </div>
 
-      <ChaPanel className="p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6">
         {/* Stepper Steps UI */}
-        <div className="relative mt-8 select-none">
-          <div className="absolute top-1/2 left-0 right-0 h-0.5 mnx-bg-muted -translate-y-1/2 mnx-bg-muted hidden md:block" />
+        <div className="relative select-none">
+          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 hidden md:block" />
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
             {steps.map((s) => {
               const isActive = s.id === currentStep;
@@ -685,17 +687,19 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
                       isActive
-                        ? "mnx-bg-accent mnx-border-accent mnx-text-muted mnx-shadow-panel"
+                        ? "bg-(--frappe-primary) border-(--frappe-primary) text-white shadow-sm"
                         : isCompleted
-                          ? "mnx-bg-accent mnx-border-accent mnx-text-muted"
-                          : "mnx-bg-surface mnx-border mnx-text-muted mnx-border"
+                          ? "bg-(--frappe-primary) border-(--frappe-primary) text-white"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400"
                     }`}
                   >
                     {isCompleted ? <Check size={18} /> : s.id}
                   </div>
                   <span
                     className={`mt-2 text-xs font-semibold uppercase tracking-wider ${
-                      isActive ? "mnx-text-accent font-bold" : "mnx-text-muted"
+                      isActive
+                        ? "text-(--frappe-primary) font-bold"
+                        : "text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     {s.label}
@@ -705,47 +709,47 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
             })}
           </div>
         </div>
-      </ChaPanel>
+      </div>
 
       {/* Main Form Fields Container */}
       <form
         onSubmit={handleSubmit}
-        className="mnx-bg-surface rounded-2xl border mnx-border p-6 shadow-sm mnx-border space-y-6"
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 shadow-xs space-y-6"
       >
         {/* Step 1: Profile */}
         {currentStep === 1 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <User className="mnx-text-accent size-5" /> Customer Profile
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <User className="text-(--frappe-primary) size-5" /> Customer Profile
               </h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-2">
+                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
                   Customer Type
                 </label>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary cursor-pointer font-medium">
-                    <Input
+                  <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer font-medium">
+                    <input
                       type="radio"
                       name="customerSubType"
                       value="Business"
                       checked={customerSubType === "Business"}
                       onChange={() => setCustomerSubType("Business")}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Business
                   </label>
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary cursor-pointer font-medium">
-                    <Input
+                  <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer font-medium">
+                    <input
                       type="radio"
                       name="customerSubType"
                       value="Individual"
                       checked={customerSubType === "Individual"}
                       onChange={() => setCustomerSubType("Individual")}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Individual
                   </label>
@@ -755,28 +759,24 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
               {customerSubType === "Business" ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                      Company Name *
-                    </label>
-                    <Input
+                    <label className={labelClass}>Company Name *</label>
+                    <input
                       type="text"
                       placeholder="e.g. Adarsh Shipping Ltd"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       onBlur={handleNameFieldBlur}
-                      className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none focus:ring-2 mnx-focus-accent"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                      Display Name *
-                    </label>
-                    <Input
+                    <label className={labelClass}>Display Name *</label>
+                    <input
                       type="text"
                       placeholder="Customer display name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm font-semibold mnx-text-primary focus:outline-none focus:ring-2 mnx-focus-accent"
+                      className={`${inputClass} font-semibold`}
                       required
                     />
                   </div>
@@ -785,58 +785,50 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                 <div className="space-y-4">
                   <div className="grid grid-cols-12 gap-2">
                     <div className="col-span-3">
-                      <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                        Salutation
-                      </label>
-                      <NativeSelect
+                      <label className={labelClass}>Salutation</label>
+                      <select
                         value={salutation}
                         onChange={(e) => setSalutation(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                        className={selectClass}
                       >
                         <option value="">Select</option>
                         <option value="Mr.">Mr.</option>
                         <option value="Mrs.">Mrs.</option>
                         <option value="Ms.">Ms.</option>
                         <option value="Dr.">Dr.</option>
-                      </NativeSelect>
+                      </select>
                     </div>
                     <div className="col-span-4">
-                      <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                        First Name *
-                      </label>
-                      <Input
+                      <label className={labelClass}>First Name *</label>
+                      <input
                         type="text"
                         placeholder="First Name"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         onBlur={handleNameFieldBlur}
-                        className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                        className={inputClass}
                       />
                     </div>
                     <div className="col-span-5">
-                      <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                        Last Name
-                      </label>
-                      <Input
+                      <label className={labelClass}>Last Name</label>
+                      <input
                         type="text"
                         placeholder="Last Name"
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         onBlur={handleNameFieldBlur}
-                        className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                      Display Name *
-                    </label>
-                    <Input
+                    <label className={labelClass}>Display Name *</label>
+                    <input
                       type="text"
                       placeholder="Display Name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm font-semibold mnx-text-primary focus:outline-none"
+                      className={`${inputClass} font-semibold`}
                       required
                     />
                   </div>
@@ -845,13 +837,11 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Industry Segment
-                  </label>
-                  <NativeSelect
+                  <label className={labelClass}>Industry Segment</label>
+                  <select
                     value={industry}
                     onChange={(e) => setIndustry(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={selectClass}
                   >
                     <option value="Logistics & Freight Forwarding">
                       Logistics & Freight Forwarding
@@ -860,34 +850,30 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                     <option value="Trading & Retail">Trading & Retail</option>
                     <option value="Imports / Exports">Imports / Exports</option>
                     <option value="Chemicals">Chemicals</option>
-                  </NativeSelect>
+                  </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Customer Language
-                  </label>
-                  <NativeSelect
+                  <label className={labelClass}>Customer Language</label>
+                  <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={selectClass}
                   >
                     <option value="English">English</option>
                     <option value="Hindi">Hindi</option>
                     <option value="Tamil">Tamil</option>
                     <option value="Telugu">Telugu</option>
-                  </NativeSelect>
+                  </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    GST Treatment
-                  </label>
-                  <NativeSelect
+                  <label className={labelClass}>GST Treatment</label>
+                  <select
                     value={gstTreatment}
                     onChange={(e) => setGstTreatment(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={selectClass}
                   >
                     <option value="Registered Business - Regular">
                       Registered Business - Regular
@@ -901,34 +887,32 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                     <option value="Consumer">Consumer</option>
                     <option value="Overseas">Overseas</option>
                     <option value="SEZ">SEZ</option>
-                  </NativeSelect>
+                  </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    GSTIN
-                  </label>
-                  <Input
+                  <label className={labelClass}>GSTIN</label>
+                  <input
                     type="text"
                     placeholder="e.g. 33AABCA1234F1Z1"
                     value={gstin}
                     onChange={(e) => handleGstinChange(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
                     <Link
                       href={GST_PUBLIC_SEARCH_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold mnx-text-accent hover:underline"
+                      className="font-semibold text-(--frappe-primary) hover:underline"
                     >
                       Verify on GST Portal
                     </Link>
-                    <span className="mnx-text-muted">
+                    <span className="text-slate-500 dark:text-slate-400">
                       Public portal lookup requires manual captcha verification.
                     </span>
                   </div>
                   {gstManualFallback ? (
-                    <p className="mt-1 text-[11px] mnx-text-muted">
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                       Auto-fetch is not configured for this environment yet. Use
                       the GST Portal link above to verify the GSTIN and enter the
                       details manually.
@@ -936,15 +920,13 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                   ) : null}
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    PAN Card Number
-                  </label>
-                  <Input
+                  <label className={labelClass}>PAN Card Number</label>
+                  <input
                     type="text"
                     placeholder="e.g. ABCDE1234F"
                     value={pan}
                     onChange={(e) => setPan(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -955,96 +937,84 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 2: Contact */}
         {currentStep === 2 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <Mail className="mnx-text-accent size-5" /> Contact Details
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Mail className="text-(--frappe-primary) size-5" /> Contact Details
               </h2>
             </div>
 
-            <div className="rounded-2xl border mnx-border p-5 mnx-bg-soft space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 bg-slate-50 dark:bg-slate-800/50 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                    Primary Contact
-                  </h3>
-                  <p className="text-xs mnx-text-muted">
+                  <h3 className={sectionHeadingClass}>Primary Contact</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     This contact will be used as the main customer contact.
                   </p>
                 </div>
-                <span className="rounded-full mnx-bg-accent px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] mnx-text-muted">
+                <span className="rounded-full bg-(--frappe-primary-soft) px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-(--frappe-primary)">
                   Primary
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
                 <div className="xl:col-span-2">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Contact Person Name
-                  </label>
-                  <Input
+                  <label className={labelClass}>Contact Person Name</label>
+                  <input
                     type="text"
                     placeholder="e.g. Rajesh Kumar"
                     value={primaryContactName}
                     onChange={(e) => setPrimaryContactName(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Designation
-                  </label>
-                  <Input
+                  <label className={labelClass}>Designation</label>
+                  <input
                     type="text"
                     placeholder="e.g. Operations Manager"
                     value={primaryContactDesignation}
                     onChange={(e) => setPrimaryContactDesignation(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Email Address
-                  </label>
-                  <Input
+                  <label className={labelClass}>Email Address</label>
+                  <input
                     type="email"
                     placeholder="e.g. contact@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                    Phone Number
-                  </label>
-                  <Input
+                  <label className={labelClass}>Phone Number</label>
+                  <input
                     type="text"
                     placeholder="e.g. +91 44 1234 5678"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border mnx-border p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                    Additional Contacts
-                  </h3>
-                  <p className="text-xs mnx-text-muted">
+                  <h3 className={sectionHeadingClass}>Additional Contacts</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Add extra decision-makers, logistics coordinators, or billing contacts.
                   </p>
                 </div>
                 <Button type="button" variant="outline" onClick={addAdditionalContact}>
-                  Add Contact
+                  <span className="whitespace-nowrap">Add Contact</span>
                 </Button>
               </div>
 
               {additionalContacts.length === 0 ? (
-                <div className="rounded-xl border border-dashed mnx-border p-4 text-sm mnx-text-muted">
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400">
                   No additional contacts added yet.
                 </div>
               ) : (
@@ -1052,10 +1022,10 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                   {additionalContacts.map((contact, index) => (
                     <div
                       key={contact.id}
-                      className="rounded-xl border mnx-border p-4 mnx-bg-soft space-y-4"
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/50 space-y-4"
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] mnx-text-muted">
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                           Contact {index + 2}
                         </p>
                         <Button
@@ -1063,60 +1033,52 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                           variant="outline"
                           onClick={() => removeAdditionalContact(contact.id)}
                         >
-                          Remove
+                          <span className="whitespace-nowrap">Remove</span>
                         </Button>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                         <div>
-                          <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                            Contact Person Name
-                          </label>
-                          <Input
+                          <label className={labelClass}>Contact Person Name</label>
+                          <input
                             type="text"
                             value={contact.fullName}
                             onChange={(e) =>
                               updateAdditionalContact(contact.id, "fullName", e.target.value)
                             }
-                            className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                            className={inputClass}
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                            Designation
-                          </label>
-                          <Input
+                          <label className={labelClass}>Designation</label>
+                          <input
                             type="text"
                             value={contact.designation}
                             onChange={(e) =>
                               updateAdditionalContact(contact.id, "designation", e.target.value)
                             }
-                            className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                            className={inputClass}
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                            Email Address
-                          </label>
-                          <Input
+                          <label className={labelClass}>Email Address</label>
+                          <input
                             type="email"
                             value={contact.email}
                             onChange={(e) =>
                               updateAdditionalContact(contact.id, "email", e.target.value)
                             }
-                            className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                            className={inputClass}
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                            Phone Number
-                          </label>
-                          <Input
+                          <label className={labelClass}>Phone Number</label>
+                          <input
                             type="text"
                             value={contact.phone}
                             onChange={(e) =>
                               updateAdditionalContact(contact.id, "phone", e.target.value)
                             }
-                            className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                            className={inputClass}
                           />
                         </div>
                       </div>
@@ -1128,37 +1090,35 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Website URL
-                </label>
-                <Input
+                <label className={labelClass}>Website URL</label>
+                <input
                   type="url"
                   placeholder="e.g. https://domain.com"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-2">
+                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
                   Notification Channels
                 </label>
                 <div className="flex flex-wrap gap-6 pt-2">
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary cursor-pointer font-medium">
-                    <Input
+                  <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer font-medium">
+                    <input
                       type="checkbox"
                       checked={channelEmail}
                       onChange={(e) => setChannelEmail(e.target.checked)}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Email Notifications
                   </label>
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary cursor-pointer font-medium">
-                    <Input
+                  <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer font-medium">
+                    <input
                       type="checkbox"
                       checked={channelSms}
                       onChange={(e) => setChannelSms(e.target.checked)}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     SMS Alerts
                   </label>
@@ -1171,32 +1131,30 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 3: Address */}
         {currentStep === 3 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <MapPin className="mnx-text-accent size-5" /> Addresses
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <MapPin className="text-(--frappe-primary) size-5" /> Addresses
               </h2>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-              <div className="space-y-4 rounded-2xl border mnx-border p-5">
-                <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                  Billing Address
-                </h3>
+              <div className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                <h3 className={sectionHeadingClass}>Billing Address</h3>
                 <div className="space-y-3">
-                  <Input value={billingAttention} onChange={(e) => setBillingAttention(e.target.value)} placeholder="Attention" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input value={billingStreet1} onChange={(e) => setBillingStreet1(e.target.value)} placeholder="Street 1" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input value={billingStreet2} onChange={(e) => setBillingStreet2(e.target.value)} placeholder="Street 2" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                  <input value={billingAttention} onChange={(e) => setBillingAttention(e.target.value)} placeholder="Attention" className={inputClass} />
+                  <input value={billingStreet1} onChange={(e) => setBillingStreet1(e.target.value)} placeholder="Street 1" className={inputClass} />
+                  <input value={billingStreet2} onChange={(e) => setBillingStreet2(e.target.value)} placeholder="Street 2" className={inputClass} />
                   <div className="grid grid-cols-2 gap-3">
-                    <Input value={billingCity} disabled placeholder={lookupState.billing.loading ? "Loading city..." : "City"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
-                    <Input value={billingState} disabled placeholder={lookupState.billing.loading ? "Loading state..." : "State"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
+                    <input value={billingCity} disabled placeholder={lookupState.billing.loading ? "Loading city..." : "City"} className={inputClass} />
+                    <input value={billingState} disabled placeholder={lookupState.billing.loading ? "Loading state..." : "State"} className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input value={billingPincode} onChange={(e) => setBillingPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input value={billingCountry} onChange={(e) => setBillingCountry(e.target.value)} placeholder="Country" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input value={billingPincode} onChange={(e) => setBillingPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className={inputClass} />
+                    <input value={billingCountry} onChange={(e) => setBillingCountry(e.target.value)} placeholder="Country" className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input value={billingPhone} onChange={(e) => setBillingPhone(e.target.value)} placeholder="Phone" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input value={billingFax} onChange={(e) => setBillingFax(e.target.value)} placeholder="Fax" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input value={billingPhone} onChange={(e) => setBillingPhone(e.target.value)} placeholder="Phone" className={inputClass} />
+                    <input value={billingFax} onChange={(e) => setBillingFax(e.target.value)} placeholder="Fax" className={inputClass} />
                   </div>
                   {lookupState.billing.error ? (
                     <p className="text-xs text-red-600">{lookupState.billing.error}</p>
@@ -1204,36 +1162,34 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-2xl border mnx-border p-5">
+              <div className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                    Shipping Address
-                  </h3>
-                  <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mnx-text-muted">
-                    <Input
+                  <h3 className={sectionHeadingClass}>Shipping Address</h3>
+                  <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <input
                       type="checkbox"
                       checked={shippingSameAsBilling}
                       onChange={(e) => setShippingSameAsBilling(e.target.checked)}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Billing As Shipping
                   </label>
                 </div>
                 <div className="space-y-3">
-                  <Input disabled={shippingSameAsBilling} value={shippingAttention} onChange={(e) => setShippingAttention(e.target.value)} placeholder="Attention" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input disabled={shippingSameAsBilling} value={shippingStreet1} onChange={(e) => setShippingStreet1(e.target.value)} placeholder="Street 1" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input disabled={shippingSameAsBilling} value={shippingStreet2} onChange={(e) => setShippingStreet2(e.target.value)} placeholder="Street 2" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                  <input disabled={shippingSameAsBilling} value={shippingAttention} onChange={(e) => setShippingAttention(e.target.value)} placeholder="Attention" className={inputClass} />
+                  <input disabled={shippingSameAsBilling} value={shippingStreet1} onChange={(e) => setShippingStreet1(e.target.value)} placeholder="Street 1" className={inputClass} />
+                  <input disabled={shippingSameAsBilling} value={shippingStreet2} onChange={(e) => setShippingStreet2(e.target.value)} placeholder="Street 2" className={inputClass} />
                   <div className="grid grid-cols-2 gap-3">
-                    <Input value={shippingCity} disabled placeholder={lookupState.shipping.loading ? "Loading city..." : "City"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
-                    <Input value={shippingState} disabled placeholder={lookupState.shipping.loading ? "Loading state..." : "State"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
+                    <input value={shippingCity} disabled placeholder={lookupState.shipping.loading ? "Loading city..." : "City"} className={inputClass} />
+                    <input value={shippingState} disabled placeholder={lookupState.shipping.loading ? "Loading state..." : "State"} className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input disabled={shippingSameAsBilling} value={shippingPincode} onChange={(e) => setShippingPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input disabled={shippingSameAsBilling} value={shippingCountry} onChange={(e) => setShippingCountry(e.target.value)} placeholder="Country" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input disabled={shippingSameAsBilling} value={shippingPincode} onChange={(e) => setShippingPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className={inputClass} />
+                    <input disabled={shippingSameAsBilling} value={shippingCountry} onChange={(e) => setShippingCountry(e.target.value)} placeholder="Country" className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input disabled={shippingSameAsBilling} value={shippingPhone} onChange={(e) => setShippingPhone(e.target.value)} placeholder="Phone" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input disabled={shippingSameAsBilling} value={shippingFax} onChange={(e) => setShippingFax(e.target.value)} placeholder="Fax" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input disabled={shippingSameAsBilling} value={shippingPhone} onChange={(e) => setShippingPhone(e.target.value)} placeholder="Phone" className={inputClass} />
+                    <input disabled={shippingSameAsBilling} value={shippingFax} onChange={(e) => setShippingFax(e.target.value)} placeholder="Fax" className={inputClass} />
                   </div>
                   {lookupState.shipping.error && !shippingSameAsBilling ? (
                     <p className="text-xs text-red-600">{lookupState.shipping.error}</p>
@@ -1241,36 +1197,34 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-2xl border mnx-border p-5">
+              <div className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                    Courier Address
-                  </h3>
-                  <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mnx-text-muted">
-                    <Input
+                  <h3 className={sectionHeadingClass}>Courier Address</h3>
+                  <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <input
                       type="checkbox"
                       checked={courierSameAsBilling}
                       onChange={(e) => setCourierSameAsBilling(e.target.checked)}
-                      className="mnx-choice-control size-4"
+                      className={choiceControlClass}
                     />
                     Billing As Courier
                   </label>
                 </div>
                 <div className="space-y-3">
-                  <Input disabled={courierSameAsBilling} value={courierAttention} onChange={(e) => setCourierAttention(e.target.value)} placeholder="Attention" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input disabled={courierSameAsBilling} value={courierStreet1} onChange={(e) => setCourierStreet1(e.target.value)} placeholder="Street 1" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                  <Input disabled={courierSameAsBilling} value={courierStreet2} onChange={(e) => setCourierStreet2(e.target.value)} placeholder="Street 2" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                  <input disabled={courierSameAsBilling} value={courierAttention} onChange={(e) => setCourierAttention(e.target.value)} placeholder="Attention" className={inputClass} />
+                  <input disabled={courierSameAsBilling} value={courierStreet1} onChange={(e) => setCourierStreet1(e.target.value)} placeholder="Street 1" className={inputClass} />
+                  <input disabled={courierSameAsBilling} value={courierStreet2} onChange={(e) => setCourierStreet2(e.target.value)} placeholder="Street 2" className={inputClass} />
                   <div className="grid grid-cols-2 gap-3">
-                    <Input value={courierCity} disabled placeholder={lookupState.courier.loading ? "Loading city..." : "City"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
-                    <Input value={courierState} disabled placeholder={lookupState.courier.loading ? "Loading state..." : "State"} className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-soft text-sm mnx-text-primary" />
+                    <input value={courierCity} disabled placeholder={lookupState.courier.loading ? "Loading city..." : "City"} className={inputClass} />
+                    <input value={courierState} disabled placeholder={lookupState.courier.loading ? "Loading state..." : "State"} className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input disabled={courierSameAsBilling} value={courierPincode} onChange={(e) => setCourierPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input disabled={courierSameAsBilling} value={courierCountry} onChange={(e) => setCourierCountry(e.target.value)} placeholder="Country" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input disabled={courierSameAsBilling} value={courierPincode} onChange={(e) => setCourierPincode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="PIN Code" className={inputClass} />
+                    <input disabled={courierSameAsBilling} value={courierCountry} onChange={(e) => setCourierCountry(e.target.value)} placeholder="Country" className={inputClass} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Input disabled={courierSameAsBilling} value={courierPhone} onChange={(e) => setCourierPhone(e.target.value)} placeholder="Phone" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
-                    <Input disabled={courierSameAsBilling} value={courierFax} onChange={(e) => setCourierFax(e.target.value)} placeholder="Fax" className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary" />
+                    <input disabled={courierSameAsBilling} value={courierPhone} onChange={(e) => setCourierPhone(e.target.value)} placeholder="Phone" className={inputClass} />
+                    <input disabled={courierSameAsBilling} value={courierFax} onChange={(e) => setCourierFax(e.target.value)} placeholder="Fax" className={inputClass} />
                   </div>
                   {lookupState.courier.error && !courierSameAsBilling ? (
                     <p className="text-xs text-red-600">{lookupState.courier.error}</p>
@@ -1284,53 +1238,47 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 4: Finance */}
         {currentStep === 4 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <DollarSign className="mnx-text-accent size-5" /> Financial
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <DollarSign className="text-(--frappe-primary) size-5" /> Financial
                 Parameters
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Credit Limit (INR)
-                </label>
-                <Input
+                <label className={labelClass}>Credit Limit (INR)</label>
+                <input
                   type="number"
                   value={creditLimit}
                   onChange={(e) => setCreditLimit(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Currency Preference
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Currency Preference</label>
+                <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={selectClass}
                 >
                   <option value="INR">INR- Indian Rupee</option>
                   <option value="USD">USD- US Dollar</option>
                   <option value="EUR">EUR- Euro</option>
-                </NativeSelect>
+                </select>
               </div>
             </div>
 
-            <div className="rounded-2xl border mnx-border p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold mnx-text-primary uppercase">
-                    Opening Balances By Branch
-                  </h3>
-                  <p className="text-xs mnx-text-muted">
+                  <h3 className={sectionHeadingClass}>Opening Balances By Branch</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Add one row for each branch this customer does business with.
                   </p>
                 </div>
                 <Button type="button" variant="outline" onClick={addOpeningBalanceRow}>
-                  Add Branch
+                  <span className="whitespace-nowrap">Add Branch</span>
                 </Button>
               </div>
 
@@ -1341,32 +1289,28 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                     className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 items-end"
                   >
                     <div>
-                      <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                        Branch {index + 1}
-                      </label>
-                      <NativeSelect
+                      <label className={labelClass}>Branch {index + 1}</label>
+                      <select
                         value={row.branch}
                         onChange={(e) =>
                           updateOpeningBalanceRow(row.id, "branch", e.target.value)
                         }
-                        className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                        className={selectClass}
                       >
                         <option value="Chennai">Chennai</option>
                         <option value="Mumbai">Mumbai</option>
                         <option value="Delhi">Delhi</option>
-                      </NativeSelect>
+                      </select>
                     </div>
                     <div>
-                      <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                        Opening Balance Amount
-                      </label>
-                      <Input
+                      <label className={labelClass}>Opening Balance Amount</label>
+                      <input
                         type="number"
                         value={row.amount}
                         onChange={(e) =>
                           updateOpeningBalanceRow(row.id, "amount", e.target.value)
                         }
-                        className="w-full h-10 px-3.5 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                        className={inputClass}
                       />
                     </div>
                     <Button
@@ -1374,7 +1318,7 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                       variant="outline"
                       onClick={() => removeOpeningBalanceRow(row.id)}
                     >
-                      Remove
+                      <span className="whitespace-nowrap">Remove</span>
                     </Button>
                   </div>
                 ))}
@@ -1383,19 +1327,17 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Payment Terms
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Payment Terms</label>
+                <select
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={selectClass}
                 >
                   <option value="Net 15">Net 15</option>
                   <option value="Net 30">Net 30</option>
                   <option value="Net 45">Net 45</option>
                   <option value="Due on Receipt">Due on Receipt</option>
-                </NativeSelect>
+                </select>
               </div>
               <div />
               <div />
@@ -1403,33 +1345,29 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Account Owner / Account Manager
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Account Owner / Account Manager</label>
+                <select
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={selectClass}
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
                       {emp.name}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
               <div>
-                <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block mb-1.5">
-                  Tax Preference
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Tax Preference</label>
+                <select
                   value={taxPreference}
                   onChange={(e) => setTaxPreference(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border mnx-border mnx-bg-surface text-sm mnx-text-primary focus:outline-none"
+                  className={selectClass}
                 >
                   <option value="Taxable">Taxable</option>
                   <option value="Tax Exempt">Tax Exempt</option>
-                </NativeSelect>
+                </select>
               </div>
             </div>
           </div>
@@ -1438,15 +1376,15 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 5: KYC Documents */}
         {currentStep === 5 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <FileText className="mnx-text-accent size-5" /> KYC Documents
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <FileText className="text-(--frappe-primary) size-5" /> KYC Documents
                 Upload
               </h2>
             </div>
 
             <div className="space-y-4">
-              <p className="text-xs mnx-text-muted leading-relaxed mb-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
                 Upload customer verification documents. These files will be
                 automatically pre-populated during custom clearance job document
                 collection workflows.
@@ -1454,153 +1392,153 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* IEC */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     Import Export Code (IEC) *
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) => setIecFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {iecFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {iecFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* GST */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     GST Registration *
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) => setGstFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {gstFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {gstFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* AD Code */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     AD Code Letter *
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) => setAdCodeFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {adCodeFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {adCodeFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* FSSAI Licence */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     FSSAI License Document
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) =>
                       setFssaiLicenceFile(e.target.files?.[0] || null)
                     }
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {fssaiLicenceFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {fssaiLicenceFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* Company Address Proof */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     Company Address Proof
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) =>
                       setCompanyAddressProofFile(e.target.files?.[0] || null)
                     }
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {companyAddressProofFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {companyAddressProofFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* Partner Address Proof */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     Partner / Proprietor Address Proof
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) =>
                       setPartnerAddressProofFile(e.target.files?.[0] || null)
                     }
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {partnerAddressProofFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {partnerAddressProofFile.name}
                     </p>
                   )}
                 </div>
 
                 {/* Authorisation Letter */}
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border md:col-span-2">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2 md:col-span-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     Authorisation Letter (Signed)
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) =>
                       setAuthorisationLetterFile(e.target.files?.[0] || null)
                     }
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {authorisationLetterFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {authorisationLetterFile.name}
                     </p>
                   )}
                 </div>
 
-                <div className="p-4 border mnx-border mnx-bg-surface rounded-xl space-y-2 mnx-border md:col-span-2">
-                  <label className="text-xs font-bold mnx-text-muted uppercase tracking-wider block">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl space-y-2 md:col-span-2">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     Cancelled Cheque
                   </label>
-                  <Input
+                  <input
                     type="file"
                     onChange={(e) =>
                       setCancelledChequeFile(e.target.files?.[0] || null)
                     }
-                    className="w-full text-xs mnx-text-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold mnx-bg-accent mnx-text-accent mnx-hover-accent"
+                    className={fileInputClass}
                     accept=".pdf,.png,.jpg,.jpeg"
                   />
                   {cancelledChequeFile && (
-                    <p className="text-[10px] mnx-text-success font-semibold font-mono">
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold font-mono">
                       Selected: {cancelledChequeFile.name}
                     </p>
                   )}
@@ -1613,32 +1551,32 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 6: Portal */}
         {currentStep === 6 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <Globe className="mnx-text-accent size-5" /> Customer Portal
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Globe className="text-(--frappe-primary) size-5" /> Customer Portal
                 Access
               </h2>
             </div>
 
-            <div className="rounded-xl border mnx-border p-5 mnx-bg-soft mnx-border space-y-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-5 bg-slate-50 dark:bg-slate-800/50 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold mnx-text-primary">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     Enable Customer Portal
                   </h3>
-                  <p className="text-xs mnx-text-muted mt-1">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Allows the customer to log in directly to track shipments,
                     approve expenses, and upload documents.
                   </p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer select-none">
-                  <Input
+                  <input
                     type="checkbox"
                     checked={isPortalEnabled}
                     onChange={(e) => setIsPortalEnabled(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 mnx-bg-muted peer-focus:outline-none rounded-full peer mnx-bg-muted peer-checked:after:translate-x-full mnx-border after:content-[''] after:absolute after:top-[2px] after:left-[2px] mnx-bg-soft mnx-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all mnx-bg-accent"></div>
+                  <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-(--frappe-primary) after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-slate-200 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
                 </label>
               </div>
             </div>
@@ -1648,42 +1586,40 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         {/* Step 7: Review */}
         {currentStep === 7 && (
           <div className="space-y-6">
-            <div className="border-b mnx-border pb-3 mnx-border">
-              <h2 className="text-base font-bold mnx-text-primary uppercase font-display flex items-center gap-2">
-                <Check className="mnx-text-accent size-5" /> Review and Confirm
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className={`${sectionHeadingClass} flex items-center gap-2`}>
+                <Check className="text-(--frappe-primary) size-5" /> Review and Confirm
               </h2>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-xl border mnx-border p-4 mnx-bg-soft mnx-border">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
-                  Primary Profile
-                </h3>
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/50">
+                <h3 className={sectionHeadingClass}>Primary Profile</h3>
                 <div className="space-y-1.5 text-sm">
                   <p>
-                    <span className="font-semibold mnx-text-muted">Type:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Type:</span>{" "}
                     {customerSubType}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Name:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Name:</span>{" "}
                     {displayName}
                   </p>
                   {companyName && (
                     <p>
-                      <span className="font-semibold mnx-text-muted">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">
                         Company:
                       </span>{" "}
                       {companyName}
                     </p>
                   )}
                   <p>
-                    <span className="font-semibold mnx-text-muted">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
                       Industry:
                     </span>{" "}
                     {industry}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
                       Branch Balances:
                     </span>{" "}
                     {openingBalances
@@ -1693,21 +1629,19 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-xl border mnx-border p-4 mnx-bg-soft mnx-border">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
-                  Contact Info
-                </h3>
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/50">
+                <h3 className={sectionHeadingClass}>Contact Info</h3>
                 <div className="space-y-1.5 text-sm">
                   <p>
-                    <span className="font-semibold mnx-text-muted">Email:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Email:</span>{" "}
                     {email || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">Phone:</span>{" "}
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">Phone:</span>{" "}
                     {phone || "—"}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
                       Portal:
                     </span>{" "}
                     {isPortalEnabled ? "Enabled" : "Disabled"}
@@ -1715,103 +1649,101 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-xl border mnx-border p-4 mnx-bg-soft mnx-border md:col-span-2">
-                <h3 className="text-xs font-bold uppercase mnx-text-muted">
-                  Uploaded KYC Documents
-                </h3>
+              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/50 md:col-span-2">
+                <h3 className={sectionHeadingClass}>Uploaded KYC Documents</h3>
                 <div className="space-y-1.5 text-xs font-mono">
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       IEC:
                     </span>{" "}
                     {iecFile ? (
                       iecFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       GST:
                     </span>{" "}
                     {gstFile ? (
                       gstFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       AD Code:
                     </span>{" "}
                     {adCodeFile ? (
                       adCodeFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       FSSAI Licence:
                     </span>{" "}
                     {fssaiLicenceFile ? (
                       fssaiLicenceFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       Company Address:
                     </span>{" "}
                     {companyAddressProofFile ? (
                       companyAddressProofFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       Partner Address:
                     </span>{" "}
                     {partnerAddressProofFile ? (
                       partnerAddressProofFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       Authorisation Letter:
                     </span>{" "}
                     {authorisationLetterFile ? (
                       authorisationLetterFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
                   </p>
                   <p>
-                    <span className="font-semibold mnx-text-muted font-sans uppercase">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400 font-sans uppercase">
                       Cancelled Cheque:
                     </span>{" "}
                     {cancelledChequeFile ? (
                       cancelledChequeFile.name
                     ) : (
-                      <span className="mnx-text-muted">
+                      <span className="text-slate-500 dark:text-slate-400">
                         No document uploaded
                       </span>
                     )}
@@ -1823,14 +1755,14 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
         )}
 
         {/* Footer Navigation */}
-        <div className="flex items-center justify-between pt-4 border-t mnx-border mnx-border">
+        <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
           {currentStep > 1 ? (
             <Button
               type="button"
+              variant="outline"
               onClick={handleBack}
-              className="flex items-center gap-1 px-4 py-2 border mnx-border mnx-hover-accent rounded-xl text-sm font-medium transition-colors mnx-text-muted"
             >
-              <ArrowLeft size={16} /> Back
+              <ArrowLeft size={16} /> <span className="whitespace-nowrap">Back</span>
             </Button>
           ) : (
             <div />
@@ -1840,22 +1772,22 @@ export function NewCustomerClient({ employees }: NewCustomerClientProps) {
             <Button
               type="button"
               onClick={handleNext}
-              className="flex items-center gap-1 px-5 py-2 mnx-bg-accent mnx-hover-accent mnx-text-muted rounded-xl text-sm font-medium transition-colors ml-auto"
+              className="ml-auto"
             >
-              Next <ChevronRight size={16} />
+              <span className="whitespace-nowrap">Next</span> <ChevronRight size={16} />
             </Button>
           ) : (
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2 mnx-bg-accent mnx-hover-accent mnx-text-muted rounded-xl text-sm font-bold transition-all disabled:opacity-50 ml-auto"
+              className="ml-auto"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" /> Saving...
+                  <Loader2 className="size-4 animate-spin" /> <span className="whitespace-nowrap">Saving...</span>
                 </>
               ) : (
-                "Save Customer"
+                <span className="whitespace-nowrap">Save Customer</span>
               )}
             </Button>
           )}

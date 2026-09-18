@@ -388,16 +388,8 @@ export function ChaFilterMenu({
   );
 }
 
-export function ChaWarningIndicatorPopover({
-  surfaceClassName,
-  ...props
-}: WarningIndicatorPopoverProps) {
-  return (
-    <WarningIndicatorPopover
-      {...props}
-      surfaceClassName={cn("mnx-cha-popover", surfaceClassName)}
-    />
-  );
+export function ChaWarningIndicatorPopover(props: WarningIndicatorPopoverProps) {
+  return <WarningIndicatorPopover {...props} />;
 }
 
 export function ChaDialogLayer({

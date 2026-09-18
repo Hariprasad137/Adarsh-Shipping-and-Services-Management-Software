@@ -77,8 +77,8 @@ function MonthYearPicker({
         className={[
           "flex items-center gap-2 border rounded-xl px-3.5 py-2 text-sm transition-all duration-200 whitespace-nowrap",
           hasSelection
-            ? "border-mono-border bg-mono-accent/10 text-mono-accent font-semibold"
-            : "border-mono-border/60 bg-mono-card text-mono-muted hover:border-mono-border",
+            ? "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) font-semibold"
+            : "border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:border-slate-800",
         ].join(" ")}
       >
         <CalendarIcon className="size-4 shrink-0" />
@@ -96,7 +96,7 @@ function MonthYearPicker({
               e.key === "Enter" &&
               (e.stopPropagation(), onClear(), setOpen(false))
             }
-            className="ml-1.5 hover:text-[var(--mnx-danger)] transition-colors"
+            className="ml-1.5 hover:text-rose-700 dark:text-rose-300 transition-colors"
           >
             <X className="size-3" />
           </span>
@@ -104,22 +104,22 @@ function MonthYearPicker({
       </PerformanceControlButton>
 
       {open && (
-        <div className="absolute top-full mt-2 left-0 z-50 bg-mono-card border border-mono-border/70 rounded-xl shadow-lg p-4 w-64">
+        <div className="absolute top-full mt-2 left-0 z-50 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800/70 rounded-xl shadow-lg p-4 w-64">
           <div className="flex items-center justify-between mb-3">
             <PerformanceControlButton
               type="button"
               onClick={() => setViewYear((y) => y - 1)}
-              className="p-1 rounded hover:bg-mono-soft dark:hover:bg-mono-card text-mono-muted"
+              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
             >
               <ChevronLeft className="size-4" />
             </PerformanceControlButton>
-            <span className="text-sm font-semibold text-mono-text dark:text-mono-text">
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {viewYear}
             </span>
             <PerformanceControlButton
               type="button"
               onClick={() => setViewYear((y) => y + 1)}
-              className="p-1 rounded hover:bg-mono-soft dark:hover:bg-mono-card text-mono-muted"
+              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
             >
               <ChevronRight className="size-4" />
             </PerformanceControlButton>
@@ -140,8 +140,8 @@ function MonthYearPicker({
                   className={[
                     "rounded-lg py-1.5 text-xs font-semibold transition-colors",
                     isSelected
-                      ? "bg-mono-accent/10 text-mono-text"
-                      : "hover:bg-mono-accent/10 hover:text-mono-accent text-mono-muted dark:text-mono-muted",
+                      ? "bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100"
+                      : "hover:bg-(--frappe-primary-soft)/10 hover:text-(--frappe-primary-strong) text-slate-500 dark:text-slate-400 dark:text-slate-400",
                   ].join(" ")}
                 >
                   {m.slice(0, 3)}
@@ -235,7 +235,7 @@ export function HistoryFilters({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Name or Emp #"
-          className="border border-mono-border/60 bg-mono-card rounded-xl px-4 py-2 text-sm text-mono-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-mono-border w-48 transition"
+          className="border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-slate-200 dark:border-slate-800 w-48 transition"
         />
       )}
 
@@ -249,13 +249,13 @@ export function HistoryFilters({
       <NativeSelect
         value={stage}
         onChange={(e) => setStage(e.target.value)}
-        className="border border-mono-border/60 bg-mono-card rounded-xl px-4 py-2 text-sm text-mono-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-mono-border transition"
+        className="border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-slate-200 dark:border-slate-800 transition"
       >
-        <option value="" className="bg-mono-card">
+        <option value="" className="bg-white dark:bg-slate-900">
           All Stages
         </option>
         {STAGE_OPTIONS.map((s) => (
-          <option key={s} value={s} className="bg-mono-card">
+          <option key={s} value={s} className="bg-white dark:bg-slate-900">
             {s.replace(/_/g, " ")}
           </option>
         ))}
@@ -263,7 +263,7 @@ export function HistoryFilters({
 
       <PerformanceControlButton
         type="submit"
-        className="bg-mono-accent/10 text-mono-text font-semibold rounded-xl px-4 py-2 text-sm hover:bg-mono-accent/10 transition"
+        className="bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100 font-semibold rounded-xl px-4 py-2 text-sm hover:bg-(--frappe-primary-soft)/10 transition"
       >
         Filter
       </PerformanceControlButton>
@@ -272,7 +272,7 @@ export function HistoryFilters({
         <PerformanceControlButton
           type="button"
           onClick={clearAll}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-mono-muted hover:text-[var(--mnx-danger)] transition"
+          className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:text-rose-300 transition"
         >
           <X className="size-3.5 shrink-0" /> Clear all
         </PerformanceControlButton>

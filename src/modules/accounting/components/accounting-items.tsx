@@ -36,24 +36,338 @@ import type {
   TaxPreference,
 } from "@/lib/items/types";
 import { itemFormSchema } from "@/lib/items/validation";
-import {
-  AccountingAction,
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingCheckbox,
-  AccountingDetail,
-  AccountingDetailList,
-  AccountingEmptyTableRow,
-  AccountingField,
-  AccountingInput,
-  AccountingPanel,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingSelect,
-  AccountingStatus,
-  AccountingTable,
-  AccountingTextarea,
-} from "@/modules/accounting/components/accounting-workspace";
+import { cn } from "@/lib/utils";
+import type {
+  ButtonHTMLAttributes,
+  HTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TableHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingPanel({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn(cardClass, className)} {...props} />;
+}
+
+function AccountingTable({
+  className,
+  scrollLabel,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement> & { scrollLabel?: string }) {
+  return (
+    <div
+      className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800"
+      role={scrollLabel ? "region" : undefined}
+      aria-label={scrollLabel}
+      tabIndex={scrollLabel ? 0 : undefined}
+    >
+      <table
+        className={cn(
+          "w-full min-w-[720px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          "[&_tbody_tr:hover]:bg-slate-50/60 dark:[&_tbody_tr:hover]:bg-slate-800/30",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+const badgeTones: Record<string, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  warning:
+    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+};
+
+function AccountingStatus({ status }: { status: string | null | undefined }) {
+  const normalized = (status ?? "UNKNOWN").toUpperCase();
+  const tone =
+    normalized.includes("ACTIVE")
+      ? "success"
+      : normalized.includes("INACTIVE")
+        ? "danger"
+        : "neutral";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        badgeTones[tone],
+      )}
+    >
+      {normalized.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+function AccountingAlert({
+  className,
+  variant = "info",
+  ...props
+}: HTMLAttributes<HTMLDivElement> & {
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex flex-wrap items-center gap-2 rounded-xl border px-4 py-3 text-sm",
+        tone[variant] ?? tone.info,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingActionLink({
+  children,
+  className,
+  href,
+  variant = "secondary",
+}: {
+  children: ReactNode;
+  className?: string;
+  href: string;
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium",
+        tone,
+        className,
+      )}
+    >
+      <span className="whitespace-nowrap">{children}</span>
+    </Link>
+  );
+}
+
+function AccountingField({
+  children,
+  className,
+  hint,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  className?: string;
+  hint?: ReactNode;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+      {hint ? (
+        <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingCheckbox({
+  className,
+  label,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode }) {
+  return (
+    <label className={cn("flex items-center gap-2 text-sm", className)}>
+      <input
+        type="checkbox"
+        className="accent-(--frappe-primary)"
+        {...props}
+      />
+      {label}
+    </label>
+  );
+}
+
+function AccountingDetailList({
+  children,
+  className,
+  ...props
+}: HTMLAttributes<HTMLDListElement>) {
+  return (
+    <dl
+      className={cn("grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3", className)}
+      {...props}
+    >
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({
+  label,
+  value,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        {label}
+      </dt>
+      <dd className="text-sm text-slate-800 dark:text-slate-200 mt-0.5">
+        {value ?? "—"}
+      </dd>
+    </div>
+  );
+}
 
 const PAGE_SIZE = 25;
 const SALES_ACCOUNT_OPTIONS = [
@@ -374,29 +688,25 @@ export function AccountingItemsList() {
 
   return (
     <>
-      <AccountingRoutePageHeader
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <AccountingAction
-              type="button"
-              variant="secondary"
-              onClick={() => importRef.current?.click()}
-            >
-              <UploadCloud aria-hidden="true" /> Import
-            </AccountingAction>
-            <AccountingAction
-              type="button"
-              variant="secondary"
-              onClick={exportItems}
-            >
-              <MoreHorizontal aria-hidden="true" /> Export
-            </AccountingAction>
-            <AccountingActionLink href="/accounting/items/new" variant="primary">
-              <Plus aria-hidden="true" /> New
-            </AccountingActionLink>
-          </div>
-        }
-      />
+      <div className="flex justify-end flex-wrap gap-2">
+        <AccountingAction
+          type="button"
+          variant="secondary"
+          onClick={() => importRef.current?.click()}
+        >
+          <UploadCloud aria-hidden="true" /> Import
+        </AccountingAction>
+        <AccountingAction
+          type="button"
+          variant="secondary"
+          onClick={exportItems}
+        >
+          <MoreHorizontal aria-hidden="true" /> Export
+        </AccountingAction>
+        <AccountingActionLink href="/accounting/items/new" variant="primary">
+          <Plus aria-hidden="true" /> New
+        </AccountingActionLink>
+      </div>
 
       <AccountingSection
         eyebrow="Catalogue register"
@@ -419,13 +729,13 @@ export function AccountingItemsList() {
               <option value="sales">Sales enabled</option>
               <option value="purchase">Purchase enabled</option>
             </AccountingSelect>
-            <span className="text-xs text-[var(--mnx-text-muted)]">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {filtered.length} item{filtered.length === 1 ? "" : "s"}
             </span>
           </div>
 
           <div className="relative min-w-0 lg:w-[320px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--mnx-text-muted)]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <AccountingInput
               aria-label="Search items"
               placeholder="Search name, SKU, HSN/SAC, description, unit..."
@@ -528,7 +838,7 @@ export function AccountingItemsList() {
                           className="size-9 rounded-lg border border-[var(--mnx-border)] object-cover"
                         />
                       ) : (
-                        <span className="flex size-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-[var(--mnx-text-muted)]">
+                        <span className="flex size-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-slate-500 dark:text-slate-400">
                           <FileImage className="size-4" />
                         </span>
                       )}
@@ -536,7 +846,7 @@ export function AccountingItemsList() {
                         <div className="font-semibold text-[var(--mnx-text)]">
                           {item.name}
                         </div>
-                        <div className="text-xs text-[var(--mnx-text-muted)]">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                           {item.type}
                           {item.preferredVendorName
                             ? ` • ${item.preferredVendorName}`
@@ -547,11 +857,11 @@ export function AccountingItemsList() {
                   </td>
                   <td>{item.sku || "—"}</td>
                   <td>{item.purchaseDescription || "—"}</td>
-                  <td className="mnx-accounting-amount">
+                  <td className="font-mono tabular-nums text-right">
                     {formatMoney(item.purchaseRate || 0)}
                   </td>
                   <td>{item.description || "—"}</td>
-                  <td className="mnx-accounting-amount">
+                  <td className="font-mono tabular-nums text-right">
                     {formatMoney(item.rate || 0)}
                   </td>
                   <td>{item.hsnSac || "—"}</td>
@@ -569,7 +879,7 @@ export function AccountingItemsList() {
           </tbody>
         </AccountingTable>
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--mnx-border)] pt-4 text-sm text-[var(--mnx-text-muted)] lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--mnx-border)] pt-4 text-sm text-slate-500 dark:text-slate-400 lg:flex-row lg:items-center lg:justify-between">
           <span>
             Showing {visible.length} of {filtered.length} items
           </span>
@@ -685,13 +995,11 @@ export function AccountingNewItemForm({
 
   return (
     <>
-      <AccountingRoutePageHeader
-        actions={
-          <AccountingActionLink href="/accounting/items">
-            Back to items
-          </AccountingActionLink>
-        }
-      />
+      <div className="flex justify-end">
+        <AccountingActionLink href="/accounting/items">
+          Back to items
+        </AccountingActionLink>
+      </div>
 
       <form className="space-y-6" onSubmit={save}>
         <AccountingAlert variant="info">
@@ -827,14 +1135,14 @@ export function AccountingNewItemForm({
                   />
                 ) : (
                   <>
-                    <span className="flex size-14 items-center justify-center rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]">
+                    <span className="flex size-14 items-center justify-center rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-slate-500 dark:text-slate-400">
                       <UploadCloud className="size-6" />
                     </span>
                     <div className="space-y-1">
                       <div className="text-sm font-medium text-[var(--mnx-text)]">
                         Drag image here or browse
                       </div>
-                      <div className="text-xs text-[var(--mnx-text-muted)]">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Optional catalogue thumbnail
                       </div>
                     </div>
@@ -896,7 +1204,7 @@ export function AccountingNewItemForm({
               </AccountingField>
             </div>
           ) : (
-            <p className="text-sm text-[var(--mnx-text-muted)]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Sales defaults are disabled for this catalogue item.
             </p>
           )}
@@ -974,7 +1282,7 @@ export function AccountingNewItemForm({
               </AccountingField>
             </div>
           ) : (
-            <p className="text-sm text-[var(--mnx-text-muted)]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Purchase defaults are disabled for this catalogue item.
             </p>
           )}
@@ -986,14 +1294,14 @@ export function AccountingNewItemForm({
               <h3 className="text-sm font-semibold text-[var(--mnx-text)]">
                 Default tax rates
               </h3>
-              <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 These are the default tax labels derived from the selected GST
                 treatment for this item.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] px-4 py-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-muted)]">
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Intra State Tax Rate
                 </div>
                 <div className="mt-1 text-sm text-[var(--mnx-text)]">
@@ -1001,7 +1309,7 @@ export function AccountingNewItemForm({
                 </div>
               </div>
               <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] px-4 py-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-muted)]">
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Inter State Tax Rate
                 </div>
                 <div className="mt-1 text-sm text-[var(--mnx-text)]">
@@ -1018,7 +1326,7 @@ export function AccountingNewItemForm({
               <h3 className="text-sm font-semibold text-[var(--mnx-text)]">
                 Additional information
               </h3>
-              <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Track optional inventory, operational, and logistics defaults
                 used across Accounting and commercial documents.
               </p>
@@ -1261,7 +1569,7 @@ export function AccountingNewItemForm({
             Save and add another
           </AccountingAction>
           <AccountingAction type="submit" disabled={saving}>
-            {saving ? <Loader2 className="mnx-spin" aria-hidden="true" /> : null}
+            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             Save
           </AccountingAction>
         </div>
@@ -1290,16 +1598,22 @@ export function AccountingItemDetail({ itemId }: { itemId: string }) {
 
   return (
     <>
-      <AccountingRoutePageHeader
-        eyebrow="Accounting catalogue"
-        title={item.name}
-        description={`Catalogue record ${item.id}`}
-        actions={
-          <AccountingActionLink href="/accounting/items">
-            Back to items
-          </AccountingActionLink>
-        }
-      />
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+            Accounting catalogue
+          </p>
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {item.name}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Catalogue record {item.id}
+          </p>
+        </div>
+        <AccountingActionLink href="/accounting/items">
+          Back to items
+        </AccountingActionLink>
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
         <AccountingSection
@@ -1344,7 +1658,7 @@ export function AccountingItemDetail({ itemId }: { itemId: string }) {
                 className="w-full rounded-2xl border border-[var(--mnx-border)] object-cover"
               />
             ) : (
-              <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-[var(--mnx-text-muted)]">
+              <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-slate-500 dark:text-slate-400">
                 <div className="flex flex-col items-center gap-2 text-center">
                   <FileImage className="size-8" />
                   <span className="text-sm">No image uploaded</span>
@@ -1419,7 +1733,7 @@ export function AccountingItemDetail({ itemId }: { itemId: string }) {
                 <tr key={price.currency}>
                   <td>{price.currency}</td>
                   <td>{price.exchangeRate.toFixed(4)}</td>
-                  <td className="mnx-accounting-amount">
+                  <td className="font-mono tabular-nums text-right">
                     {price.currency}{" "}
                     {(price.customPrice ?? item.rate / price.exchangeRate).toFixed(
                       2,

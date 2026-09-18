@@ -77,7 +77,7 @@ export function BonusRunClient() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <label className="block space-y-1 text-sm">
-          <span className="text-[var(--mnx-muted)]">Fiscal Year</span>
+          <span className="text-slate-500 dark:text-slate-400">Fiscal Year</span>
           <PeopleControlInput value={fiscalYear} onChange={(e) => setFiscalYear(e.target.value)} placeholder="2026-27" />
         </label>
         <Button type="button" onClick={() => void handlePreview()} disabled={isLoading}>
@@ -124,13 +124,13 @@ export function BonusRunClient() {
             </PeopleTableBody>
           </PeopleTable>
 
-          <div className="flex flex-wrap items-end justify-between gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
             <div>
-              <div className="text-xs text-[var(--mnx-muted)]">Total ({included.length} employees)</div>
-              <div className="text-lg font-semibold text-[var(--mnx-text)]">₹{total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Total ({included.length} employees)</div>
+              <div className="text-lg font-semibold text-slate-900 dark:text-slate-100">₹{total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</div>
             </div>
             <label className="block space-y-1 text-sm">
-              <span className="text-[var(--mnx-muted)]">Pay Date</span>
+              <span className="text-slate-500 dark:text-slate-400">Pay Date</span>
               <PeopleControlInput type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} />
             </label>
             <Button type="button" onClick={() => void handleConfirm()} disabled={isSubmitting || included.length === 0}>

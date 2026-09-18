@@ -7,7 +7,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { ItemFormSchema } from "@/lib/items/validation";
 
 const inputCls =
-  "w-full px-3 py-1.5 text-sm border border-[var(--mnx-border)] rounded focus:outline-none focus:border-[var(--mnx-accent)] focus:ring-1 focus:ring-[var(--mnx-accent)]/20 text-[var(--mnx-text-strong)] placeholder-[var(--mnx-text-muted)] h-[34px] disabled:bg-[var(--mnx-surface)] disabled:cursor-not-allowed disabled:text-[var(--mnx-text-muted)]";
+  "w-full px-3 py-1.5 text-sm border border-[var(--frappe-border)] rounded focus:outline-none focus:border-[var(--frappe-primary)] focus:ring-1 focus:ring-[var(--frappe-primary)]/20 text-[var(--frappe-text)] placeholder-[var(--frappe-text-muted)] h-[34px] disabled:bg-[var(--frappe-surface)] disabled:cursor-not-allowed disabled:text-[var(--frappe-text-muted)]";
 
 function FieldRow({
   label,
@@ -22,13 +22,13 @@ function FieldRow({
 }) {
   return (
     <div className="flex items-start gap-4">
-      <label htmlFor={id} className="w-36 flex-shrink-0 text-xs font-medium text-[var(--mnx-text-strong)] pt-1.5">
+      <label htmlFor={id} className="w-36 flex-shrink-0 text-xs font-medium text-[var(--frappe-text)] pt-1.5">
         {label}
       </label>
       <div className="flex-1 min-w-0">
         {children}
         {error && (
-          <p className="mt-1 text-xs text-[var(--mnx-danger)]" role="alert">
+          <p className="mt-1 text-xs text-[var(--frappe-danger)]" role="alert">
             {error}
           </p>
         )}
@@ -52,13 +52,13 @@ export function ItemInventorySection({ form }: ItemInventorySectionProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xs font-semibold text-[var(--mnx-text-strong)] uppercase tracking-wide border-b border-[var(--mnx-border)] pb-2">
+      <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered">
         Inventory
       </h3>
 
       {/* Inventory toggle — disabled */}
       <div className="flex items-start gap-4">
-        <span className="w-36 flex-shrink-0 text-xs font-medium text-[var(--mnx-text-strong)] pt-1">
+        <span className="w-36 flex-shrink-0 text-xs font-medium text-[var(--frappe-text)] pt-1">
           Inventory Tracking
         </span>
         <div className="flex-1">
@@ -66,12 +66,12 @@ export function ItemInventorySection({ form }: ItemInventorySectionProps) {
             <CrmInput
               type="checkbox"
               disabled
-              className="rounded accent-[var(--mnx-accent)]"
+              className="rounded accent-[var(--frappe-primary)]"
               {...register("inventoryTracking")}
             />
-            <span className="text-xs text-[var(--mnx-text-muted)]">Enable inventory tracking</span>
+            <span className="text-xs text-[var(--frappe-text-muted)]">Enable inventory tracking</span>
           </label>
-          <p className="mt-1 text-xs text-[var(--mnx-text-muted)]">
+          <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
             Inventory is disabled. Enable inventory from item preferences to track stock.
           </p>
         </div>

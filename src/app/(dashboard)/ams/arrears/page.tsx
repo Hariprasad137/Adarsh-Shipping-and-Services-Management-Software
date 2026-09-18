@@ -71,8 +71,8 @@ export default async function ArrearsPage({
               href={tab.key ? `/ams/arrears?status=${tab.key}` : "/ams/arrears"}
               className={`rounded-full border px-3 py-1 text-xs font-medium ${
                 status === tab.key
-                  ? "border-mono-border bg-mono-accent/10 text-mono-accent"
-                  : "border-mono-border/60 bg-mono-card text-mono-muted"
+                  ? "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
+                  : "border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400"
               }`}
             >
               {tab.label}

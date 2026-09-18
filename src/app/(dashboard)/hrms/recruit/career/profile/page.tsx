@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
-
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect } from "react";
 
@@ -42,35 +38,57 @@ const DEFAULT: Profile = {
   alertFrequency: "WEEKLY",
 };
 
-function tagInput(
-  label: string,
-  values: string[],
-  onChange: (v: string[]) => void,
-  placeholder: string,
-) {
+const cardClass =
+  "space-y-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </label>
+  );
+}
+
+function TagInput({
+  label,
+  values,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  values: string[];
+  onChange: (v: string[]) => void;
+  placeholder: string;
+}) {
   return (
     <div>
-      <label className="mnx-dashboard-spec-label mb-1 block">{label}</label>
-      <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--mnx-accent)]/55 bg-mono-soft p-2 min-h-[40px]">
+      <FieldLabel>{label}</FieldLabel>
+      <div className="flex min-h-10 flex-wrap gap-1 rounded-lg border border-(--frappe-primary-soft-border) bg-slate-50 dark:bg-slate-800/40 p-2">
         {values.map((v) => (
           <span
             key={v}
-            className="flex items-center gap-1 rounded-lg bg-[var(--mnx-accent)]/10 px-2 py-0.5 text-xs text-[var(--mnx-accent)]"
+            className="flex items-center gap-1 rounded-lg bg-(--frappe-primary-soft) px-2 py-0.5 text-xs text-(--frappe-primary-strong)"
           >
             {v}
-            <MnxAction
+            <button
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
-              className="text-[var(--mnx-accent)]/60 hover:text-[var(--mnx-accent)]"
+              className="text-(--frappe-primary) opacity-60 hover:opacity-100"
             >
               ×
-            </MnxAction>
+            </button>
           </span>
         ))}
-        <MnxInput
+        <input
           type="text"
           placeholder={placeholder}
-          className="min-w-24 flex-1 border-none bg-transparent px-1 text-xs focus:outline-none"
+          className="min-w-24 flex-1 border-none bg-transparent px-1 text-xs text-slate-700 dark:text-slate-200 focus:outline-none"
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === ",") {
               e.preventDefault();
@@ -81,7 +99,7 @@ function tagInput(
           }}
         />
       </div>
-      <p className="mt-1 text-xs text-mono-muted">
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         Press Enter or comma to add
       </p>
     </div>
@@ -120,42 +138,42 @@ export default function CareerProfilePage() {
   };
 
   if (loading)
-    return <p className="text-sm text-mono-muted">Loading profile...</p>;
+    return <p className="text-sm text-slate-500 dark:text-slate-400">Loading profile...</p>;
 
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="mnx-title-1 text-mono-text">Career Profile</h1>
-        <p className="text-sm text-mono-muted">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Career Profile
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Private job search preferences — not visible to your employer
         </p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Job Preferences</h3>
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Job Preferences</h3>
           <div className="space-y-4">
-            {tagInput(
-              "Preferred Roles",
-              profile.preferredRoles,
-              (v) => set("preferredRoles", v),
-              "e.g. Product Manager",
-            )}
-            {tagInput(
-              "Preferred Locations",
-              profile.preferredLocations,
-              (v) => set("preferredLocations", v),
-              "e.g. Mumbai, Remote",
-            )}
+            <TagInput
+              label="Preferred Roles"
+              values={profile.preferredRoles}
+              onChange={(v) => set("preferredRoles", v)}
+              placeholder="e.g. Product Manager"
+            />
+            <TagInput
+              label="Preferred Locations"
+              values={profile.preferredLocations}
+              onChange={(v) => set("preferredLocations", v)}
+              placeholder="e.g. Mumbai, Remote"
+            />
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Workplace Preference
-                </label>
+                <FieldLabel>Workplace Preference</FieldLabel>
                 <NativeSelect
                   value={profile.workplacePreference}
                   onChange={(e) => set("workplacePreference", e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={selectClass}
                 >
                   <option value="ANY">Any</option>
                   <option value="REMOTE">Remote</option>
@@ -164,13 +182,11 @@ export default function CareerProfilePage() {
                 </NativeSelect>
               </div>
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Seniority
-                </label>
+                <FieldLabel>Seniority</FieldLabel>
                 <NativeSelect
                   value={profile.seniority ?? ""}
                   onChange={(e) => set("seniority", e.target.value || null)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={selectClass}
                 >
                   <option value="">Any</option>
                   <option value="ENTRY">Entry Level</option>
@@ -182,10 +198,8 @@ export default function CareerProfilePage() {
               </div>
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Total Experience (years)
-              </label>
-              <MnxInput
+              <FieldLabel>Total Experience (years)</FieldLabel>
+              <input
                 type="number"
                 min={0}
                 max={60}
@@ -196,33 +210,31 @@ export default function CareerProfilePage() {
                     e.target.value ? Number(e.target.value) : null,
                   )
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Skills</h3>
-          {tagInput(
-            "Skills",
-            profile.skills,
-            (v) => set("skills", v),
-            "e.g. Python, Project Management",
-          )}
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Skills</h3>
+          <TagInput
+            label="Skills"
+            values={profile.skills}
+            onChange={(v) => set("skills", v)}
+            placeholder="e.g. Python, Project Management"
+          />
         </div>
 
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Compensation</h3>
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Compensation</h3>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Currency
-              </label>
+              <FieldLabel>Currency</FieldLabel>
               <NativeSelect
                 value={profile.compensationCcy}
                 onChange={(e) => set("compensationCcy", e.target.value)}
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={selectClass}
               >
                 <option value="INR">INR</option>
                 <option value="USD">USD</option>
@@ -230,10 +242,8 @@ export default function CareerProfilePage() {
               </NativeSelect>
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Min (annual)
-              </label>
-              <MnxInput
+              <FieldLabel>Min (annual)</FieldLabel>
+              <input
                 type="number"
                 min={0}
                 value={profile.compensationMin ?? ""}
@@ -243,14 +253,12 @@ export default function CareerProfilePage() {
                     e.target.value ? Number(e.target.value) : null,
                   )
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Max (annual)
-              </label>
-              <MnxInput
+              <FieldLabel>Max (annual)</FieldLabel>
+              <input
                 type="number"
                 min={0}
                 value={profile.compensationMax ?? ""}
@@ -260,15 +268,13 @@ export default function CareerProfilePage() {
                     e.target.value ? Number(e.target.value) : null,
                   )
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
           </div>
           <div>
-            <label className="mnx-dashboard-spec-label mb-1 block">
-              Notice Period (days)
-            </label>
-            <MnxInput
+            <FieldLabel>Notice Period (days)</FieldLabel>
+            <input
               type="number"
               min={0}
               max={365}
@@ -279,41 +285,39 @@ export default function CareerProfilePage() {
                   e.target.value ? Number(e.target.value) : null,
                 )
               }
-              className="w-full rounded-xl px-3 py-2 text-sm"
+              className={inputClass}
               placeholder="0 = immediate joiner"
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-mono-text">
-            <MnxInput
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+            <input
               type="checkbox"
               checked={profile.relocationOpen}
               onChange={(e) => set("relocationOpen", e.target.checked)}
-              className="h-4 w-4 rounded"
+              className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
             />
             Open to relocation
           </label>
         </div>
 
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Job Alerts</h3>
-          <label className="flex items-center gap-2 text-sm text-mono-text">
-            <MnxInput
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Job Alerts</h3>
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+            <input
               type="checkbox"
               checked={profile.alertsEnabled}
               onChange={(e) => set("alertsEnabled", e.target.checked)}
-              className="h-4 w-4 rounded"
+              className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
             />
             Enable job alerts
           </label>
           {profile.alertsEnabled && (
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Frequency
-              </label>
+              <FieldLabel>Frequency</FieldLabel>
               <NativeSelect
                 value={profile.alertFrequency}
                 onChange={(e) => set("alertFrequency", e.target.value)}
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={selectClass}
               >
                 <option value="INSTANT">Instant</option>
                 <option value="DAILY">Daily digest</option>
@@ -324,15 +328,11 @@ export default function CareerProfilePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <MnxAction
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-[var(--mnx-accent)] px-6 py-2 text-sm font-medium uppercase tracking-wide text-[var(--mnx-text)] transition hover:bg-[var(--mnx-accent-soft)] disabled:opacity-50"
-          >
+          <Button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Save Profile"}
-          </MnxAction>
+          </Button>
           {saved && (
-            <span className="text-sm text-[var(--mnx-success)]">Saved!</span>
+            <span className="text-sm text-emerald-600 dark:text-emerald-400">Saved!</span>
           )}
         </div>
       </form>

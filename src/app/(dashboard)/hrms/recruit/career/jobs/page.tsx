@@ -1,10 +1,5 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
-
 import { useState, useEffect, useCallback } from "react";
 import { Search, Bookmark, Close } from "@carbon/icons-react";
 import {
@@ -30,6 +25,9 @@ type Listing = {
   savedAt: string | null;
   postedAt: string | null;
 };
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 export default function JobSearchPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -83,8 +81,10 @@ export default function JobSearchPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mnx-title-1 text-mono-text">Job Search</h1>
-          <p className="text-sm text-mono-muted">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            Job Search
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Matched and discovered job listings — private to you
           </p>
         </div>
@@ -93,14 +93,14 @@ export default function JobSearchPage() {
       <div className="relative max-w-sm">
         <Search
           size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
         />
-        <MnxInput
+        <input
           type="search"
           placeholder="Search job titles, companies..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+          className={`${inputClass} pl-9`}
         />
       </div>
 
@@ -133,52 +133,54 @@ export default function JobSearchPage() {
                           href={l.canonicalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-mono-text hover:text-[var(--mnx-info)]"
+                          className="font-bold text-slate-800 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400"
                         >
                           {l.title}
                         </a>
                       ) : (
-                        <span className="font-medium text-mono-text">
+                        <span className="font-bold text-slate-800 dark:text-slate-100">
                           {l.title}
                         </span>
                       )}
                       {l.salaryMin && (
-                        <p className="mnx-numeric mnx-dashboard-spec-label mt-0.5">
+                        <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                           {l.salaryMin.toLocaleString()} –{" "}
                           {l.salaryMax?.toLocaleString() ?? "?"}
                         </p>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {l.company}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {l.location ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {l.workplaceType ?? l.employmentType ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {l.source}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <div className="flex items-center gap-2">
-                        <MnxAction
+                        <button
+                          type="button"
                           onClick={() => save(l.id)}
                           disabled={!!actionPending || !!l.savedAt}
                           title={l.savedAt ? "Saved" : "Save job"}
-                          className={`rounded-lg p-1.5 transition ${l.savedAt ? "text-[var(--mnx-info)]" : "text-mono-muted hover:text-[var(--mnx-info)]"}`}
+                          className={`rounded-lg p-1.5 transition disabled:cursor-not-allowed disabled:opacity-60 ${l.savedAt ? "text-sky-600 dark:text-sky-400" : "text-slate-400 hover:text-sky-600 dark:hover:text-sky-400"}`}
                         >
                           <Bookmark size={16} />
-                        </MnxAction>
-                        <MnxAction
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => dismiss(l.id)}
                           disabled={!!actionPending}
                           title="Dismiss"
-                          className="rounded-lg p-1.5 text-mono-muted transition hover:text-[var(--mnx-warning)]"
+                          className="rounded-lg p-1.5 text-slate-400 transition hover:text-amber-600 dark:hover:text-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <Close size={16} />
-                        </MnxAction>
+                        </button>
                       </div>
                     </OperationalTableCell>
                   </tr>

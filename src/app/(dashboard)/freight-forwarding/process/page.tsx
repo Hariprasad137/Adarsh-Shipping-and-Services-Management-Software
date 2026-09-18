@@ -13,10 +13,6 @@ import {
   OperationalTableHead,
   OperationalVisibleRecords,
 } from "@/components/data-display/operational-data-table";
-import {
-  WorkspacePage,
-  WorkspacePageHeader,
-} from "@/components/layout/workspace";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
@@ -134,12 +130,22 @@ export default async function FreightForwardingProcessPage({
   const filteredItems = items.filter((item) => matchesSearch(item, search));
 
   return (
-    <WorkspacePage className="ff-process-page">
-      <WorkspacePageHeader
-        eyebrow="Demand intake"
-        title="Freight forwarding"
-        description="Track qualified freight forwarding work items routed from CRM leads and direct enquiries."
-      />
+    <div className="ff-process-page flex flex-col gap-6" data-workspace-surface="single">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              Demand intake
+            </span>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+              Freight forwarding
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+              Track qualified freight forwarding work items routed from CRM leads and direct enquiries.
+            </p>
+          </div>
+        </div>
+      </header>
 
       <OperationalDataTable className="ff-process-queue">
         <OperationalDataTableHeader
@@ -253,6 +259,6 @@ export default async function FreightForwardingProcessPage({
           summary={`${filteredItems.length} ${filteredItems.length === 1 ? "record" : "records"} in this queue`}
         />
       </OperationalDataTable>
-    </WorkspacePage>
+    </div>
   );
 }

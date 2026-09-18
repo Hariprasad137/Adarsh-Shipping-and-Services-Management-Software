@@ -8,18 +8,14 @@ import {
   PerformanceSection,
   PerformanceSectionHeader,
 } from "@/modules/performance/components/performance-workspace";
-import {
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspaceState,
-} from "@/components/layout/workspace";
+import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, ClipboardCheck } from "lucide-react";
 
 const STATUS_BADGE: Record<string, string> = {
-  PENDING: "bg-mono-soft text-mono-muted",
-  AVAILABLE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  UNAVAILABLE: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
-  FORCED: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
+  PENDING: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+  AVAILABLE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  UNAVAILABLE: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300",
+  FORCED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
 };
 
 const STAGE_LABEL: Record<string, string> = {
@@ -54,22 +50,24 @@ export default async function MyAppraisalPage({
   return (
     <div className="space-y-6">
       {justSubmitted && (
-        <WorkspaceAlert variant="success">
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 className="size-5 shrink-0" />
           <span>
             Self-assessment submitted successfully. Your responses were saved,
             and you can still edit them until the deadline.
           </span>
-        </WorkspaceAlert>
+        </div>
       )}
       {appraisals.length === 0 ? (
-        <WorkspaceState
-          variant="empty"
-          eyebrow="Personal performance"
-          title="No appraisal records"
-          description="No appraisals were found for your account."
-          icon={<ClipboardCheck aria-hidden="true" />}
-        />
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-1">
+          <ClipboardCheck size={22} className="text-slate-400 mb-1" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            No appraisal records
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+            No appraisals were found for your account.
+          </p>
+        </div>
       ) : (
         <div className="space-y-6">
           {appraisals.map((appraisal) => {
@@ -90,10 +88,10 @@ export default async function MyAppraisalPage({
                   title={appraisal.cycle.name}
                   description={`Due ${new Date(appraisal.dueDate).toLocaleDateString("en-IN")}`}
                   actions={
-                    <WorkspaceBadge variant="accent">
+                    <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
                       {STAGE_LABEL[appraisal.stage] ??
                         appraisal.stage.replace(/_/g, " ")}
-                    </WorkspaceBadge>
+                    </Badge>
                   }
                 />
 
@@ -121,26 +119,26 @@ export default async function MyAppraisalPage({
 
                 {nonMgmtReviewers.length > 0 ? (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-mono-muted">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Your Reviewers
                     </p>
-                    <div className="overflow-hidden rounded-lg border border-mono-border/40">
-                      <div className="divide-y divide-mono-border">
+                    <div className="overflow-hidden rounded-lg border border-slate-200/40 dark:border-slate-800/40">
+                      <div className="divide-y divide-slate-200 dark:divide-slate-800">
                         {nonMgmtReviewers.map((reviewer) => (
                           <div
                             key={reviewer.id}
                             className="flex items-center justify-between px-4 py-3 text-sm"
                           >
                             <div>
-                              <span className="font-medium text-mono-text">
+                              <span className="font-medium text-slate-900 dark:text-slate-100">
                                 {reviewer.user.name}
                               </span>
-                              <span className="ml-2 text-xs uppercase text-mono-muted/60">
+                              <span className="ml-2 text-xs uppercase text-slate-500/60 dark:text-slate-400/60">
                                 {reviewer.kind}
                               </span>
                             </div>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[reviewer.availabilityStatus] ?? "bg-mono-soft text-mono-muted"}`}
+                              className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[reviewer.availabilityStatus] ?? "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"}`}
                             >
                               {reviewer.availabilityStatus}
                             </span>
@@ -151,7 +149,7 @@ export default async function MyAppraisalPage({
 
                     {appraisal.availabilityDeadline &&
                       appraisal.stage === "REVIEWERS_ASSIGNED" && (
-                        <p className="text-xs text-mono-muted/60">
+                        <p className="text-xs text-slate-500/60 dark:text-slate-400/60">
                           {availabilityDeadlinePassed
                             ? "Availability deadline has passed."
                             : `Reviewers have until ${new Date(appraisal.availabilityDeadline).toLocaleDateString("en-IN")} to confirm availability.`}
@@ -159,7 +157,7 @@ export default async function MyAppraisalPage({
                       )}
                   </div>
                 ) : (
-                  <p className="text-sm text-mono-muted/60">
+                  <p className="text-sm text-slate-500/60 dark:text-slate-400/60">
                     Reviewers not yet assigned.
                   </p>
                 )}
@@ -169,8 +167,8 @@ export default async function MyAppraisalPage({
                     <div
                       className={`rounded-lg border px-4 py-3 text-sm ${
                         availabilityDeadlinePassed
-                          ? "border-mono-border bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                          : "border-mono-border bg-mono-accent/10 text-mono-accent"
+                          ? "border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                          : "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
                       }`}
                     >
                       {availabilityDeadlinePassed ? (
@@ -196,14 +194,14 @@ export default async function MyAppraisalPage({
                 {appraisal.stage === "SELF_ASSESSMENT_OPEN" && (
                   <div className="space-y-2 pt-2">
                     {appraisal.selfAssessmentDeadline && (
-                      <p className="text-xs text-[var(--mnx-warning)]">
+                      <p className="text-xs text-amber-700 dark:text-amber-300">
                         {selfDeadlinePassed
                           ? "Self-assessment deadline has passed. The form is now view-only until workflow advance."
                           : `Complete by ${new Date(appraisal.selfAssessmentDeadline).toLocaleDateString("en-IN")}`}
                       </p>
                     )}
                     {appraisal.selfAssessment && (
-                      <p className="text-xs text-[var(--mnx-success)]">
+                      <p className="text-xs text-emerald-700 dark:text-emerald-300">
                         Draft saved - edited{" "}
                         {(appraisal.selfAssessment as { editCount?: number })
                           .editCount ?? 0}{" "}

@@ -5,7 +5,6 @@ import { toast } from "@/modules/notifications/client";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
-import { WorkspaceBadge } from "@/components/layout/workspace";
 import {
   PeopleControlInput,
   PeopleTable,
@@ -46,6 +45,13 @@ const CALCULATION_LABELS: Record<string, string> = {
   FIXED_PERCENT: "Fixed; % of Basic",
   VARIABLE_FLAT: "Variable; Flat Amount",
   VARIABLE_PERCENT: "Variable; % of Basic",
+};
+
+const badgeClass =
+  "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold";
+const badgeVariantClass: Record<"success" | "neutral", string> = {
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
 };
 
 export function SalaryComponentsClient({ components }: { components: SalaryComponent[] }) {
@@ -101,7 +107,7 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Salary component categories" className="flex flex-wrap gap-1 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-1">
+        <nav aria-label="Salary component categories" className="flex flex-wrap gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-1">
           {CATEGORIES.map((category) => (
             // eslint-disable-next-line no-restricted-syntax -- custom segmented-tab control, not a standard action button
             <button
@@ -110,8 +116,8 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
               onClick={() => setActiveCategory(category.value)}
               className={
                 activeCategory === category.value
-                  ? "rounded-[var(--mn-radius-control)] bg-[var(--mnx-surface)] px-3 py-1.5 text-sm font-medium text-[var(--mnx-accent-strong)] shadow-sm"
-                  : "rounded-[var(--mn-radius-control)] px-3 py-1.5 text-sm font-medium text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+                  ? "rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-sm font-medium text-(--frappe-primary-strong) shadow-sm"
+                  : "rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }
             >
               {category.label}
@@ -131,7 +137,7 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-sm text-[var(--mnx-muted)]">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           No {CATEGORIES.find((c) => c.value === activeCategory)?.label.toLowerCase()} configured yet.
         </p>
       ) : (
@@ -160,9 +166,11 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
                     type="button"
                     onClick={() => void handleToggle(component.id, !component.active)}
                   >
-                    <WorkspaceBadge variant={component.active ? "success" : "neutral"}>
+                    <span
+                      className={`${badgeClass} ${badgeVariantClass[component.active ? "success" : "neutral"]}`}
+                    >
                       {component.active ? "Active" : "Inactive"}
-                    </WorkspaceBadge>
+                    </span>
                   </button>
                 </PeopleTableCell>
               </PeopleTableRow>
@@ -178,7 +186,7 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
       >
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Name</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Name</span>
             <PeopleControlInput
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -186,7 +194,7 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
             />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Component type</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Component type</span>
             <PeopleControlInput
               value={form.componentType}
               onChange={(e) => setForm((f) => ({ ...f, componentType: e.target.value }))}
@@ -194,7 +202,7 @@ export function SalaryComponentsClient({ components }: { components: SalaryCompo
             />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Calculation type</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Calculation type</span>
             <NativeSelect
               value={form.calculationType}
               onChange={(e) => setForm((f) => ({ ...f, calculationType: e.target.value as CalculationType }))}

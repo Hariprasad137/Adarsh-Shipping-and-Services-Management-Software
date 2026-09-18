@@ -4,14 +4,14 @@ import { Info } from "lucide-react";
 
 export function InventoryInfoBanner() {
   return (
-    <div className="flex gap-3 bg-[var(--mnx-accent-soft)] border border-[var(--mnx-accent)] rounded px-4 py-3 text-xs text-[var(--mnx-accent-text)]">
-      <Info size={15} className="flex-shrink-0 mt-0.5 text-[var(--mnx-accent-text)]" />
+    <div className="flex gap-3 bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) rounded-lg px-4 py-3 text-xs text-(--frappe-primary-strong)">
+      <Info size={15} className="flex-shrink-0 mt-0.5 text-(--frappe-primary-strong)" />
       <div>
         <p className="font-medium">Do you want to keep track of this item?</p>
-        <p className="mt-0.5 text-[var(--mnx-accent-text)]">
+        <p className="mt-0.5 text-(--frappe-primary-strong)">
           Enable Inventory to view its stock based on the sales and purchase transactions you record for it.
           Go to Settings &gt; Preferences &gt; Items and enable inventory.{" "}
-          <CrmButton type="button" className="text-[var(--mnx-accent)] hover:underline font-medium">
+          <CrmButton type="button" className="text-(--frappe-primary) hover:underline font-medium">
             Enable Inventory
           </CrmButton>
         </p>

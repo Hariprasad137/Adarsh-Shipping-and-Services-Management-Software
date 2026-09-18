@@ -43,16 +43,16 @@ type ScheduledAppraisal = {
 /* ------------------------------------------------------------------ */
 
 const CARD =
-  "mnx-performance-surface mnx-accent-edge rounded-2xl border border-[var(--mnx-border)] p-5 shadow-sm sm:p-6";
+  "rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm sm:p-6";
 
 function statusBadgeClass(status: string) {
   if (status === "APPROVED")
-    return "border-[var(--mnx-border)] bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]";
+    return "border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300";
   if (status === "PENDING")
-    return "border-[var(--mnx-border)] bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]";
+    return "border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300";
   if (status === "REJECTED")
-    return "border-[var(--mnx-border)] bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]";
-  return "border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-text-muted)]";
+    return "border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300";
+  return "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400";
 }
 
 function kindLabel(kind: "ANNUAL" | "INTERMEDIATE") {
@@ -74,8 +74,8 @@ function IconBadge({
     <span
       className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
         tone === "accent"
-          ? "border-[color-mix(in_srgb,var(--mnx-accent)_35%,var(--mnx-border))] bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]"
-          : "border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-text)]"
+          ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
       }`}
     >
       {children}
@@ -87,7 +87,7 @@ function SectionHeader({
   description,
   icon,
   title,
-  titleClassName = "text-[var(--mnx-text-strong)]",
+  titleClassName = "text-slate-900 dark:text-slate-100",
 }: {
   description?: string;
   icon: React.ReactNode;
@@ -100,7 +100,7 @@ function SectionHeader({
       <div className="min-w-0">
         <h2 className={`mnx-title-3 ${titleClassName}`}>{title}</h2>
         {description ? (
-          <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {description}
           </p>
         ) : null}
@@ -127,29 +127,26 @@ function ToggleRow({
       role="switch"
       aria-checked={active}
       onClick={onToggle}
-      style={{
-        borderColor: active ? "var(--frappe-primary)" : "var(--mnx-border)",
-        background: "var(--mnx-surface)",
-      }}
-      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition hover:border-[var(--mnx-border-strong)]"
+      className={`flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 text-left transition hover:border-slate-300 dark:hover:border-slate-700 ${
+        active ? "border-(--frappe-primary)" : "border-slate-200 dark:border-slate-800"
+      }`}
     >
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-[var(--mnx-text-strong)]">
+        <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
           {label}
         </span>
-        <span className="mt-0.5 block text-xs text-[var(--mnx-text-muted)]">
+        <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
           {description}
         </span>
       </span>
       <span
         aria-hidden="true"
         style={{
-          background: active
-            ? "var(--frappe-primary)"
-            : "var(--mnx-border-strong)",
           justifyContent: active ? "flex-end" : "flex-start",
         }}
-        className="flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors"
+        className={`flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${
+          active ? "bg-(--frappe-primary)" : "bg-slate-300 dark:bg-slate-700"
+        }`}
       >
         <span
           // eslint-disable-next-line no-restricted-syntax -- knob must stay white on both the grey and primary track
@@ -163,11 +160,11 @@ function ToggleRow({
 
 function InlineMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-4 py-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-text-muted)]">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <p className="mnx-numeric mt-1 text-[1.05rem] text-[var(--mnx-text-strong)]">
+      <p className="mnx-numeric mt-1 text-[1.05rem] text-slate-900 dark:text-slate-100">
         {value}
       </p>
     </div>
@@ -176,7 +173,7 @@ function InlineMetric({ label, value }: { label: string; value: string }) {
 
 function RupeeBadge() {
   return (
-    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-lg font-semibold text-[var(--mnx-text-strong)]">
+    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-lg font-semibold text-slate-900 dark:text-slate-100">
       ₹
     </span>
   );
@@ -199,17 +196,17 @@ function EmployeeStat({
 }) {
   return (
     <div className="min-w-0">
-      <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-[var(--mnx-text-muted)]">
+      <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {icon}
         {label}
       </div>
       <div className="mt-1.5">
         {accent ? (
-          <span className="inline-flex rounded-full bg-[var(--mnx-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--mnx-accent-text)]">
+          <span className="inline-flex rounded-full bg-(--frappe-primary-soft) px-2.5 py-0.5 text-xs font-semibold text-(--frappe-primary-strong)">
             {value}
           </span>
         ) : (
-          <p className="truncate text-[0.95rem] text-[var(--mnx-text-strong)]">
+          <p className="truncate text-[0.95rem] text-slate-900 dark:text-slate-100">
             {value}
           </p>
         )}
@@ -240,10 +237,10 @@ function EmployeeCard({
             <CircleUserRound className="size-5" />
           </IconBadge>
           <div className="min-w-0">
-            <h2 className="mnx-title-3 truncate text-[var(--mnx-text-strong)]">
+            <h2 className="mnx-title-3 truncate text-slate-900 dark:text-slate-100">
               {employee.name}
             </h2>
-            <p className="text-sm text-[var(--mnx-text-muted)]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {employee.designation ?? "Designation not set"}
             </p>
           </div>
@@ -258,7 +255,7 @@ function EmployeeCard({
         </ButtonLink>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--mnx-border)] pt-5 sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-200 dark:border-slate-800 pt-5 sm:grid-cols-4">
         <EmployeeStat
           icon={<Users className="size-3.5" />}
           label="Emp #"
@@ -331,10 +328,10 @@ function SalaryHistoryCard({
       <div className={`${CARD} flex items-center gap-3`}>
         <RupeeBadge />
         <div>
-          <h2 className="mnx-title-3 text-[var(--mnx-text-strong)]">
+          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
             Salary &amp; Revision History
           </h2>
-          <p className="mt-0.5 text-sm text-[var(--mnx-text-muted)]">
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             No salary revision records are available for this employee yet.
           </p>
         </div>
@@ -347,13 +344,13 @@ function SalaryHistoryCard({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <RupeeBadge />
-          <h2 className="mnx-title-3 text-[var(--mnx-text-strong)]">
+          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
             Salary &amp; Revision History
           </h2>
         </div>
         <a
           href={`/hrms/salary-revisions?employeeId=${employeeId}`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-[var(--mnx-accent-text)] transition hover:opacity-80"
+          className="inline-flex items-center gap-1 text-sm font-medium text-(--frappe-primary-strong) transition hover:opacity-80"
         >
           View all
           <ExternalLink className="size-4" />
@@ -377,7 +374,7 @@ function SalaryHistoryCard({
 
       <div className="mt-6">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-medium text-[var(--mnx-text-muted)]">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Revision History
           </p>
           {monthOptions.length > 0 ? (
@@ -400,7 +397,7 @@ function SalaryHistoryCard({
         <div className="overflow-x-auto">
           <PerformanceTable className="min-w-full text-sm">
             <PerformanceTableHeader>
-              <PerformanceTableRow className="border-b border-[var(--mnx-border)]">
+              <PerformanceTableRow className="border-b border-slate-200 dark:border-slate-800">
                 {[
                   "Effective",
                   "Gross",
@@ -411,7 +408,7 @@ function SalaryHistoryCard({
                 ].map((label) => (
                   <PerformanceTableHead
                     key={label}
-                    className="px-0 py-2 text-left text-xs font-medium text-[var(--mnx-text-muted)]"
+                    className="px-0 py-2 text-left text-xs font-medium text-slate-500 dark:text-slate-400"
                   >
                     {label}
                   </PerformanceTableHead>
@@ -422,23 +419,23 @@ function SalaryHistoryCard({
               {rows.map((revision) => (
                 <PerformanceTableRow
                   key={revision.id}
-                  className="border-b border-[var(--mnx-border)] last:border-b-0"
+                  className="border-b border-slate-200 dark:border-slate-800 last:border-b-0"
                 >
-                  <PerformanceTableCell className="py-3 text-[var(--mnx-text)]">
+                  <PerformanceTableCell className="py-3 text-slate-700 dark:text-slate-300">
                     {revision.effectiveLabel}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-[var(--mnx-text)]">
+                  <PerformanceTableCell className="mnx-numeric py-3 text-slate-700 dark:text-slate-300">
                     {formatINR(
                       revision.revisedGrossAnnual ?? revision.grossAnnual,
                     )}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-[var(--mnx-text)]">
+                  <PerformanceTableCell className="mnx-numeric py-3 text-slate-700 dark:text-slate-300">
                     {formatINR(revision.ctcAnnual)}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 font-semibold text-[var(--mnx-text-strong)]">
+                  <PerformanceTableCell className="mnx-numeric py-3 font-semibold text-slate-900 dark:text-slate-100">
                     {formatINR(revision.revisedCtcAnnual)}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-[var(--mnx-success)]">
+                  <PerformanceTableCell className="mnx-numeric py-3 text-emerald-700 dark:text-emerald-300">
                     {formatPercent(revision.revisionPercent)}
                   </PerformanceTableCell>
                   <PerformanceTableCell className="py-3">
@@ -479,7 +476,7 @@ function ReviewerField({
 }) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 text-sm font-medium text-[var(--mnx-text-strong)]">
+      <div className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
         <span className={`h-2.5 w-2.5 rounded-full ${accent}`} />
         {label}
       </div>
@@ -530,7 +527,7 @@ function ReviewerSelectors({
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <ReviewerField
-        accent="bg-[var(--mnx-success)]"
+        accent="bg-emerald-50 dark:bg-emerald-950/40"
         ariaLabel={hrLabel}
         label={hrLabel}
         onValueChange={setSelectedHR}
@@ -539,7 +536,7 @@ function ReviewerSelectors({
       />
       {includeTL ? (
         <ReviewerField
-          accent="bg-[var(--mnx-warning)]"
+          accent="bg-amber-50 dark:bg-amber-950/40"
           ariaLabel="TL Reviewer"
           label="TL Reviewer"
           onValueChange={setSelectedTL}
@@ -570,7 +567,7 @@ function LabeledField({
 }) {
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-[var(--mnx-text-strong)]">
+      <label className="text-sm font-medium text-slate-900 dark:text-slate-100">
         {label}
       </label>
       {children}
@@ -742,7 +739,7 @@ export function StartAppraisalClient({
       <SalaryHistoryCard employeeId={employee.id} summary={salarySummary} />
 
       {errorMessage ? (
-        <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--mnx-danger)_35%,var(--mnx-border))] bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)]">
+        <div className="flex items-center gap-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
           <AlertCircle className="size-4 shrink-0" />
           {errorMessage}
         </div>
@@ -761,7 +758,7 @@ export function StartAppraisalClient({
 
         {scheduledAppraisal ? (
           <div className="mt-5 space-y-5">
-            <div className="flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--mnx-success)_30%,var(--mnx-border))] bg-[var(--mnx-success-bg)] px-4 py-3 text-sm text-[var(--mnx-success)]">
+            <div className="flex items-start gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
               <Info className="mt-0.5 size-4 shrink-0" />
               <span>
                 System determined:{" "}
@@ -811,7 +808,7 @@ export function StartAppraisalClient({
               tlUsers={tlUsers}
             />
 
-            <div className="flex justify-end border-t border-[var(--mnx-border)] pt-5">
+            <div className="flex justify-end border-t border-slate-200 dark:border-slate-800 pt-5">
               <Button
                 onClick={() => startFlow("scheduled")}
                 disabled={saving !== "" || !scheduledReviewersReady}
@@ -821,7 +818,7 @@ export function StartAppraisalClient({
             </div>
           </div>
         ) : (
-          <div className="mt-5 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--mnx-warning)_30%,var(--mnx-border))] bg-[var(--mnx-warning-bg)] px-4 py-3 text-sm text-[var(--mnx-warning)]">
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>
               No system-determined appraisal is due for this employee right now.
@@ -841,7 +838,7 @@ export function StartAppraisalClient({
               </IconBadge>
             }
             title="Start Special Appraisal"
-            titleClassName="text-[var(--mnx-accent-text)]"
+            titleClassName="text-(--frappe-primary-strong)"
             description="Admin-only. Outside the normal milestone schedule. Creates a special cycle immediately."
           />
 
@@ -908,7 +905,7 @@ export function StartAppraisalClient({
               tlUsers={tlUsers}
             />
 
-            <div className="flex justify-end border-t border-[var(--mnx-border)] pt-5">
+            <div className="flex justify-end border-t border-slate-200 dark:border-slate-800 pt-5">
               <Button
                 onClick={() => startFlow("special")}
                 disabled={saving !== "" || !specialReviewersReady}

@@ -63,7 +63,7 @@ function SnapshotPanel({
   return (
     <div className="min-w-0 space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
+        <h2 className="mnx-form-section-heading">
           {title}
         </h2>
         <span className="rounded-full border border-[var(--mnx-border)] bg-[var(--mnx-soft)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--mnx-muted)]">
@@ -115,7 +115,7 @@ export function ServiceEnquiryDetail({
       <CrmPanel>
         <div className="grid items-start gap-6 md:grid-cols-2">
           <div className="min-w-0 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
+            <h2 className="mnx-form-section-heading">
               Customer and cargo
             </h2>
             <div className="grid gap-4 md:grid-cols-2">
@@ -151,7 +151,7 @@ export function ServiceEnquiryDetail({
           </div>
 
           <div className="min-w-0 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
+            <h2 className="mnx-form-section-heading">
               Workflow links
             </h2>
             <div className="grid gap-4 md:grid-cols-2">

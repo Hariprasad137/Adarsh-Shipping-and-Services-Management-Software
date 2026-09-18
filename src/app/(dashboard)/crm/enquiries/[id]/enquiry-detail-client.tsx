@@ -1,17 +1,5 @@
 "use client";
 
-import {
-  CrmActionLink,
-  CrmButton,
-  CrmField,
-  CrmInput,
-  CrmPanel,
-  CrmSection,
-  CrmStatus,
-  CrmTabs,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
 import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -51,6 +39,56 @@ interface EnquiryDetailClientProps {
   backHref?: string;
   backLabel?: string;
   serviceType?: "FREIGHT_FORWARDING" | "CUSTOMS_CLEARANCE";
+}
+
+const cardClass =
+  "rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs";
+const tileClass =
+  "rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3";
+const tileLabelClass =
+  "block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400";
+const tileValueClass =
+  "mt-2 block text-sm font-semibold text-slate-800 dark:text-slate-100";
+const tileSubClass = "mt-1 block text-xs text-slate-500 dark:text-slate-400";
+const fieldLabelClass =
+  "block text-[10px] font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1";
+const inputClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-(--frappe-primary)";
+const sectionSubheadClass =
+  "text-[10px] font-bold text-(--frappe-primary) uppercase tracking-wide block border-b border-slate-200/90 dark:border-slate-800 pb-1";
+const readLabelClass =
+  "text-[11px] font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wider block";
+const readValueClass =
+  "block pl-1 text-base font-normal text-slate-800 dark:text-slate-100";
+const primaryBtnClass =
+  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors disabled:opacity-50";
+const secondaryBtnClass =
+  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50";
+const compactSecondaryBtnClass =
+  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50";
+
+function StatusPill({
+  tone,
+  children,
+}: {
+  tone: "accent" | "warning" | "success" | "neutral";
+  children: React.ReactNode;
+}) {
+  const toneClass =
+    tone === "accent"
+      ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+      : tone === "warning"
+        ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+        : tone === "success"
+          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${toneClass}`}
+    >
+      {children}
+    </span>
+  );
 }
 
 export function EnquiryDetailClient({
@@ -391,39 +429,51 @@ export function EnquiryDetailClient({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <CrmSection
-        eyebrow="Demand record"
-        title="Enquiry detail"
-        description="Review the enquiry, complete the next operational step, and only then unlock the following commercial stage."
-        actions={
-          <CrmActionLink href={backHref}>
+      <div className={`${cardClass} p-6 space-y-5`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Demand record
+            </span>
+            <h2 className="mt-1 text-lg font-semibold text-slate-800 dark:text-slate-100">
+              Enquiry detail
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+              Review the enquiry, complete the next operational step, and only
+              then unlock the following commercial stage.
+            </p>
+          </div>
+          <a
+            href={backHref}
+            className={`${secondaryBtnClass} shrink-0`}
+          >
             <ArrowLeft className="size-4" />
             <span>{backLabel}</span>
-          </CrmActionLink>
-        }
-      >
+          </a>
+        </div>
+
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
           <div className="min-w-0 space-y-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <CrmStatus variant="accent">{lead.enquiryRef || "GEN-ENQ"}</CrmStatus>
-                <CrmStatus variant={lead.status === "FOLLOW_UP" ? "warning" : "success"}>
+                <StatusPill tone="accent">{lead.enquiryRef || "GEN-ENQ"}</StatusPill>
+                <StatusPill tone={lead.status === "FOLLOW_UP" ? "warning" : "success"}>
                   {lead.status === "FOLLOW_UP" ? "Follow Up Active" : "Interested Enquiry"}
-                </CrmStatus>
+                </StatusPill>
                 {serviceType ? (
-                  <CrmStatus variant="neutral">
+                  <StatusPill tone="neutral">
                     {serviceType === "FREIGHT_FORWARDING"
                       ? "Freight Forwarding"
                       : "Customs Clearance"}
-                  </CrmStatus>
+                  </StatusPill>
                 ) : null}
               </div>
               <div className="space-y-2">
-                <h2 className="text-[clamp(1.6rem,2.2vw,2.2rem)] font-semibold leading-tight text-[var(--mnx-text-strong)]">
+                <h2 className="text-[clamp(1.6rem,2.2vw,2.2rem)] font-semibold leading-tight text-slate-800 dark:text-slate-100">
                   {lead.firstName ? `${lead.firstName} ` : ""}
                   {lead.lastName}
                 </h2>
-                <p className="max-w-3xl text-sm leading-6 text-[var(--mnx-text-muted)]">
+                <p className="max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
                   {company || "Direct client"} · {email || "Email pending"} ·{" "}
                   {mobile || phone || "Phone pending"}
                 </p>
@@ -431,47 +481,37 @@ export function EnquiryDetailClient({
             </div>
 
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-4 py-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-                  Current owner
-                </span>
-                <strong className="mt-2 block text-sm font-semibold text-[var(--mnx-text-strong)]">
+              <div className={tileClass}>
+                <span className={tileLabelClass}>Current owner</span>
+                <strong className={tileValueClass}>
                   {lead.owner?.name || "Unassigned"}
                 </strong>
-                <span className="mt-1 block text-xs text-[var(--mnx-text-muted)]">
+                <span className={tileSubClass}>
                   {lead.owner?.email || "No email available"}
                 </span>
               </div>
-              <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-4 py-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-                  Qualified on
-                </span>
-                <strong className="mt-2 block text-sm font-semibold text-[var(--mnx-text-strong)]">
+              <div className={tileClass}>
+                <span className={tileLabelClass}>Qualified on</span>
+                <strong className={tileValueClass}>
                   {new Date(lead.updatedAt).toLocaleDateString("en-IN")}
                 </strong>
-                <span className="mt-1 block text-xs text-[var(--mnx-text-muted)]">
+                <span className={tileSubClass}>
                   {lead.source || "Direct source"}
                 </span>
               </div>
-              <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-4 py-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-                  Cargo mode
-                </span>
-                <strong className="mt-2 block text-sm font-semibold text-[var(--mnx-text-strong)]">
-                  {enquiryType}
-                </strong>
-                <span className="mt-1 block text-xs text-[var(--mnx-text-muted)]">
+              <div className={tileClass}>
+                <span className={tileLabelClass}>Cargo mode</span>
+                <strong className={tileValueClass}>{enquiryType}</strong>
+                <span className={tileSubClass}>
                   {commodity || "Commodity pending"}
                 </span>
               </div>
-              <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-4 py-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-                  Next action
-                </span>
-                <strong className="mt-2 block text-sm font-semibold text-[var(--mnx-text-strong)]">
+              <div className={tileClass}>
+                <span className={tileLabelClass}>Next action</span>
+                <strong className={tileValueClass}>
                   {lead.status === "FOLLOW_UP" ? "Close follow up" : "Send rate request"}
                 </strong>
-                <span className="mt-1 block text-xs text-[var(--mnx-text-muted)]">
+                <span className={tileSubClass}>
                   Workflow stays progressive from this step onward.
                 </span>
               </div>
@@ -480,41 +520,38 @@ export function EnquiryDetailClient({
 
           <div className="grid gap-3">
             {lead.isFutureFollowUp && lead.followUpReminderDate ? (
-              <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-warning)]/25 bg-[var(--mnx-warning-bg)]/35 px-4 py-4">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-warning)]">
+              <div className="rounded-lg border border-amber-300/60 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/30 px-4 py-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-400">
                   Follow-up alarm
                 </span>
-                <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-[var(--mnx-text-strong)]">
-                  <Clock className="size-4 text-[var(--mnx-warning)]" />
+                <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <Clock className="size-4 text-amber-600 dark:text-amber-400" />
                   <span>{new Date(lead.followUpReminderDate).toLocaleString("en-IN")}</span>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-[var(--mnx-text-muted)]">
+                <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
                   A reminder is active for this enquiry. Clear it by completing the follow-up outcome.
                 </p>
               </div>
             ) : null}
 
-            <div className="rounded-[var(--mn-radius-control)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] px-4 py-4">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
-                Action lane
-              </span>
+            <div className={`${tileClass} py-4`}>
+              <span className={tileLabelClass}>Action lane</span>
               <div className="mt-3 flex flex-wrap gap-2">
                 {lead.status === "INTERESTED" ? (
-                  <CrmButton
+                  <button
+                    type="button"
                     onClick={() => setIsMarkingFollowUp(true)}
-                    variant="secondary"
-                    size="compact"
-                    className="gap-2"
+                    className={compactSecondaryBtnClass}
                   >
                     <Clock className="size-4" />
                     <span>Schedule Follow Up</span>
-                  </CrmButton>
+                  </button>
                 ) : null}
               </div>
 
               {lead.status === "FOLLOW_UP" && isManager ? (
                 <div className="mt-4 grid gap-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Assign owner
                   </span>
                   <NativeSelect
@@ -529,89 +566,103 @@ export function EnquiryDetailClient({
                       </option>
                     ))}
                   </NativeSelect>
-                  <CrmButton
+                  <button
+                    type="button"
                     onClick={handleAssignOwner}
                     disabled={isAssigning}
-                    variant="secondary"
-                    size="compact"
+                    className={compactSecondaryBtnClass}
                   >
                     {isAssigning ? "Saving..." : "Apply owner"}
-                  </CrmButton>
+                  </button>
                 </div>
               ) : (
-                <p className="mt-3 text-xs leading-5 text-[var(--mnx-text-muted)]">
+                <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
                   Commercial controls open further down the page only as each prior step is completed.
                 </p>
               )}
             </div>
           </div>
         </div>
-      </CrmSection>
+      </div>
 
       {/* Mark as Follow Up Popup / Expandable Area */}
       {isMarkingFollowUp ? (
-        <CrmPanel className="border-[var(--mnx-warning)]/25 bg-[var(--mnx-warning-bg)]/35">
+        <div className={`rounded-2xl border border-amber-300/60 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/30 p-6`}>
           <form onSubmit={handleMarkAsFollowUp} className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3">
+            <div className="flex items-center justify-between border-b border-amber-200/60 dark:border-amber-900 pb-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-warning)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
                   Follow Up Workflow
                 </p>
-                <h3 className="mt-1 flex items-center gap-2 text-base font-semibold text-[var(--mnx-text-strong)]">
+                <h3 className="mt-1 flex items-center gap-2 text-base font-semibold text-slate-800 dark:text-slate-100">
                   <Clock className="size-4" />
                   <span>Schedule sales follow up</span>
                 </h3>
               </div>
-              <CrmButton
+              <button
                 type="button"
-                variant="secondary"
-                size="compact"
                 onClick={() => setIsMarkingFollowUp(false)}
+                className={compactSecondaryBtnClass}
               >
                 <X className="size-4" />
-              </CrmButton>
+              </button>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <CrmField label="Follow up reminder date and time" required>
-                <CrmInput
+              <div>
+                <label className={fieldLabelClass}>
+                  Follow up reminder date and time <span className="text-rose-600 dark:text-rose-400">*</span>
+                </label>
+                <input
                   type="datetime-local"
                   required
                   value={followUpDate}
                   onChange={(e) => setFollowUpDate(e.target.value)}
+                  className={inputClass}
                 />
-              </CrmField>
-              <CrmField label="Follow up call remarks and directives" required>
-                <CrmTextarea
+              </div>
+              <div>
+                <label className={fieldLabelClass}>
+                  Follow up call remarks and directives <span className="text-rose-600 dark:text-rose-400">*</span>
+                </label>
+                <textarea
                   rows={2}
                   required
                   value={followUpRemarks}
                   onChange={(e) => setFollowUpRemarks(e.target.value)}
                   placeholder="Call outcome, notes, and specific follow-up actions required..."
+                  className={inputClass}
                 />
-              </CrmField>
+              </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <CrmButton type="button" variant="secondary" onClick={() => setIsMarkingFollowUp(false)}>
+              <button type="button" className={secondaryBtnClass} onClick={() => setIsMarkingFollowUp(false)}>
                 Cancel
-              </CrmButton>
-              <CrmButton type="submit" disabled={isSubmitting}>
+              </button>
+              <button type="submit" disabled={isSubmitting} className={primaryBtnClass}>
                 {isSubmitting ? "Scheduling..." : "Confirm Schedule & Save"}
-              </CrmButton>
+              </button>
             </div>
           </form>
-        </CrmPanel>
+        </div>
       ) : null}
 
-      <CrmSection
-        eyebrow="Qualified enquiry"
-        title="Enquiry and cargo details"
-        description="Use the full page width to review client, contact, route, and shipment intent before moving into commercial work."
-        actions={
-          <CrmButton
+      <div className={`${cardClass} p-6 space-y-5`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Qualified enquiry
+            </span>
+            <h3 className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-100">
+              Enquiry and cargo details
+            </h3>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+              Use the full page width to review client, contact, route, and shipment intent before moving into commercial work.
+            </p>
+          </div>
+          <button
+            type="button"
             onClick={() => setIsEditingCargoDetails(!isEditingCargoDetails)}
-            variant="secondary"
-            size="compact"
-            className="gap-1.5"
+            className={compactSecondaryBtnClass}
           >
             {isEditingCargoDetails ? (
               <X className="size-3.5" />
@@ -619,73 +670,72 @@ export function EnquiryDetailClient({
               <Edit2 className="size-3.5" />
             )}
             <span>{isEditingCargoDetails ? "Cancel" : "Edit Details"}</span>
-          </CrmButton>
-        }
-      >
+          </button>
+        </div>
 
         {isEditingCargoDetails ? (
           <form onSubmit={handleSaveCargoDetails} className="space-y-5">
                 {/* Contact Sub-Grid */}
                 <div className="space-y-3">
-                  <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase tracking-wide block font-sans border-b border-[var(--mnx-border)]/20 pb-1">
+                  <span className={sectionSubheadClass}>
                     Client Contact Info
                   </span>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Client Name
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         required
                         value={clientName}
                         onChange={(e) => setClientName(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Company
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Email
                       </label>
-                      <CrmInput
+                      <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className={fieldLabelClass}>
                           Phone
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className={fieldLabelClass}>
                           Mobile
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={mobile}
                           onChange={(e) => setMobile(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                     </div>
@@ -694,43 +744,43 @@ export function EnquiryDetailClient({
 
                 {/* Cargo Details Sub-Grid */}
                 <div className="space-y-3 pt-2">
-                  <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase tracking-wide block font-sans border-b border-[var(--mnx-border)]/20 pb-1">
+                  <span className={sectionSubheadClass}>
                     Cargo Details & Route
                   </span>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Cargo Mode
                       </label>
                       <NativeSelect
                         value={enquiryType}
                         onChange={(e) => setEnquiryType(e.target.value as any)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className="w-full"
                       >
                         <option value="Sea">Sea Enquiry</option>
                         <option value="Air">Air Enquiry</option>
                       </NativeSelect>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Commodity
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={commodity}
                         onChange={(e) => setCommodity(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Weight / Packages
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={weight}
                         onChange={(e) => setWeight(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                   </div>
@@ -738,50 +788,50 @@ export function EnquiryDetailClient({
                   {enquiryType === "Sea" ? (
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className={fieldLabelClass}>
                           POL (Port of Loading)
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={pol}
                           onChange={(e) => setPol(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className={fieldLabelClass}>
                           POD (Port of Discharge)
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={pod}
                           onChange={(e) => setPod(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                           AOL (Airport of Loading)
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={aol}
                           onChange={(e) => setAol(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                        <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                           AOD (Airport of Discharge)
                         </label>
-                        <CrmInput
+                        <input
                           type="text"
                           value={aod}
                           onChange={(e) => setAod(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                          className={inputClass}
                         />
                       </div>
                     </div>
@@ -789,117 +839,117 @@ export function EnquiryDetailClient({
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Incoterm
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={incoterm}
                         onChange={(e) => setIncoterm(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Shipment Planning
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={planning}
                         onChange={(e) => setPlanning(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Purpose of Cargo
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={purpose}
                         onChange={(e) => setPurpose(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)]"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t border-[var(--mnx-border)]/30">
-                  <CrmButton
+                <div className="flex justify-end gap-3 pt-3 border-t border-slate-200/90 dark:border-slate-800">
+                  <button
                     type="button"
                     onClick={() => setIsEditingCargoDetails(false)}
-                    className="px-4 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] rounded-lg text-xs font-semibold"
+                    className={secondaryBtnClass}
                   >
                     Cancel
-                  </CrmButton>
-                  <CrmButton
+                  </button>
+                  <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex items-center gap-1.5 px-5 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] rounded-lg text-xs font-bold transition-all mnx-shadow-panel"
+                    className={primaryBtnClass}
                   >
                     <Save className="size-3.5" />
                     <span>{isSubmitting ? "Saving..." : "Save Details"}</span>
-                  </CrmButton>
+                  </button>
                 </div>
           </form>
         ) : (
           <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-2 xl:grid-cols-3">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <span className={readLabelClass}>
                     Client Name
                   </span>
-                  <span className="block pl-1 text-base font-normal text-[var(--mnx-text-strong)]">
+                  <span className={readValueClass}>
                     {clientName}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <span className={readLabelClass}>
                     Company
                   </span>
-                  <span className="block pl-1 text-base font-normal text-[var(--mnx-text-strong)]">
+                  <span className={readValueClass}>
                     {company || "Direct Client"}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <span className={readLabelClass}>
                     Email
                   </span>
-                  <span className="block pl-1 text-base font-normal text-[var(--mnx-text-primary)]">
+                  <span className="block pl-1 text-base font-normal text-slate-800 dark:text-slate-100">
                     {email || "Not Specified"}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <span className={readLabelClass}>
                     Phone Number
                   </span>
-                  <span className="block pl-1 text-base font-normal text-[var(--mnx-text-primary)]">
+                  <span className="block pl-1 text-base font-normal text-slate-800 dark:text-slate-100">
                     {phone || "Not Specified"}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <span className={readLabelClass}>
                     Mobile Number
                   </span>
-                  <span className="block pl-1 text-base font-normal text-[var(--mnx-text-primary)]">
+                  <span className="block pl-1 text-base font-normal text-slate-800 dark:text-slate-100">
                     {mobile || "Not Specified"}
                   </span>
                 </div>
 
-                <div className="border-t border-[var(--mnx-border)]/30 pt-4 lg:col-span-2 xl:col-span-3">
+                <div className="border-t border-slate-200/90 dark:border-slate-800 pt-4 lg:col-span-2 xl:col-span-3">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Cargo Mode
                     </span>
-                    <span className="block pl-1 text-base font-normal text-[var(--mnx-text-strong)]">
+                    <span className={readValueClass}>
                       {enquiryType}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Commodity
                     </span>
-                    <span className="block pl-1 text-[var(--mnx-text-strong)] font-normal">
+                    <span className="block pl-1 text-slate-800 dark:text-slate-100 font-normal">
                       {commodity || "Not Specified"} •{" "}
                       {weight || "Not Specified"}
                     </span>
@@ -907,37 +957,37 @@ export function EnquiryDetailClient({
 
                   {enquiryType === "Sea" ? (
                     <div className="space-y-1 md:col-span-2 xl:col-span-2">
-                      <span className="text-[11px] font-normal text-[var(--mnx-accent)] uppercase tracking-wider block font-mono">
+                      <span className="text-[11px] font-normal text-(--frappe-primary) uppercase tracking-wider block font-mono">
                         Routing (Sea POL ➔ POD)
                       </span>
-                      <span className="block pl-1 text-[var(--mnx-text-strong)] font-normal text-sm">
+                      <span className="block pl-1 text-slate-800 dark:text-slate-100 font-normal text-sm">
                         {pol || "N/A"} ➔ {pod || "N/A"}
                       </span>
                     </div>
                   ) : (
                     <div className="space-y-1 md:col-span-2 xl:col-span-2">
-                      <span className="text-[11px] font-normal text-[var(--mnx-accent)] uppercase tracking-wider block font-mono">
+                      <span className="text-[11px] font-normal text-(--frappe-primary) uppercase tracking-wider block font-mono">
                         Routing (Air AOL ➔ AOD)
                       </span>
-                      <span className="block pl-1 text-[var(--mnx-text-strong)] font-normal text-sm">
+                      <span className="block pl-1 text-slate-800 dark:text-slate-100 font-normal text-sm">
                         {aol || "N/A"} ➔ {aod || "N/A"}
                       </span>
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Shipment Planning
                     </span>
-                    <span className="block pl-1 text-base font-normal text-[var(--mnx-text-primary)]">
+                    <span className="block pl-1 text-base font-normal text-slate-800 dark:text-slate-100">
                       {planning}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Purpose of Cargo
                     </span>
-                    <span className="block pl-1 text-base font-normal text-[var(--mnx-text-primary)]">
+                    <span className="block pl-1 text-base font-normal text-slate-800 dark:text-slate-100">
                       {purpose}
                     </span>
                   </div>
@@ -945,24 +995,25 @@ export function EnquiryDetailClient({
               </div>
             </div>
         )}
-      </CrmSection>
+      </div>
 
       {/* Perishable Cargo Card (displays always if lead.isPerishable is true, or provides toggle) */}
       {lead.isPerishable && (
-        <div className="rounded-xl border border-[var(--mnx-accent)]/40 bg-[var(--mnx-surface)] p-6 mnx-crm-panel-surface mnx-tone-warning">
+        <div className="rounded-xl border border-amber-300/40 dark:border-amber-900 bg-white dark:bg-slate-900 p-6">
           <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
+              <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3 mb-2">
                 <div className="flex items-center gap-3">
-                  <span className="size-8 rounded-lg bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] flex items-center justify-center text-base">
+                  <span className="size-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary) flex items-center justify-center text-base">
                     ❄️
                   </span>
-                  <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Perishable Cargo Parameters
                   </h3>
                 </div>
-                <CrmButton
+                <button
+                  type="button"
                   onClick={() => setIsEditingPerishables(!isEditingPerishables)}
-                  className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] hover:border-[var(--mnx-accent)]/50 text-[var(--mnx-muted)] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                  className={compactSecondaryBtnClass}
                 >
                   {isEditingPerishables ? (
                     <X className="size-3.5" />
@@ -972,20 +1023,20 @@ export function EnquiryDetailClient({
                   <span>
                     {isEditingPerishables ? "Cancel" : "Edit Parameters"}
                   </span>
-                </CrmButton>
+                </button>
               </div>
 
               {isEditingPerishables ? (
                 <form onSubmit={handleSavePerishables} className="space-y-4">
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Cargo Category
                       </label>
                       <NativeSelect
                         value={perishableType}
                         onChange={(e) => setPerishableType(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className="w-full"
                       >
                         <option value="Fruit/Vegetables">
                           Fruit & Vegetables
@@ -1002,93 +1053,93 @@ export function EnquiryDetailClient({
                       </NativeSelect>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Required Temp (°C)
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={temperature}
                         onChange={(e) => setTemperature(e.target.value)}
                         placeholder="e.g. 2 to 8"
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-normal text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                      <label className={fieldLabelClass}>
                         Humidity Control (%)
                       </label>
-                      <CrmInput
+                      <input
                         type="text"
                         value={humidity}
                         onChange={(e) => setHumidity(e.target.value)}
                         placeholder="e.g. 85%"
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                       Special Handling Remarks / Ventilation
                     </label>
-                    <CrmTextarea
+                    <textarea
                       rows={2}
                       value={perishableRemarks}
                       onChange={(e) => setPerishableRemarks(e.target.value)}
                       placeholder="Specify container ventilation settings, pre-cooling requirements, or emergency instructions..."
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] placeholder:text-[var(--mnx-muted)]"
+                      className={`${inputClass} placeholder:text-slate-400 dark:placeholder:text-slate-500`}
                     />
                   </div>
                   <div className="flex justify-end gap-3">
-                    <CrmButton
+                    <button
                       type="button"
                       onClick={() => setIsEditingPerishables(false)}
-                      className="px-4 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] rounded-lg text-xs font-semibold"
+                      className={secondaryBtnClass}
                     >
                       Cancel
-                    </CrmButton>
-                    <CrmButton
+                    </button>
+                    <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="flex items-center gap-1.5 px-5 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-warning)] text-[var(--mnx-text-strong)] rounded-lg text-xs font-bold transition-all mnx-shadow-panel"
+                      className={primaryBtnClass}
                     >
                       <Save className="size-3.5" />
                       <span>
                         {isSubmitting ? "Saving..." : "Save Parameters"}
                       </span>
-                    </CrmButton>
+                    </button>
                   </div>
                 </form>
               ) : (
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Cargo Category
                     </span>
-                    <span className="text-[var(--mnx-text-strong)] font-normal">
+                    <span className="text-slate-800 dark:text-slate-100 font-normal">
                       {perishableType}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Operating Temp
                     </span>
-                    <span className="text-[var(--mnx-accent)] font-normal block mnx-numeric">
+                    <span className="text-(--frappe-primary) font-normal block font-mono">
                       {temperature || "Ambient"} °C
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                    <span className={readLabelClass}>
                       Humidity Target
                     </span>
-                    <span className="text-[var(--mnx-text-strong)] font-normal block mnx-numeric">
+                    <span className="text-slate-800 dark:text-slate-100 font-normal block font-mono">
                       {humidity || "N/A"}
                     </span>
                   </div>
-                  <div className="col-span-3 border-t border-[var(--mnx-border)]/30 pt-3 mt-1 space-y-1">
-                    <span className="text-[11px] font-normal text-[var(--mnx-muted)] uppercase tracking-wider block">
+                  <div className="col-span-3 border-t border-slate-200/90 dark:border-slate-800 pt-3 mt-1 space-y-1">
+                    <span className={readLabelClass}>
                       Ventilation & Airflow Remarks
                     </span>
-                    <p className="text-xs text-[var(--mnx-muted)] bg-[var(--mnx-surface)]/40 p-2.5 rounded-lg border border-[var(--mnx-border)]/20 leading-relaxed italic">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800 leading-relaxed italic">
                       {perishableRemarks ||
                         "No special handling instructions logged."}
                     </p>
@@ -1100,88 +1151,95 @@ export function EnquiryDetailClient({
       )}
 
       {false && (
-        <CrmSection
-          eyebrow="Automation checks"
-          title="Inbound email rate parser and simulator"
-          description="Verify automatic pricing extraction by pasting pricing feedback or simulating agent inbound email replies."
-        >
+        <div className={`${cardClass} p-6 space-y-4`}>
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Automation checks
+            </span>
+            <h3 className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-100">
+              Inbound email rate parser and simulator
+            </h3>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+              Verify automatic pricing extraction by pasting pricing feedback or simulating agent inbound email replies.
+            </p>
+          </div>
 
             {/* Paste box tool */}
             <div className="space-y-3">
-              <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase tracking-wide block font-mono">
+              <span className="text-[10px] font-bold text-(--frappe-primary) uppercase tracking-wide block font-mono">
                 1. Direct Text Paste Parser (Test Regex)
               </span>
               <div className="space-y-2">
-                <CrmTextarea
+                <textarea
                   rows={3}
                   value={pasteText}
                   onChange={(e) => setPasteText(e.target.value)}
                   placeholder="Paste raw quote email text here. E.g., 'Ocean Freight: 1500 USD, CFS Charges: 4000 INR...'"
-                  className="w-full px-3 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] placeholder:text-[var(--mnx-muted)]"
+                  className={`${inputClass} py-2 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
                 />
-                <CrmButton
+                <button
                   type="button"
                   onClick={handleParsePasteText}
                   disabled={isParsingPaste || !pasteText.trim()}
-                  className="px-4 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] hover:border-[var(--mnx-accent)] text-[var(--mnx-muted)] rounded-lg text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+                  className={secondaryBtnClass}
                 >
                   {isParsingPaste ? "Extracting..." : "Parse Text & Test"}
-                </CrmButton>
+                </button>
               </div>
             </div>
 
             {/* Simulation form */}
-            <div className="space-y-3 border-t border-[var(--mnx-border)]/30 pt-3">
-              <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase tracking-wide block font-mono">
+            <div className="space-y-3 border-t border-slate-200/90 dark:border-slate-800 pt-3">
+              <span className="text-[10px] font-bold text-(--frappe-primary) uppercase tracking-wide block font-mono">
                 2. Simulate Inbound Agent Reply Email (Database Update)
               </span>
               <form
                 onSubmit={handleSimulateEmail}
-                className="space-y-3 bg-[var(--mnx-surface)]/40 p-4 rounded-xl border border-[var(--mnx-border)]/40"
+                className="space-y-3 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800"
               >
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[9px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                    <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                       From Address
                     </label>
-                    <CrmInput
+                    <input
                       type="text"
                       required
                       value={simFromEmail}
                       onChange={(e) => setSimFromEmail(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                    <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                       Email Subject Line (Ref Required)
                     </label>
-                    <CrmInput
+                    <input
                       type="text"
                       required
                       value={simSubject}
                       onChange={(e) => setSimSubject(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                      className={inputClass}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[9px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                     Email Body Content
                   </label>
-                  <CrmTextarea
+                  <textarea
                     rows={4}
                     required
                     value={simBody}
                     onChange={(e) => setSimBody(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] font-mono leading-relaxed"
+                    className={`${inputClass} font-mono leading-relaxed`}
                   />
                 </div>
                 <div className="flex justify-end pt-1">
-                  <CrmButton
+                  <button
                     type="submit"
                     disabled={isSimulatingEmail}
-                    className="flex items-center gap-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-warning)] text-[var(--mnx-text-strong)] px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+                    className={primaryBtnClass}
                   >
                     <Mail className="size-3.5" />
                     <span>
@@ -1189,70 +1247,94 @@ export function EnquiryDetailClient({
                         ? "Processing Simulation..."
                         : "Trigger Simulation"}
                     </span>
-                  </CrmButton>
+                  </button>
                 </div>
               </form>
             </div>
-        </CrmSection>
+        </div>
       )}
 
-      <CrmSection
-        className="mnx-crm-enquiry-context-section"
-        eyebrow="Shared context"
-        title="Notes, activity, audit, and calls"
-        description="Keep notes, tasks, audit history, time, and calls in one familiar detail workspace."
-      >
-        <div className="mnx-crm-enquiry-context-shell">
-          <div className="mnx-crm-enquiry-context-header">
-            <div className="mnx-crm-enquiry-context-active">
-              <span>Context</span>
-              <strong>{activeSharedContext.label}</strong>
+      <div className={`${cardClass} p-6 space-y-4`}>
+        <div>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+            Shared context
+          </span>
+          <h3 className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-100">
+            Notes, activity, audit, and calls
+          </h3>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+            Keep notes, tasks, audit history, time, and calls in one familiar detail workspace.
+          </p>
+        </div>
+
+        <div className="grid gap-4 min-w-0">
+          <div className="grid gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                Context
+              </span>
+              <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                {activeSharedContext.label}
+              </strong>
             </div>
-            <CrmTabs className="mnx-crm-enquiry-context-nav">
+            <div className="flex flex-wrap gap-2" role="tablist">
               {sharedContextTabs.map((tab) => (
-                <CrmButton
+                <button
                   key={tab.key}
+                  type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  variant={activeTab === tab.key ? "primary" : "secondary"}
-                  size="compact"
                   role="tab"
                   aria-selected={activeTab === tab.key}
-                  className="mnx-crm-enquiry-context-tab"
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    activeTab === tab.key
+                      ? "bg-(--frappe-primary) text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  }`}
                 >
                   <span>{tab.label}</span>
-                  {tab.count !== null ? <small>{tab.count}</small> : null}
-                </CrmButton>
+                  {tab.count !== null ? (
+                    <small
+                      className={`inline-flex min-w-[1.15rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                        activeTab === tab.key
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      {tab.count}
+                    </small>
+                  ) : null}
+                </button>
               ))}
-            </CrmTabs>
+            </div>
           </div>
-          <div className="mnx-crm-enquiry-context-body space-y-3 text-xs">
+          <div className="space-y-3 text-xs">
               {activeTab === "OVERVIEW" && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-[var(--mnx-border)]/30 bg-[var(--mnx-surface)]/50 p-3.5 space-y-2">
-                    <span className="font-normal text-[var(--mnx-text-strong)] block uppercase tracking-wider">
+                  <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-3.5 space-y-2">
+                    <span className="font-normal text-slate-800 dark:text-slate-100 block uppercase tracking-wider">
                       Enquiry Logging Details
                     </span>
-                    <p className="text-[var(--mnx-muted)] leading-relaxed">
+                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                       This enquiry record was qualified on{" "}
                       {new Date(lead.updatedAt).toLocaleDateString("en-IN")}.
                       Standard validation rules apply before quoting.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-[var(--mnx-muted)]">
+                  <div className="grid grid-cols-2 gap-4 text-slate-500 dark:text-slate-400">
                     <div>
-                      <span className="font-normal text-[var(--mnx-muted)] block uppercase text-[9px]">
+                      <span className="font-normal text-slate-500 dark:text-slate-400 block uppercase text-[9px]">
                         Source
                       </span>
-                      <span className="text-[var(--mnx-muted)]">
+                      <span className="text-slate-500 dark:text-slate-400">
                         {lead.source || "Direct"}
                       </span>
                     </div>
                     <div>
-                      <span className="font-normal text-[var(--mnx-muted)] block uppercase text-[9px]">
+                      <span className="font-normal text-slate-500 dark:text-slate-400 block uppercase text-[9px]">
                         Qualified At
                       </span>
-                      <span className="text-[var(--mnx-muted)]">
+                      <span className="text-slate-500 dark:text-slate-400">
                         {new Date(lead.updatedAt).toLocaleDateString("en-IN")}
                       </span>
                     </div>
@@ -1282,7 +1364,7 @@ export function EnquiryDetailClient({
               {activeTab === "TIME_TRACKER" && (
                 <div className="space-y-3">
                   {workTimeLogs.length === 0 ? (
-                    <p className="text-[var(--mnx-muted)] italic py-4 text-center">
+                    <p className="text-slate-500 dark:text-slate-400 italic py-4 text-center">
                       No time logs recorded for this enquiry yet.
                     </p>
                   ) : (
@@ -1290,26 +1372,26 @@ export function EnquiryDetailClient({
                       {workTimeLogs.map((log: any, i: number) => (
                         <div
                           key={log.id || i}
-                          className="p-3 bg-[var(--mnx-surface)]/50 rounded-lg border border-[var(--mnx-border)]/30 flex items-start justify-between"
+                          className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-200/80 dark:border-slate-800 flex items-start justify-between"
                         >
                           <div>
-                            <span className="text-[var(--mnx-text-strong)] font-bold text-xs">
+                            <span className="text-slate-800 dark:text-slate-100 font-bold text-xs">
                               {log.user?.name || "Unknown"}
                             </span>
-                            <span className="text-[var(--mnx-muted)] text-[10px] ml-2">
+                            <span className="text-slate-500 dark:text-slate-400 text-[10px] ml-2">
                               {log.activityType || "General"}
                             </span>
                             {log.description && (
-                              <p className="text-[var(--mnx-muted)] text-[11px] mt-1">
+                              <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1">
                                 {log.description}
                               </p>
                             )}
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="text-[var(--mnx-accent)] font-bold font-mono text-sm">
+                            <span className="text-(--frappe-primary) font-bold font-mono text-sm">
                               {log.durationHours}h
                             </span>
-                            <span className="text-[var(--mnx-muted)] text-[10px] block">
+                            <span className="text-slate-500 dark:text-slate-400 text-[10px] block">
                               {new Date(log.loggedAt).toLocaleDateString(
                                 "en-IN",
                               )}
@@ -1317,11 +1399,11 @@ export function EnquiryDetailClient({
                           </div>
                         </div>
                       ))}
-                      <div className="text-right pt-2 border-t border-[var(--mnx-border)]/30">
-                        <span className="text-[var(--mnx-muted)] text-[10px] uppercase font-bold">
+                      <div className="text-right pt-2 border-t border-slate-200/90 dark:border-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold">
                           Total:{" "}
                         </span>
-                        <span className="text-[var(--mnx-text-strong)] font-bold font-mono">
+                        <span className="text-slate-800 dark:text-slate-100 font-bold font-mono">
                           {workTimeLogs
                             .reduce(
                               (sum: number, l: any) =>
@@ -1341,7 +1423,7 @@ export function EnquiryDetailClient({
               {activeTab === "CALLS" && (
                 <div className="space-y-3">
                   {localCalls.length === 0 ? (
-                    <p className="text-[var(--mnx-muted)] italic py-4 text-center">
+                    <p className="text-slate-500 dark:text-slate-400 italic py-4 text-center">
                       No call recordings for this enquiry yet.
                     </p>
                   ) : (
@@ -1355,24 +1437,25 @@ export function EnquiryDetailClient({
                         return (
                           <div
                             key={call.id}
-                            className="rounded-lg border border-[var(--mnx-border)]/40 overflow-hidden"
+                            className="rounded-lg border border-slate-200/90 dark:border-slate-800 overflow-hidden"
                           >
                             {/* Call header */}
-                            <CrmButton
+                            <button
+                              type="button"
                               onClick={() =>
                                 setSelectedCallIndex(isExpanded ? null : idx)
                               }
-                              className="w-full p-3 bg-[var(--mnx-surface)]/50 flex items-center justify-between text-left hover:bg-[var(--mnx-surface)] transition-all cursor-pointer"
+                              className="w-full p-3 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
                             >
                               <div className="flex items-center gap-3">
-                                <span className="size-8 rounded-lg bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] flex items-center justify-center text-xs">
+                                <span className="size-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary) flex items-center justify-center text-xs">
                                   📞
                                 </span>
                                 <div>
-                                  <span className="text-[var(--mnx-text-strong)] font-bold text-xs block">
+                                  <span className="text-slate-800 dark:text-slate-100 font-bold text-xs block">
                                     {call.salesperson?.name || "Salesperson"}
                                   </span>
-                                  <span className="text-[var(--mnx-muted)] text-[10px]">
+                                  <span className="text-slate-500 dark:text-slate-400 text-[10px]">
                                     {call.customerPhone} •{" "}
                                     {new Date(
                                       call.callStartedAt,
@@ -1382,7 +1465,7 @@ export function EnquiryDetailClient({
                               </div>
                               <div className="flex items-center gap-2">
                                 {call.durationSeconds && (
-                                  <span className="text-[var(--mnx-accent)] font-mono font-bold text-xs">
+                                  <span className="text-(--frappe-primary) font-mono font-bold text-xs">
                                     {Math.floor(call.durationSeconds / 60)}:
                                     {String(call.durationSeconds % 60).padStart(
                                       2,
@@ -1394,17 +1477,17 @@ export function EnquiryDetailClient({
                                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
                                     call.status === "COMPLETED" ||
                                     recording?.uploadStatus === "UPLOADED"
-                                      ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
+                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
                                       : recording?.uploadStatus === "UPLOADING"
-                                        ? "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent)]"
+                                        ? "bg-(--frappe-primary-soft) text-(--frappe-primary)"
                                         : recording?.uploadStatus ===
                                             "CANCELLED"
-                                          ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
+                                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
                                           : recording?.uploadStatus === "FAILED"
-                                            ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
+                                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400"
                                             : call.status === "PENDING"
-                                              ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                                              : "bg-[var(--mnx-soft)] text-[var(--mnx-muted)]"
+                                              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+                                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                                   }`}
                                 >
                                   {recording?.uploadStatus === "UPLOADED"
@@ -1417,26 +1500,26 @@ export function EnquiryDetailClient({
                                           ? "FAILED"
                                           : call.status}
                                 </span>
-                                <span className="text-[var(--mnx-muted)]">
+                                <span className="text-slate-500 dark:text-slate-400">
                                   {isExpanded ? "▲" : "▼"}
                                 </span>
                               </div>
-                            </CrmButton>
+                            </button>
 
                             {/* Expanded: recording + transcript */}
                             {isExpanded && (
-                              <div className="p-3 bg-[var(--mnx-surface)] border-t border-[var(--mnx-border)] space-y-3">
+                              <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200/90 dark:border-slate-800 space-y-3">
                                 {recording ? (
                                   <>
                                     {/* Audio player */}
-                                    <div className="space-y-2 p-2 bg-[var(--mnx-soft)] rounded-lg border border-[var(--mnx-border)]/40">
+                                    <div className="space-y-2 p-2 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200/90 dark:border-slate-800">
                                       <div className="flex items-center justify-between gap-3 min-w-0">
                                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                                          <span className="text-[9px] font-bold text-[var(--mnx-muted)] uppercase shrink-0">
+                                          <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase shrink-0">
                                             Recording:
                                           </span>
                                           <span
-                                            className="text-[var(--mnx-muted)] text-[11px] truncate"
+                                            className="text-slate-500 dark:text-slate-400 text-[11px] truncate"
                                             title={recording.fileName}
                                           >
                                             {recording.fileName}
@@ -1447,14 +1530,14 @@ export function EnquiryDetailClient({
                                             className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase ${
                                               recording.uploadStatus ===
                                               "UPLOADED"
-                                                ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
+                                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
                                                 : recording.uploadStatus ===
                                                     "UPLOADING"
-                                                  ? "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent)] animate-pulse"
+                                                  ? "bg-(--frappe-primary-soft) text-(--frappe-primary) animate-pulse"
                                                   : recording.uploadStatus ===
                                                       "CANCELLED"
-                                                    ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                                                    : "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
+                                                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+                                                    : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400"
                                             }`}
                                           >
                                             {recording.uploadStatus ===
@@ -1466,7 +1549,7 @@ export function EnquiryDetailClient({
                                             "UPLOADED" && (
                                             <a
                                               href={`/api/crm/recordings/${recording.id}/download`}
-                                              className="text-[10px] text-[var(--mnx-accent)] font-bold uppercase hover:underline transition-all cursor-pointer"
+                                              className="text-[10px] text-(--frappe-primary) font-bold uppercase hover:underline transition-all cursor-pointer"
                                               title="Download recording"
                                             >
                                               Download
@@ -1489,15 +1572,15 @@ export function EnquiryDetailClient({
                                       {recording.uploadStatus ===
                                         "UPLOADING" && (
                                         <div className="space-y-1">
-                                          <div className="w-full bg-[var(--mnx-border)] h-1.5 rounded-full overflow-hidden">
+                                          <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
                                             <div
-                                              className="bg-[var(--mnx-accent)] h-1.5 rounded-full transition-all duration-300"
+                                              className="bg-(--frappe-primary) h-1.5 rounded-full transition-all duration-300"
                                               style={{
                                                 width: `${recording.uploadProgress || 0}%`,
                                               }}
                                             />
                                           </div>
-                                          <div className="flex justify-between text-[9px] text-[var(--mnx-accent)] font-mono">
+                                          <div className="flex justify-between text-[9px] text-(--frappe-primary) font-mono">
                                             <span>
                                               Uploading from mobile...
                                             </span>
@@ -1516,8 +1599,8 @@ export function EnquiryDetailClient({
                                           className={`text-[10px] p-2 rounded border space-y-1 ${
                                             recording.uploadStatus ===
                                             "CANCELLED"
-                                              ? "text-[var(--mnx-warning)] bg-[var(--mnx-warning-bg)] border-[var(--mnx-warning)]"
-                                              : "text-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] border-[var(--mnx-danger)]"
+                                              ? "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-900"
+                                              : "text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900"
                                           }`}
                                         >
                                           <span className="font-bold uppercase text-[9px] block">
@@ -1538,39 +1621,41 @@ export function EnquiryDetailClient({
                                     </div>
 
                                     {/* Transcript sub-tabs */}
-                                    <div className="flex gap-3 border-b border-[var(--mnx-border)]/30 pb-1">
-                                      <CrmButton
+                                    <div className="flex gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-1">
+                                      <button
+                                        type="button"
                                         onClick={() =>
                                           setCallSubTab("TRANSCRIPT")
                                         }
-                                        className={`text-[10px] font-bold uppercase tracking-wider pb-1 border-b-2 cursor-pointer ${
+                                        className={`text-[10px] font-bold uppercase tracking-wider pb-1 border-b-2 cursor-pointer transition-colors ${
                                           callSubTab === "TRANSCRIPT"
-                                            ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                                            : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)]"
+                                            ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                                         }`}
                                       >
                                         AI Transcript
-                                      </CrmButton>
-                                      <CrmButton
+                                      </button>
+                                      <button
+                                        type="button"
                                         onClick={() => setCallSubTab("SUMMARY")}
-                                        className={`text-[10px] font-bold uppercase tracking-wider pb-1 border-b-2 cursor-pointer ${
+                                        className={`text-[10px] font-bold uppercase tracking-wider pb-1 border-b-2 cursor-pointer transition-colors ${
                                           callSubTab === "SUMMARY"
-                                            ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                                            : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)]"
+                                            ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                                         }`}
                                       >
                                         AI Summary
-                                      </CrmButton>
+                                      </button>
                                     </div>
 
                                     {callSubTab === "TRANSCRIPT" && (
                                       <div>
                                         {transcript ? (
-                                          <div className="p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)]/30 max-h-[200px] overflow-y-auto whitespace-pre-line leading-relaxed text-[var(--mnx-muted)] text-[11px]">
+                                          <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/90 dark:border-slate-800 max-h-[200px] overflow-y-auto whitespace-pre-line leading-relaxed text-slate-500 dark:text-slate-400 text-[11px]">
                                             {transcript.transcriptText}
                                           </div>
                                         ) : (
-                                          <p className="text-[var(--mnx-muted)] italic text-[11px]">
+                                          <p className="text-slate-500 dark:text-slate-400 italic text-[11px]">
                                             Transcription{" "}
                                             {recording.transcriptionStatus?.toLowerCase() ||
                                               "pending"}
@@ -1585,62 +1670,62 @@ export function EnquiryDetailClient({
                                         {transcript ? (
                                           <div className="space-y-2">
                                             <div>
-                                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                                 AI Summary
                                               </span>
-                                              <p className="text-[var(--mnx-muted)] text-[11px] mt-1 leading-normal">
+                                              <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 leading-normal">
                                                 {transcript.summary}
                                               </p>
                                             </div>
                                             <div>
-                                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                                 Objections
                                               </span>
                                               <p
-                                                className={`text-[11px] mt-1 font-bold ${transcript.objections === "None" ? "text-[var(--mnx-success)]" : "text-[var(--mnx-accent)]"}`}
+                                                className={`text-[11px] mt-1 font-bold ${transcript.objections === "None" ? "text-emerald-600 dark:text-emerald-400" : "text-(--frappe-primary)"}`}
                                               >
                                                 {transcript.objections}
                                               </p>
                                             </div>
                                             <div>
-                                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                                 Follow-up Actions
                                               </span>
-                                              <p className="text-[var(--mnx-muted)] text-[11px] mt-1">
+                                              <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1">
                                                 {transcript.followUpActions}
                                               </p>
                                             </div>
                                             <div className="flex gap-4">
                                               <div>
-                                                <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                                <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                                   Sentiment
                                                 </span>
                                                 <span
                                                   className={`inline-block mt-1 font-extrabold uppercase text-[10px] px-2 py-0.5 rounded ${
                                                     transcript.sentiment ===
                                                     "POSITIVE"
-                                                      ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] border border-[var(--mnx-success)]"
+                                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-900"
                                                       : transcript.sentiment ===
                                                           "NEGATIVE"
-                                                        ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] border border-[var(--mnx-danger)]"
-                                                        : "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]"
+                                                        ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-900"
+                                                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700"
                                                   }`}
                                                 >
                                                   {transcript.sentiment}
                                                 </span>
                                               </div>
                                               <div>
-                                                <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                                <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                                   Quality Score
                                                 </span>
-                                                <span className="text-[var(--mnx-text-strong)] mt-1 font-extrabold text-[13px] block font-mono">
+                                                <span className="text-slate-800 dark:text-slate-100 mt-1 font-extrabold text-[13px] block font-mono">
                                                   {transcript.qualityScore}%
                                                 </span>
                                               </div>
                                             </div>
                                           </div>
                                         ) : (
-                                          <p className="text-[var(--mnx-muted)] italic text-[11px]">
+                                          <p className="text-slate-500 dark:text-slate-400 italic text-[11px]">
                                             AI analysis pending transcription.
                                           </p>
                                         )}
@@ -1648,7 +1733,7 @@ export function EnquiryDetailClient({
                                     )}
                                   </>
                                 ) : (
-                                  <p className="text-[var(--mnx-muted)] italic text-[11px]">
+                                  <p className="text-slate-500 dark:text-slate-400 italic text-[11px]">
                                     No recording uploaded for this call attempt.
                                   </p>
                                 )}
@@ -1663,16 +1748,25 @@ export function EnquiryDetailClient({
               )}
           </div>
         </div>
-      </CrmSection>
+      </div>
 
-      <CrmSection
-        eyebrow="Commercial worksheet"
-        title="Commercial workflow"
-        description="The worksheet now unlocks stage by stage so users see only the next action instead of the whole process at once."
-        actions={<CrmStatus variant="accent">Worksheet calculator</CrmStatus>}
-      >
+      <div className={`${cardClass} p-6 space-y-4`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Commercial worksheet
+            </span>
+            <h3 className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-100">
+              Commercial workflow
+            </h3>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
+              The worksheet now unlocks stage by stage so users see only the next action instead of the whole process at once.
+            </p>
+          </div>
+          <StatusPill tone="accent">Worksheet calculator</StatusPill>
+        </div>
         <ServiceRateWorkflowPanel lead={lead} serviceType={serviceType} />
-      </CrmSection>
+      </div>
     </div>
   );
 }

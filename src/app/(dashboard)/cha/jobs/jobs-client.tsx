@@ -19,23 +19,14 @@ import {
   OperationalTableCell,
   OperationalTableEmpty,
   OperationalTableHead,
+  OperationalVisibleRecords,
 } from "@/components/data-display/operational-data-table";
-import { CategorizedFilterMenuPanel, FilterActiveLinks, type FilterMenuPanelSection } from "@/components/forms/filter-menu";
+import { CategorizedFilterMenuPanel, FilterActiveLinks, FilterMenu, type FilterMenuPanelSection } from "@/components/forms/filter-menu";
 import { Button } from "@/components/ui/button";
-import { NeonCheckbox } from "@/components/ui/neon-checkbox";
-import { ChaFilterMenu as FilterMenu } from "@/modules/cha/components/workspace/cha-workspace";
-import { WorkspaceInput, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { JobFilingQueryWarningIndicator } from "@/modules/cha/components/warnings/job-filing-query-warning-indicator";
 import { ChaDueDateWarningsIndicator } from "@/modules/cha/components/warnings/cha-due-date-warnings-indicator";
 import type { DueDateWarningViewModel } from "@/modules/cha/components/warnings/cha-due-date-warning-indicator";
 import { formatChaBadgeLabel } from "@/lib/cha-badges";
-import {
-  ChaMetricCard,
-  ChaMetrics,
-  ChaPageHeader,
-  ChaVisibleRecords,
-} from "@/modules/cha/components/workspace/cha-operations-shared";
-import { ChaHeaderGraphic } from "../graphics/ChaHeaderGraphic";
 
 type MovementDirection = "IMPORT" | "EXPORT" | "BOTH" | "OTHER" | null;
 type FilterPanelKey = "stage" | "status" | "priority" | "branchId" | "jobTypeId" | "assignedToMe";
@@ -148,6 +139,32 @@ function formatChaStageShortLabel(stage?: string | null) {
     default:
       return formatChaBadgeLabel(stage);
   }
+}
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+function MetricTile({
+  icon,
+  title,
+  value,
+  note,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  value: React.ReactNode;
+  note: string;
+}) {
+  return (
+    <div className={`${cardClass} p-4`}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{title}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{note}</p>
+    </div>
+  );
 }
 
 export function JobsClient({
@@ -298,28 +315,24 @@ export function JobsClient({
       value: activeJobsData.total,
       note: "Jobs currently in operations",
       icon: <Briefcase size={16} />,
-      accent: "blue" as const,
     },
     {
       title: "Completed Jobs",
       value: completedJobsData.total,
       note: "Filed jobs separated from active work",
       icon: <CheckCircle2 size={16} />,
-      accent: "green" as const,
     },
     {
       title: "Live Filters",
       value: activeFilterCount,
       note: activeFilterCount > 0 ? `${activeFilterCount} filter${activeFilterCount === 1 ? "" : "s"} applied` : "No filters applied",
       icon: <Filter size={16} />,
-      accent: "orange" as const,
     },
     {
       title: "Assigned View",
       value: assignedViewLabel,
       note: assignedViewNote,
       icon: <Users size={16} />,
-      accent: "blue" as const,
     },
   ];
 
@@ -452,16 +465,15 @@ export function JobsClient({
 
   const renderActivePills = () =>
     activePills.length > 0 ? (
-      <div className="mnx-cha-jobs-active-links">
-        <FilterActiveLinks
-          links={activePills.map((pill) => ({
-            key: `${pill.key}-${pill.value ?? pill.label}`,
-            href: removeFilterHref(pill.key, pill.value),
-            label: `${pill.label} x`,
-          }))}
-          clearHref="/cha/jobs"
-        />
-      </div>
+      <FilterActiveLinks
+        className="mt-3"
+        links={activePills.map((pill) => ({
+          key: `${pill.key}-${pill.value ?? pill.label}`,
+          href: removeFilterHref(pill.key, pill.value),
+          label: `${pill.label} x`,
+        }))}
+        clearHref="/cha/jobs"
+      />
     ) : null;
 
   const renderTable = ({
@@ -479,34 +491,29 @@ export function JobsClient({
     emptyText: string;
     tableKey: "active" | "completed";
   }) => {
-    const isActiveSection = tableKey === "active";
     const visibleStart = data.total === 0 ? 0 : (data.page - 1) * data.pageSize + 1;
     const visibleEnd = Math.min(data.page * data.pageSize, data.total);
     return (
-      <section className="mnx-cha-section-block py-1">
-        <WorkspaceSectionHeading
-          className="mnx-cha-outside-heading"
-          index={isActiveSection ? "03" : "04"}
-          title={title}
-          description={description}
-        />
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+        </div>
         <OperationalDataTable>
           <OperationalDataTableHeader
             hideIdentity
-            actions={
-              <ChaVisibleRecords
-                visible={data.items.length}
-                total={data.total}
-                tone={isActiveSection ? "blue" : "green"}
-              />
-            }
+            actions={<OperationalVisibleRecords visible={data.items.length} total={data.total} />}
           />
           <OperationalDataTableWrap>
             <OperationalTable>
               <thead>
                 <tr>
                   <OperationalTableHead>
-                    <NeonCheckbox aria-label={`Select all ${title.toLowerCase()}`} />
+                    <input
+                      type="checkbox"
+                      aria-label={`Select all ${title.toLowerCase()}`}
+                      className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                    />
                   </OperationalTableHead>
                   <OperationalTableHead>Job Number</OperationalTableHead>
                   <OperationalTableHead>Customer</OperationalTableHead>
@@ -519,12 +526,12 @@ export function JobsClient({
               <tbody>
                 {data.items.length === 0 ? (
                   <OperationalTableEmpty colSpan={7}>
-                    <div className="flex flex-col items-center justify-center p-14 text-center mnx-text-muted">
-                      <div className="mnx-icon-badge mb-4">
-                        <Briefcase size={32} />
+                    <div className="flex flex-col items-center justify-center p-14 text-center">
+                      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">
+                        <Briefcase size={24} />
                       </div>
-                      <p className="text-sm mnx-text-primary">{emptyTitle}</p>
-                      <p className="mt-1 text-xs">{emptyText}</p>
+                      <p className="text-sm text-slate-800 dark:text-slate-100">{emptyTitle}</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{emptyText}</p>
                     </div>
                   </OperationalTableEmpty>
                 ) : (
@@ -535,7 +542,12 @@ export function JobsClient({
                     return (
                       <ClickableRow key={job.id} href={`/cha/jobs/${job.id}`}>
                         <OperationalTableCell>
-                          <NeonCheckbox aria-label={`Select ${job.jobNumber}`} />
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${job.jobNumber}`}
+                            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                            onClick={(event) => event.stopPropagation()}
+                          />
                         </OperationalTableCell>
                         <OperationalPrimaryCell
                           primary={
@@ -623,113 +635,90 @@ export function JobsClient({
   };
 
   return (
-    <div className="space-y-8">
-      <ChaPageHeader
-        eyebrow={null}
-        title="Jobs"
-        description="Run the CHA operations queue from one place with faster search, filter, and handoff control."
-        graphic={<ChaHeaderGraphic />}
-      />
-
-      <ChaMetrics>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {summaryCards.map((card) => (
-          <ChaMetricCard
-            key={card.title}
-            title={card.title}
-            value={card.value}
-            note={card.note}
-            icon={card.icon}
-            accent={card.accent}
-          />
+          <MetricTile key={card.title} icon={card.icon} title={card.title} value={card.value} note={card.note} />
         ))}
-      </ChaMetrics>
+      </div>
 
-      <section className="mnx-cha-section-block">
-        <WorkspaceSectionHeading
-          className="mnx-cha-outside-heading"
-          index="02"
-          title="Queue Command Desk"
-          description="Search once, tune filters once, and keep both active and completed job lanes aligned."
-        />
-        <div className="mnx-cha-jobs-command">
-          <div className="mnx-cha-jobs-command-copy">
-            <span className="mnx-label">Shared Queue Controls</span>
-            <h3 className="mnx-heading-2">A tighter register for faster handoffs</h3>
-            <p>
-              The controls below apply across the full jobs workspace, so you can refine the register
-              without repeating the same search and filter flow in every table.
-            </p>
-          </div>
-
-          <form
-            className="mnx-cha-jobs-command-bar"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              applyFilters();
-            }}
-          >
-            <label className="mnx-search-field">
-              <Search size={16} aria-hidden="true" />
-              <WorkspaceInput
-                aria-label="Search jobs"
-                type="search"
-                placeholder="Search customers, job numbers, branches..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
-
-            <div className="mnx-cha-jobs-command-actions">
-              <FilterMenu
-                open={filterPanelOpen}
-                onOpenChange={setFilterPanelOpen}
-                activeCount={activeFilterCount}
-                title="Filters"
-                ariaLabel="Open filters"
-                contentClassName="w-[min(320px,calc(100vw-1rem))]"
-              >
-                <CategorizedFilterMenuPanel
-                  activeCategoryKey={activeFilterType}
-                  onActiveCategoryChange={(value) => setActiveFilterType(value as FilterPanelKey | "")}
-                  sections={filterSections}
-                  title="Filters"
-                  headerActionLabel="Save view"
-                />
-              </FilterMenu>
-              {canCreateJob ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => router.push("/cha/jobs/new")}
-                >
-                  <Plus className="size-4" /> New Job
-                </Button>
-              ) : null}
-            </div>
-          </form>
-
-          <div className="mnx-cha-jobs-command-meta" aria-label="Current queue view">
-            <article>
-              <span>Active filters</span>
-              <strong>{String(activeFilterCount).padStart(2, "0")}</strong>
-              <p>{activeFilterCount === 0 ? "All jobs are currently visible." : "Live filters are shaping both tables."}</p>
-            </article>
-            <article>
-              <span>Assignment view</span>
-              <strong>{assignedViewLabel}</strong>
-              <p>{assignedViewNote}</p>
-            </article>
-            <article>
-              <span>Register scope</span>
-              <strong>{String(options.branches.length).padStart(2, "0")}</strong>
-              <p>Branch registers available in this workspace filter set.</p>
-            </article>
-          </div>
-
-          {renderActivePills()}
+      <div className={`${cardClass} p-5 space-y-4`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Queue Command Desk</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Search once, tune filters once, and keep both active and completed job lanes aligned.
+          </p>
         </div>
-      </section>
+
+        <form
+          className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            applyFilters();
+          }}
+        >
+          <div className="relative min-w-0 flex-1 lg:max-w-md">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              aria-label="Search jobs"
+              type="search"
+              placeholder="Search customers, job numbers, branches..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-4 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterMenu
+              open={filterPanelOpen}
+              onOpenChange={setFilterPanelOpen}
+              activeCount={activeFilterCount}
+              title="Filters"
+              ariaLabel="Open filters"
+              contentClassName="w-[min(320px,calc(100vw-1rem))]"
+            >
+              <CategorizedFilterMenuPanel
+                activeCategoryKey={activeFilterType}
+                onActiveCategoryChange={(value) => setActiveFilterType(value as FilterPanelKey | "")}
+                sections={filterSections}
+                title="Filters"
+                headerActionLabel="Save view"
+              />
+            </FilterMenu>
+            {canCreateJob ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => router.push("/cha/jobs/new")}
+              >
+                <Plus className="size-4" /> New Job
+              </Button>
+            ) : null}
+          </div>
+        </form>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span className="text-slate-500 dark:text-slate-400">Active filters</span>
+            <p className="text-lg font-bold text-slate-800 dark:text-slate-100">{String(activeFilterCount).padStart(2, "0")}</p>
+            <p className="text-slate-500 dark:text-slate-400">{activeFilterCount === 0 ? "All jobs are currently visible." : "Live filters are shaping both tables."}</p>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-slate-400">Assignment view</span>
+            <p className="text-lg font-bold text-slate-800 dark:text-slate-100">{assignedViewLabel}</p>
+            <p className="text-slate-500 dark:text-slate-400">{assignedViewNote}</p>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-slate-400">Register scope</span>
+            <p className="text-lg font-bold text-slate-800 dark:text-slate-100">{String(options.branches.length).padStart(2, "0")}</p>
+            <p className="text-slate-500 dark:text-slate-400">Branch registers available in this workspace filter set.</p>
+          </div>
+        </div>
+
+        {renderActivePills()}
+      </div>
 
       {renderTable({
         title: "Active Jobs",

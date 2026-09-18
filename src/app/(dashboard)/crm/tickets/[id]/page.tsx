@@ -3,11 +3,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { TicketDetailClient } from "./ticket-detail-client";
-import {
-  CrmConfigurationState,
-  CrmEmptyState,
-  CrmPermissionState,
-} from "@/modules/crm/components/workspace/crm-workspace";
+import { AlertTriangle, Ghost } from "lucide-react";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,6 +12,26 @@ interface PageProps {
 export const metadata = {
   title: "Ticket Details | CRM | Adarsh Shipping",
 };
+
+function GuardState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <AlertTriangle size={22} className="text-rose-500 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
+}
+
+function EmptyState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <Ghost size={22} className="text-slate-400 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
+}
 
 async function checkIsAdmin(userId: string): Promise<boolean> {
   const user = await db.user.findUnique({
@@ -34,7 +50,7 @@ export default async function TicketDetailPage({ params }: PageProps) {
   const orgId = session.user.orgId;
 
   if (!orgId) {
-    return <CrmConfigurationState description="Organisation configuration is missing." />;
+    return <GuardState title="Configuration required" description="Organisation configuration is missing." />;
   }
 
   const { id: ticketId } = await params;
@@ -79,7 +95,7 @@ export default async function TicketDetailPage({ params }: PageProps) {
 
   if (!ticket) {
     return (
-      <CrmEmptyState
+      <EmptyState
         title="Support case not found"
         description="The requested support case does not exist or is no longer available."
       />
@@ -91,7 +107,7 @@ export default async function TicketDetailPage({ params }: PageProps) {
   // Security check: must be owner or admin/HR
   if (ticket.raisedById !== session.user.id && !isAdmin) {
     return (
-      <CrmPermissionState description="You do not have permission to view this support case." />
+      <GuardState title="Access restricted" description="You do not have permission to view this support case." />
     );
   }
 

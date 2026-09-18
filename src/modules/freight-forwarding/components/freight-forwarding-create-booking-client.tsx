@@ -6,16 +6,16 @@ import { Layers2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
-  WorkspaceAction,
-  WorkspaceField,
-  WorkspaceMetric,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-  WorkspaceSelect,
-} from "@/components/layout/workspace";
+  FfAction,
+  FfField,
+  FfMetric,
+  FfPage,
+  FfPageHeader,
+  FfPanel,
+  FfPanelHeader,
+  FfSectionHeading,
+  FfSelect,
+} from "./freight-forwarding-ui";
 import { actionCompleteQuoteFreightProcess } from "@/modules/crm/approval-actions";
 import { createFreightBookingWithDetailsAction } from "@/modules/freight-forwarding/actions";
 import {
@@ -194,39 +194,39 @@ export function FreightForwardingCreateBookingClient({
     : mblDraft.formData.bookingPartyId;
 
   return (
-    <WorkspacePage className="ff-create-booking-page">
-      <WorkspacePageHeader
+    <FfPage className="ff-create-booking-page">
+      <FfPageHeader
         eyebrow="Freight forwarding"
         title={title}
         description={description}
       />
 
       <section className="mnx-workspace-metrics" aria-label="Create booking summary">
-        <WorkspaceMetric
+        <FfMetric
           label="Mode"
           value={mode ? mode.replace("_", " ") : "Select"}
           detail={isProcessHandoff ? "Choose the transaction structure and continue to the next page" : "Choose the transaction structure first"}
         />
-        <WorkspaceMetric
+        <FfMetric
           label="MBL flow"
           value={visibleModes.mbl ? (isProcessHandoff ? "Next step" : "Ready") : "Hidden"}
           detail={isProcessHandoff ? "Master bill details open after mode selection" : "Master bill details"}
         />
-        <WorkspaceMetric
+        <FfMetric
           label="HBL flow"
           value={visibleModes.hbl ? (isProcessHandoff ? "Next step" : "Ready") : "Hidden"}
           detail={isProcessHandoff ? "House bill details open after mode selection" : "House bill details"}
         />
       </section>
 
-      <WorkspaceSectionHeading
+      <FfSectionHeading
         index="01"
         title="Transaction mode"
         description="Choose whether this booking creates only MBL, only HBL, or a linked pair of MBL and HBL transactions."
       />
 
-      <WorkspacePanel>
-        <WorkspacePanelHeader
+      <FfPanel>
+        <FfPanelHeader
           eyebrow="Booking setup"
           title="Mode and transaction scope"
           description={
@@ -237,7 +237,7 @@ export function FreightForwardingCreateBookingClient({
         />
         <div className="ff-create-booking-mode-panel">
           <div className="ff-create-booking-mode-field">
-            <WorkspaceSelect
+            <FfSelect
               value={mode ?? ""}
               onChange={(event) =>
                 {
@@ -253,7 +253,7 @@ export function FreightForwardingCreateBookingClient({
               <option value="MBL_ONLY">MBL</option>
               <option value="HBL_ONLY">HBL</option>
               <option value="BOTH">Both MBL and HBL</option>
-            </WorkspaceSelect>
+            </FfSelect>
           </div>
           <div className="ff-create-booking-mode-card">
             <Layers2 aria-hidden="true" className="size-5" />
@@ -281,24 +281,24 @@ export function FreightForwardingCreateBookingClient({
             </div>
           </div>
         </div>
-      </WorkspacePanel>
+      </FfPanel>
 
       {mode && !isProcessHandoff ? (
         <section className="ff-create-booking-form-stack">
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index="02"
             title="Customer"
             description="Select the customer once, then continue with the remaining booking details for the chosen transaction mode."
           />
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Customer selection"
               title="Choose booking customer"
               description="This customer selection is shared into the booking details that open below."
             />
             <div className="ff-create-booking-customer-panel">
-              <WorkspaceField label="Customer" htmlFor="ff-create-booking-customer">
-                <WorkspaceSelect
+              <FfField label="Customer" htmlFor="ff-create-booking-customer">
+                <FfSelect
                   id="ff-create-booking-customer"
                   value={selectedCustomerId}
                   onChange={(event) => updateCustomerSelection(event.currentTarget.value)}
@@ -309,10 +309,10 @@ export function FreightForwardingCreateBookingClient({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
         </section>
       ) : null}
 
@@ -347,7 +347,7 @@ export function FreightForwardingCreateBookingClient({
 
       {showMblDetails && !isProcessHandoff ? (
         <section className="ff-create-booking-form-stack">
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index={showBothSwitcher ? "04" : "03"}
             title="MBL transaction details"
             description="Capture the master bill transaction details that should be created with this booking."
@@ -373,7 +373,7 @@ export function FreightForwardingCreateBookingClient({
 
       {showHblDetails && !isProcessHandoff ? (
         <section className="ff-create-booking-form-stack">
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index={showBothSwitcher ? "04" : visibleModes.mbl ? "04" : "03"}
             title="HBL transaction details"
             description="Capture the house bill transaction details that should be created with this booking."
@@ -401,15 +401,15 @@ export function FreightForwardingCreateBookingClient({
         <ButtonLink href={cancelHref} variant="inverse">
           Cancel
         </ButtonLink>
-        <WorkspaceAction
+        <FfAction
           type="button"
           className={isPending ? "ff-create-booking-submit is-pending" : "ff-create-booking-submit"}
           disabled={!mode || isPending}
           onClick={handleCreateBooking}
         >
           {isPending ? (isProcessHandoff ? "Continuing..." : "Creating...") : submitLabel}
-        </WorkspaceAction>
+        </FfAction>
       </section>
-    </WorkspacePage>
+    </FfPage>
   );
 }

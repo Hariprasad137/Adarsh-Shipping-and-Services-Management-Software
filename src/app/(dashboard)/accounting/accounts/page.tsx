@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 import { db } from "@/lib/db";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { AccountsClient } from "./accounts-client";
@@ -284,15 +283,12 @@ export default async function ChartOfAccountsPage({
   }));
 
   return (
-    <>
-      <AccountingRoutePageHeader />
-      <AccountsClient
-        branches={branches}
-        initialCoa={roots}
-        key={selectedAccount?.id ?? "chart-root"}
-        recentTransactions={recentTransactions}
-        selectedAccount={selectedAccountSummary}
-      />
-    </>
+    <AccountsClient
+      branches={branches}
+      initialCoa={roots}
+      key={selectedAccount?.id ?? "chart-root"}
+      recentTransactions={recentTransactions}
+      selectedAccount={selectedAccountSummary}
+    />
   );
 }

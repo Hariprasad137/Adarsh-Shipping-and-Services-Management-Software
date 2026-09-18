@@ -10,6 +10,8 @@
  *   raw <input type=checkbox> -> @/components/ui  Checkbox (neon-checkbox)
  *   raw <input type=radio>    -> @/components/ui  Radio
  *   class "ds-card" / "ds-btn"-> canonical <Card> / <Button>
+ *   ad-hoc card-like <div>    -> @/components/ui  Card
+ *   ad-hoc heading className  -> mnx-heading / mnx-title typography tokens
  *
  * Existing offenders are grandfathered through scripts/ui-primitive-allowlist.json
  * (path + rule + reason). The point of the gate is to stop NEW ones: any
@@ -38,6 +40,16 @@ const RULES = [
   { id: "raw-checkbox", re: /<input[^>]*type=["']checkbox["']/g, hint: "use <Checkbox> from @/components/ui" },
   { id: "raw-radio", re: /<input[^>]*type=["']radio["']/g, hint: "use <Radio> from @/components/ui" },
   { id: "legacy-ds-class", re: /className=\{?["'`][^"'`]*\bds-(card|btn)\b/g, hint: "render canonical <Card>/<Button>" },
+  {
+    id: "adhoc-card",
+    re: /<div[^>]*className=["'`](?=[^"'`]*\brounded-(?:lg|xl|2xl)\b)(?=[^"'`]*\bborder\b)(?=[^"'`]*\bshadow-)(?=[^"'`]*\bbg-)[^"'`]*["'`]/g,
+    hint: "render canonical <Card> from @/components/ui instead of a hand-rolled rounded/border/shadow/bg div",
+  },
+  {
+    id: "adhoc-heading",
+    re: /<h[1-4][^>]*className=["'`](?:(?!mnx-heading|mnx-title|mnx-form-section-heading)[^"'`])*["'`]/g,
+    hint: "use mnx-heading-*/mnx-title-*/mnx-form-section-heading typography tokens instead of ad-hoc heading classes",
+  },
 ];
 
 function walk(dir) {

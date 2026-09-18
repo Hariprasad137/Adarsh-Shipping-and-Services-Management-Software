@@ -2,19 +2,16 @@
 
 import { ChevronDown, Info, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "@/modules/notifications/client";
-import { DateInput } from "@/components/ui/date-input";
 import {
-  AccountingAction,
-  AccountingAlert,
-  AccountingCheckbox,
-  AccountingField,
-  AccountingInput,
-  AccountingSection,
-  AccountingSelect,
-  AccountingTextarea,
-} from "@/modules/accounting/components/accounting-workspace";
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useState,
+} from "react";
+import { toast } from "@/modules/notifications/client";
+import { cn } from "@/lib/utils";
 import {
   createJournalEntryAction,
   updateJournalEntryAction,
@@ -25,6 +22,180 @@ import {
   formatAccountingMoney,
   normalizeDecimalString,
 } from "@/modules/accounting/operational-helpers";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+const JOURNAL_LINE_COLS =
+  "grid-cols-1 lg:grid-cols-[minmax(14rem,1.45fr)_minmax(14rem,1.45fr)_minmax(12rem,1fr)_minmax(8rem,0.65fr)_minmax(8rem,0.65fr)_minmax(8rem,auto)]";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  className,
+  htmlFor,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  className?: string;
+  htmlFor?: string;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label ? (
+        <label htmlFor={htmlFor} className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingCheckbox({
+  checked,
+  label,
+  onChange,
+}: {
+  checked: boolean;
+  label: ReactNode;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className="accent-(--frappe-primary)"
+      />
+      {label}
+    </label>
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn("rounded-xl border px-4 py-3 text-sm", tone[variant] ?? tone.info)}
+    >
+      {children}
+    </div>
+  );
+}
 
 interface NewJVClientProps {
   accounts: Array<{
@@ -235,14 +406,14 @@ export function NewJVClient({
   }
 
   return (
-    <form className="mnx-accounting-form" onSubmit={handleSubmit}>
+    <form className="space-y-6" onSubmit={handleSubmit}>
       <AccountingSection
         eyebrow="Voucher setup"
         title={initialDraft ? "Edit journal draft" : "New journal"}
         description="Prepare the manual journal in the requested operational layout. Draft creation still persists the currently supported header and line fields only."
         actions={
           <button
-            className="mnx-accounting-journal-template-link"
+            className="text-(--frappe-primary) hover:underline text-sm bg-transparent border-0 p-0 cursor-pointer"
             type="button"
             onClick={() =>
               toast.info("Journal templates are not connected to this draft flow yet")
@@ -252,7 +423,7 @@ export function NewJVClient({
           </button>
         }
       >
-        <div className="mnx-accounting-journal-reference-layout">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <AccountingField label="Location" htmlFor="jv-branch">
             <AccountingSelect
               id="jv-branch"
@@ -269,7 +440,8 @@ export function NewJVClient({
           </AccountingField>
 
           <AccountingField label="Date" htmlFor="jv-date" required>
-            <DateInput
+            <AccountingInput
+              type="date"
               id="jv-date"
               required
               value={postingDate}
@@ -281,14 +453,15 @@ export function NewJVClient({
             label="Reverse Journal Date"
             htmlFor="jv-reverse-date"
           >
-            <DateInput
+            <AccountingInput
+              type="date"
               id="jv-reverse-date"
               value={reverseJournalDate}
               onChange={(event) => setReverseJournalDate(event.target.value)}
             />
           </AccountingField>
 
-          <div className="mnx-accounting-journal-inline-checkbox">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <AccountingCheckbox
               checked={publishReverseOnlyOnDate}
               onChange={(event) =>
@@ -317,7 +490,7 @@ export function NewJVClient({
           </AccountingField>
 
           <AccountingField
-            className="mnx-accounting-field-span"
+            className="sm:col-span-3"
             label="Notes"
             htmlFor="jv-remarks"
             required
@@ -332,7 +505,7 @@ export function NewJVClient({
             />
           </AccountingField>
 
-          <div className="mnx-accounting-journal-radio-group">
+          <div className="sm:col-span-2 space-y-2">
             <label>Reporting Method</label>
             <div>
               {[
@@ -340,7 +513,7 @@ export function NewJVClient({
                 ["ACCRUAL_ONLY", "Accrual Only"],
                 ["CASH_ONLY", "Cash Only"],
               ].map(([value, label]) => (
-                <label key={value} className="mnx-accounting-journal-radio-option">
+                <label key={value} className="inline-flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
                   <input
                     checked={reportingMethod === value}
                     name="reportingMethod"
@@ -382,8 +555,8 @@ export function NewJVClient({
           </AccountingAction>
         }
       >
-        <div className="mnx-accounting-journal-table">
-          <div className="mnx-accounting-journal-table-header" aria-hidden="true">
+        <div className="grid gap-3">
+          <div className={cn("hidden lg:grid gap-3 px-1 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400", JOURNAL_LINE_COLS)} aria-hidden="true">
             <span>Account</span>
             <span>Description</span>
             <span>Contact (INR)</span>
@@ -394,7 +567,7 @@ export function NewJVClient({
           {lines.map((line, index) => {
             const contactEnabled = lineAllowsContact(line);
             return (
-              <div className="mnx-accounting-journal-table-row" key={index}>
+              <div className={cn("grid gap-3 items-start p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30", JOURNAL_LINE_COLS)} key={index}>
                 <AccountingField label="Account">
                   <AccountingSelect
                     required
@@ -472,7 +645,7 @@ export function NewJVClient({
                   />
                 </AccountingField>
 
-                <div className="mnx-accounting-journal-table-action">
+                <div className="flex items-end">
                   <AccountingAction
                     aria-label={`Remove journal line ${index + 1}`}
                     type="button"
@@ -488,11 +661,11 @@ export function NewJVClient({
           })}
         </div>
 
-        <div className="mnx-accounting-journal-reference-footer">
-          <div className="mnx-accounting-journal-attachments">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,40%)] gap-5 items-end mt-4">
+          <div className="grid gap-2 content-start">
             <label>Attachments</label>
             <button
-              className="mnx-accounting-journal-upload"
+              className="inline-flex items-center gap-2 w-fit px-4 py-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 hover:border-(--frappe-primary) cursor-pointer"
               type="button"
               onClick={() =>
                 toast.info("Attachment upload is not connected for manual journals yet")
@@ -505,26 +678,25 @@ export function NewJVClient({
             <p>You can upload a maximum of 5 files, 10MB each</p>
           </div>
 
-          <div className="mnx-accounting-journal-summary-card">
-            <div>
-              <span>Sub Total</span>
-              <strong>{formatAccountingMoney(totalDebit, currencyCode)}</strong>
-              <strong>{formatAccountingMoney(totalCredit, currencyCode)}</strong>
+          <div className="grid w-full max-w-[35rem] ml-auto mt-4 rounded-lg border border-slate-200/90 dark:border-slate-800 divide-y divide-slate-200/90 dark:divide-slate-800 overflow-hidden">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center p-4 bg-slate-50/60 dark:bg-slate-800/30">
+              <span className="text-slate-500 dark:text-slate-400">Sub Total</span>
+              <strong className="font-mono tabular-nums text-right font-semibold text-slate-900 dark:text-slate-100">{formatAccountingMoney(totalDebit, currencyCode)}</strong>
+              <strong className="font-mono tabular-nums text-right font-semibold text-slate-900 dark:text-slate-100">{formatAccountingMoney(totalCredit, currencyCode)}</strong>
             </div>
-            <div className="mnx-accounting-journal-summary-total">
-              <span>Total (₹)</span>
-              <strong>{formatAccountingMoney(totalDebit, currencyCode)}</strong>
-              <strong>{formatAccountingMoney(totalCredit, currencyCode)}</strong>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center p-4 bg-slate-50/60 dark:bg-slate-800/30">
+              <span className="text-slate-500 dark:text-slate-400">Total (₹)</span>
+              <strong className="font-mono tabular-nums text-right font-semibold text-base text-slate-900 dark:text-slate-100">{formatAccountingMoney(totalDebit, currencyCode)}</strong>
+              <strong className="font-mono tabular-nums text-right font-semibold text-base text-slate-900 dark:text-slate-100">{formatAccountingMoney(totalCredit, currencyCode)}</strong>
             </div>
-            <div
-              className={
-                isBalanced
-                  ? "mnx-accounting-journal-summary-difference is-balanced"
-                  : "mnx-accounting-journal-summary-difference"
-              }
-            >
-              <span>Difference</span>
-              <strong>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center p-4 bg-slate-50/60 dark:bg-slate-800/30">
+              <span className="text-slate-500 dark:text-slate-400">Difference</span>
+              <strong
+                className={cn(
+                  "font-mono tabular-nums text-right font-semibold col-start-3",
+                  isBalanced ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
+                )}
+              >
                 {isBalanced
                   ? "0.00"
                   : formatAccountingMoney(difference, currencyCode)}
@@ -543,7 +715,7 @@ export function NewJVClient({
           : ""}
       </AccountingAlert>
 
-      <div className="mnx-accounting-journal-bottom-actions">
+      <div className="flex flex-wrap gap-3 pt-3">
         <AccountingAction
           disabled={isSaving}
           type="button"

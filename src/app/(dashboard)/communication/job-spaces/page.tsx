@@ -17,7 +17,30 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { CommunicationBadge, CommunicationButton, CommunicationEmptyTableRow, CommunicationInput, CommunicationPanel, CommunicationPanelHeader, CommunicationTable } from "@/modules/communication/components/workspace/communication-workspace";
-import { WorkspaceMetric } from "@/components/layout/workspace";
+import type { ReactNode } from "react";
+
+function CommMetric({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: ReactNode;
+  label: ReactNode;
+  value: ReactNode;
+  detail?: ReactNode;
+}) {
+  return (
+    <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+      <span className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+        <span className="text-(--frappe-primary)">{icon}</span>
+        {label}
+      </span>
+      <strong className="mt-1 block text-lg font-bold text-slate-900 dark:text-slate-100">{value}</strong>
+      {detail ? <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{detail}</p> : null}
+    </article>
+  );
+}
 
 function statusVariant(status?: string | null) {
   if (status === "success") return "success" as const;
@@ -81,14 +104,14 @@ export default async function JobSpacesDashboard() {
 
   return (
     <>
-      <section className="mnx-workspace-metrics" aria-label="Job space summary">
-        <WorkspaceMetric
+      <section className="grid gap-4 sm:grid-cols-2" aria-label="Job space summary">
+        <CommMetric
           icon={<MessageSquare aria-hidden="true" />}
           label="Active jobs"
           value={activeJobs.length}
           detail="Visible operational workspaces"
         />
-        <WorkspaceMetric
+        <CommMetric
           icon={<Folder aria-hidden="true" />}
           label="Deleted cleanup"
           value={deletedCleanupJobs.length}

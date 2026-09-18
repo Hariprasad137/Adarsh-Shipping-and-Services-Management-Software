@@ -29,7 +29,7 @@ export function TimelinePanel({ events }: TimelinePanelProps) {
     <div className="space-y-5">
       <div className="flex items-center gap-2 border-b border-[var(--mnx-border)]/30 pb-3">
         <Clock className="size-4.5 text-[var(--mnx-accent)]" />
-        <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Chronological Change Timeline</h3>
+        <h3 className="mnx-form-section-heading">Chronological Change Timeline</h3>
       </div>
 
       {events.length === 0 ? (

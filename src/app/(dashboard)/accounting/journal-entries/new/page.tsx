@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getJournalEntry, listAccounts } from "@/modules/accounting/service";
 import { NewJVClient } from "./new-jv-client";
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 
 export default async function NewJournalEntryPage({
@@ -77,38 +76,27 @@ export default async function NewJournalEntryPage({
       : null;
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        eyebrow="General journal"
-        title={initialDraft ? "Edit journal draft" : "New journal"}
-        description={
-          initialDraft
-            ? "Revise the draft journal before you submit it for independent approval."
-            : "Prepare a balanced manual journal draft with branch-scoped narration and exact line totals."
-        }
-      />
-      <NewJVClient
-        accounts={leafAccounts}
-        branches={branches}
-        initialDraft={initialDraft}
-        contacts={[
-          ...customers.map((customer) => ({
-            id: customer.id,
-            label: customer.name,
-            type: "CUSTOMER" as const,
-          })),
-          ...vendors.map((vendor) => ({
-            id: vendor.id,
-            label: vendor.name,
-            type: "SUPPLIER" as const,
-          })),
-          ...employees.map((employee) => ({
-            id: employee.id,
-            label: employee.name || employee.email || employee.id,
-            type: "EMPLOYEE" as const,
-          })),
-        ]}
-      />
-    </>
+    <NewJVClient
+      accounts={leafAccounts}
+      branches={branches}
+      initialDraft={initialDraft}
+      contacts={[
+        ...customers.map((customer) => ({
+          id: customer.id,
+          label: customer.name,
+          type: "CUSTOMER" as const,
+        })),
+        ...vendors.map((vendor) => ({
+          id: vendor.id,
+          label: vendor.name,
+          type: "SUPPLIER" as const,
+        })),
+        ...employees.map((employee) => ({
+          id: employee.id,
+          label: employee.name || employee.email || employee.id,
+          type: "EMPLOYEE" as const,
+        })),
+      ]}
+    />
   );
 }

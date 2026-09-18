@@ -3,7 +3,18 @@
 import { useEffect, useState } from "react";
 import { Monitor, Volume2, VolumeX } from "lucide-react";
 import { CommunicationBadge, CommunicationButton, CommunicationPanel, CommunicationPanelHeader } from "@/modules/communication/components/workspace/communication-workspace";
-import { WorkspaceAlert } from "@/components/layout/workspace";
+import type { ReactNode } from "react";
+
+function CommAlert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-center gap-2 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm leading-relaxed text-amber-700 dark:text-amber-400"
+    >
+      {children}
+    </div>
+  );
+}
 
 export function NotificationSettings() {
   const [desktopEnabled, setDesktopEnabled] = useState(false);
@@ -67,7 +78,7 @@ export function NotificationSettings() {
           </CommunicationButton>
         </div>
         {desktopEnabled && browserPermission !== "granted" ? (
-          <WorkspaceAlert variant="warning">
+          <CommAlert>
             <VolumeX aria-hidden="true" />
             <span>
               {browserPermission === "denied"
@@ -82,7 +93,7 @@ export function NotificationSettings() {
                 Allow
               </CommunicationButton>
             ) : null}
-          </WorkspaceAlert>
+          </CommAlert>
         ) : null}
       </div>
     </CommunicationPanel>

@@ -9,12 +9,16 @@ function OperationalTableInfoDisclosure({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mnx-card-info">
-      <button type="button" aria-label={ariaLabel} className="mnx-card-info-trigger">
+    <div className="relative shrink-0 group">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        className="w-7 h-7 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center font-mono text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5"
+      >
         <span aria-hidden="true">!</span>
       </button>
-      <div className="mnx-card-info-popover">
-        <div className="mnx-card-info-content">{children}</div>
+      <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg p-3.5 z-20 opacity-0 invisible translate-y-1 transition-all group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0">
+        <div className="grid gap-1.5">{children}</div>
       </div>
     </div>
   );
@@ -26,7 +30,13 @@ export function OperationalDataTable({
   ...props
 }: React.HTMLAttributes<HTMLElement>) {
   return (
-    <section className={cn("mnx-table-card", className)} {...props}>
+    <section
+      className={cn(
+        "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    >
       {children}
     </section>
   );
@@ -55,26 +65,33 @@ export function OperationalDataTableHeader({
   return (
     <header
       className={cn(
-        "mnx-operational-table-header",
-        hideIdentity ? "is-identity-hidden" : null,
+        "flex flex-wrap items-start justify-between gap-3",
         className,
       )}
       {...props}
     >
       {!hideIdentity && (eyebrow || title) ? (
-        <div>
-          {eyebrow ? <span>{eyebrow}</span> : null}
-          {title ? <h3>{title}</h3> : null}
+        <div className="min-w-0 grid gap-0.5">
+          {eyebrow ? (
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {eyebrow}
+            </span>
+          ) : null}
+          {title ? (
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 m-0">
+              {title}
+            </h3>
+          ) : null}
         </div>
       ) : (
         <div aria-hidden="true" />
       )}
       {infoContent || actions ? (
-        <div className="mnx-operational-table-actions">
+        <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto">
           {actions}
           {infoContent ? (
             <OperationalTableInfoDisclosure ariaLabel={infoAriaLabel}>
-              {typeof infoContent === "string" ? <p>{infoContent}</p> : infoContent}
+              {typeof infoContent === "string" ? <p className="text-xs text-slate-500 dark:text-slate-400 m-0">{infoContent}</p> : infoContent}
             </OperationalTableInfoDisclosure>
           ) : null}
         </div>
@@ -87,14 +104,14 @@ export function OperationalDataTableActions({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-operational-table-actions", className)} {...props} />;
+  return <div className={cn("flex flex-wrap items-center gap-2", className)} {...props} />;
 }
 
 export function OperationalFilterGroup({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-operational-filter-group", className)} {...props} />;
+  return <div className={cn("flex flex-wrap items-center gap-1.5", className)} {...props} />;
 }
 
 export function OperationalFilterOption({
@@ -105,7 +122,13 @@ export function OperationalFilterOption({
   return (
     <button
       type="button"
-      className={cn(active && "active", className)}
+      className={cn(
+        "px-2.5 py-1 rounded-lg text-xs font-medium transition-colors",
+        active
+          ? "bg-(--frappe-primary) text-white"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
+        className,
+      )}
       aria-pressed={active}
       {...props}
     />
@@ -121,10 +144,22 @@ export function OperationalFilterButton({
   activeCount?: number;
 }) {
   return (
-    <button type="button" className={cn("mnx-filter-button", className)} {...props}>
+    <button
+      type="button"
+      className={cn(
+        "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors",
+        className,
+      )}
+      {...props}
+    >
       {children}
       {typeof activeCount === "number" ? (
-        <i aria-label={`${activeCount} active filters`}>{activeCount}</i>
+        <i
+          aria-label={`${activeCount} active filters`}
+          className="not-italic inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-(--frappe-primary) text-white text-[10px] font-bold"
+        >
+          {activeCount}
+        </i>
       ) : null}
     </button>
   );
@@ -143,14 +178,14 @@ export function OperationalVisibleRecords({
 }) {
   return (
     <div
-      className={cn("mnx-operational-visible-records", className)}
+      className={cn("flex items-center gap-2", className)}
       aria-label={`${label}: ${visible} of ${total}`}
       {...props}
     >
-      <strong>{visible}</strong>
-      <span>
+      <strong className="text-sm font-bold text-slate-800 dark:text-slate-100">{visible}</strong>
+      <span className="text-xs text-slate-500 dark:text-slate-400">
         {label}
-        <small>
+        <small className="block text-[10px] text-slate-400">
           {visible} / {total}
         </small>
       </span>
@@ -162,28 +197,52 @@ export function OperationalDataTableWrap({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-table-wrap", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function OperationalTable({
   className,
   ...props
 }: React.TableHTMLAttributes<HTMLTableElement>) {
-  return <table className={cn("mnx-operational-table w-full", className)} {...props} />;
+  return <table className={cn("w-full text-sm min-w-175", className)} {...props} />;
 }
 
 export function OperationalTableHead({
   className,
   ...props
 }: React.ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th className={className} {...props} />;
+  return (
+    <th
+      className={cn(
+        "text-left text-[11px] uppercase tracking-wide font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40 px-4 py-3 whitespace-nowrap border-b border-slate-200/90 dark:border-slate-800",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function OperationalTableCell({
   className,
   ...props
 }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={className} {...props} />;
+  return (
+    <td
+      className={cn(
+        "px-4 py-3 align-top border-t border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function OperationalPrimaryCell({
@@ -197,9 +256,15 @@ export function OperationalPrimaryCell({
   secondary?: React.ReactNode;
 }) {
   return (
-    <td className={className} {...props}>
-      <b>{primary}</b>
-      {secondary ? <small>{secondary}</small> : null}
+    <td
+      className={cn(
+        "px-4 py-3 align-top border-t border-slate-100 dark:border-slate-800",
+        className,
+      )}
+      {...props}
+    >
+      <b className="block font-semibold text-slate-800 dark:text-slate-100 not-italic">{primary}</b>
+      {secondary ? <small className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{secondary}</small> : null}
       {children}
     </td>
   );
@@ -213,14 +278,22 @@ export function OperationalMode({
   children: React.ReactNode;
 }) {
   return (
-    <span className="mnx-operational-mode">
-      <span className="mnx-operational-mode-icon" aria-hidden="true">
+    <span className="inline-flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+      <span className="text-(--frappe-primary) shrink-0" aria-hidden="true">
         {icon}
       </span>
       {children}
     </span>
   );
 }
+
+const OPERATIONAL_STATUS_TONE: Record<string, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  info: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+};
 
 export function OperationalStatus({
   children,
@@ -229,7 +302,16 @@ export function OperationalStatus({
   children: React.ReactNode;
   tone?: "success" | "warning" | "danger" | "info" | "neutral";
 }) {
-  return <span className={cn("mnx-operational-table-status", `is-${tone}`)}>{children}</span>;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide",
+        OPERATIONAL_STATUS_TONE[tone] ?? OPERATIONAL_STATUS_TONE.neutral,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 export function OperationalRowAction({
@@ -239,7 +321,10 @@ export function OperationalRowAction({
   return (
     <button
       type="button"
-      className={cn("mnx-operational-row-action", className)}
+      className={cn(
+        "p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors",
+        className,
+      )}
       aria-label={props["aria-label"] ?? "Open row actions"}
       {...props}
     />
@@ -255,7 +340,13 @@ export function OperationalDataTableFooter({
   summary: React.ReactNode;
 }) {
   return (
-    <footer className={cn("mnx-table-footer", className)} {...props}>
+    <footer
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1",
+        className,
+      )}
+      {...props}
+    >
       <span>{summary}</span>
       {children}
     </footer>
@@ -268,7 +359,7 @@ export function OperationalPagination({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("mnx-operational-pagination", className)} {...props}>
+    <div className={cn("flex items-center gap-1", className)} {...props}>
       {children}
     </div>
   );
@@ -282,7 +373,13 @@ export function OperationalPageButton({
   return (
     <button
       type="button"
-      className={cn(active && "active", className)}
+      className={cn(
+        "min-w-7 h-7 px-2 rounded-lg text-xs font-semibold transition-colors",
+        active
+          ? "bg-(--frappe-primary) text-white"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
+        className,
+      )}
       aria-current={active ? "page" : undefined}
       {...props}
     />
@@ -300,7 +397,10 @@ export function OperationalTableEmpty({
 }) {
   return (
     <tr>
-      <td colSpan={colSpan} className={cn("mnx-table-empty", className)}>
+      <td
+        colSpan={colSpan}
+        className={cn("px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400", className)}
+      >
         {children}
       </td>
     </tr>

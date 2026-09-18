@@ -66,7 +66,7 @@ export function LwfConfigClient({ configs }: { configs: LwfConfigRow[] }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         LWF is a flat contribution that varies by state and, in some states, is deducted only in specific
         months (e.g. half-yearly). This engine applies it every month it&apos;s configured — enter your state&apos;s
         correct pro-rated monthly equivalent if your state uses a non-monthly cycle. Matched against each
@@ -74,7 +74,7 @@ export function LwfConfigClient({ configs }: { configs: LwfConfigRow[] }) {
       </p>
 
       {configs.length === 0 ? (
-        <p className="text-sm text-[var(--mnx-muted)]">No LWF configuration yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No LWF configuration yet.</p>
       ) : (
         <PeopleTable>
           <PeopleTableHeader>
@@ -108,19 +108,19 @@ export function LwfConfigClient({ configs }: { configs: LwfConfigRow[] }) {
         </PeopleTable>
       )}
 
-      <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-        <p className="mb-3 text-sm font-medium text-[var(--mnx-text)]">Add / update state</p>
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+        <p className="mb-3 text-sm font-medium text-slate-900 dark:text-slate-100">Add / update state</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">State</span>
+            <span className="text-slate-500 dark:text-slate-400">State</span>
             <PeopleControlInput value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Employee amount (₹)</span>
+            <span className="text-slate-500 dark:text-slate-400">Employee amount (₹)</span>
             <PeopleControlInput type="number" value={form.employeeAmount} onChange={(e) => setForm((f) => ({ ...f, employeeAmount: e.target.value }))} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Employer amount (₹)</span>
+            <span className="text-slate-500 dark:text-slate-400">Employer amount (₹)</span>
             <PeopleControlInput type="number" value={form.employerAmount} onChange={(e) => setForm((f) => ({ ...f, employerAmount: e.target.value }))} />
           </label>
         </div>

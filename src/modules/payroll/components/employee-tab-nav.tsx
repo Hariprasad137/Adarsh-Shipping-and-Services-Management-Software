@@ -16,7 +16,7 @@ export function EmployeeTabNav({ employeeId }: { employeeId: string }) {
   ];
 
   return (
-    <nav aria-label="Employee payroll tabs" className="flex flex-wrap items-center gap-1 border-b border-[var(--mnx-border)] px-1">
+    <nav aria-label="Employee payroll tabs" className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-1">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -26,8 +26,8 @@ export function EmployeeTabNav({ employeeId }: { employeeId: string }) {
             className={cn(
               "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "border-[var(--mnx-accent-strong)] text-[var(--mnx-accent-strong)]"
-                : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]",
+                ? "border-(--frappe-primary) text-(--frappe-primary-strong)"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100",
             )}
           >
             {tab.label}

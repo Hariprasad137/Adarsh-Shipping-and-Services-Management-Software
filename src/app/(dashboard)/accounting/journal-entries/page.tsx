@@ -1,18 +1,16 @@
+import Link from "next/link";
 import { Plus } from "lucide-react";
 
-import { CanonicalJournalRegister } from "@/components/monolith";
-import {
-  AccountingAction,
-  AccountingActionLink,
-  AccountingField,
-  AccountingInput,
-  AccountingRoutePageHeader,
-  AccountingSection,
-  AccountingSelect,
-  AccountingToolbar,
-} from "@/modules/accounting/components/accounting-workspace";
+import { CanonicalJournalRegister } from "@/modules/accounting/components/accounting-operational-views";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { listCanonicalJournals } from "@/modules/accounting/operational-queries";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100";
+const labelClass =
+  "text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 block";
 
 export default async function JournalEntriesPage({
   searchParams,
@@ -56,73 +54,98 @@ export default async function JournalEntriesPage({
   })();
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        eyebrow="Manual journals"
-        title="All manual journals"
-        description="Review draft, submitted, posted, cancelled, and superseded journal activity by date, location, maker, and narration."
-        actions={
-          caps["accounting.journal.prepare"] ? (
-            <AccountingActionLink
-              href="/accounting/journal-entries/new"
-              variant="primary"
-            >
-              <Plus aria-hidden="true" size={16} />
-              New journal draft
-            </AccountingActionLink>
-          ) : undefined
-        }
-      />
-      <AccountingSection
-        description={`${journals.total} journal entr${journals.total === 1 ? "y" : "ies"} match the current filters. Visible amount reflects the balanced debit total for each journal.`}
-      >
-        <form method="GET">
-          <AccountingToolbar>
-            <AccountingField label="Search journals">
-              <AccountingInput
-                type="search"
-                name="search"
-                defaultValue={search}
-                placeholder="Voucher, notes, source, or location"
-              />
-            </AccountingField>
-            <AccountingField label="Status">
-              <AccountingSelect name="status" defaultValue={status}>
-                <option value="">All statuses</option>
-                <option value="DRAFT">Draft</option>
-                <option value="SUBMITTED">Submitted</option>
-                <option value="POSTED">Posted</option>
-                <option value="CANCELLED">Cancelled</option>
-              </AccountingSelect>
-            </AccountingField>
-            <AccountingField label="From date">
-              <AccountingInput type="date" name="dateFrom" defaultValue={dateFrom} />
-            </AccountingField>
-            <AccountingField label="To date">
-              <AccountingInput type="date" name="dateTo" defaultValue={dateTo} />
-            </AccountingField>
-            <AccountingAction type="submit">Apply filters</AccountingAction>
-            {search || status || dateFrom || dateTo ? (
-              <AccountingActionLink href="/accounting/journal-entries">
-                Reset
-              </AccountingActionLink>
-            ) : null}
-          </AccountingToolbar>
-        </form>
-        <div className="mnx-accounting-journal-register-summary" aria-label="Journal totals">
+    <div className="space-y-4">
+      {caps["accounting.journal.prepare"] ? (
+        <div className="flex justify-end">
+          <Link
+            href="/accounting/journal-entries/new"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+          >
+            <Plus aria-hidden="true" size={16} />
+            <span className="whitespace-nowrap">New journal draft</span>
+          </Link>
+        </div>
+      ) : null}
+      <section className={`${cardClass} p-5 space-y-4`}>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {journals.total} journal entr{journals.total === 1 ? "y" : "ies"}{" "}
+          match the current filters. Visible amount reflects the balanced
+          debit total for each journal.
+        </p>
+        <form method="GET" className="flex flex-wrap items-end gap-3">
           <div>
-            <span>Visible journals</span>
-            <strong>{journals.total}</strong>
+            <label className={labelClass}>Search journals</label>
+            <input
+              type="search"
+              name="search"
+              defaultValue={search}
+              placeholder="Voucher, notes, source, or location"
+              className={fieldClass}
+            />
           </div>
           <div>
-            <span>Balanced value</span>
-            <strong>
+            <label className={labelClass}>Status</label>
+            <select name="status" defaultValue={status} className={fieldClass}>
+              <option value="">All statuses</option>
+              <option value="DRAFT">Draft</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="POSTED">Posted</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelClass}>From date</label>
+            <input
+              type="date"
+              name="dateFrom"
+              defaultValue={dateFrom}
+              className={fieldClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>To date</label>
+            <input
+              type="date"
+              name="dateTo"
+              defaultValue={dateTo}
+              className={fieldClass}
+            />
+          </div>
+          <button
+            type="submit"
+            className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+          >
+            Apply filters
+          </button>
+          {search || status || dateFrom || dateTo ? (
+            <Link
+              href="/accounting/journal-entries"
+              className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              Reset
+            </Link>
+          ) : null}
+        </form>
+        <div className="flex flex-wrap gap-6 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 px-4 py-3">
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Visible journals
+            </p>
+            <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              {journals.total}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Balanced value
+            </p>
+            <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {new Intl.NumberFormat("en-IN", {
                 style: "currency",
                 currency: "INR",
                 minimumFractionDigits: 2,
               }).format(totalAmount)}
-            </strong>
+            </p>
           </div>
         </div>
         <CanonicalJournalRegister
@@ -130,7 +153,7 @@ export default async function JournalEntriesPage({
           data={journals}
           variant="manual-journal"
         />
-      </AccountingSection>
-    </>
+      </section>
+    </div>
   );
 }

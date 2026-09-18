@@ -160,13 +160,13 @@ export function AssetsClient({
   return (
     <div className="space-y-6">
       {/* ─── TABS ──────────────────────────────────────────────────────── */}
-      <div className="flex border-b border-mono-border pb-1 gap-6 select-none">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 pb-1 gap-6 select-none">
         <PerformanceControlButton
           onClick={() => setActiveTab("LIST")}
           className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
             activeTab === "LIST"
-              ? "border-mono-border text-mono-text"
-              : "border-transparent text-mono-muted hover:text-mono-text"
+              ? "border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
           }`}
         >
           Asset Register ({assets.length})
@@ -175,8 +175,8 @@ export function AssetsClient({
           onClick={() => setActiveTab("NEW")}
           className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
             activeTab === "NEW"
-              ? "border-mono-border text-mono-text"
-              : "border-transparent text-mono-muted hover:text-mono-text"
+              ? "border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
           }`}
         >
           Onboard New Asset
@@ -188,14 +188,14 @@ export function AssetsClient({
         {activeTab === "LIST" && (
           <div className="space-y-4">
             {/* Depreciation batch runner configs */}
-            <div className="p-4 rounded-xl bg-mono-card border border-mono-border flex flex-col md:flex-row md:items-center justify-between gap-4 mnx-performance-surface mnx-accent-edge">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 ">
               <div className="flex items-center gap-3">
-                <Calculator className="size-5 text-mono-accent shrink-0" />
+                <Calculator className="size-5 text-(--frappe-primary-strong) shrink-0" />
                 <div>
-                  <h4 className="font-bold text-xs text-mono-text uppercase tracking-wider">
+                  <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wider">
                     Depreciation Period Selection
                   </h4>
-                  <p className="text-[11px] text-mono-muted">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Choose the month to compute and apply the monthly
                     depreciation run.
                   </p>
@@ -205,7 +205,7 @@ export function AssetsClient({
                 <NativeSelect
                   value={deprecMonth}
                   onChange={(e) => setDeprecMonth(parseInt(e.target.value))}
-                  className="bg-mono-card border border-mono-border text-mono-text rounded-xl px-3 py-1.5 text-xs font-semibold"
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3 py-1.5 text-xs font-semibold"
                 >
                   {months.map((m, idx) => (
                     <option key={m} value={idx}>
@@ -216,7 +216,7 @@ export function AssetsClient({
                 <NativeSelect
                   value={deprecYear}
                   onChange={(e) => setDeprecYear(parseInt(e.target.value))}
-                  className="bg-mono-card border border-mono-border text-mono-text rounded-xl px-3 py-1.5 text-xs font-semibold"
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3 py-1.5 text-xs font-semibold"
                 >
                   <option value={2026}>2026</option>
                   <option value={2027}>2027</option>
@@ -225,9 +225,9 @@ export function AssetsClient({
             </div>
 
             {/* Assets Table */}
-            <div className="p-6 rounded-xl bg-mono-card border border-mono-border">
+            <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               {assets.length === 0 ? (
-                <div className="text-center py-12 text-mono-muted text-sm">
+                <div className="text-center py-12 text-slate-500 dark:text-slate-400 text-sm">
                   No assets found in the register. Onboard capital equipment to
                   start tracking depreciation.
                 </div>
@@ -261,40 +261,40 @@ export function AssetsClient({
                       {assets.map((asset) => (
                         <PerformanceTableRow
                           key={asset.id}
-                          className="hover:bg-mono-card transition-all"
+                          className="hover:bg-white dark:bg-slate-900 transition-all"
                         >
                           <PerformanceTableCell>
                             <div>
                               <Link
                                 href={`/ams/assets/${asset.id}`}
-                                className="text-mono-text hover:text-mono-accent font-semibold block transition-colors"
+                                className="text-slate-900 dark:text-slate-100 hover:text-(--frappe-primary-strong) font-semibold block transition-colors"
                               >
                                 {asset.assetName}
                               </Link>
-                              <span className="text-[10px] font-mono text-mono-muted block tracking-wider mt-0.5">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block tracking-wider mt-0.5">
                                 {asset.assetCode}
                               </span>
                             </div>
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="text-mono-muted text-xs">
+                          <PerformanceTableCell className="text-slate-500 dark:text-slate-400 text-xs">
                             {new Date(asset.purchaseDate).toLocaleDateString(
                               "en-IN",
                             )}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric text-mono-text">
+                          <PerformanceTableCell className="mnx-numeric text-slate-900 dark:text-slate-100">
                             ₹
                             {asset.purchaseValue.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
                             })}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric text-mono-muted">
+                          <PerformanceTableCell className="mnx-numeric text-slate-500 dark:text-slate-400">
                             ₹
                             {asset.accumulatedDepreciation.toLocaleString(
                               "en-IN",
                               { minimumFractionDigits: 2 },
                             )}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric font-bold text-mono-accent">
+                          <PerformanceTableCell className="mnx-numeric font-bold text-(--frappe-primary-strong)">
                             ₹
                             {asset.bookValue.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
@@ -304,8 +304,8 @@ export function AssetsClient({
                             <span
                               className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase tracking-wider ${
                                 asset.status === "ACTIVE"
-                                  ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
-                                  : "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                  : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
                               }`}
                             >
                               {asset.status.replace("_", " ")}
@@ -315,7 +315,7 @@ export function AssetsClient({
                             <div className="flex justify-end gap-2 items-center">
                               <Link
                                 href={`/ams/assets/${asset.id}`}
-                                className="p-1.5 text-mono-muted hover:text-mono-accent hover:bg-mono-accent/5 rounded-lg transition-all"
+                                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)/5 rounded-lg transition-all"
                                 title="View History"
                               >
                                 <Eye className="size-4" />
@@ -328,7 +328,7 @@ export function AssetsClient({
                                   onClick={() =>
                                     handleRunDepreciation(asset.id)
                                   }
-                                  className="flex items-center gap-1 bg-mono-accent/10 hover:bg-mono-accent/10 text-mono-text px-3 py-1.5 rounded-lg text-[10px] uppercase font-bold tracking-wide transition-all disabled:opacity-50 cursor-pointer"
+                                  className="flex items-center gap-1 bg-(--frappe-primary-soft)/10 hover:bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100 px-3 py-1.5 rounded-lg text-[10px] uppercase font-bold tracking-wide transition-all disabled:opacity-50 cursor-pointer"
                                 >
                                   {runningDepreciationAssetId === asset.id ? (
                                     <Loader2 className="size-3 animate-spin" />
@@ -353,10 +353,10 @@ export function AssetsClient({
         )}
 
         {activeTab === "NEW" && (
-          <div className="p-6 rounded-xl bg-mono-card border border-mono-border max-w-[800px] mx-auto">
+          <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-[800px] mx-auto">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="mnx-form-section space-y-4">
-                <h3 className="text-mono-text">Asset Core Profiler</h3>
+                <h3 className="text-slate-900 dark:text-slate-100">Asset Core Profiler</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
@@ -369,7 +369,7 @@ export function AssetsClient({
                       onChange={(e) =>
                         setFormData({ ...formData, assetName: e.target.value })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -382,7 +382,7 @@ export function AssetsClient({
                       onChange={(e) =>
                         setFormData({ ...formData, assetCode: e.target.value })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     />
                   </div>
                 </div>
@@ -399,7 +399,7 @@ export function AssetsClient({
                           purchaseDate: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -416,7 +416,7 @@ export function AssetsClient({
                           purchaseValue: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm font-mono"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm font-mono"
                     />
                   </div>
                   <div className="space-y-1">
@@ -433,7 +433,7 @@ export function AssetsClient({
                           depreciationRate: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm font-mono"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm font-mono"
                     />
                   </div>
                 </div>
@@ -446,7 +446,7 @@ export function AssetsClient({
                       onChange={(e) =>
                         setFormData({ ...formData, branchId: e.target.value })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     >
                       <option value="">Global / Head Office</option>
                       {branches.map((b) => (
@@ -459,11 +459,11 @@ export function AssetsClient({
                 </div>
               </div>
 
-              <div className="mnx-form-section space-y-4 pt-4 border-t border-mono-border">
-                <h3 className="text-mono-text">
+              <div className="mnx-form-section space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                <h3 className="text-slate-900 dark:text-slate-100">
                   Custom Accounting Bindings (Optional)
                 </h3>
-                <p className="text-[10px] text-mono-muted -mt-2">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 -mt-2">
                   Override default accounts. If left blank, settings configured
                   in Accounting Settings are applied.
                 </p>
@@ -481,7 +481,7 @@ export function AssetsClient({
                           assetAccount: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     >
                       <option value="">Use Default</option>
                       {fixedAssetAccounts.map((a) => (
@@ -504,7 +504,7 @@ export function AssetsClient({
                           depreciationAccount: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     >
                       <option value="">Use Default</option>
                       {expenseAccounts.map((a) => (
@@ -527,7 +527,7 @@ export function AssetsClient({
                           accumulatedDepreciationAccount: e.target.value,
                         })
                       }
-                      className="w-full bg-mono-card border border-mono-border text-mono-text rounded-xl p-2.5 text-sm"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-sm"
                     >
                       <option value="">Use Default</option>
                       {accumulatedAccounts.map((a) => (
@@ -544,7 +544,7 @@ export function AssetsClient({
                 <PerformanceControlButton
                   type="submit"
                   disabled={isSaving}
-                  className="bg-mono-accent/10 text-mono-text hover:bg-mono-accent/10  px-6 py-2.5 rounded-xl text-xs uppercase tracking-wide font-bold transition-all cursor-pointer disabled:opacity-50"
+                  className="bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary-soft)/10  px-6 py-2.5 rounded-xl text-xs uppercase tracking-wide font-bold transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSaving ? "Onboarding..." : "Register Fixed Asset"}
                 </PerformanceControlButton>

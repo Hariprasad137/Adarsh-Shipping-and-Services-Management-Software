@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading, WorkspaceTable } from "@/components/layout/workspace";
 import { Button } from "@/components/ui/button";
 import {
   createLoanCustomFieldAction,
@@ -12,6 +11,45 @@ import {
 } from "@/modules/payroll/loan-custom-fields";
 
 const DATA_TYPES = ["TEXT", "TEXTAREA", "NUMBER", "DATE", "SELECT", "BOOLEAN"] as const;
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+const fieldLabelClass = "block space-y-1 text-sm";
+const fieldInputClass =
+  "w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)";
+const tableHeadClass =
+  "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
+const tableCellClass =
+  "px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-200/90 dark:border-slate-800 align-top";
 
 // Zoho reference settings_loan_custom-field_list. Reuses the existing
 // AccountingCustomFieldDefinition table (scope="PAYROLL_LOAN") rather than a
@@ -63,26 +101,27 @@ export default async function PayrollLoanCustomFieldsSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title="Loan Custom Fields"
           description="Define additional fields captured on employee loans. Field definitions are stored here; entry-side capture on the loan form is a follow-up once this list has data your org actually wants."
         />
 
         <form action={createAction} className="grid gap-3 md:grid-cols-4">
-          <label className="mnx-field md:col-span-1">
-            <span>Label</span>
-            <input name="label" required placeholder="e.g. Guarantor Name" />
+          <label className={`${fieldLabelClass} md:col-span-1`}>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Label</span>
+            <input name="label" required placeholder="e.g. Guarantor Name" className={fieldInputClass} />
           </label>
-          <label className="mnx-field md:col-span-1">
-            <span>Type</span>
-            <select name="dataType" defaultValue="TEXT">
+          <label className={`${fieldLabelClass} md:col-span-1`}>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Type</span>
+            {/* eslint-disable-next-line no-restricted-syntax -- server-action form select, allowlisted */}
+            <select name="dataType" defaultValue="TEXT" className={fieldInputClass}>
               {DATA_TYPES.map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -90,19 +129,21 @@ export default async function PayrollLoanCustomFieldsSettingsPage() {
               ))}
             </select>
           </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Help text</span>
-            <input name="helpText" placeholder="Shown under the field on the loan form" />
+          <label className={`${fieldLabelClass} md:col-span-2`}>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Help text</span>
+            <input name="helpText" placeholder="Shown under the field on the loan form" className={fieldInputClass} />
           </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Options (for Select type)</span>
-            <input name="options" placeholder="Comma-separated" />
+          <label className={`${fieldLabelClass} md:col-span-2`}>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Options (for Select type)</span>
+            <input name="options" placeholder="Comma-separated" className={fieldInputClass} />
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            {/* eslint-disable-next-line no-restricted-syntax -- boolean toggle in a server-action form, allowlisted */}
             <input name="required" type="checkbox" />
             Required
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            {/* eslint-disable-next-line no-restricted-syntax -- boolean toggle in a server-action form, allowlisted */}
             <input defaultChecked name="active" type="checkbox" />
             Active
           </label>
@@ -112,48 +153,50 @@ export default async function PayrollLoanCustomFieldsSettingsPage() {
         </form>
 
         {fields.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No loan custom fields configured yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No loan custom fields configured yet.</p>
         ) : (
-          <WorkspaceTable scrollLabel="Loan custom fields">
-            <thead>
-              <tr>
-                <th>Label</th>
-                <th>Key</th>
-                <th>Type</th>
-                <th>Required</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((field) => (
-                <tr key={field.id}>
-                  <td>{field.label}</td>
-                  <td>{field.key}</td>
-                  <td>{field.dataType}</td>
-                  <td>{field.required ? "Yes" : "No"}</td>
-                  <td>{field.isActive ? "Active" : "Inactive"}</td>
-                  <td className="flex justify-end gap-2">
-                    <form action={toggleAction}>
-                      <input name="id" type="hidden" value={field.id} />
-                      <input name="nextActive" type="hidden" value={(!field.isActive).toString()} />
-                      <Button size="sm" type="submit" variant="inverse">
-                        {field.isActive ? "Deactivate" : "Activate"}
-                      </Button>
-                    </form>
-                    <form action={deleteAction}>
-                      <input name="id" type="hidden" value={field.id} />
-                      <Button size="sm" type="submit" variant="destructive">
-                        Delete
-                      </Button>
-                    </form>
-                  </td>
+          <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+            <table className="w-full min-w-[720px] border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className={tableHeadClass}>Label</th>
+                  <th className={tableHeadClass}>Key</th>
+                  <th className={tableHeadClass}>Type</th>
+                  <th className={tableHeadClass}>Required</th>
+                  <th className={tableHeadClass}>Status</th>
+                  <th className={tableHeadClass} />
                 </tr>
-              ))}
-            </tbody>
-          </WorkspaceTable>
+              </thead>
+              <tbody>
+                {fields.map((field) => (
+                  <tr key={field.id}>
+                    <td className={tableCellClass}>{field.label}</td>
+                    <td className={tableCellClass}>{field.key}</td>
+                    <td className={tableCellClass}>{field.dataType}</td>
+                    <td className={tableCellClass}>{field.required ? "Yes" : "No"}</td>
+                    <td className={tableCellClass}>{field.isActive ? "Active" : "Inactive"}</td>
+                    <td className={`${tableCellClass} flex justify-end gap-2`}>
+                      <form action={toggleAction}>
+                        <input name="id" type="hidden" value={field.id} />
+                        <input name="nextActive" type="hidden" value={(!field.isActive).toString()} />
+                        <Button size="sm" type="submit" variant="inverse">
+                          {field.isActive ? "Deactivate" : "Activate"}
+                        </Button>
+                      </form>
+                      <form action={deleteAction}>
+                        <input name="id" type="hidden" value={field.id} />
+                        <Button size="sm" type="submit" variant="destructive">
+                          Delete
+                        </Button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

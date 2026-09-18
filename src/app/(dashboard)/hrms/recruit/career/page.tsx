@@ -13,6 +13,9 @@ import {
   ArrowRight,
 } from "@carbon/icons-react";
 
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
 export default async function CareerDashboardPage() {
   if (!isRecruitEnabled()) notFound();
   const session = await getSession();
@@ -32,32 +35,32 @@ export default async function CareerDashboardPage() {
       value: counts.newMatchingJobs,
       icon: Search,
       href: "/hrms/recruit/career/jobs",
-      iconBg: "bg-[var(--mnx-info)]/10",
-      iconColor: "text-[var(--mnx-info)]",
+      iconBg: "bg-sky-50 dark:bg-sky-950/30",
+      iconColor: "text-sky-600 dark:text-sky-400",
     },
     {
       label: "Applications Sent",
       value: totalApps,
       icon: Task,
       href: "/hrms/recruit/career/applications",
-      iconBg: "bg-[var(--mnx-accent)]/10",
-      iconColor: "text-[var(--mnx-accent)]",
+      iconBg: "bg-(--frappe-primary-soft)",
+      iconColor: "text-(--frappe-primary)",
     },
     {
       label: "Saved Jobs",
       value: counts.savedJobs,
       icon: Notification,
       href: "/hrms/recruit/career/jobs",
-      iconBg: "bg-[var(--mnx-warning)]/10",
-      iconColor: "text-[var(--mnx-warning)]",
+      iconBg: "bg-amber-50 dark:bg-amber-950/30",
+      iconColor: "text-amber-600 dark:text-amber-400",
     },
     {
       label: "Tailored Resumes (7d)",
       value: counts.recentTailoredResumes,
       icon: UserAvatar,
       href: "/hrms/recruit/career/resumes",
-      iconBg: "bg-[var(--mnx-success)]/10",
-      iconColor: "text-[var(--mnx-success)]",
+      iconBg: "bg-emerald-50 dark:bg-emerald-950/30",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
     },
   ];
 
@@ -96,15 +99,15 @@ export default async function CareerDashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="space-y-1">
-        <h1 className="mnx-title-1 text-mono-text">Career Workspace</h1>
-        <p className="text-sm text-mono-muted">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Career Workspace
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Your private career hub — completely isolated from your employer view.
         </p>
       </div>
 
-      {/* Stats */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -112,7 +115,7 @@ export default async function CareerDashboardPage() {
             <Link
               key={stat.label}
               href={stat.href}
-              className="group flex flex-col gap-3 rounded-xl border border-mono-border bg-mono-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className={`group flex flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-md ${cardClass}`}
             >
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg}`}
@@ -120,42 +123,40 @@ export default async function CareerDashboardPage() {
                 <Icon size={20} className={stat.iconColor} />
               </div>
               <div>
-                <p className="mnx-numeric text-3xl font-light text-mono-text">
+                <p className="font-mono text-3xl font-light text-slate-800 dark:text-slate-100">
                   {stat.value}
                 </p>
-                <p className="mt-0.5 text-sm text-mono-muted">{stat.label}</p>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{stat.label}</p>
               </div>
             </Link>
           );
         })}
       </section>
 
-      {/* Privacy Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-[var(--mnx-info)]/20 bg-[var(--mnx-info)]/5 p-4">
-        <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--mnx-info)]/20 text-[10px] font-bold text-[var(--mnx-info)]">
+      <div className="flex items-start gap-3 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-4">
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--frappe-primary) text-[10px] font-bold text-white">
           ⚑
         </span>
-        <p className="text-sm text-mono-muted">
+        <p className="text-sm text-(--frappe-primary-strong)">
           Everything in this workspace is{" "}
-          <span className="font-medium text-mono-text">completely private</span>
+          <span className="font-bold">completely private</span>
           . Your employer cannot see your job searches, saved jobs,
           applications, resumes, or career conversations.
         </p>
       </div>
 
-      {/* Sections */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map((s) => (
           <Link
             key={s.href}
             href={s.href}
-            className="group flex flex-col gap-2 rounded-xl border border-mono-border bg-mono-card p-4 transition hover:border-[var(--mnx-info)]/40 hover:shadow-sm"
+            className={`group flex flex-col gap-2 p-4 transition hover:border-(--frappe-primary) hover:shadow-xs ${cardClass}`}
           >
-            <p className="text-sm font-medium text-mono-text">{s.label}</p>
-            <p className="text-xs leading-relaxed text-mono-muted">{s.desc}</p>
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{s.label}</p>
+            <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.desc}</p>
             <ArrowRight
               size={14}
-              className="text-outline transition group-hover:translate-x-0.5 group-hover:text-[var(--mnx-info)]"
+              className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-(--frappe-primary)"
             />
           </Link>
         ))}

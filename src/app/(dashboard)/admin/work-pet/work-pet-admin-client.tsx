@@ -2,7 +2,6 @@
 
 import { Loader2, Save } from "lucide-react";
 import { useMemo, useState } from "react";
-import { WorkspaceAlert } from "@/components/layout/workspace";
 import {
   AdminButton,
   AdminField,
@@ -17,6 +16,26 @@ import type {
   MonaGovernanceSettings,
 } from "@/modules/mona/governance";
 import type { MonaModel } from "@/modules/mona/components/mona-provider";
+
+const adminAlertVariantClass: Record<"success" | "danger" | "info", string> = {
+  success: "border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400",
+  danger: "border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400",
+  info: "border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400",
+};
+
+function AdminAlert({
+  variant,
+  children,
+}: {
+  variant: "success" | "danger" | "info";
+  children: React.ReactNode;
+}) {
+  return (
+    <div role="alert" className={`rounded-lg border px-3.5 py-2.5 text-sm ${adminAlertVariantClass[variant]}`}>
+      {children}
+    </div>
+  );
+}
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat("en-IN").format(value);
@@ -267,11 +286,11 @@ export function WorkPetAdminClient({
                 {saving ? "Saving governance…" : "Save Work Pet controls"}
               </AdminButton>
               {saved ? (
-                <WorkspaceAlert variant="success">
+                <AdminAlert variant="success">
                   Work Pet governance was updated.
-                </WorkspaceAlert>
+                </AdminAlert>
               ) : null}
-              {error ? <WorkspaceAlert variant="danger">{error}</WorkspaceAlert> : null}
+              {error ? <AdminAlert variant="danger">{error}</AdminAlert> : null}
             </div>
           </div>
         </div>
@@ -341,9 +360,9 @@ export function WorkPetAdminClient({
                     </article>
                   ))
                 ) : (
-                  <WorkspaceAlert variant="info">
+                  <AdminAlert variant="info">
                     No Mona route activity has been captured in this window yet.
-                  </WorkspaceAlert>
+                  </AdminAlert>
                 )}
               </div>
             </div>
@@ -362,10 +381,10 @@ export function WorkPetAdminClient({
                     </article>
                   ))
                 ) : (
-                  <WorkspaceAlert variant="info">
+                  <AdminAlert variant="info">
                     Model activity will appear here after Mona serves requests
                     with token telemetry enabled.
-                  </WorkspaceAlert>
+                  </AdminAlert>
                 )}
               </div>
             </div>
@@ -395,9 +414,9 @@ export function WorkPetAdminClient({
                 </article>
               ))
             ) : (
-              <WorkspaceAlert variant="info">
+              <AdminAlert variant="info">
                 No user feedback has been submitted yet.
-              </WorkspaceAlert>
+              </AdminAlert>
             )}
           </div>
         </div>

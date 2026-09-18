@@ -16,7 +16,7 @@ import {
   PerformanceSection,
   PerformanceSectionHeader,
 } from "@/modules/performance/components/performance-workspace";
-import { WorkspaceBadge } from "@/components/layout/workspace";
+import { Badge } from "@/components/ui/badge";
 
 export default async function SelfAssessmentPage({
   params,
@@ -115,23 +115,29 @@ export default async function SelfAssessmentPage({
             title={appraisal.employee.name}
             description={`${appraisal.cycle.name} ${appraisal.cycle.year}`}
             actions={
-              <WorkspaceBadge variant={canEdit ? "accent" : "warning"}>
+              <Badge
+                className={
+                  canEdit
+                    ? "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
+                    : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                }
+              >
                 {canEdit ? "Editable" : "View only"}
-              </WorkspaceBadge>
+              </Badge>
             }
           />
-          <div className="space-y-2 px-5 pb-5 text-sm text-mono-muted">
+          <div className="space-y-2 px-5 pb-5 text-sm text-slate-500 dark:text-slate-400">
             <p>{appraisal.employee.designation ?? "No designation"}</p>
             <p>
               Current stage:{" "}
-              <span className="font-medium text-mono-text">
+              <span className="font-medium text-slate-900 dark:text-slate-100">
                 {appraisal.stage.replace(/_/g, " ")}
               </span>
             </p>
             {appraisal.selfAssessmentDeadline ? (
               <p>
                 Self-assessment deadline:{" "}
-                <span className="font-medium text-mono-text">
+                <span className="font-medium text-slate-900 dark:text-slate-100">
                   {new Date(
                     appraisal.selfAssessmentDeadline,
                   ).toLocaleDateString("en-IN")}

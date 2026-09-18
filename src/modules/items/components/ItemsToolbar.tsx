@@ -65,7 +65,7 @@ export function ItemsToolbar({
   }, []);
 
   return (
-    <div className="bg-mono-card border-b border-[var(--color-outline-variant)]">
+    <div className="bg-[var(--frappe-surface)] border-b border-[var(--color-outline-variant)]">
       {/* Top bar */}
       <div className="flex items-center justify-between px-4 py-2.5 gap-3">
         {/* Left: filter dropdown + selected count */}
@@ -73,7 +73,7 @@ export function ItemsToolbar({
           <div className="relative" ref={filterRef}>
             <CrmButton
               onClick={() => setFilterOpen((o) => !o)}
-              className="flex items-center gap-1 font-semibold text-sm text-mono-text hover:text-[var(--mnx-accent)] transition-colors"
+              className="flex items-center gap-1 font-semibold text-sm text-mono-text hover:text-[var(--frappe-primary)] transition-colors"
               aria-haspopup="listbox"
               aria-expanded={filterOpen}
             >
@@ -83,7 +83,7 @@ export function ItemsToolbar({
 
             {filterOpen && (
               <div
-                className="absolute top-full left-0 mt-1 z-30 bg-mono-card border border-[var(--color-outline-variant)] rounded-xl shadow-lg min-w-[160px] py-1"
+                className="absolute top-full left-0 mt-1 z-30 bg-[var(--frappe-surface)] border border-[var(--color-outline-variant)] rounded-xl shadow-lg min-w-[160px] py-1"
                 role="listbox"
               >
                 {FILTER_OPTIONS.map((f) => (
@@ -96,7 +96,7 @@ export function ItemsToolbar({
                       setFilterOpen(false);
                     }}
                     className={`w-full text-left px-3 py-1.5 text-xs hover:bg-mono-soft transition-colors ${
-                      filter === f ? "text-[var(--mnx-accent)] font-semibold" : "text-mono-text"
+                      filter === f ? "text-[var(--frappe-primary)] font-semibold" : "text-mono-text"
                     }`}
                   >
                     {FILTER_LABELS[f]}
@@ -107,7 +107,7 @@ export function ItemsToolbar({
           </div>
 
           {selectedCount > 0 && (
-            <span className="text-xs bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] font-semibold px-2 py-0.5 rounded">
+            <span className="text-xs bg-[var(--frappe-primary)]/10 text-[var(--frappe-primary)] font-semibold px-2 py-0.5 rounded">
               {selectedCount} selected
             </span>
           )}
@@ -117,7 +117,7 @@ export function ItemsToolbar({
         <div className="flex items-center gap-2 flex-shrink-0">
           <CrmButton
             onClick={() => router.push(newPath)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-mono-text text-xs font-semibold rounded-xl transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--frappe-primary)] hover:bg-[var(--frappe-primary)] text-mono-text text-xs font-semibold rounded-xl transition-colors"
             aria-label="Create new item"
           >
             <Plus size={14} />
@@ -137,7 +137,7 @@ export function ItemsToolbar({
 
             {moreOpen && (
               <div
-                className="absolute top-full right-0 mt-1 z-30 bg-mono-card border border-[var(--color-outline-variant)] rounded-xl shadow-lg min-w-[180px] py-1"
+                className="absolute top-full right-0 mt-1 z-30 bg-[var(--frappe-surface)] border border-[var(--color-outline-variant)] rounded-xl shadow-lg min-w-[180px] py-1"
                 role="menu"
               >
                 {MORE_ACTIONS.map((action, i) =>
@@ -152,7 +152,7 @@ export function ItemsToolbar({
                         if (onAction) onAction(action);
                       }}
                       className={`w-full text-left px-3 py-1.5 text-xs hover:bg-mono-soft transition-colors ${
-                        action === "Delete Selected" ? "text-[var(--mnx-danger)]" : "text-mono-text"
+                        action === "Delete Selected" ? "text-[var(--frappe-danger)]" : "text-mono-text"
                       }`}
                     >
                       {action}
@@ -174,7 +174,7 @@ export function ItemsToolbar({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search items..."
-            className="w-full pl-8 pr-8 py-1.5 text-xs rounded-xl bg-mono-card text-mono-text placeholder-[var(--color-placeholder)]"
+            className="w-full pl-8 pr-8 py-1.5 text-xs rounded-xl bg-[var(--frappe-surface)] text-mono-text placeholder-[var(--color-placeholder)]"
             aria-label="Search items"
           />
           {search && (

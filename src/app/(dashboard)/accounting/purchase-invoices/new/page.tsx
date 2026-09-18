@@ -1,7 +1,6 @@
 import React from "react";
 import { db } from "@/lib/db";
 import { NewPurchaseInvoiceClient } from "./new-invoice-client";
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 
 export default async function NewPurchaseInvoicePage() {
@@ -97,20 +96,17 @@ export default async function NewPurchaseInvoicePage() {
   }));
 
   return (
-    <>
-      <AccountingRoutePageHeader />
-      <NewPurchaseInvoiceClient
-        suppliers={vendorList}
-        branches={branches}
-        products={productList}
-        bankAccounts={bankAccounts}
-        users={users}
-        units={units}
-        paymentTerms={paymentTerms}
-        paymentMethods={paymentMethods}
-        exchangeRates={serializableExchangeRates}
-        isAdmin={isAdmin}
-      />
-    </>
+    <NewPurchaseInvoiceClient
+      suppliers={vendorList}
+      branches={branches}
+      products={productList}
+      bankAccounts={bankAccounts}
+      users={users}
+      units={units}
+      paymentTerms={paymentTerms}
+      paymentMethods={paymentMethods}
+      exchangeRates={serializableExchangeRates}
+      isAdmin={isAdmin}
+    />
   );
 }

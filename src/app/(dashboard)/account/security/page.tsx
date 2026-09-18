@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { WorkspacePage, WorkspacePageHeader } from "@/components/layout/workspace";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { listActiveSessions } from "@/lib/session-service";
@@ -49,19 +48,25 @@ export default async function AccountSecurityPage() {
   }));
 
   return (
-    <WorkspacePage>
-      <WorkspacePageHeader
-        eyebrow="Account protection"
-        title="Security & Sessions"
-        icon={<ShieldCheck size={21} aria-hidden="true" />}
-        description={
-          <>
-            Review devices currently signed in to your account. Idle sessions
-            expire after {SESSION_IDLE_TIMEOUT_MINUTES} minutes; every session
-            expires after {SESSION_ABSOLUTE_TIMEOUT_HOURS} hours.
-          </>
-        }
-      />
+    <div className="space-y-6">
+      <section className="space-y-1">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary) flex items-center justify-center border border-(--frappe-primary-soft-border)">
+            <ShieldCheck size={16} aria-hidden="true" />
+          </div>
+          <span className="text-[11px] font-bold tracking-wider uppercase text-(--frappe-primary-strong) font-mono">
+            Account protection
+          </span>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Security & Sessions
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
+          Review devices currently signed in to your account. Idle sessions
+          expire after {SESSION_IDLE_TIMEOUT_MINUTES} minutes; every session
+          expires after {SESSION_ABSOLUTE_TIMEOUT_HOURS} hours.
+        </p>
+      </section>
       <SecurityCenterClient
         overview={overview}
         hasGoogleIdentity={Boolean(googleLink)}
@@ -69,6 +74,6 @@ export default async function AccountSecurityPage() {
         hasPasskey={passkey}
       />
       <SecuritySessionsClient sessions={rows} />
-    </WorkspacePage>
+    </div>
   );
 }

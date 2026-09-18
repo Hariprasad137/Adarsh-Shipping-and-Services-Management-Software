@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
-
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect, useCallback } from "react";
 import { Search } from "@carbon/icons-react";
@@ -28,6 +24,12 @@ type AuditEvent = {
   createdAt: string;
   actor?: { name: string; email: string | null } | null;
 };
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 export default function RecruitAuditPage() {
   const [events, setEvents] = useState<AuditEvent[]>([]);
@@ -71,30 +73,32 @@ export default function RecruitAuditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="mnx-title-1 text-mono-text">Recruit Audit Log</h1>
-        <p className="text-sm text-mono-muted">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Recruit Audit Log
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Immutable log of all Recruit module mutations
         </p>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
+        <div className="relative min-w-48 flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
-          <MnxInput
+          <input
             type="search"
             placeholder="Filter by action, type, or actor..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+            className={`${inputClass} pl-9`}
           />
         </div>
         <NativeSelect
           value={action}
           onChange={(e) => setAction(e.target.value)}
-          className="rounded-xl px-3 py-2 text-sm"
+          className={selectClass}
         >
           <option value="">All Actions</option>
           <option value="recruit.job">Job events</option>
@@ -133,28 +137,28 @@ export default function RecruitAuditPage() {
                 filtered.map((e) => (
                   <tr key={e.id}>
                     <OperationalTableCell>
-                      <span className="rounded-lg bg-mono-soft px-2 py-0.5 text-xs font-mono text-mono-muted">
+                      <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                         {e.action}
                       </span>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
-                      <span className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                         {e.entityType}
                       </span>
                       {e.entityId && (
-                        <p className="text-xs text-outline mt-0.5 font-mono">
+                        <p className="mt-0.5 font-mono text-xs text-slate-400 dark:text-slate-500">
                           {e.entityId.slice(0, 8)}…
                         </p>
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {e.actor ? (
                         <>
-                          <span className="font-medium text-mono-text">
+                          <span className="font-bold text-slate-800 dark:text-slate-100">
                             {e.actor.name}
                           </span>
                           {e.actor.email && (
-                            <p className="mnx-dashboard-spec-label mt-0.5">
+                            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                               {e.actor.email}
                             </p>
                           )}
@@ -167,13 +171,13 @@ export default function RecruitAuditPage() {
                         "—"
                       )}
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {e.source ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label font-mono">
+                    <OperationalTableCell className="font-mono text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {e.ipAddress ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(e.createdAt).toLocaleString()}
                     </OperationalTableCell>
                   </tr>
@@ -186,13 +190,9 @@ export default function RecruitAuditPage() {
 
       {hasMore && (
         <div className="text-center">
-          <MnxAction
-            onClick={() => load(page + 1)}
-            disabled={loading}
-            className="rounded-xl border border-mono-border px-5 py-2 text-sm text-mono-muted hover:text-mono-text disabled:opacity-50"
-          >
+          <Button variant="outline" onClick={() => load(page + 1)} disabled={loading}>
             {loading ? "Loading..." : "Load more"}
-          </MnxAction>
+          </Button>
         </div>
       )}
     </div>

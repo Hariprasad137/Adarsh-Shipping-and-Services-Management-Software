@@ -62,17 +62,17 @@ export function EpfConfigClient({ initial }: { initial: EpfConfigValue }) {
       <BoolField label="Enable EPF" checked={form.enabled} onChange={(v) => setForm((f) => ({ ...f, enabled: v }))} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">EPF Number</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">EPF Number</span>
           <PeopleControlInput value={form.epfNumber} onChange={(e) => setForm((f) => ({ ...f, epfNumber: e.target.value }))} />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Deduction Cycle</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Deduction Cycle</span>
           <NativeSelect value={form.deductionCycle} onChange={(e) => setForm((f) => ({ ...f, deductionCycle: e.target.value }))}>
             <option value="MONTHLY">Monthly</option>
           </NativeSelect>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Employee Contribution Rate (%)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Employee Contribution Rate (%)</span>
           <PeopleControlInput
             type="number"
             value={String(form.employeeContributionPercent)}
@@ -80,7 +80,7 @@ export function EpfConfigClient({ initial }: { initial: EpfConfigValue }) {
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Employer Contribution Rate (%)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Employer Contribution Rate (%)</span>
           <PeopleControlInput
             type="number"
             value={String(form.employerContributionPercent)}
@@ -96,7 +96,7 @@ export function EpfConfigClient({ initial }: { initial: EpfConfigValue }) {
       />
       {form.restrictToWageCeiling ? (
         <label className="block max-w-xs space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">PF Wage Ceiling (₹)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">PF Wage Ceiling (₹)</span>
           <PeopleControlInput
             type="number"
             value={String(form.wageCeiling)}
@@ -106,7 +106,7 @@ export function EpfConfigClient({ initial }: { initial: EpfConfigValue }) {
       ) : null}
 
       <div className="space-y-2">
-        <span className="text-sm font-medium text-[var(--mnx-text)]">Contribution Preferences (Included in Salary Structure)</span>
+        <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Contribution Preferences (Included in Salary Structure)</span>
         <BoolField label="Employer's PF contribution" checked={form.includeEmployerPfInCtc} onChange={(v) => setForm((f) => ({ ...f, includeEmployerPfInCtc: v }))} />
         <BoolField label="EDLI contribution" checked={form.includeEdliInCtc} onChange={(v) => setForm((f) => ({ ...f, includeEdliInCtc: v }))} />
         <BoolField label="Admin charges" checked={form.includeAdminChargesInCtc} onChange={(v) => setForm((f) => ({ ...f, includeAdminChargesInCtc: v }))} />

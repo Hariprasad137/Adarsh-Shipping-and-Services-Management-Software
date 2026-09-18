@@ -6,17 +6,17 @@ import { toast } from "@/modules/notifications/client";
 import { ButtonLink } from "@/components/ui/button";
 import { DocumentDropzoneField } from "@/components/forms/file-upload/document-dropzone-field";
 import {
-  WorkspaceAction,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-  WorkspaceSelect,
-  WorkspaceTextarea,
-} from "@/components/layout/workspace";
+  FfAction,
+  FfField,
+  FfInput,
+  FfPage,
+  FfPageHeader,
+  FfPanel,
+  FfPanelHeader,
+  FfSectionHeading,
+  FfSelect,
+  FfTextarea,
+} from "./freight-forwarding-ui";
 import {
   createInitialFreightBookingPayload,
   type FreightBookingFormData,
@@ -259,10 +259,10 @@ export function FreightForwardingBookingPage({
     : "ff-booking-content";
 
   return (
-    <WorkspacePage className={pageClassName}>
+    <FfPage className={pageClassName}>
       {embedded ? (
-        <WorkspacePanel>
-          <WorkspacePanelHeader
+        <FfPanel>
+          <FfPanelHeader
             eyebrow="Freight forwarding"
             title={`${activeDocumentTab} transaction`}
             description={
@@ -274,22 +274,22 @@ export function FreightForwardingBookingPage({
               showSaveAction ? (
                 <div className="ff-booking-header-actions">
                   {saveMessage ? <span className="text-sm text-[var(--mn-text-muted)]">{saveMessage}</span> : null}
-                  <WorkspaceAction
+                  <FfAction
                     type="button"
                     variant={hasUnsavedChanges ? "primary" : "secondary"}
                     disabled={!onSave || isSaving}
                     onClick={handleSave}
                   >
                     {isSaving ? "Saving..." : saveButtonLabel}
-                  </WorkspaceAction>
+                  </FfAction>
                 </div>
               ) : undefined
             }
           />
-        </WorkspacePanel>
+        </FfPanel>
       ) : (
         !hideStandaloneHeader ? (
-          <WorkspacePageHeader
+          <FfPageHeader
             eyebrow="Freight forwarding"
             title="Create Booking"
             description="Create an MBL or HBL booking with the same shipment, voyage, party, and container sections shown in the booking reference."
@@ -301,13 +301,13 @@ export function FreightForwardingBookingPage({
                   </ButtonLink>
                 ) : null}
                 {showSaveAction ? (
-                  <WorkspaceAction
+                  <FfAction
                     type="button"
                     disabled={!onSave || isSaving}
                     onClick={handleSave}
                   >
                     {isSaving ? "Saving..." : saveButtonLabel}
-                  </WorkspaceAction>
+                  </FfAction>
                 ) : null}
               </div>
             }
@@ -317,22 +317,22 @@ export function FreightForwardingBookingPage({
 
       <div className={contentClassName}>
         {!hideSectionHeading ? (
-          <WorkspaceSectionHeading
+          <FfSectionHeading
             index="01"
             title={`${activeDocumentTab} Shipment Details`}
             description={`Use current customers, users, branches, and enquiry references from the system to seed the ${activeDocumentTab} booking form.`}
           />
         ) : null}
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Shipment details"
               title="Booking party, routing, and equipment"
               description="Capture the primary customer, operating owner, equipment mode, and opening routing information for this booking."
             />
             <div className="ff-booking-grid ff-booking-grid-top">
-              <WorkspaceField label="Booking Party" htmlFor="ff-booking-party">
-                <WorkspaceSelect
+              <FfField label="Booking Party" htmlFor="ff-booking-party">
+                <FfSelect
                   id="ff-booking-party"
                   value={draft.bookingPartyId}
                   onChange={(event) => updateDraft("bookingPartyId", event.currentTarget.value)}
@@ -343,11 +343,11 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
 
-              <WorkspaceField label="Sales Person" htmlFor="ff-sales-person">
-                <WorkspaceSelect
+              <FfField label="Sales Person" htmlFor="ff-sales-person">
+                <FfSelect
                   id="ff-sales-person"
                   value={draft.salespersonId}
                   onChange={(event) => updateDraft("salespersonId", event.currentTarget.value)}
@@ -358,16 +358,16 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
 
-              <WorkspaceField
+              <FfField
                 className="ff-booking-equipment-field"
                 label="Equipment Type"
                 htmlFor="ff-equipment-type"
               >
                 <div className="ff-inline-action-row">
-                  <WorkspaceSelect
+                  <FfSelect
                     id="ff-equipment-type"
                     value={nextEquipmentType}
                     onChange={(event) => setNextEquipmentType(event.currentTarget.value)}
@@ -377,13 +377,13 @@ export function FreightForwardingBookingPage({
                         {option.label}
                       </option>
                     ))}
-                  </WorkspaceSelect>
-                  <WorkspaceAction type="button" variant="secondary" onClick={addEquipmentType}>
+                  </FfSelect>
+                  <FfAction type="button" variant="secondary" onClick={addEquipmentType}>
                     <Plus size={16} aria-hidden="true" />
                     Add
-                  </WorkspaceAction>
+                  </FfAction>
                 </div>
-              </WorkspaceField>
+              </FfField>
             </div>
 
             <div className="ff-booking-route-grid">
@@ -418,40 +418,40 @@ export function FreightForwardingBookingPage({
                 onChange={(value) => updateDraft("finalDestination", value)}
               />
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
           <div className="ff-booking-two-column">
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Liner details"
                 title={`${activeDocumentTab} document and carrier references`}
                 description="The BL type defaults with the selected side tab and the linked bill field changes with it."
               />
               <div className="ff-booking-grid">
-                <WorkspaceField label={activeBlLabel} htmlFor="ff-bl-number">
-                  <WorkspaceInput
+                <FfField label={activeBlLabel} htmlFor="ff-bl-number">
+                  <FfInput
                     id="ff-bl-number"
                     value={draft.blNumber}
                     onChange={(event) => updateDraft("blNumber", event.currentTarget.value)}
                     placeholder={`Enter ${activeBlLabel.toLowerCase()}`}
                   />
-                </WorkspaceField>
-                <WorkspaceField label="Liner Booking" htmlFor="ff-liner-booking">
-                  <WorkspaceInput
+                </FfField>
+                <FfField label="Liner Booking" htmlFor="ff-liner-booking">
+                  <FfInput
                     id="ff-liner-booking"
                     value={draft.linerBooking}
                     onChange={(event) => updateDraft("linerBooking", event.currentTarget.value)}
                   />
-                </WorkspaceField>
-                <WorkspaceField label={linkedBlLabel} htmlFor="ff-linked-bl">
-                  <WorkspaceInput
+                </FfField>
+                <FfField label={linkedBlLabel} htmlFor="ff-linked-bl">
+                  <FfInput
                     id="ff-linked-bl"
                     value={draft.linerBlNumber}
                     onChange={(event) => updateDraft("linerBlNumber", event.currentTarget.value)}
                   />
-                </WorkspaceField>
-                <WorkspaceField label="BL Type" htmlFor="ff-bl-type">
-                  <WorkspaceSelect
+                </FfField>
+                <FfField label="BL Type" htmlFor="ff-bl-type">
+                  <FfSelect
                     id="ff-bl-type"
                     value={draft.blType}
                     onChange={(event) => updateDraft("blType", event.currentTarget.value)}
@@ -461,10 +461,10 @@ export function FreightForwardingBookingPage({
                         {option.label}
                       </option>
                     ))}
-                  </WorkspaceSelect>
-                </WorkspaceField>
-                <WorkspaceField label="Service Type" htmlFor="ff-service-type" required>
-                  <WorkspaceSelect
+                  </FfSelect>
+                </FfField>
+                <FfField label="Service Type" htmlFor="ff-service-type" required>
+                  <FfSelect
                     id="ff-service-type"
                     value={draft.serviceType}
                     onChange={(event) => updateDraft("serviceType", event.currentTarget.value)}
@@ -474,64 +474,64 @@ export function FreightForwardingBookingPage({
                         {option.label}
                       </option>
                     ))}
-                  </WorkspaceSelect>
-                </WorkspaceField>
-                <WorkspaceField label={activeDocumentTab === "MBL" ? "Master BL Number" : "Parent MBL Number"} htmlFor="ff-master-bl">
-                  <WorkspaceInput
+                  </FfSelect>
+                </FfField>
+                <FfField label={activeDocumentTab === "MBL" ? "Master BL Number" : "Parent MBL Number"} htmlFor="ff-master-bl">
+                  <FfInput
                     id="ff-master-bl"
                     value={draft.masterBlNumber}
                     onChange={(event) => updateDraft("masterBlNumber", event.currentTarget.value)}
                   />
-                </WorkspaceField>
+                </FfField>
               </div>
-            </WorkspacePanel>
+            </FfPanel>
 
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Other information"
                 title="Free days and operating notes"
                 description="Keep destination and origin detention context next to the booking."
               />
               <div className="ff-booking-grid ff-booking-grid-narrow">
-                <WorkspaceField label="Notes" htmlFor="ff-booking-notes">
-                  <WorkspaceTextarea
+                <FfField label="Notes" htmlFor="ff-booking-notes">
+                  <FfTextarea
                     id="ff-booking-notes"
                     rows={4}
                     value={draft.notes}
                     onChange={(event) => updateDraft("notes", event.currentTarget.value)}
                   />
-                </WorkspaceField>
-                <WorkspaceField label="Free Days at Origin" htmlFor="ff-free-days-origin">
-                  <WorkspaceInput
+                </FfField>
+                <FfField label="Free Days at Origin" htmlFor="ff-free-days-origin">
+                  <FfInput
                     id="ff-free-days-origin"
                     type="number"
                     min="0"
                     value={draft.freeDaysOrigin}
                     onChange={(event) => updateDraft("freeDaysOrigin", event.currentTarget.value)}
                   />
-                </WorkspaceField>
-                <WorkspaceField label="Free Days at Destination" htmlFor="ff-free-days-destination">
-                  <WorkspaceInput
+                </FfField>
+                <FfField label="Free Days at Destination" htmlFor="ff-free-days-destination">
+                  <FfInput
                     id="ff-free-days-destination"
                     type="number"
                     min="0"
                     value={draft.freeDaysDestination}
                     onChange={(event) => updateDraft("freeDaysDestination", event.currentTarget.value)}
                   />
-                </WorkspaceField>
+                </FfField>
               </div>
-            </WorkspacePanel>
+            </FfPanel>
           </div>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Voyage details"
               title="Carrier, vessel, voyage, and freight timing"
               description="Voyage and freight term dropdowns are pre-seeded with common ocean-freight references and still allow route-specific free text where needed."
             />
             <div className="ff-booking-grid">
-              <WorkspaceField label="Customs Voyage Type" htmlFor="ff-customs-voyage-type" required>
-                <WorkspaceSelect
+              <FfField label="Customs Voyage Type" htmlFor="ff-customs-voyage-type" required>
+                <FfSelect
                   id="ff-customs-voyage-type"
                   value={draft.customsVoyageType}
                   onChange={(event) => updateDraft("customsVoyageType", event.currentTarget.value)}
@@ -541,31 +541,31 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Customs Voyage" htmlFor="ff-customs-voyage" required>
-                <WorkspaceInput
+                </FfSelect>
+              </FfField>
+              <FfField label="Customs Voyage" htmlFor="ff-customs-voyage" required>
+                <FfInput
                   id="ff-customs-voyage"
                   value={draft.customsVoyage}
                   onChange={(event) => updateDraft("customsVoyage", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Transshipment Voyage" htmlFor="ff-transshipment-voyage">
-                <WorkspaceInput
+              </FfField>
+              <FfField label="Transshipment Voyage" htmlFor="ff-transshipment-voyage">
+                <FfInput
                   id="ff-transshipment-voyage"
                   value={draft.transshipmentVoyage}
                   onChange={(event) => updateDraft("transshipmentVoyage", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Transshipment Vessel" htmlFor="ff-transshipment-vessel">
-                <WorkspaceInput
+              </FfField>
+              <FfField label="Transshipment Vessel" htmlFor="ff-transshipment-vessel">
+                <FfInput
                   id="ff-transshipment-vessel"
                   value={draft.transshipmentVessel}
                   onChange={(event) => updateDraft("transshipmentVessel", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Liner Name" htmlFor="ff-liner-name" required>
-                <WorkspaceSelect
+              </FfField>
+              <FfField label="Liner Name" htmlFor="ff-liner-name" required>
+                <FfSelect
                   id="ff-liner-name"
                   value={draft.linerName}
                   onChange={(event) => updateDraft("linerName", event.currentTarget.value)}
@@ -576,54 +576,54 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Liner Vessel" htmlFor="ff-liner-vessel" required>
-                <WorkspaceInput
+                </FfSelect>
+              </FfField>
+              <FfField label="Liner Vessel" htmlFor="ff-liner-vessel" required>
+                <FfInput
                   id="ff-liner-vessel"
                   value={draft.linerVessel}
                   onChange={(event) => updateDraft("linerVessel", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Liner Voyage" htmlFor="ff-liner-voyage" required>
-                <WorkspaceInput
+              </FfField>
+              <FfField label="Liner Voyage" htmlFor="ff-liner-voyage" required>
+                <FfInput
                   id="ff-liner-voyage"
                   value={draft.linerVoyage}
                   onChange={(event) => updateDraft("linerVoyage", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="ETA" htmlFor="ff-eta" required>
-                <WorkspaceInput
+              </FfField>
+              <FfField label="ETA" htmlFor="ff-eta" required>
+                <FfInput
                   id="ff-eta"
                   type="date"
                   value={draft.eta}
                   onChange={(event) => updateDraft("eta", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="ETD" htmlFor="ff-etd" required>
-                <WorkspaceInput
+              </FfField>
+              <FfField label="ETD" htmlFor="ff-etd" required>
+                <FfInput
                   id="ff-etd"
                   type="date"
                   value={draft.etd}
                   onChange={(event) => updateDraft("etd", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Import Vessel" htmlFor="ff-import-vessel">
-                <WorkspaceInput
+              </FfField>
+              <FfField label="Import Vessel" htmlFor="ff-import-vessel">
+                <FfInput
                   id="ff-import-vessel"
                   value={draft.importVessel}
                   onChange={(event) => updateDraft("importVessel", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Import Voyage" htmlFor="ff-import-voyage">
-                <WorkspaceInput
+              </FfField>
+              <FfField label="Import Voyage" htmlFor="ff-import-voyage">
+                <FfInput
                   id="ff-import-voyage"
                   value={draft.importVoyage}
                   onChange={(event) => updateDraft("importVoyage", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Freight Term" htmlFor="ff-freight-term" required>
-                <WorkspaceSelect
+              </FfField>
+              <FfField label="Freight Term" htmlFor="ff-freight-term" required>
+                <FfSelect
                   id="ff-freight-term"
                   value={draft.freightTerm}
                   onChange={(event) => updateDraft("freightTerm", event.currentTarget.value)}
@@ -633,29 +633,29 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Additional information"
               title="Cargo handling and internal routing"
               description="This section uses live users and enquiry references from the current organisation."
             />
             <div className="ff-booking-grid">
-              <WorkspaceField label="Cargo" htmlFor="ff-cargo">
-                <WorkspaceSelect id="ff-cargo" value={draft.cargo} onChange={(event) => updateDraft("cargo", event.currentTarget.value)}>
+              <FfField label="Cargo" htmlFor="ff-cargo">
+                <FfSelect id="ff-cargo" value={draft.cargo} onChange={(event) => updateDraft("cargo", event.currentTarget.value)}>
                   {freightForwardingCargoTypes.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Surrender Status" htmlFor="ff-surrender-status" required>
-                <WorkspaceSelect
+                </FfSelect>
+              </FfField>
+              <FfField label="Surrender Status" htmlFor="ff-surrender-status" required>
+                <FfSelect
                   id="ff-surrender-status"
                   value={draft.surrenderStatus}
                   onChange={(event) => updateDraft("surrenderStatus", event.currentTarget.value)}
@@ -665,19 +665,19 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Term" htmlFor="ff-term">
-                <WorkspaceSelect id="ff-term" value={draft.term} onChange={(event) => updateDraft("term", event.currentTarget.value)}>
+                </FfSelect>
+              </FfField>
+              <FfField label="Term" htmlFor="ff-term">
+                <FfSelect id="ff-term" value={draft.term} onChange={(event) => updateDraft("term", event.currentTarget.value)}>
                   {freightForwardingIncoterms.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="CS Person" htmlFor="ff-cs-person">
-                <WorkspaceSelect
+                </FfSelect>
+              </FfField>
+              <FfField label="CS Person" htmlFor="ff-cs-person">
+                <FfSelect
                   id="ff-cs-person"
                   value={draft.csPersonId}
                   onChange={(event) => updateDraft("csPersonId", event.currentTarget.value)}
@@ -688,10 +688,10 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Handled By" htmlFor="ff-handled-by">
-                <WorkspaceSelect
+                </FfSelect>
+              </FfField>
+              <FfField label="Handled By" htmlFor="ff-handled-by">
+                <FfSelect
                   id="ff-handled-by"
                   value={draft.handledById}
                   onChange={(event) => updateDraft("handledById", event.currentTarget.value)}
@@ -702,8 +702,8 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
               <SuggestionField
                 id="ff-depot"
                 label="Depot"
@@ -718,8 +718,8 @@ export function FreightForwardingBookingPage({
                 options={reference.branches}
                 onChange={(value) => updateDraft("terminal", value)}
               />
-              <WorkspaceField label="Job Number" htmlFor="ff-job-number">
-                <WorkspaceSelect
+              <FfField label="Job Number" htmlFor="ff-job-number">
+                <FfSelect
                   id="ff-job-number"
                   value={draft.jobNumber}
                   onChange={(event) => updateDraft("jobNumber", event.currentTarget.value)}
@@ -730,57 +730,57 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Party details"
               title="Shipper, consignee, and notify party"
               description="This follows the party-layout from the reference PDF while keeping the fields editable for booking-specific wording."
             />
             <div className="ff-party-grid">
-              <WorkspaceField label="Shipper" htmlFor="ff-shipper">
-                <WorkspaceTextarea
+              <FfField label="Shipper" htmlFor="ff-shipper">
+                <FfTextarea
                   id="ff-shipper"
                   rows={5}
                   value={draft.shipper}
                   onChange={(event) => updateDraft("shipper", event.currentTarget.value)}
                   placeholder="Add shipper name, address, contact, and GST / tax details"
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Consignee" htmlFor="ff-consignee">
-                <WorkspaceTextarea
+              </FfField>
+              <FfField label="Consignee" htmlFor="ff-consignee">
+                <FfTextarea
                   id="ff-consignee"
                   rows={5}
                   value={draft.consignee}
                   onChange={(event) => updateDraft("consignee", event.currentTarget.value)}
                   placeholder="Add consignee details"
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Notify 1" htmlFor="ff-notify">
-                <WorkspaceTextarea
+              </FfField>
+              <FfField label="Notify 1" htmlFor="ff-notify">
+                <FfTextarea
                   id="ff-notify"
                   rows={5}
                   value={draft.notifyParty}
                   onChange={(event) => updateDraft("notifyParty", event.currentTarget.value)}
                   placeholder="Add notify party details"
                 />
-              </WorkspaceField>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Agent details"
               title="Booking and destination agents"
               description="Branch-backed defaults from the organisation are available here so the booking page can reuse existing office records."
             />
             <div className="ff-booking-grid ff-booking-grid-two">
-              <WorkspaceField label="Booking Agent" htmlFor="ff-booking-agent">
-                <WorkspaceSelect
+              <FfField label="Booking Agent" htmlFor="ff-booking-agent">
+                <FfSelect
                   id="ff-booking-agent"
                   value={draft.bookingAgentId}
                   onChange={(event) => updateDraft("bookingAgentId", event.currentTarget.value)}
@@ -791,10 +791,10 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
-              <WorkspaceField label="Destination Agent" htmlFor="ff-destination-agent">
-                <WorkspaceSelect
+                </FfSelect>
+              </FfField>
+              <FfField label="Destination Agent" htmlFor="ff-destination-agent">
+                <FfSelect
                   id="ff-destination-agent"
                   value={draft.destinationAgentId}
                   onChange={(event) => updateDraft("destinationAgentId", event.currentTarget.value)}
@@ -805,55 +805,55 @@ export function FreightForwardingBookingPage({
                       {option.label}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </FfSelect>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Cargo narrative"
               title="Description, marks, and comments"
               description="Long-form cargo and documentation notes stay separate from the internal notes block."
             />
             <div className="ff-party-grid">
-              <WorkspaceField label="Cargo Description" htmlFor="ff-cargo-description">
-                <WorkspaceTextarea
+              <FfField label="Cargo Description" htmlFor="ff-cargo-description">
+                <FfTextarea
                   id="ff-cargo-description"
                   rows={5}
                   value={draft.cargoDescription}
                   onChange={(event) => updateDraft("cargoDescription", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Marks and Numbers" htmlFor="ff-marks">
-                <WorkspaceTextarea
+              </FfField>
+              <FfField label="Marks and Numbers" htmlFor="ff-marks">
+                <FfTextarea
                   id="ff-marks"
                   rows={5}
                   value={draft.marksAndNumbers}
                   onChange={(event) => updateDraft("marksAndNumbers", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-              <WorkspaceField label="Comments" htmlFor="ff-comments">
-                <WorkspaceTextarea
+              </FfField>
+              <FfField label="Comments" htmlFor="ff-comments">
+                <FfTextarea
                   id="ff-comments"
                   rows={5}
                   value={draft.comments}
                   onChange={(event) => updateDraft("comments", event.currentTarget.value)}
                 />
-              </WorkspaceField>
+              </FfField>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
-          <WorkspacePanel>
-            <WorkspacePanelHeader
+          <FfPanel>
+            <FfPanelHeader
               eyebrow="Container and cargo information"
               title="Container planning table"
               description="Add one or more container lines for the booking. Container type values are seeded from common ocean-equipment references."
               actions={
-                <WorkspaceAction type="button" variant="secondary" onClick={addContainerRow}>
+                <FfAction type="button" variant="secondary" onClick={addContainerRow}>
                   <Plus size={16} aria-hidden="true" />
                   Add container
-                </WorkspaceAction>
+                </FfAction>
               }
             />
             <div className="ff-booking-table-shell">
@@ -871,14 +871,14 @@ export function FreightForwardingBookingPage({
                   {containers.map((row) => (
                     <tr key={row.id}>
                       <td>
-                        <WorkspaceInput
+                        <FfInput
                           value={row.containerNo}
                           onChange={(event) => updateContainerRow(row.id, "containerNo", event.currentTarget.value)}
                           placeholder="MSCU1234567"
                         />
                       </td>
                       <td>
-                        <WorkspaceSelect
+                        <FfSelect
                           value={row.containerType}
                           onChange={(event) => updateContainerRow(row.id, "containerType", event.currentTarget.value)}
                         >
@@ -887,10 +887,10 @@ export function FreightForwardingBookingPage({
                               {option.label}
                             </option>
                           ))}
-                        </WorkspaceSelect>
+                        </FfSelect>
                       </td>
                       <td>
-                        <WorkspaceInput
+                        <FfInput
                           value={row.harmonizedCode}
                           onChange={(event) => updateContainerRow(row.id, "harmonizedCode", event.currentTarget.value)}
                           placeholder="HS / HSN code"
@@ -907,33 +907,33 @@ export function FreightForwardingBookingPage({
                         </label>
                       </td>
                       <td>
-                        <WorkspaceAction type="button" variant="secondary" onClick={() => removeContainerRow(row.id)}>
+                        <FfAction type="button" variant="secondary" onClick={() => removeContainerRow(row.id)}>
                           Remove
-                        </WorkspaceAction>
+                        </FfAction>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </WorkspacePanel>
+          </FfPanel>
 
           <div className="ff-booking-two-column">
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Attachment"
                 title="Reference document"
                 description="The live upload workflow is not wired yet, but the booking screen now reserves the same attachment block as the reference."
               />
               <div className="ff-booking-grid ff-booking-grid-narrow">
-                <WorkspaceField label="Attachment name" htmlFor="ff-attachment-name">
-                  <WorkspaceInput
+                <FfField label="Attachment name" htmlFor="ff-attachment-name">
+                  <FfInput
                     id="ff-attachment-name"
                     value={draft.attachmentName}
                     onChange={(event) => updateDraft("attachmentName", event.currentTarget.value)}
                     placeholder="Commercial invoice, SI, packing list, etc."
                   />
-                </WorkspaceField>
+                </FfField>
                 <DocumentDropzoneField
                   id="ff-attachment"
                   className="ff-booking-attachment-dropzone"
@@ -955,26 +955,26 @@ export function FreightForwardingBookingPage({
                   }
                 />
               </div>
-            </WorkspacePanel>
+            </FfPanel>
 
-            <WorkspacePanel>
-              <WorkspacePanelHeader
+            <FfPanel>
+              <FfPanelHeader
                 eyebrow="Notes"
                 title="Internal booking notes"
                 description="Keep operational notes separate from customer-facing cargo comments."
               />
-              <WorkspaceField label="Internal Notes" htmlFor="ff-internal-notes">
-                <WorkspaceTextarea
+              <FfField label="Internal Notes" htmlFor="ff-internal-notes">
+                <FfTextarea
                   id="ff-internal-notes"
                   rows={6}
                   value={draft.internalNotes}
                   onChange={(event) => updateDraft("internalNotes", event.currentTarget.value)}
                 />
-              </WorkspaceField>
-            </WorkspacePanel>
+              </FfField>
+            </FfPanel>
           </div>
       </div>
-    </WorkspacePage>
+    </FfPage>
   );
 }
 
@@ -996,9 +996,9 @@ function SuggestionField({
   const listId = buildDataListId(id);
 
   return (
-    <WorkspaceField label={label} htmlFor={id} required={required}>
+    <FfField label={label} htmlFor={id} required={required}>
       <>
-        <WorkspaceInput
+        <FfInput
           id={id}
           list={listId}
           value={value}
@@ -1010,6 +1010,6 @@ function SuggestionField({
           ))}
         </datalist>
       </>
-    </WorkspaceField>
+    </FfField>
   );
 }

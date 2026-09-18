@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import {
   PeopleTable,
   PeopleTableBody,
@@ -31,6 +31,46 @@ import {
   getScheduledEarningSummary,
   getVariablePayEarningsReport,
 } from "@/modules/payroll/reports-data";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
+          {index ? (
+            <span className="text-xs font-medium text-slate-400 dark:text-slate-500" aria-hidden="true">
+              {index}
+            </span>
+          ) : null}
+          <span>{title}</span>
+        </h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+    </header>
+  );
+}
 
 function parsePeriod(searchPeriod: string | undefined) {
   if (!searchPeriod) return new Date();
@@ -62,7 +102,7 @@ export default async function PayrollReportPage({
   const periodKey = `${monthDate.getUTCFullYear()}-${String(monthDate.getUTCMonth() + 1).padStart(2, "0")}`;
 
   const backLink = (
-    <Link href="/payroll/reports" className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]">
+    <Link href="/payroll/reports" className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
       <ArrowLeft className="size-4" aria-hidden="true" />
       Back to Reports Centre
     </Link>
@@ -96,17 +136,17 @@ export default async function PayrollReportPage({
           csvHeaders={["Metric", "Value"]}
           csvRows={rows}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Payroll Summary" description={workspace.period.label} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Payroll Summary" description={workspace.period.label} />
           <div className="grid gap-3 sm:grid-cols-2">
             {rows.map(([label, value]) => (
-              <div key={label} className="flex justify-between rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-                <span className="text-[var(--mnx-muted)]">{label}</span>
-                <span className="font-semibold text-[var(--mnx-text)]">{value}</span>
+              <div key={label} className="flex justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm">
+                <span className="text-slate-500 dark:text-slate-400">{label}</span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{value}</span>
               </div>
             ))}
           </div>
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -130,8 +170,8 @@ export default async function PayrollReportPage({
             row.status,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title={entry.name} description={workspace.period.label} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title={entry.name} description={workspace.period.label} />
           <PeopleTable>
             <PeopleTableHeader>
               <PeopleTableRow>
@@ -154,7 +194,7 @@ export default async function PayrollReportPage({
               ))}
             </PeopleTableBody>
           </PeopleTable>
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -172,10 +212,10 @@ export default async function PayrollReportPage({
           csvHeaders={["Employee", "Unpaid Leave", "Manual LOP", "Partial-Pay Deduction"]}
           csvRows={rows.map((row) => [row.employeeName, row.unpaidLeaveDays, row.manualLopDays, row.partialPayDeductionDays])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Loss Of Pay Summary" description={workspace.period.label} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Loss Of Pay Summary" description={workspace.period.label} />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No LOP recorded this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No LOP recorded this period.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -198,7 +238,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -230,10 +270,10 @@ export default async function PayrollReportPage({
           csvHeaders={["Employee", "Employee Number", col.label]}
           csvRows={rows.map((row) => [row.employeeName, row.employeeNumber, col.accessor(row)])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title={entry.name} description={`${workspace.period.label} — Total ${formatPayrollMoney(col.total)}`} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title={entry.name} description={`${workspace.period.label} — Total ${formatPayrollMoney(col.total)}`} />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No {col.label} liability this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No {col.label} liability this period.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -252,7 +292,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -275,10 +315,10 @@ export default async function PayrollReportPage({
             loan.status,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title={entry.name} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title={entry.name} />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No loans to report.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No loans to report.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -305,7 +345,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -328,10 +368,10 @@ export default async function PayrollReportPage({
             ]),
           )}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title={entry.name} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title={entry.name} />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No salary revisions on record.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No salary revisions on record.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -356,7 +396,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -376,10 +416,10 @@ export default async function PayrollReportPage({
             formatPayrollDate(claim.createdAt.toISOString()),
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Reimbursement Claim Summary" />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Reimbursement Claim Summary" />
           {claims.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No reimbursement claims on record.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No reimbursement claims on record.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -402,7 +442,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -428,10 +468,10 @@ export default async function PayrollReportPage({
             batch.status,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Payroll Journal Summary" />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Payroll Journal Summary" />
           {batches.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No payroll journal entries yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No payroll journal entries yet.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -451,7 +491,7 @@ export default async function PayrollReportPage({
                     <PeopleTableCell>{formatPayrollMoney(Number(batch.totalAmount))}</PeopleTableCell>
                     <PeopleTableCell>
                       {batch.journalEntry ? (
-                        <Link href="/accounting/journal-entries" className="text-[var(--mnx-accent-strong)] hover:underline">
+                        <Link href="/accounting/journal-entries" className="text-(--frappe-primary-strong) hover:underline">
                           {batch.journalEntry.voucherNo}
                         </Link>
                       ) : (
@@ -464,7 +504,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -496,17 +536,17 @@ export default async function PayrollReportPage({
           csvHeaders={["Liability", "Amount"]}
           csvRows={rows}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Payroll Liability Summary" description={workspace.period.label} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Payroll Liability Summary" description={workspace.period.label} />
           <div className="grid gap-3 sm:grid-cols-2">
             {rows.map(([label, value]) => (
-              <div key={label} className="flex justify-between rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-                <span className="text-[var(--mnx-muted)]">{label}</span>
-                <span className="font-semibold text-[var(--mnx-text)]">{value}</span>
+              <div key={label} className="flex justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm">
+                <span className="text-slate-500 dark:text-slate-400">{label}</span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{value}</span>
               </div>
             ))}
           </div>
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -534,14 +574,14 @@ export default async function PayrollReportPage({
             r.grossMonthly,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Scheduled Earning Summary"
             description="Each employee's recurring fixed monthly earning components, on file today."
           />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No employees with a recurring monthly earning on file.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No employees with a recurring monthly earning on file.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -568,7 +608,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -593,14 +633,14 @@ export default async function PayrollReportPage({
             formatPayrollDate(r.eligibleDate),
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Variable Pay Earnings Report"
             description="Approved and paid incentive entries eligible in this period."
           />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No variable pay recorded this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No variable pay recorded this period.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -625,7 +665,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -650,10 +690,10 @@ export default async function PayrollReportPage({
             r.totalContribution,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="EPF ECR Report" description={reportPeriod.label} />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="EPF ECR Report" description={reportPeriod.label} />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No EPF-liable employees this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No EPF-liable employees this period.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -680,7 +720,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -703,10 +743,10 @@ export default async function PayrollReportPage({
             r.batchStatus,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading index="01" title="Full and Final Settlement Report" />
+        <Panel className="space-y-4 p-5">
+          <SectionHeading index="01" title="Full and Final Settlement Report" />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No finalized settlements on record.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No finalized settlements on record.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -735,7 +775,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -763,10 +803,10 @@ export default async function PayrollReportPage({
               d.approvedTotal,
             ])}
           />
-          <WorkspacePanel className="space-y-4 p-5">
-            <WorkspaceSectionHeading index="01" title="Investment Declaration Report" description={`FY ${fiscalYear}`} />
+          <Panel className="space-y-4 p-5">
+            <SectionHeading index="01" title="Investment Declaration Report" description={`FY ${fiscalYear}`} />
             {declarations.length === 0 ? (
-              <p className="text-sm text-[var(--mnx-muted)]">No investment declarations submitted for FY {fiscalYear}.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No investment declarations submitted for FY {fiscalYear}.</p>
             ) : (
               <PeopleTable>
                 <PeopleTableHeader>
@@ -791,7 +831,7 @@ export default async function PayrollReportPage({
                 </PeopleTableBody>
               </PeopleTable>
             )}
-          </WorkspacePanel>
+          </Panel>
         </div>
       );
     }
@@ -815,14 +855,14 @@ export default async function PayrollReportPage({
             r.status,
           ])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Proof of Investment Report"
             description={`FY ${fiscalYear} — declaration lines that have been reviewed`}
           />
           {proofRows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No reviewed declaration lines for FY {fiscalYear}.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No reviewed declaration lines for FY {fiscalYear}.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -847,7 +887,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -865,14 +905,14 @@ export default async function PayrollReportPage({
           csvHeaders={["Employee", "Employee Number", "Months With Liability", "Total PT"]}
           csvRows={report.rows.map((r) => [r.employeeName, r.employeeNumber, r.monthsWithLiability, r.total])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Annual Professional Tax Report"
             description={`FY ${report.fiscalYear} — ${report.monthsCovered} month(s) computed so far`}
           />
           {report.rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No Professional Tax liability recorded for FY {report.fiscalYear}.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No Professional Tax liability recorded for FY {report.fiscalYear}.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -893,7 +933,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -911,14 +951,14 @@ export default async function PayrollReportPage({
           csvHeaders={["Employee", "Employee Number", "Q1", "Q2", "Q3", "Q4", "Total TDS"]}
           csvRows={report.rows.map((r) => [r.employeeName, r.employeeNumber, r.q1, r.q2, r.q3, r.q4, r.total])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Form 24Q"
             description={`FY ${report.fiscalYear} — TDS totals per quarter, ${report.monthsCovered} month(s) computed so far`}
           />
           {report.rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No TDS liability recorded for FY {report.fiscalYear}.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No TDS liability recorded for FY {report.fiscalYear}.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -945,7 +985,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }
@@ -962,14 +1002,14 @@ export default async function PayrollReportPage({
           csvHeaders={["Date", "User", "Employee Number", "Action", "Details"]}
           csvRows={rows.map((r) => [formatPayrollDate(r.createdAt), r.userName, r.employeeNumber, r.action, r.details])}
         />
-        <WorkspacePanel className="space-y-4 p-5">
-          <WorkspaceSectionHeading
+        <Panel className="space-y-4 p-5">
+          <SectionHeading
             index="01"
             title="Activity Logs"
             description="Org-wide HR activity trail for the selected month (up to 500 most recent entries)."
           />
           {rows.length === 0 ? (
-            <p className="text-sm text-[var(--mnx-muted)]">No activity recorded this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No activity recorded this period.</p>
           ) : (
             <PeopleTable>
               <PeopleTableHeader>
@@ -992,7 +1032,7 @@ export default async function PayrollReportPage({
               </PeopleTableBody>
             </PeopleTable>
           )}
-        </WorkspacePanel>
+        </Panel>
       </div>
     );
   }

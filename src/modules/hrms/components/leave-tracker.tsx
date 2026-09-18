@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import React, { useState, useEffect } from "react";
@@ -107,7 +108,7 @@ export function LeaveTracker({ onFetchHolidays }: LeaveTrackerProps) {
   });
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col gap-6 select-none">
+    <Card className="p-6 flex flex-col gap-6 select-none">
       {/* Primary Tab Bar */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <div className="flex items-center gap-6">
@@ -154,7 +155,7 @@ export function LeaveTracker({ onFetchHolidays }: LeaveTrackerProps) {
             {/* Top Cards Row */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
               {leaveTypes.map((type) => (
-                <div key={type.name} className="border border-slate-100 bg-slate-50/30 p-4 rounded-xl flex flex-col justify-between h-24 shadow-sm">
+                <Card key={type.name} className="bg-slate-50/30 p-4 flex flex-col justify-between h-24">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <div className={`size-2.5 rounded-full shrink-0 ${type.color.split(" ")[0]}`} />
                     <span className="text-[10px] text-slate-500 font-bold truncate max-w-full" title={type.name}>
@@ -171,7 +172,7 @@ export function LeaveTracker({ onFetchHolidays }: LeaveTrackerProps) {
                       <span className="text-[8.5px] text-slate-400 font-semibold uppercase leading-none block mt-1">Booked</span>
                     </div>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
 
@@ -345,6 +346,6 @@ export function LeaveTracker({ onFetchHolidays }: LeaveTrackerProps) {
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

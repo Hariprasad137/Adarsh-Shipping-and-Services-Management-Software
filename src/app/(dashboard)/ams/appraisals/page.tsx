@@ -22,7 +22,6 @@ import {
   OperationalTableEmpty,
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
-import { WorkspaceBadge } from "@/components/layout/workspace";
 import { getSession } from "@/lib/auth";
 import { getNow } from "@/lib/clock";
 import { can, requirePermission } from "@/lib/rbac";
@@ -42,15 +41,15 @@ type Appraisals = Awaited<ReturnType<typeof listAppraisals>>;
 type Cycles = Awaited<ReturnType<typeof listCycles>>;
 
 const STAGE_COLOR: Record<string, string> = {
-  DUE_NOTIFIED: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  REVIEWERS_ASSIGNED: "bg-mono-accent/10 text-mono-accent",
-  SELF_ASSESSMENT_OPEN: "bg-mono-accent/10 text-mono-accent",
-  REVIEWER_RATING: "bg-mono-accent/10 text-mono-accent",
-  MANAGEMENT_REVIEW: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  MEETING_PENDING: "bg-mono-accent/10 text-mono-accent",
-  MEETING_LIVE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  HIKE_FINALISATION: "bg-mono-accent/10 text-mono-accent",
-  CLOSED: "bg-mono-soft text-mono-muted",
+  DUE_NOTIFIED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  REVIEWERS_ASSIGNED: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  SELF_ASSESSMENT_OPEN: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  REVIEWER_RATING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  MANAGEMENT_REVIEW: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
+  MEETING_PENDING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  MEETING_LIVE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  HIKE_FINALISATION: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)",
+  CLOSED: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
 };
 
 const MONTH_NAMES = [
@@ -196,9 +195,9 @@ export default async function AppraisalsPage({
           description={`Appraisal items due in ${MONTH_NAMES[defaultMonth]} ${defaultYear}.`}
           actions={
             dueThisMonthRowsSafe.length > 0 ? (
-              <WorkspaceBadge variant="warning">
+              <Badge className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
                 {dueThisMonthRowsSafe.length} due
-              </WorkspaceBadge>
+              </Badge>
             ) : undefined
           }
         />
@@ -252,14 +251,14 @@ export default async function AppraisalsPage({
         {sp.cycleId || sp.stage ? (
           <div className="flex flex-wrap gap-2 px-4 sm:px-6">
             {sp.cycleId ? (
-              <Badge className="bg-mono-accent/10 text-mono-accent">
+              <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
                 Cycle:{" "}
                 {(cycles as Cycles).find((cycle) => cycle.id === sp.cycleId)
                   ?.name ?? "Selected"}
               </Badge>
             ) : null}
             {sp.stage ? (
-              <Badge className="bg-mono-accent/10 text-mono-accent">
+              <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
                 Stage: {sp.stage.replace(/_/g, " ")}
               </Badge>
             ) : null}
@@ -290,25 +289,25 @@ export default async function AppraisalsPage({
                             ? `/ams/appraisals/assign/${appraisal.employee.id}`
                             : `/ams/appraisals/${appraisal.id}`
                         }
-                        className="block px-5 py-3.5 font-medium text-mono-text"
+                        className="block px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100"
                       >
                         <span>{appraisal.employee.name}</span>
                       </Link>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {appraisal.cycle.name}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <Badge
                         className={
                           STAGE_COLOR[appraisal.stage] ??
-                          "bg-mono-soft text-mono-muted"
+                          "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                         }
                       >
                         {appraisal.stage.replace(/_/g, " ")}
                       </Badge>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {dueDateFormatter.format(new Date(appraisal.dueDate))}
                     </OperationalTableCell>
                     <OperationalTableCell className="text-right">
@@ -319,7 +318,7 @@ export default async function AppraisalsPage({
                             : `/ams/appraisals/${appraisal.id}`
                         }
                         aria-label={`${appraisal.stage === "DUE_NOTIFIED" ? "Assign reviewers for" : "Manage"} ${appraisal.employee.name}`}
-                        className="inline-flex text-outline-variant transition-colors hover:text-mono-accent"
+                        className="inline-flex text-outline-variant transition-colors hover:text-(--frappe-primary-strong)"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Link>
@@ -346,9 +345,9 @@ export default async function AppraisalsPage({
 
         {eligibleRowsToShow.length > 0 ? (
           <div className="px-4 sm:px-6">
-            <WorkspaceBadge variant="accent">
+            <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
               {eligibleRowsToShow.length} visible
-            </WorkspaceBadge>
+            </Badge>
           </div>
         ) : null}
 

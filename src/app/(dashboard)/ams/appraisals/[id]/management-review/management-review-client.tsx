@@ -68,8 +68,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-3 rounded-xl border border-mono-border bg-mono-card p-5 shadow-sm sm:p-6">
-      <h2 className="mnx-title-3 text-mono-text">{title}</h2>
+    <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
+      <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">{title}</h2>
       {children}
     </div>
   );
@@ -77,18 +77,18 @@ function Card({
 
 const STAGE_COLOR: Record<string, string> = {
   DUE_NOTIFIED:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border-mono-border",
-  REVIEWERS_ASSIGNED: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  SELF_ASSESSMENT_OPEN: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  REVIEWER_RATING: "bg-mono-accent/10 text-mono-accent border-mono-border",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-slate-200 dark:border-slate-800",
+  REVIEWERS_ASSIGNED: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  SELF_ASSESSMENT_OPEN: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  REVIEWER_RATING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
   MANAGEMENT_REVIEW:
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border-mono-border",
-  DATE_VOTING: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  MEETING_PENDING: "bg-mono-accent/10 text-mono-accent border-mono-border",
+    "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-slate-200 dark:border-slate-800",
+  DATE_VOTING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  MEETING_PENDING: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
   MEETING_LIVE:
-    "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] border-mono-border",
-  HIKE_FINALISATION: "bg-mono-accent/10 text-mono-accent border-mono-border",
-  CLOSED: "bg-mono-soft text-mono-muted border-mono-border",
+    "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-slate-200 dark:border-slate-800",
+  HIKE_FINALISATION: "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong) border-slate-200 dark:border-slate-800",
+  CLOSED: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800",
 };
 
 function getStatusMessage(appraisal: ManagementReviewDetail): string {
@@ -281,11 +281,11 @@ export function ManagementReviewClient({
       <div className="flex items-center gap-3">
         <Link
           href={`/ams/appraisals/${appraisal.id}`}
-          className="text-sm text-mono-muted hover:text-mono-text"
+          className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
         >
           {"< Appraisal Detail"}
         </Link>
-        <span className="text-mono-muted/40">/</span>
+        <span className="text-slate-500/40 dark:text-slate-400/40">/</span>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:items-start">
@@ -319,16 +319,16 @@ export function ManagementReviewClient({
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-lg font-semibold text-mono-text">
+                <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {appraisal.employee.name}
                 </p>
-                <p className="text-sm text-mono-muted">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {appraisal.employee.designation ?? "No designation"} ·{" "}
                   {appraisal.cycle.name} {appraisal.cycle.year}
                 </p>
               </div>
               <span
-                className={`rounded-full border px-3 py-1 text-xs font-medium ${STAGE_COLOR[appraisal.stage] ?? "border-mono-border bg-mono-soft text-mono-muted"}`}
+                className={`rounded-full border px-3 py-1 text-xs font-medium ${STAGE_COLOR[appraisal.stage] ?? "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"}`}
               >
                 {appraisal.stage.replace(/_/g, " ")}
               </span>
@@ -336,7 +336,7 @@ export function ManagementReviewClient({
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="outline"
-                className="border-mono-border text-mono-accent hover:bg-mono-accent/8"
+                className="border-slate-200 dark:border-slate-800 text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)/8"
                 onClick={() => setFormPreviewOpen(true)}
               >
                 View Forms
@@ -347,7 +347,7 @@ export function ManagementReviewClient({
       </div>
 
       {savedAt && (
-        <div className="rounded-lg border border-mono-border bg-[var(--mnx-success-bg)] px-3 py-2 text-xs text-[var(--mnx-success)]">
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
           Management review saved at {savedAt}.
         </div>
       )}
@@ -355,7 +355,7 @@ export function ManagementReviewClient({
       {appraisal.submittedAt &&
         appraisal.currentRating &&
         appraisal.stage !== "MANAGEMENT_REVIEW" && (
-          <div className="rounded-lg border border-mono-border bg-[var(--mnx-success-bg)] px-3 py-2 text-xs text-[var(--mnx-success)]">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
             Last submitted on{" "}
             <strong>
               {new Date(appraisal.submittedAt).toLocaleString("en-IN")}
@@ -365,7 +365,7 @@ export function ManagementReviewClient({
         )}
 
       <Card title="Forms Access">
-        <p className="text-sm text-mono-muted">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           The self-assessment and reviewer forms are available in the popup
           window. Use <strong>View Forms</strong> to open them.
         </p>
@@ -373,7 +373,7 @@ export function ManagementReviewClient({
 
       {appraisal.canClaim ? (
         <Card title="Claim Management Review">
-          <p className="text-sm text-mono-muted">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Claim this appraisal to open your separate management rating form.
           </p>
           <Button onClick={() => void claimReview()} disabled={claiming}>
@@ -392,7 +392,7 @@ export function ManagementReviewClient({
               />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-mono-muted">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Proposed Meeting Dates
               </p>
               {proposedDates.map((value, index) => (
@@ -410,34 +410,34 @@ export function ManagementReviewClient({
                   className="w-full"
                 />
               ))}
-              <p className="text-xs text-mono-muted">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Final submission stays disabled until at least one meeting date
                 is selected.
               </p>
             </div>
             {scorePreview ? (
-              <div className="rounded-2xl border border-mono-border bg-mono-accent/8 px-4 py-4 text-sm">
-                <p className="font-semibold text-mono-accent">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/8 px-4 py-4 text-sm">
+                <p className="font-semibold text-(--frappe-primary-strong)">
                   Live Hike Preview
                 </p>
                 <div className="mt-2 grid gap-2 md:grid-cols-2">
-                  <p className="text-mono-text">
+                  <p className="text-slate-900 dark:text-slate-100">
                     Current calculated rating:{" "}
                     <strong>
                       {scorePreview.finalNormalized?.toFixed(2) ?? "-"}
                     </strong>
                   </p>
-                  <p className="text-mono-text">
+                  <p className="text-slate-900 dark:text-slate-100">
                     Floored rating:{" "}
                     <strong>{scorePreview.flooredScore ?? "-"}</strong>
                   </p>
-                  <p className="text-mono-text">
+                  <p className="text-slate-900 dark:text-slate-100">
                     Grade: <strong>{scorePreview.grade ?? "-"}</strong>
                     {scorePreview.gradeLabel
                       ? ` · ${scorePreview.gradeLabel}`
                       : ""}
                   </p>
-                  <p className="text-mono-text">
+                  <p className="text-slate-900 dark:text-slate-100">
                     Slab:{" "}
                     <strong>
                       {scorePreview.slabLabel ?? "Not configured"}
@@ -446,7 +446,7 @@ export function ManagementReviewClient({
                       ? ` (${scorePreview.slabRange})`
                       : ""}
                   </p>
-                  <p className="text-mono-text md:col-span-2">
+                  <p className="text-slate-900 dark:text-slate-100 md:col-span-2">
                     Suggested hike percentage:{" "}
                     <strong>
                       {scorePreview.hikePercent != null
@@ -456,14 +456,14 @@ export function ManagementReviewClient({
                   </p>
                 </div>
                 {scorePreview.hikePercent == null ? (
-                  <p className="mt-2 text-xs text-[var(--mnx-danger)]">
+                  <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">
                     No increment slab matches this score. Fix the slab
                     configuration before final submission.
                   </p>
                 ) : null}
               </div>
             ) : previewLoading ? (
-              <div className="rounded-2xl border border-mono-border/35 bg-mono-soft px-4 py-3 text-sm text-mono-muted">
+              <div className="rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-slate-50 dark:bg-slate-900/60 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                 Calculating live hike preview…
               </div>
             ) : null}
@@ -498,11 +498,11 @@ export function ManagementReviewClient({
           <>
             {appraisal.proposedDates.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-mono-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Proposed Meeting Dates
                 </p>
                 {appraisal.proposedDates.map((value, index) => (
-                  <p key={index} className="text-sm text-mono-text">
+                  <p key={index} className="text-sm text-slate-900 dark:text-slate-100">
                     {new Date(value).toLocaleDateString("en-IN")}
                   </p>
                 ))}
@@ -513,7 +513,7 @@ export function ManagementReviewClient({
               supplementary={[]}
               answers={currentRating}
             />
-            <div className="border-t border-mono-border/40 pt-4">
+            <div className="border-t border-slate-200/40 dark:border-slate-800/40 pt-4">
               <Button variant="outline" onClick={() => setIsEditing(true)}>
                 Edit form
               </Button>
@@ -525,11 +525,11 @@ export function ManagementReviewClient({
           <>
             {appraisal.proposedDates.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-mono-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Proposed Meeting Dates
                 </p>
                 {appraisal.proposedDates.map((value, index) => (
-                  <p key={index} className="text-sm text-mono-text">
+                  <p key={index} className="text-sm text-slate-900 dark:text-slate-100">
                     {new Date(value).toLocaleDateString("en-IN")}
                   </p>
                 ))}
@@ -544,7 +544,7 @@ export function ManagementReviewClient({
         </Card>
       ) : (
         <Card title="Review Status">
-          <p className="text-sm text-mono-muted">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {getStatusMessage(appraisal)}
           </p>
         </Card>

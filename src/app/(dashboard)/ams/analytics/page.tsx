@@ -17,14 +17,14 @@ function Bar({ label, value, max, suffix }: { label: string; value: number; max:
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-mono-text">{label}</span>
-        <span className="font-semibold text-mono-muted">
+        <span className="text-slate-900 dark:text-slate-100">{label}</span>
+        <span className="font-semibold text-slate-500 dark:text-slate-400">
           {value}
           {suffix ?? ""}
         </span>
       </div>
-      <div className="h-2 w-full rounded-full bg-mono-soft">
-        <div className="h-2 rounded-full bg-mono-accent" style={{ width: `${pct}%` }} />
+      <div className="h-2 w-full rounded-full bg-slate-50 dark:bg-slate-900/60">
+        <div className="h-2 rounded-full bg-(--frappe-primary-soft)" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -89,24 +89,24 @@ export default async function AppraisalAnalyticsPage({
         <div className="overflow-x-auto p-5">
           <table className="min-w-[520px] w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-mono-border bg-mono-soft text-xs font-bold text-mono-muted">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <th className="px-3 py-2">Transition</th>
                 <th className="px-3 py-2">Median days</th>
                 <th className="px-3 py-2">P90 days</th>
                 <th className="px-3 py-2">Samples</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-mono-border/60 text-mono-muted">
+            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-slate-500 dark:text-slate-400">
               {a.turnaround.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-3 py-8 text-center text-mono-muted">
+                  <td colSpan={4} className="px-3 py-8 text-center text-slate-500 dark:text-slate-400">
                     Not enough transition history yet.
                   </td>
                 </tr>
               ) : (
                 a.turnaround.map((row) => (
                   <tr key={row.transition}>
-                    <td className="px-3 py-2 text-mono-text">{row.transition}</td>
+                    <td className="px-3 py-2 text-slate-900 dark:text-slate-100">{row.transition}</td>
                     <td className="px-3 py-2">{row.medianDays ?? "-"}</td>
                     <td className="px-3 py-2">{row.p90Days ?? "-"}</td>
                     <td className="px-3 py-2">{row.samples}</td>
@@ -123,7 +123,7 @@ export default async function AppraisalAnalyticsPage({
           <PerformanceSectionHeader eyebrow="Outcomes" title="Grade mix" description="Suggested grade on finalised decisions." />
           <div className="space-y-3 p-5">
             {a.gradeMix.length === 0 ? (
-              <p className="text-sm text-mono-muted">No finalised decisions yet.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No finalised decisions yet.</p>
             ) : (
               a.gradeMix.map((row) => <Bar key={row.grade} label={row.grade} value={row.count} max={gradeMax} />)
             )}
@@ -148,7 +148,7 @@ export default async function AppraisalAnalyticsPage({
         />
         <div className="space-y-3 p-5">
           {a.reviewerLoad.length === 0 ? (
-            <p className="text-sm text-mono-muted">No reviewer assignments yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No reviewer assignments yet.</p>
           ) : (
             a.reviewerLoad.map((row) => (
               <Bar
@@ -167,10 +167,10 @@ export default async function AppraisalAnalyticsPage({
           <PerformanceSectionHeader eyebrow="Compensation" title="Arrear incidence" description="Late-meeting arrears by status." />
           <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
             {a.arrears.map((row) => (
-              <div key={row.status} className="rounded-xl border border-mono-border bg-mono-card p-3">
-                <p className="text-xs text-mono-muted">{row.status.replace(/_/g, " ")}</p>
-                <p className="text-lg font-bold text-mono-text">{row.count}</p>
-                <p className="text-xs text-mono-muted">₹{Math.round(row.amount).toLocaleString("en-IN")}</p>
+              <div key={row.status} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{row.status.replace(/_/g, " ")}</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100">{row.count}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">₹{Math.round(row.amount).toLocaleString("en-IN")}</p>
               </div>
             ))}
           </div>

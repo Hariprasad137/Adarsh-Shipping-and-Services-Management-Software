@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CircleDollarSign, RefreshCcw, Send, TrendingUp } from "lucide-react";
+import { CircleDollarSign, RefreshCcw, Send, TrendingUp, AlertTriangle } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { CrmButton, CrmInput, CrmMetric, CrmMetrics, CrmPanel, CrmSection, CrmSelect, CrmStatus, CrmTable, CrmTextarea, WorkspaceAlert } from "@/components/monolith";
 
 type EmployeeOption = {
   id: string;
@@ -69,19 +68,15 @@ function formatMoney(amount: number, currency: string) {
   }).format(amount);
 }
 
-function statusVariant(status: string): "accent" | "neutral" | "success" | "warning" | "danger" {
-  switch (status) {
-    case "PAID":
-      return "success";
-    case "APPROVED":
-      return "accent";
-    case "REVIEWED":
-      return "warning";
-    case "REJECTED":
-      return "danger";
-    default:
-      return "neutral";
-  }
+const STATUS_STYLE: Record<string, string> = {
+  PAID: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  APPROVED: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  REVIEWED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  REJECTED: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+};
+
+function statusClass(status: string) {
+  return STATUS_STYLE[status] ?? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
 }
 
 async function readApiResponse<T>(response: Response) {
@@ -90,6 +85,34 @@ async function readApiResponse<T>(response: Response) {
     throw new Error(payload?.error?.message || "The incentive request failed.");
   }
   return payload.data;
+}
+
+const inputClass =
+  "mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 disabled:opacity-50";
+
+function MetricTile({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  detail: string;
+}) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
+          {label}
+        </span>
+      </div>
+      <p className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
 }
 
 export function CrmIncentivesClient({
@@ -181,223 +204,240 @@ export function CrmIncentivesClient({
   }
 
   return (
-    <div className="space-y-8">
-      <CrmMetrics>
-        <CrmMetric
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <MetricTile
+          icon={<CircleDollarSign size={16} aria-hidden="true" />}
           label="Submitted entries"
           value={rows.length}
           detail={`${submittedCount} still waiting for HRMS action`}
-          icon={<CircleDollarSign aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
+          icon={<TrendingUp size={16} aria-hidden="true" />}
           label="Pending value"
           value={formatMoney(pendingValue, "INR")}
           detail="Still in submitted or reviewed status"
-          icon={<TrendingUp aria-hidden="true" />}
         />
-        <CrmMetric
+        <MetricTile
+          icon={<Send size={16} aria-hidden="true" />}
           label="Approved value"
           value={formatMoney(approvedValue, "INR")}
           detail="Approved or already paid entries"
-          icon={<Send aria-hidden="true" />}
         />
-      </CrmMetrics>
+      </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <CrmPanel>
-          <CrmSection
-            title="Add CRM incentive input"
-            description="Use CRM as the sales-side input desk. HRMS will take over the review, approval, and payout work from these entries."
-          >
-            <form className="grid gap-4" onSubmit={submit}>
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="mnx-field">
-                  <span>Employee</span>
-                  <CrmSelect
-                    value={form.employeeId}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        employeeId: event.target.value,
-                      }))
-                    }
-                    disabled={submitting || employees.length === 0}
-                  >
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>
-                        {employeeLabel(employee)}
-                      </option>
-                    ))}
-                  </CrmSelect>
-                </label>
-
-                <label className="mnx-field">
-                  <span>Incentive type</span>
-                  <CrmSelect
-                    value={form.incentiveType}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        incentiveType: event.target.value,
-                      }))
-                    }
-                    disabled={submitting}
-                  >
-                    {INCENTIVE_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </CrmSelect>
-                </label>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
-                <label className="mnx-field">
-                  <span>Reference</span>
-                  <CrmInput
-                    value={form.referenceLabel}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        referenceLabel: event.target.value,
-                      }))
-                    }
-                    placeholder="Deal name, collection milestone, or sales target reference"
-                    disabled={submitting}
-                  />
-                </label>
-                <label className="mnx-field">
-                  <span>Customer</span>
-                  <CrmInput
-                    value={form.customerName}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        customerName: event.target.value,
-                      }))
-                    }
-                    placeholder="Optional customer name"
-                    disabled={submitting}
-                  />
-                </label>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <label className="mnx-field">
-                  <span>Amount</span>
-                  <CrmInput
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.amount}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        amount: event.target.value,
-                      }))
-                    }
-                    placeholder="0.00"
-                    disabled={submitting}
-                  />
-                </label>
-                <label className="mnx-field">
-                  <span>Currency</span>
-                  <CrmInput
-                    value={form.currency}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        currency: event.target.value.toUpperCase(),
-                      }))
-                    }
-                    disabled={submitting}
-                  />
-                </label>
-                <label className="mnx-field">
-                  <span>Eligible date</span>
-                  <CrmInput
-                    type="date"
-                    value={form.eligibleDate}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        eligibleDate: event.target.value,
-                      }))
-                    }
-                    disabled={submitting}
-                  />
-                </label>
-              </div>
-
-              <label className="mnx-field">
-                <span>Sales notes</span>
-                <CrmTextarea
-                  rows={4}
-                  value={form.notes}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Add CRM incentive input</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+            Use CRM as the sales-side input desk. HRMS will take over the review, approval, and payout work from these entries.
+          </p>
+          <form className="grid gap-4" onSubmit={submit}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Employee</span>
+                <select
+                  className={inputClass}
+                  value={form.employeeId}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      notes: event.target.value,
+                      employeeId: event.target.value,
                     }))
                   }
-                  placeholder="Mention the logic or supporting context HRMS should review."
+                  disabled={submitting || employees.length === 0}
+                >
+                  {employees.map((employee) => (
+                    <option key={employee.id} value={employee.id}>
+                      {employeeLabel(employee)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Incentive type</span>
+                <select
+                  className={inputClass}
+                  value={form.incentiveType}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      incentiveType: event.target.value,
+                    }))
+                  }
+                  disabled={submitting}
+                >
+                  {INCENTIVE_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Reference</span>
+                <input
+                  className={inputClass}
+                  value={form.referenceLabel}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      referenceLabel: event.target.value,
+                    }))
+                  }
+                  placeholder="Deal name, collection milestone, or sales target reference"
                   disabled={submitting}
                 />
               </label>
-
-              {employees.length === 0 ? (
-                <WorkspaceAlert variant="warning">
-                  No active employees are available for incentive tagging yet.
-                </WorkspaceAlert>
-              ) : null}
-
-              <div className="flex justify-end">
-                <CrmButton
-                  type="submit"
-                  disabled={
-                    submitting ||
-                    employees.length === 0 ||
-                    !form.employeeId ||
-                    !form.referenceLabel.trim() ||
-                    !form.amount ||
-                    Number(form.amount) <= 0
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Customer</span>
+                <input
+                  className={inputClass}
+                  value={form.customerName}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      customerName: event.target.value,
+                    }))
                   }
-                >
-                  <Send aria-hidden="true" />
-                  {submitting ? "Submitting..." : "Send to HRMS"}
-                </CrmButton>
-              </div>
-            </form>
-          </CrmSection>
-        </CrmPanel>
+                  placeholder="Optional customer name"
+                  disabled={submitting}
+                />
+              </label>
+            </div>
 
-        <CrmPanel>
-          <CrmSection
-            title="CRM incentive register"
-            description="These entries become the working queue for the HRMS incentive tab."
-            actions={
-              <CrmButton variant="secondary" onClick={() => void refresh()} disabled={loading}>
-                <RefreshCcw aria-hidden="true" />
-                Refresh
-              </CrmButton>
-            }
-          >
-            <CrmTable>
+            <div className="grid gap-4 md:grid-cols-3">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Amount</span>
+                <input
+                  className={inputClass}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.amount}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      amount: event.target.value,
+                    }))
+                  }
+                  placeholder="0.00"
+                  disabled={submitting}
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Currency</span>
+                <input
+                  className={inputClass}
+                  value={form.currency}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      currency: event.target.value.toUpperCase(),
+                    }))
+                  }
+                  disabled={submitting}
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Eligible date</span>
+                <input
+                  className={inputClass}
+                  type="date"
+                  value={form.eligibleDate}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      eligibleDate: event.target.value,
+                    }))
+                  }
+                  disabled={submitting}
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Sales notes</span>
+              <textarea
+                className={`${inputClass} resize-y`}
+                rows={4}
+                value={form.notes}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    notes: event.target.value,
+                  }))
+                }
+                placeholder="Mention the logic or supporting context HRMS should review."
+                disabled={submitting}
+              />
+            </label>
+
+            {employees.length === 0 ? (
+              <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                No active employees are available for incentive tagging yet.
+              </div>
+            ) : null}
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={
+                  submitting ||
+                  employees.length === 0 ||
+                  !form.employeeId ||
+                  !form.referenceLabel.trim() ||
+                  !form.amount ||
+                  Number(form.amount) <= 0
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wide rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm disabled:opacity-50"
+              >
+                <Send size={14} aria-hidden="true" />
+                {submitting ? "Submitting..." : "Send to HRMS"}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">CRM incentive register</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                These entries become the working queue for the HRMS incentive tab.
+              </p>
+            </div>
+            <button
+              onClick={() => void refresh()}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-50 shrink-0"
+            >
+              <RefreshCcw size={12} aria-hidden="true" className={loading ? "animate-spin" : ""} />
+              Refresh
+            </button>
+          </div>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
               <thead>
-                <tr>
-                  <th>Employee</th>
-                  <th>Reference</th>
-                  <th>Type</th>
-                  <th>Amount</th>
-                  <th>Status</th>
+                <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                  <th className="pb-2 pr-3">Employee</th>
+                  <th className="pb-2 pr-3">Reference</th>
+                  <th className="pb-2 pr-3">Type</th>
+                  <th className="pb-2 pr-3">Amount</th>
+                  <th className="pb-2">Status</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200/90 dark:divide-slate-800">
                 {sortedRows.length === 0 ? (
                   <tr>
                     <td colSpan={5}>
-                      <div className="mnx-empty-state mnx-table-empty-state">
+                      <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                         No incentive inputs have been submitted from CRM yet.
                       </div>
                     </td>
@@ -405,36 +445,36 @@ export function CrmIncentivesClient({
                 ) : (
                   sortedRows.map((row) => (
                     <tr key={row.id}>
-                      <td>
-                        <div className="grid gap-1">
-                          <strong>{row.employee.name}</strong>
-                          <span className="text-xs text-[var(--mnx-text-muted)]">
+                      <td className="py-2.5 pr-3">
+                        <div className="grid gap-0.5">
+                          <strong className="text-slate-800 dark:text-slate-100 font-semibold">{row.employee.name}</strong>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             {row.employee.departmentName || "No department"}
                           </span>
                         </div>
                       </td>
-                      <td>
-                        <div className="grid gap-1">
-                          <strong>{row.referenceLabel}</strong>
-                          <span className="text-xs text-[var(--mnx-text-muted)]">
+                      <td className="py-2.5 pr-3">
+                        <div className="grid gap-0.5">
+                          <strong className="text-slate-800 dark:text-slate-100 font-semibold">{row.referenceLabel}</strong>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             {row.customerName || "No customer linked"}
                           </span>
                         </div>
                       </td>
-                      <td>{row.incentiveType}</td>
-                      <td>{formatMoney(row.amount, row.currency)}</td>
-                      <td>
-                        <CrmStatus variant={statusVariant(row.status)}>
+                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">{row.incentiveType}</td>
+                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">{formatMoney(row.amount, row.currency)}</td>
+                      <td className="py-2.5">
+                        <span className={`px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded ${statusClass(row.status)}`}>
                           {row.status}
-                        </CrmStatus>
+                        </span>
                       </td>
                     </tr>
                   ))
                 )}
               </tbody>
-            </CrmTable>
-          </CrmSection>
-        </CrmPanel>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );

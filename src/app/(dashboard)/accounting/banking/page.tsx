@@ -1,6 +1,5 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import {
   defaultBankingOverviewFilters,
@@ -41,8 +40,7 @@ export default async function BankingPage({ searchParams }: BankingPageProps) {
   ]);
 
   return (
-    <>
-      <AccountingRoutePageHeader />
+    <div className="space-y-4">
       <BankingClient
         canManageBankAccounts={Boolean(caps["accounting.settings.manage"])}
         functionalCurrencyCode={referenceData.functionalCurrencyCode}
@@ -51,6 +49,6 @@ export default async function BankingPage({ searchParams }: BankingPageProps) {
         mappedLedgerAccountIds={referenceData.mappedLedgerAccountIds}
         overview={overview}
       />
-    </>
+    </div>
   );
 }

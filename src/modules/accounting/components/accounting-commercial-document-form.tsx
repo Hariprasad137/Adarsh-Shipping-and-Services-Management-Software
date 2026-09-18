@@ -2,23 +2,204 @@
 
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type FormEvent,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TableHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { toast } from "@/modules/notifications/client";
 import { fetchAccountingItems } from "@/lib/items/accounting-item-client";
 import type { ItemListItem } from "@/lib/items/types";
 import { createInvoiceAction } from "@/modules/crm/actions";
-import { DateInput } from "@/components/ui/date-input";
-import {
-  AccountingAction,
-  AccountingDetail,
-  AccountingDetailList,
-  AccountingField,
-  AccountingInput,
-  AccountingSection,
-  AccountingSelect,
-  AccountingTable,
-  AccountingTextarea,
-} from "@/modules/accounting/components/accounting-workspace";
+import { cn } from "@/lib/utils";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  className,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  className?: string;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  size = "default",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+  size?: "default" | "compact";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        size === "compact" ? "p-1.5" : "px-3 py-1.5 text-xs",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingTable({
+  className,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[860px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2 [&_tbody_td]:align-middle [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
+function AccountingDetailList({
+  children,
+  className,
+  ...props
+}: HTMLAttributes<HTMLDListElement>) {
+  return (
+    <dl
+      className={cn("grid grid-cols-1 gap-x-6 gap-y-3", className)}
+      {...props}
+    >
+      {children}
+    </dl>
+  );
+}
+
+function AccountingDetail({
+  label,
+  value,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between text-sm">
+      <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
+        {value ?? "—"}
+      </dd>
+    </div>
+  );
+}
 
 type Option = { id: string; name: string };
 type ContactOption = Option & { accountId?: string | null };
@@ -212,9 +393,9 @@ export function AccountingCommercialDocumentForm({
   }, [availablePaymentTerms, dueDate, issueDate, terms, type]);
 
   return (
-    <form className="mnx-accounting-form" onSubmit={submit}>
+    <form className="space-y-4" onSubmit={submit}>
       <AccountingSection eyebrow="01" title="Document information" description="Set the document identity, issue date, payment terms, and settlement bank.">
-        <div className="mnx-accounting-form-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <AccountingField label="Document type" required>
             <AccountingSelect
               value={type}
@@ -232,7 +413,7 @@ export function AccountingCommercialDocumentForm({
             <AccountingInput name="invoiceNumber" required value={number} onChange={(event) => setNumber(event.target.value)} />
           </AccountingField>
           <AccountingField label="Issue date" required>
-            <DateInput name="date" required value={issueDate} onChange={(event) => setIssueDate(event.target.value)} />
+            <input type="date" name="date" required value={issueDate} onChange={(event) => setIssueDate(event.target.value)} />
           </AccountingField>
           <AccountingField label="Terms">
             <AccountingSelect value={terms} onChange={(event) => setTerms(event.target.value)}>
@@ -246,7 +427,7 @@ export function AccountingCommercialDocumentForm({
             </AccountingField>
           ) : (
             <AccountingField label="Due / delivery date">
-              <DateInput name="dueDate" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+              <input type="date" name="dueDate" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
             </AccountingField>
           )}
           <AccountingField label="Bank details">
@@ -272,7 +453,7 @@ export function AccountingCommercialDocumentForm({
       </AccountingSection>
 
       <AccountingSection eyebrow="02" title="Parties and ownership" description="Connect the document to its customer, contact, supplier, and responsible owner.">
-        <div className="mnx-accounting-form-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <AccountingField label="Customer account">
             <AccountingSelect value={accountId} onChange={(event) => setAccountId(event.target.value)}>
               <option value="">No customer account</option>
@@ -323,17 +504,17 @@ export function AccountingCommercialDocumentForm({
               <td><AccountingInput aria-label={`Quantity ${index + 1}`} type="number" min="0.0001" step="any" value={line.qty} onChange={(event) => updateLine(index, "qty", Number(event.target.value))} /></td>
               <td><AccountingInput aria-label={`Rate ${index + 1}`} type="number" min="0" step="any" value={line.rate} onChange={(event) => updateLine(index, "rate", Number(event.target.value))} /></td>
               <td><AccountingSelect aria-label={`GST rate ${index + 1}`} value={line.taxPercent} onChange={(event) => updateLine(index, "taxPercent", Number(event.target.value))}><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></AccountingSelect></td>
-              <td className="mnx-accounting-amount">₹{(line.qty * line.rate * line.exchangeRate * (1 + line.taxPercent / 100)).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+              <td className="font-mono tabular-nums text-right">₹{(line.qty * line.rate * line.exchangeRate * (1 + line.taxPercent / 100)).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
               <td><AccountingAction type="button" variant="destructive" size="compact" aria-label={`Remove line ${index + 1}`} onClick={() => lines.length === 1 ? toast.warning("At least one line is required") : setLines((current) => current.filter((_, lineIndex) => lineIndex !== index))}><Trash2 aria-hidden="true" /></AccountingAction></td>
             </tr>
           ))}</tbody>
         </AccountingTable>
       </AccountingSection>
 
-      <div className="mnx-accounting-split-grid">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <AccountingSection eyebrow="04" title="Notes and adjustment">
-          <div className="mnx-accounting-form-grid">
-            <AccountingField label="Customer notes" className="mnx-accounting-field-span">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <AccountingField label="Customer notes" className="sm:col-span-2 lg:col-span-3">
               <AccountingTextarea name="manualNotes" defaultValue="Thanks for your business." rows={4} />
             </AccountingField>
             <AccountingField label="Flat discount (INR)">
@@ -350,9 +531,9 @@ export function AccountingCommercialDocumentForm({
           </AccountingDetailList>
         </AccountingSection>
       </div>
-      <div className="mnx-accounting-form-actions">
+      <div className="flex justify-end gap-2">
         <AccountingAction type="button" variant="secondary" onClick={() => router.back()}>Cancel</AccountingAction>
-        <AccountingAction type="submit" disabled={saving}>{saving ? <Loader2 className="mnx-spin" aria-hidden="true" /> : null} Save document</AccountingAction>
+        <AccountingAction type="submit" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null} Save document</AccountingAction>
       </div>
     </form>
   );

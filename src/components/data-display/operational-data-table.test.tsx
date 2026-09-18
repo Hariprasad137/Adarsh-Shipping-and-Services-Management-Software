@@ -22,14 +22,14 @@ describe("Operational data-table toolbar", () => {
       />,
     );
 
-    expect(markup).toContain("mnx-operational-table-actions");
-    expect(markup).toContain("mnx-operational-visible-records");
+    expect(markup).toContain("Shipment register");
+    expect(markup).toContain("Active jobs");
     expect(markup).toContain('aria-label="Visible records: 3 of 7"');
     expect(markup).toContain('aria-label="0 active filters"');
     expect(markup).toContain("New Job");
-    expect(markup.indexOf("mnx-filter-button")).toBeLessThan(markup.indexOf("New Job"));
+    expect(markup.indexOf("Filter</button>")).toBeLessThan(markup.indexOf("New Job"));
     expect(markup.indexOf("New Job")).toBeLessThan(
-      markup.indexOf("mnx-operational-visible-records"),
+      markup.indexOf('aria-label="Visible records: 3 of 7"'),
     );
   });
 });

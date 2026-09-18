@@ -616,13 +616,13 @@ export function OtClient({
       unit: "hrs",
       helper: "Approved overtime hours captured for the selected month.",
       icon: Clock,
-      cardClassName: "border-[var(--mnx-info)]/70",
+      cardClassName: "border-blue-600/70 dark:border-blue-400/70",
       badgeClassName:
-        "border-[var(--mnx-info)]/80 bg-[var(--mnx-info-bg)]/10 text-[var(--mnx-info)]",
+        "border-blue-600/80 dark:border-blue-400/80 bg-blue-500/10 text-blue-600 dark:text-blue-400",
       iconClassName:
-        "border-[var(--mnx-info)]/80 bg-[var(--mnx-info-bg)]/10 text-[var(--mnx-info)]",
-      glowClassName: "bg-[var(--mnx-surface-gradient)]",
-      orbClassName: "bg-[var(--mnx-info-bg)]/20",
+        "border-blue-600/80 dark:border-blue-400/80 bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      glowClassName: "bg-slate-50 dark:bg-slate-900",
+      orbClassName: "bg-blue-500/20",
     },
     {
       label: "Total OT Payout",
@@ -631,13 +631,13 @@ export function OtClient({
       unit: "",
       helper: "Monthly approved overtime payout ready for payroll export.",
       icon: IndianRupee,
-      cardClassName: "border-[var(--mnx-success)]/70",
+      cardClassName: "border-emerald-600/70 dark:border-emerald-400/70",
       badgeClassName:
-        "border-[var(--mnx-success)]/80 bg-[var(--mnx-success-bg)]/10 text-[var(--mnx-success)]",
+        "border-emerald-600/80 dark:border-emerald-400/80 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
       iconClassName:
-        "border-[var(--mnx-success)]/80 bg-[var(--mnx-success-bg)]/10 text-[var(--mnx-success)]",
-      glowClassName: "bg-[var(--mnx-surface-gradient)]",
-      orbClassName: "bg-[var(--mnx-success-bg)]/20",
+        "border-emerald-600/80 dark:border-emerald-400/80 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      glowClassName: "bg-slate-50 dark:bg-slate-900",
+      orbClassName: "bg-emerald-500/20",
     },
     {
       label: "Holiday Comp-Offs",
@@ -646,13 +646,13 @@ export function OtClient({
       unit: "days",
       helper: "Comp-off days earned from weekly offs and holiday shifts.",
       icon: Calendar,
-      cardClassName: "border-[var(--mnx-warning)]/80",
+      cardClassName: "border-amber-600/80 dark:border-amber-400/80",
       badgeClassName:
-        "border-[var(--mnx-warning)]/80 bg-[var(--mnx-warning-bg)]/10 text-[var(--mnx-warning)]",
+        "border-amber-600/80 dark:border-amber-400/80 bg-amber-500/10 text-amber-600 dark:text-amber-400",
       iconClassName:
-        "border-[var(--mnx-warning)]/80 bg-[var(--mnx-warning-bg)]/10 text-[var(--mnx-warning)]",
-      glowClassName: "bg-[var(--mnx-surface-gradient)]",
-      orbClassName: "bg-[var(--mnx-warning-bg)]/20",
+        "border-amber-600/80 dark:border-amber-400/80 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      glowClassName: "bg-slate-50 dark:bg-slate-900",
+      orbClassName: "bg-amber-500/20",
     },
     {
       label: "Loss of Pay Logs",
@@ -661,13 +661,13 @@ export function OtClient({
       unit: "days",
       helper: "LOP days currently logged into the monthly attendance cycle.",
       icon: AlertCircle,
-      cardClassName: "border-[var(--mnx-danger)]/80",
+      cardClassName: "border-rose-600/80 dark:border-rose-400/80",
       badgeClassName:
-        "border-[var(--mnx-danger)]/80 bg-[var(--mnx-danger-bg)]/10 text-[var(--mnx-danger)]",
+        "border-rose-600/80 dark:border-rose-400/80 bg-rose-500/10 text-rose-600 dark:text-rose-400",
       iconClassName:
-        "border-[var(--mnx-danger)]/80 bg-[var(--mnx-danger-bg)]/10 text-[var(--mnx-danger)]",
-      glowClassName: "bg-[var(--mnx-surface-gradient)]",
-      orbClassName: "bg-[var(--mnx-danger-bg)]/20",
+        "border-rose-600/80 dark:border-rose-400/80 bg-rose-500/10 text-rose-600 dark:text-rose-400",
+      glowClassName: "bg-slate-50 dark:bg-slate-900",
+      orbClassName: "bg-rose-500/20",
     },
   ];
 
@@ -1300,32 +1300,32 @@ export function OtClient({
     return (
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-0 shadow-sm bg-mono-card">
-            <CardHeader className="pb-3 border-b border-mono-border/60">
-              <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+          <Card className="border-0 shadow-sm bg-white dark:bg-slate-900">
+            <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+              <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                 My Overtime Requests
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {legacyEntries.length === 0 ? (
-                <div className="text-center text-mono-muted/60/80 py-16 text-sm font-medium">
+                <div className="text-center text-slate-500/60 dark:text-slate-400/60/80 py-16 text-sm font-medium">
                   No overtime entries requested yet.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <OperationalTable className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-mono-border bg-mono-soft/40 dark:bg-mono-soft/50 text-left">
-                        <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 dark:bg-slate-50/50 dark:bg-slate-900/50 text-left">
+                        <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                           Date
                         </th>
-                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                           Requested Hours
                         </th>
-                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                           Status
                         </th>
-                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                        <th className="px-4 text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                           Notes
                         </th>
                       </tr>
@@ -1334,32 +1334,32 @@ export function OtClient({
                       {legacyEntries.map((entry) => (
                         <tr
                           key={entry.id}
-                          className="hover:bg-mono-soft/20 hover:bg-[var(--mnx-soft)]/10 transition"
+                          className="hover:bg-slate-50/20 dark:bg-slate-900/20 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                         >
-                          <td className="py-3.5 px-4 font-semibold text-mono-text dark:text-mono-muted/40">
+                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
                             {new Date(entry.date).toLocaleDateString("en-IN", {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
                             })}
                           </td>
-                          <td className="px-4 text-mono-muted dark:text-mono-muted/60 font-bold">
+                          <td className="px-4 text-slate-500 dark:text-slate-400 dark:text-slate-500/60 dark:text-slate-400/60 font-bold">
                             {entry.hours} hrs
                           </td>
                           <td className="px-4">
                             <span
                               className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border capitalize ${
                                 entry.status === "approved"
-                                  ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] bg-[var(--mnx-success-bg)]/40 text-[var(--mnx-success)] border-[var(--mnx-success)]"
+                                  ? "bg-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-500/40 text-emerald-600 dark:text-emerald-400 border-emerald-600 dark:border-emerald-400"
                                   : entry.status === "rejected"
-                                    ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)]/40 text-[var(--mnx-danger)] border-[var(--mnx-danger)]"
-                                    : "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] bg-[var(--mnx-warning-bg)]/40 text-[var(--mnx-warning)] border-[var(--mnx-warning)]"
+                                    ? "bg-rose-500 text-rose-600 dark:text-rose-400 bg-rose-500/40 text-rose-600 dark:text-rose-400 border-rose-600 dark:border-rose-400"
+                                    : "bg-amber-500 text-amber-600 dark:text-amber-400 bg-amber-500/40 text-amber-600 dark:text-amber-400 border-amber-600 dark:border-amber-400"
                               }`}
                             >
                               {entry.status}
                             </span>
                           </td>
-                          <td className="px-4 text-xs text-mono-muted/60 font-semibold max-w-[200px] truncate">
+                          <td className="px-4 text-xs text-slate-500/60 dark:text-slate-400/60 font-semibold max-w-[200px] truncate">
                             {entry.notes || "—"}
                           </td>
                         </tr>
@@ -1373,9 +1373,9 @@ export function OtClient({
         </div>
 
         <div>
-          <Card className="border-0 shadow-sm border-l-4 border-l-[var(--mnx-accent)] bg-mono-card">
+          <Card className="border-0 shadow-sm border-l-4 border-l-(--frappe-primary) bg-white dark:bg-slate-900">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+              <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                 Submit OT Request
               </CardTitle>
             </CardHeader>
@@ -1405,18 +1405,18 @@ export function OtClient({
                 className="space-y-4"
               >
                 <div className="space-y-1">
-                  <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                     Date
                   </label>
                   <DateInput
                     required
                     value={reqDate}
                     onChange={(e) => setReqDate(e.target.value)}
-                    className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                     Hours
                   </label>
                   <MnxInput
@@ -1428,11 +1428,11 @@ export function OtClient({
                     value={reqHours}
                     onChange={(e) => setReqHours(e.target.value)}
                     placeholder="e.g. 2.0"
-                    className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                     Work Description
                   </label>
                   <MnxTextarea
@@ -1440,7 +1440,7 @@ export function OtClient({
                     onChange={(e) => setReqNotes(e.target.value)}
                     placeholder="Provide details about what you worked on..."
                     rows={4}
-                    className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm resize-none"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm resize-none"
                   />
                 </div>
                 <Button type="submit" disabled={isPending} className="w-full">
@@ -1457,7 +1457,7 @@ export function OtClient({
   return (
     <div className="space-y-6">
       {/* Dynamic Navigation Tabs & Month Selector */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-mono-border/60 pb-2">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/60 dark:border-slate-800/60 pb-2">
         <div className="flex flex-wrap gap-1">
           {(
             [
@@ -1475,8 +1475,8 @@ export function OtClient({
               onClick={() => setActiveTab(tab)}
               className={`rounded-xl px-4 py-2 text-sm font-medium capitalize transition ${
                 activeTab === tab
-                  ? "bg-[var(--mnx-accent)]/14 text-[var(--mnx-accent-text)] shadow-ambient"
-                  : "text-mono-muted hover:bg-mono-soft hover:text-mono-text"
+                  ? "bg-(--frappe-primary) text-(--frappe-primary-strong) shadow-ambient"
+                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:bg-slate-900 hover:text-slate-900 dark:text-slate-100"
               }`}
             >
               {tab === "lop"
@@ -1491,14 +1491,14 @@ export function OtClient({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-mono-muted">
+          <label className="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
             Month
           </label>
           <MnxInput
             type="month"
             value={selectedMonth}
             onChange={(e) => handleMonthChange(e.target.value)}
-            className="rounded-xl border border-mono-border bg-mono-card px-3 py-1.5 text-sm font-medium text-mono-text focus:outline-none focus:border-[var(--mnx-accent)]"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:border-(--frappe-primary)"
           />
         </div>
       </div>
@@ -1611,7 +1611,7 @@ export function OtClient({
                 description="Re-run the monthly OT engine after shift, grace, holiday, or punch changes so summaries and payroll sheets stay aligned."
               />
               <div className="space-y-4">
-                <p className="text-sm leading-6 text-mono-muted">
+                <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
                   Punches imported from biometric devices are processed automatically in real-time. Use the batch engine when attendance rules or imported punch sets change and you need to recompute the month&apos;s OT, comp-off, and LOP outcomes for active employees.
                 </p>
                 <DashboardSegmentList items={processingHealthItems} />
@@ -1619,7 +1619,7 @@ export function OtClient({
                   <Button
                     onClick={handleProcessMonth}
                     disabled={isPending}
-                    className="flex items-center gap-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
+                    className="flex items-center gap-2 bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                   >
                     <RefreshCw
                       className={`size-4 ${isPending ? "animate-spin" : ""}`}
@@ -1630,7 +1630,7 @@ export function OtClient({
                     onClick={handleClearMonthRecords}
                     disabled={isPending}
                     variant="outline"
-                    className="flex items-center gap-2 !border-[var(--mnx-danger)] !bg-transparent !text-[var(--mnx-danger)] hover:!bg-[var(--mnx-danger-bg)] hover:!text-[var(--mnx-danger)]"
+                    className="flex items-center gap-2 !border-rose-600 dark:border-rose-400 !bg-transparent !text-rose-600 dark:text-rose-400 hover:!bg-rose-500 hover:!text-rose-600 dark:text-rose-400"
                   >
                     <Trash className="size-4" />
                     Clear Month OT & Punches
@@ -1661,7 +1661,7 @@ export function OtClient({
                 <Button
                   onClick={() => setActiveTab("payroll")}
                   variant="outline"
-                  className="flex w-full items-center justify-center gap-2 !bg-transparent !text-mono-text hover:!bg-mono-soft"
+                  className="flex w-full items-center justify-center gap-2 !bg-transparent !text-slate-900 dark:text-slate-100 hover:!bg-slate-50 dark:bg-slate-900"
                 >
                   Go to Export Sheets
                   <ArrowRight className="size-4" />
@@ -1697,19 +1697,19 @@ export function OtClient({
           <div className="grid gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="relative sm:col-span-2">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-mono-muted" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-500 dark:text-slate-400" />
                 <MnxInput
                   type="text"
                   placeholder="Search employee name or ID..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full rounded-lg border border-mono-border bg-mono-card pl-9 pr-3 py-2 text-sm text-mono-text placeholder:text-mono-muted focus:outline-none focus:border-[var(--mnx-accent)]"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:text-slate-400 focus:outline-none focus:border-(--frappe-primary)"
                 />
               </div>
               <NativeSelect
                 value={shiftFilter}
                 onChange={(e) => setShiftFilter(e.target.value)}
-                className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm text-mono-text"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               >
                 <option value="ALL">All shifts</option>
                 <option value="__ORG_FALLBACK__">Org fallback</option>
@@ -1722,17 +1722,17 @@ export function OtClient({
               <DateInput
                 value={dateFromFilter}
                 onChange={(e) => setDateFromFilter(e.target.value)}
-                className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm text-mono-text"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
               <DateInput
                 value={dateToFilter}
                 onChange={(e) => setDateToFilter(e.target.value)}
-                className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm text-mono-text"
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <SlidersHorizontal className="mr-1 size-4 text-mono-muted" />
+              <SlidersHorizontal className="mr-1 size-4 text-slate-500 dark:text-slate-400" />
               {(
                 [
                   "ALL",
@@ -1747,8 +1747,8 @@ export function OtClient({
                   onClick={() => setStatusFilter(filter)}
                   className={`rounded-full px-3 py-1 text-xs font-bold transition border ${
                     statusFilter === filter
-                      ? "border-[var(--mnx-accent)]/30 bg-[var(--mnx-accent)]/12 text-[var(--mnx-accent-text)]"
-                      : "bg-mono-card text-mono-muted border-mono-border hover:border-[var(--mnx-accent)]/30 hover:text-mono-text"
+                      ? "border-(--frappe-primary) bg-(--frappe-primary) text-(--frappe-primary-strong)"
+                      : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-(--frappe-primary) hover:text-slate-900 dark:text-slate-100"
                   }`}
                 >
                   {filter === "PENDING"
@@ -1772,7 +1772,7 @@ export function OtClient({
                       return copy;
                     });
                   }}
-                  className="rounded-full px-3 py-1 text-xs font-bold transition border bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border-[var(--mnx-accent)]/20 hover:bg-[var(--mnx-accent)]/20"
+                  className="rounded-full px-3 py-1 text-xs font-bold transition border bg-(--frappe-primary) text-(--frappe-primary) border-(--frappe-primary) hover:bg-(--frappe-primary)"
                 >
                   {allSelectableChecked
                     ? "Deselect All Visible"
@@ -1784,8 +1784,8 @@ export function OtClient({
 
           {/* Bulk Action Banner */}
           {hasPendingSelections && (
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--mnx-warning)]/25 bg-[var(--mnx-warning-bg)]/10 p-3 animate-in slide-in-from-top-2">
-              <span className="flex items-center gap-2 text-xs font-semibold text-[var(--mnx-warning)]">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-amber-600/25 dark:border-amber-400/25 bg-amber-500/10 p-3 animate-in slide-in-from-top-2">
+              <span className="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
                 <CheckSquare className="size-4" />
                 Selected{" "}
                 {Object.values(selectedRecordIds).filter(Boolean).length}{" "}
@@ -1795,14 +1795,14 @@ export function OtClient({
                 <Button
                   size="sm"
                   onClick={() => handleBulkDecide("APPROVED")}
-                  className="bg-[var(--mnx-success-bg)] hover:bg-[var(--mnx-success-bg)] text-[var(--mnx-text)] text-xs px-3 h-8 flex items-center gap-1.5 animate-pulse"
+                  className="bg-emerald-500 hover:bg-emerald-500 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5 animate-pulse"
                 >
                   <Check className="size-3.5" /> Force Approve Selected
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => handleBulkDecide("PENDING_MANAGER")}
-                  className="bg-[var(--mnx-info-bg)] hover:bg-[var(--mnx-info-bg)] text-[var(--mnx-text)] text-xs px-3 h-8 flex items-center gap-1.5"
+                  className="bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5"
                 >
                   <User className="size-3.5" /> Send to Manager Selected
                 </Button>
@@ -1810,7 +1810,7 @@ export function OtClient({
                   size="sm"
                   onClick={() => handleBulkDecide("REJECTED")}
                   variant="outline"
-                  className="border-[var(--mnx-danger)] text-[var(--mnx-danger)] hover:text-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]/20 text-xs px-3 h-8 flex items-center gap-1.5"
+                  className="border-rose-600 dark:border-rose-400 text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs px-3 h-8 flex items-center gap-1.5"
                 >
                   <X className="size-3.5" /> Reject Selected
                 </Button>
@@ -1818,7 +1818,7 @@ export function OtClient({
             </div>
           )}
 
-          <OperationalDataTableWrap className="overflow-hidden border-mono-border/60 shadow-sm">
+          <OperationalDataTableWrap className="overflow-hidden border-slate-200/60 dark:border-slate-800/60 shadow-sm">
           <OperationalTable>
             <thead>
               <tr className="hover:bg-transparent">
@@ -1838,7 +1838,7 @@ export function OtClient({
                         return copy;
                       });
                     }}
-                    className="h-4 w-4 rounded border-mono-border text-[var(--mnx-accent)] focus:ring-[var(--mnx-accent)]"
+                    className="h-4 w-4 rounded border-slate-200 dark:border-slate-800 text-(--frappe-primary) focus:ring-(--frappe-primary)"
                     aria-label="Select all visible records"
                   />
                 </OperationalTableHead>
@@ -1868,7 +1868,7 @@ export function OtClient({
                   return (
                     <Fragment key={rec.id}>
                       <tr
-                        className="cursor-pointer border-l-2 border-l-transparent hover:border-l-[var(--mnx-accent)]/60"
+                        className="cursor-pointer border-l-2 border-l-transparent hover:border-l-(--frappe-primary)"
                         onClick={() => toggleUserExpand(rec.id)}
                       >
                         <OperationalTableCell className="w-12">
@@ -1880,7 +1880,7 @@ export function OtClient({
                                 handleSelectRecord(rec.id, e.target.checked)
                               }
                               onClick={(e) => e.stopPropagation()}
-                              className="h-4 w-4 rounded border-mono-border text-[var(--mnx-accent)] focus:ring-[var(--mnx-accent)]"
+                              className="h-4 w-4 rounded border-slate-200 dark:border-slate-800 text-(--frappe-primary) focus:ring-(--frappe-primary)"
                               aria-label={`Select ${rec.user.name} ${formatOtDate(rec.date)}`}
                             />
                           ) : (
@@ -1889,30 +1889,30 @@ export function OtClient({
                         </OperationalTableCell>
                         <OperationalTableCell>
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--mnx-accent)]/12 text-xs font-semibold text-[var(--mnx-accent-text)]">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--frappe-primary) text-xs font-semibold text-(--frappe-primary-strong)">
                               {getInitials(rec.user.name)}
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <p className="truncate font-semibold text-mono-text">
+                                <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
                                   {rec.user.name}
                                 </p>
                                 {rec.user.employeeNumber ? (
-                                  <span className="rounded-full bg-mono-soft px-2 py-0.5 text-[11px] font-medium text-mono-muted">
+                                  <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                     #{rec.user.employeeNumber}
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="truncate text-xs text-mono-muted">
+                              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                                 {formatOtDate(rec.date)} •{" "}
                                 {rec.user.department?.name || "No Department"}
                               </p>
                             </div>
                           </div>
                         </OperationalTableCell>
-                        <OperationalTableCell className="text-mono-muted">
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                           <div className="space-y-1">
-                            <p className="text-sm font-medium text-mono-text">
+                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                               {rec.shift?.name || "Organisation Working Hours"}
                             </p>
                             <p className="text-xs">
@@ -1922,11 +1922,11 @@ export function OtClient({
                             </p>
                           </div>
                         </OperationalTableCell>
-                        <OperationalTableCell className="text-mono-muted">
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                           <div className="space-y-1 text-xs">
                             <div>
                               In:{" "}
-                              <span className="mnx-numeric text-mono-text">
+                              <span className="mnx-numeric text-slate-900 dark:text-slate-100">
                                 {rec.firstPunchAt
                                   ? new Date(
                                       rec.firstPunchAt,
@@ -1939,7 +1939,7 @@ export function OtClient({
                             </div>
                             <div>
                               Out:{" "}
-                              <span className="mnx-numeric text-mono-text">
+                              <span className="mnx-numeric text-slate-900 dark:text-slate-100">
                                 {rec.lastPunchAt
                                   ? new Date(
                                       rec.lastPunchAt,
@@ -1953,28 +1953,28 @@ export function OtClient({
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-medium text-mono-text">
+                          <div className="mnx-numeric font-medium text-slate-900 dark:text-slate-100">
                             {(rec.workedMinutes / 60).toFixed(2)}h
                           </div>
-                          <div className="text-xs text-mono-muted">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {rec.totalPunchCount} punches
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-medium text-mono-text">
+                          <div className="mnx-numeric font-medium text-slate-900 dark:text-slate-100">
                             {(rec.expectedMinutes / 60).toFixed(2)}h
                           </div>
-                          <div className="text-xs text-mono-muted">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {rec.usedOrgFallback
                               ? "Org fallback"
                               : "Assigned shift"}
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-semibold text-mono-text">
+                          <div className="mnx-numeric font-semibold text-slate-900 dark:text-slate-100">
                             {rec.otHours.toFixed(2)}h
                           </div>
-                          <div className="text-xs text-[var(--mnx-success)]">
+                          <div className="text-xs text-emerald-600 dark:text-emerald-400">
                             ₹{rec.otAmount.toFixed(0)}
                           </div>
                         </OperationalTableCell>
@@ -1983,10 +1983,10 @@ export function OtClient({
                             className={cn(
                               "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]",
                               rec.calculationStatus === "VALID"
-                                ? "border-[var(--mnx-success)]/20 bg-[var(--mnx-success-bg)]/10 text-[var(--mnx-success)]"
+                                ? "border-emerald-600/20 dark:border-emerald-400/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                 : rec.calculationStatus === "NO_OVERTIME"
-                                  ? "border-mono-border bg-mono-soft text-mono-muted"
-                                  : "border-[var(--mnx-warning)]/20 bg-[var(--mnx-warning-bg)]/10 text-[var(--mnx-warning)]",
+                                  ? "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400"
+                                  : "border-amber-600/20 dark:border-amber-400/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
                             )}
                           >
                             {rec.calculationStatus.replace(/_/g, " ")}
@@ -1994,9 +1994,9 @@ export function OtClient({
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
                           {isExpanded ? (
-                            <ChevronDown className="ml-auto size-4 text-mono-muted" />
+                            <ChevronDown className="ml-auto size-4 text-slate-500 dark:text-slate-400" />
                           ) : (
-                            <ChevronRight className="ml-auto size-4 text-mono-muted" />
+                            <ChevronRight className="ml-auto size-4 text-slate-500 dark:text-slate-400" />
                           )}
                         </OperationalTableCell>
                       </tr>
@@ -2005,52 +2005,52 @@ export function OtClient({
                         <tr className="hover:bg-transparent">
                           <OperationalTableCell
                             colSpan={9}
-                            className="bg-mono-soft/40 px-4 py-4"
+                            className="bg-slate-50/40 dark:bg-slate-900/40 px-4 py-4"
                           >
                             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                              <div className="space-y-3 rounded-xl border border-mono-border/50 bg-mono-card p-4">
-                                <h4 className="mnx-title-3 text-mono-accent">
+                              <div className="space-y-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 p-4">
+                                <h4 className="mnx-title-3 text-(--frappe-primary-strong)">
                                   Calculation Summary
                                 </h4>
                                 <div className="grid gap-3 sm:grid-cols-2">
-                                  <div className="rounded-xl bg-mono-soft p-3">
+                                  <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3">
                                     <div className="mnx-dashboard-spec-label">
                                       Difference From Expected
                                     </div>
-                                    <div className="mnx-numeric mt-1 text-lg text-mono-text">
+                                    <div className="mnx-numeric mt-1 text-lg text-slate-900 dark:text-slate-100">
                                       {(rec.differenceMinutes / 60).toFixed(2)}h
                                     </div>
                                   </div>
-                                  <div className="rounded-xl bg-mono-soft p-3">
+                                  <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3">
                                     <div className="mnx-dashboard-spec-label">
                                       Early / Late Flags
                                     </div>
-                                    <div className="mt-1 text-sm text-mono-text">
+                                    <div className="mt-1 text-sm text-slate-900 dark:text-slate-100">
                                       {rec.earlyLeavingMins > 0
                                         ? `${rec.earlyLeavingMins} mins early out`
                                         : "No early departure"}
                                     </div>
                                   </div>
                                 </div>
-                                <div className="rounded-xl border border-mono-border/50 bg-mono-soft p-3 text-sm text-mono-muted">
+                                <div className="rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-500 dark:text-slate-400">
                                   <p>
                                     <span className="mnx-dashboard-spec-label">
                                       Remarks
                                     </span>
                                   </p>
-                                  <p className="mt-1 text-mono-text">
+                                  <p className="mt-1 text-slate-900 dark:text-slate-100">
                                     {rec.calculationRemarks ||
                                       "No calculation remarks."}
                                   </p>
                                 </div>
                               </div>
 
-                              <div className="space-y-3 rounded-xl border border-mono-border/50 bg-mono-card p-4">
-                                <h4 className="mnx-title-3 text-mono-accent">
+                              <div className="space-y-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 p-4">
+                                <h4 className="mnx-title-3 text-(--frappe-primary-strong)">
                                   All Punch Records
                                 </h4>
                                 {timelineEvents.length === 0 ? (
-                                  <div className="rounded-xl border border-mono-border/50 bg-mono-soft p-4 text-sm text-mono-muted">
+                                  <div className="rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900 p-4 text-sm text-slate-500 dark:text-slate-400">
                                     No raw punch timeline is available for this
                                     record.
                                   </div>
@@ -2059,22 +2059,22 @@ export function OtClient({
                                     {timelineEvents.map((event, index) => (
                                       <div
                                         key={`${event.punchedAt}-${index}`}
-                                        className="mnx-panel mnx-accent-edge rounded-xl border border-mono-border/40 bg-mono-soft/60 p-3"
+                                        className="mnx-panel mnx-accent-edge rounded-xl border border-slate-200/40 dark:border-slate-800/40 bg-slate-50/60 dark:bg-slate-900/60 p-3"
                                       >
                                         <div className="flex items-center justify-between gap-3">
                                           <div>
-                                            <p className="text-sm font-medium text-mono-text">
+                                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                                               {event.eventType.replace(
                                                 /_/g,
                                                 " ",
                                               )}
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               {event.source.toUpperCase()}
                                             </p>
                                           </div>
                                           <div className="text-right">
-                                            <p className="mnx-numeric text-sm text-mono-text">
+                                            <p className="mnx-numeric text-sm text-slate-900 dark:text-slate-100">
                                               {new Date(
                                                 event.punchedAt,
                                               ).toLocaleTimeString("en-IN", {
@@ -2083,13 +2083,13 @@ export function OtClient({
                                                 second: "2-digit",
                                               })}
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               {event.status || "VALID"}
                                             </p>
                                           </div>
                                         </div>
                                         {event.notes ? (
-                                          <p className="mt-2 text-xs text-mono-muted">
+                                          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                                             {event.notes}
                                           </p>
                                         ) : null}
@@ -2100,23 +2100,23 @@ export function OtClient({
                               </div>
                             </div>
 
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mono-border/50 bg-mono-card px-4 py-3">
-                              <div className="flex flex-wrap items-center gap-3 text-xs text-mono-muted">
-                                <span className="rounded-full bg-mono-soft px-2 py-1">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 px-4 py-3">
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-1">
                                   Punches:{" "}
-                                  <span className="mnx-numeric text-mono-text">
+                                  <span className="mnx-numeric text-slate-900 dark:text-slate-100">
                                     {rec.totalPunchCount}
                                   </span>
                                 </span>
-                                <span className="rounded-full bg-mono-soft px-2 py-1">
+                                <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-1">
                                   Comp-Off:{" "}
-                                  <span className="mnx-numeric text-mono-text">
+                                  <span className="mnx-numeric text-slate-900 dark:text-slate-100">
                                     {rec.compOffDays.toFixed(1)}
                                   </span>
                                 </span>
-                                <span className="rounded-full bg-mono-soft px-2 py-1">
+                                <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-1">
                                   Approval:{" "}
-                                  <span className="text-mono-text">
+                                  <span className="text-slate-900 dark:text-slate-100">
                                     {rec.approvalStatus}
                                   </span>
                                 </span>
@@ -2133,7 +2133,7 @@ export function OtClient({
                                     setAdjustedEarlyMins(rec.earlyLeavingMins);
                                     setAdjustedCompOff(rec.compOffDays);
                                   }}
-                                  className="h-8 w-8 p-0 bg-transparent border border-mono-border hover:bg-mono-soft text-mono-muted flex items-center justify-center rounded"
+                                  className="h-8 w-8 p-0 bg-transparent border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 flex items-center justify-center rounded"
                                 >
                                   <Sliders className="size-3.5" />
                                 </Button>
@@ -2146,7 +2146,7 @@ export function OtClient({
                                       onClick={() =>
                                         handleDecideRecord(rec.id, "APPROVED")
                                       }
-                                      className="h-8 w-8 p-0 bg-[var(--mnx-success-bg)] hover:bg-[var(--mnx-success-bg)] text-[var(--mnx-text)] flex items-center justify-center rounded"
+                                      className="h-8 w-8 p-0 bg-emerald-500 hover:bg-emerald-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <Check className="size-3.5" />
                                     </Button>
@@ -2159,7 +2159,7 @@ export function OtClient({
                                           "PENDING_MANAGER",
                                         )
                                       }
-                                      className="h-8 w-8 p-0 bg-[var(--mnx-info-bg)] hover:bg-[var(--mnx-info-bg)] text-[var(--mnx-text)] flex items-center justify-center rounded"
+                                      className="h-8 w-8 p-0 bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <User className="size-3.5" />
                                     </Button>
@@ -2177,7 +2177,7 @@ export function OtClient({
                                             remarks,
                                           );
                                       }}
-                                      className="h-8 w-8 p-0 bg-[var(--mnx-danger-bg)] hover:bg-[var(--mnx-danger-bg)] text-[var(--mnx-text)] flex items-center justify-center rounded"
+                                      className="h-8 w-8 p-0 bg-rose-500 hover:bg-rose-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <X className="size-3.5" />
                                     </Button>
@@ -2202,22 +2202,22 @@ export function OtClient({
       {activeTab === "holidays" && (
         <div className="grid gap-6 lg:grid-cols-3 animate-in fade-in duration-300">
           <div className="lg:col-span-2 space-y-4">
-            <Card className="border-0 shadow-sm bg-mono-card">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+            <Card className="border-0 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Holidays Calendar ({new Date().getFullYear()})
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 {holidays.length === 0 ? (
-                  <div className="text-center text-mono-muted/60 py-16 text-sm font-semibold">
+                  <div className="text-center text-slate-500/60 dark:text-slate-400/60 py-16 text-sm font-semibold">
                     No holidays configured for this year.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <OperationalTable className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-mono-border bg-mono-soft/20 bg-[var(--mnx-soft)]/10 text-left text-xs text-mono-muted/60 font-bold uppercase">
+                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                           <th className="p-3.5">Date</th>
                           <th className="p-3.5">Name</th>
                           <th className="p-3.5">Type</th>
@@ -2229,9 +2229,9 @@ export function OtClient({
                         {holidays.map((h) => (
                           <tr
                             key={h.id}
-                            className="hover:bg-mono-soft/30 hover:bg-[var(--mnx-soft)]/10 transition"
+                            className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                           >
-                            <td className="p-3.5 font-bold text-mono-text text-[var(--mnx-muted)]">
+                            <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                               {new Date(h.date).toLocaleDateString("en-IN", {
                                 day: "2-digit",
                                 month: "short",
@@ -2239,30 +2239,30 @@ export function OtClient({
                                 weekday: "short",
                               })}
                             </td>
-                            <td className="p-3.5 font-medium text-mono-text dark:text-mono-muted/40">
+                            <td className="p-3.5 font-medium text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
                               {h.name}
                             </td>
                             <td className="p-3.5">
                               <span
                                 className={`px-2 py-0.5 rounded-full text-[9px] font-bold border capitalize ${
                                   h.holidayType === "NATIONAL"
-                                    ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] border-[var(--mnx-danger)]"
+                                    ? "bg-rose-500 text-rose-600 dark:text-rose-400 border-rose-600 dark:border-rose-400"
                                     : h.holidayType === "RESTRICTED"
-                                      ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border-[var(--mnx-warning)]"
-                                      : "bg-mono-soft text-mono-text border-mono-border"
+                                      ? "bg-amber-500 text-amber-600 dark:text-amber-400 border-amber-600 dark:border-amber-400"
+                                      : "bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800"
                                 }`}
                               >
                                 {h.holidayType.toLowerCase()}
                               </span>
                             </td>
-                            <td className="p-3.5 text-mono-muted font-semibold">
+                            <td className="p-3.5 text-slate-500 dark:text-slate-400 font-semibold">
                               {h.branch?.name || "All Branches"}
                             </td>
                             <td className="p-3.5 text-right">
                               <Button
                                 size="sm"
                                 onClick={() => handleDeleteHoliday(h.id)}
-                                className="h-7 w-7 p-0 bg-transparent border border-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]/10 text-[var(--mnx-danger)] flex items-center justify-center rounded"
+                                className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center rounded"
                               >
                                 <Trash className="size-3.5" />
                               </Button>
@@ -2278,27 +2278,27 @@ export function OtClient({
           </div>
 
           <div>
-            <Card className="border-0 shadow-sm border-l-4 border-l-[var(--mnx-info)] bg-mono-card">
+            <Card className="border-0 shadow-sm border-l-4 border-l-blue-600 dark:border-l-blue-400 bg-white dark:bg-slate-900">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Add Holiday
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSaveHoliday} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Date
                     </label>
                     <DateInput
                       required
                       value={holidayDate}
                       onChange={(e) => setHolidayDate(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Holiday Name
                     </label>
                     <MnxInput
@@ -2307,17 +2307,17 @@ export function OtClient({
                       placeholder="e.g. Independence Day"
                       value={holidayName}
                       onChange={(e) => setHolidayName(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Type
                     </label>
                     <NativeSelect
                       value={holidayType}
                       onChange={(e) => setHolidayType(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     >
                       <option value="NATIONAL">National Holiday</option>
                       <option value="COMPANY">Company Holiday</option>
@@ -2325,13 +2325,13 @@ export function OtClient({
                     </NativeSelect>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Branch Applicability
                     </label>
                     <NativeSelect
                       value={holidayBranch}
                       onChange={(e) => setHolidayBranch(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     >
                       <option value="">All Branches</option>
                       {adminData?.branches.map((b) => (
@@ -2344,7 +2344,7 @@ export function OtClient({
                   <Button
                     type="submit"
                     disabled={isPending}
-                    className="w-full bg-[var(--mnx-info-bg)] hover:bg-[var(--mnx-info-bg)] text-[var(--mnx-text)]"
+                    className="w-full bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Adding..." : "Add Holiday"}
                   </Button>
@@ -2359,22 +2359,22 @@ export function OtClient({
       {activeTab === "lop" && (
         <div className="grid gap-6 lg:grid-cols-3 animate-in fade-in duration-300">
           <div className="lg:col-span-2 space-y-4">
-            <Card className="border-0 shadow-sm bg-mono-card">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+            <Card className="border-0 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Loss of Pay (LOP) Log Sheets
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 {lopRecords.length === 0 ? (
-                  <div className="text-center text-mono-muted/60 py-16 text-sm font-semibold">
+                  <div className="text-center text-slate-500/60 dark:text-slate-400/60 py-16 text-sm font-semibold">
                     No LOP records logged for this month.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <OperationalTable className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-mono-border bg-mono-soft/20 bg-[var(--mnx-soft)]/10 text-left text-xs text-mono-muted/60 font-bold uppercase">
+                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                           <th className="p-3.5">Employee</th>
                           <th className="p-3.5 text-right">LOP Days</th>
                           <th className="p-3.5">Remarks</th>
@@ -2385,36 +2385,36 @@ export function OtClient({
                         {lopRecords.map((r) => (
                           <tr
                             key={r.id}
-                            className="hover:bg-mono-soft/30 hover:bg-[var(--mnx-soft)]/10 transition"
+                            className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                           >
                             <td className="p-3.5">
                               <div className="flex items-center gap-2">
-                                <span className="p-1 bg-mono-soft bg-[var(--mnx-soft)] text-mono-muted rounded shrink-0">
+                                <span className="p-1 bg-slate-50 dark:bg-slate-900 bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 rounded shrink-0">
                                   <User className="size-4" />
                                 </span>
                                 <div>
-                                  <span className="font-bold text-mono-text text-[var(--mnx-muted)]">
+                                  <span className="font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                                     {r.user.name}
                                   </span>
                                   {r.user.employeeNumber && (
-                                    <span className="text-[10px] text-mono-muted/60 font-bold ml-1">
+                                    <span className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold ml-1">
                                       #{r.user.employeeNumber}
                                     </span>
                                   )}
                                 </div>
                               </div>
                             </td>
-                            <td className="p-3.5 text-right font-black text-[var(--mnx-danger)] text-[var(--mnx-danger)]">
+                            <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
                               {r.lopDays.toFixed(1)} days
                             </td>
-                            <td className="p-3.5 text-xs text-mono-muted font-semibold max-w-[200px] truncate">
+                            <td className="p-3.5 text-xs text-slate-500 dark:text-slate-400 font-semibold max-w-[200px] truncate">
                               {r.remarks || "—"}
                             </td>
                             <td className="p-3.5 text-right">
                               <Button
                                 size="sm"
                                 onClick={() => handleDeleteLop(r.id)}
-                                className="h-7 w-7 p-0 bg-transparent border border-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]/10 text-[var(--mnx-danger)] inline-flex items-center justify-center rounded"
+                                className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center rounded"
                               >
                                 <Trash className="size-3.5" />
                               </Button>
@@ -2430,23 +2430,23 @@ export function OtClient({
           </div>
 
           <div>
-            <Card className="border-0 shadow-sm border-l-4 border-l-[var(--mnx-danger)] bg-mono-card">
+            <Card className="border-0 shadow-sm border-l-4 border-l-rose-600 dark:border-l-rose-400 bg-white dark:bg-slate-900">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Log LOP Days
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSaveLop} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Employee
                     </label>
                     <NativeSelect
                       required
                       value={lopUser}
                       onChange={(e) => setLopUser(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     >
                       <option value="">Select Employee</option>
                       {adminData?.employees.map((emp) => (
@@ -2461,7 +2461,7 @@ export function OtClient({
                     </NativeSelect>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       LOP Days
                     </label>
                     <MnxInput
@@ -2472,11 +2472,11 @@ export function OtClient({
                       placeholder="e.g. 1.0 or 0.5"
                       value={lopDays}
                       onChange={(e) => setLopDays(e.target.value)}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Remarks / Reason
                     </label>
                     <MnxTextarea
@@ -2484,13 +2484,13 @@ export function OtClient({
                       onChange={(e) => setLopRemarks(e.target.value)}
                       placeholder="Sick leave without balance, unpaid leave..."
                       rows={3}
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm resize-none"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm resize-none"
                     />
                   </div>
                   <Button
                     type="submit"
                     disabled={isPending}
-                    className="w-full bg-[var(--mnx-danger-bg)] hover:bg-[var(--mnx-danger-bg)] text-[var(--mnx-text)]"
+                    className="w-full bg-rose-500 hover:bg-rose-500 text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Logging..." : "Log LOP"}
                   </Button>
@@ -2504,13 +2504,13 @@ export function OtClient({
       {/* Payroll Summary Tab */}
       {activeTab === "payroll" && (
         <div className="space-y-4 animate-in fade-in duration-300">
-          <Card className="border-0 shadow-sm bg-mono-card">
-            <CardHeader className="pb-3 border-b border-mono-border/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <Card className="border-0 shadow-sm bg-white dark:bg-slate-900">
+            <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Consolidated Payroll Summary
                 </CardTitle>
-                <p className="text-xs text-mono-muted/60 font-semibold mt-1">
+                <p className="text-xs text-slate-500/60 dark:text-slate-400/60 font-semibold mt-1">
                   Payroll metrics merging Loss of Pay and approved Overtime
                   payouts
                 </p>
@@ -2518,7 +2518,7 @@ export function OtClient({
               <Button
                 onClick={handleExportCsv}
                 disabled={payrollRows.length === 0}
-                className="flex items-center gap-2 bg-[var(--mnx-soft)] hover:bg-[var(--mnx-soft)] text-[var(--mnx-text)] dark:bg-mono-card text-[var(--mnx-text)] dark:hover:bg-mono-soft text-xs px-3 h-9 rounded-lg"
+                className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 hover:bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:hover:bg-slate-50 dark:bg-slate-900 text-xs px-3 h-9 rounded-lg"
               >
                 <Download className="size-4" />
                 Export to CSV
@@ -2526,7 +2526,7 @@ export function OtClient({
             </CardHeader>
             <CardContent className="p-0">
               {payrollRows.length === 0 ? (
-                <div className="text-center text-mono-muted/60 py-20 text-sm font-semibold">
+                <div className="text-center text-slate-500/60 dark:text-slate-400/60 py-20 text-sm font-semibold">
                   No payroll summary records available for this month. Ensure OT
                   records are approved.
                 </div>
@@ -2534,7 +2534,7 @@ export function OtClient({
                 <div className="overflow-x-auto">
                   <OperationalTable className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-mono-border bg-mono-soft/20 bg-[var(--mnx-soft)]/10 text-left text-xs text-mono-muted/60 font-bold uppercase">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                         <th className="p-3.5">Employee ID</th>
                         <th className="p-3.5">Name</th>
                         <th className="p-3.5">Department</th>
@@ -2550,30 +2550,30 @@ export function OtClient({
                       {payrollRows.map((r, i) => (
                         <tr
                           key={i}
-                          className="hover:bg-mono-soft/30 hover:bg-[var(--mnx-soft)]/10 transition"
+                          className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                         >
-                          <td className="p-3.5 font-semibold text-mono-muted">
+                          <td className="p-3.5 font-semibold text-slate-500 dark:text-slate-400">
                             #{r.employeeNumber || "N/A"}
                           </td>
-                          <td className="p-3.5 font-bold text-mono-text text-[var(--mnx-muted)]">
+                          <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                             {r.employeeName}
                           </td>
-                          <td className="p-3.5 text-mono-muted font-semibold">
+                          <td className="p-3.5 text-slate-500 dark:text-slate-400 font-semibold">
                             {r.department || "No Department"}
                           </td>
-                          <td className="p-3.5 text-right font-extrabold text-mono-text dark:text-mono-muted/40">
+                          <td className="p-3.5 text-right font-extrabold text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
                             {r.totalOtHours.toFixed(2)} hrs
                           </td>
-                          <td className="p-3.5 text-right font-extrabold text-[var(--mnx-success)] text-[var(--mnx-success)]">
+                          <td className="p-3.5 text-right font-extrabold text-emerald-600 dark:text-emerald-400 text-emerald-600 dark:text-emerald-400">
                             ₹
                             {r.totalOtAmount.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
                             })}
                           </td>
-                          <td className="p-3.5 text-right font-bold text-[var(--mnx-accent)]">
+                          <td className="p-3.5 text-right font-bold text-(--frappe-primary)">
                             {r.totalCompOffDays.toFixed(1)} days
                           </td>
-                          <td className="p-3.5 text-right font-black text-[var(--mnx-danger)] text-[var(--mnx-danger)]">
+                          <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
                             {r.lopDays.toFixed(1)} days
                           </td>
                         </tr>
@@ -2591,9 +2591,9 @@ export function OtClient({
       {activeTab === "settings" && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] animate-in fade-in duration-300">
           <div className="space-y-4">
-            <Card className="relative overflow-hidden border border-mono-border/60 bg-mono-card shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--mnx-accent)]">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-semibold text-mono-text">
+            <Card className="relative overflow-hidden border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-(--frappe-primary)">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Organisation Working Hours
                 </CardTitle>
               </CardHeader>
@@ -2615,7 +2615,7 @@ export function OtClient({
                           workStart: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2631,7 +2631,7 @@ export function OtClient({
                           workEnd: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2648,7 +2648,7 @@ export function OtClient({
                             parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2664,7 +2664,7 @@ export function OtClient({
                           graceAfterEndMins: parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2681,7 +2681,7 @@ export function OtClient({
                             parseInt(e.target.value, 10) || 480,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2697,7 +2697,7 @@ export function OtClient({
                           minOvertimeMinutes: parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
@@ -2714,7 +2714,7 @@ export function OtClient({
                         })
                       }
                       placeholder="1,2,3,4,5,6"
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
@@ -2736,7 +2736,7 @@ export function OtClient({
                             ],
                           })
                         }
-                        className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                       />
                       <MnxInput
                         type="time"
@@ -2753,7 +2753,7 @@ export function OtClient({
                             ],
                           })
                         }
-                        className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                       />
                     </div>
                   </div>
@@ -2761,7 +2761,7 @@ export function OtClient({
                     <Button
                       type="submit"
                       disabled={isPending}
-                      className="w-full bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
+                      className="w-full bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                     >
                       {isPending
                         ? "Saving working hours..."
@@ -2772,9 +2772,9 @@ export function OtClient({
               </CardContent>
             </Card>
 
-            <Card className="relative overflow-hidden border border-mono-border/60 bg-mono-card shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--mnx-accent)]">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-semibold text-mono-text">
+            <Card className="relative overflow-hidden border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-(--frappe-primary)">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Shift Management
                 </CardTitle>
               </CardHeader>
@@ -2793,7 +2793,7 @@ export function OtClient({
                       onChange={(e) =>
                         setShiftForm({ ...shiftForm, name: e.target.value })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2809,7 +2809,7 @@ export function OtClient({
                           startTime: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2820,7 +2820,7 @@ export function OtClient({
                       onChange={(e) =>
                         setShiftForm({ ...shiftForm, endTime: e.target.value })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2837,7 +2837,7 @@ export function OtClient({
                             parseInt(e.target.value, 10) || 480,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2853,7 +2853,7 @@ export function OtClient({
                           minOvertimeMinutes: parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2870,7 +2870,7 @@ export function OtClient({
                             parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2886,7 +2886,7 @@ export function OtClient({
                           graceAfterEndMins: parseInt(e.target.value, 10) || 0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
@@ -2902,11 +2902,11 @@ export function OtClient({
                           workingDays: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="sm:col-span-2 flex items-center gap-5">
-                    <label className="flex items-center gap-2 text-sm text-mono-text">
+                    <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                       <MnxInput
                         type="checkbox"
                         checked={shiftForm.isActive}
@@ -2919,7 +2919,7 @@ export function OtClient({
                       />
                       Active
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-mono-text">
+                    <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                       <MnxInput
                         type="checkbox"
                         checked={shiftForm.isDefault}
@@ -2937,7 +2937,7 @@ export function OtClient({
                     <Button
                       type="submit"
                       disabled={isPending}
-                      className="bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
+                      className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                     >
                       {shiftForm.id ? "Update Shift" : "Create Shift"}
                     </Button>
@@ -2951,7 +2951,7 @@ export function OtClient({
                   </div>
                 </form>
 
-                <div className="overflow-hidden rounded-xl border border-mono-border bg-mono-card">
+                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="overflow-x-auto">
                     <OperationalTable className="mnx-workspace-table">
                       <thead>
@@ -2993,9 +2993,9 @@ export function OtClient({
               </CardContent>
             </Card>
 
-            <Card className="relative overflow-hidden border border-mono-border/60 bg-mono-card shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--mnx-accent)]">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-semibold text-mono-text">
+            <Card className="relative overflow-hidden border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-(--frappe-primary)">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Employee Shift Assignment
                 </CardTitle>
               </CardHeader>
@@ -3007,7 +3007,7 @@ export function OtClient({
                   <NativeSelect
                     value={shiftAssignmentUserId}
                     onChange={(e) => setShiftAssignmentUserId(e.target.value)}
-                    className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   >
                     <option value="">Select employee</option>
                     {adminData?.employees.map((employee) => (
@@ -3019,7 +3019,7 @@ export function OtClient({
                   <NativeSelect
                     value={shiftAssignmentShiftId}
                     onChange={(e) => setShiftAssignmentShiftId(e.target.value)}
-                    className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   >
                     <option value="">Select shift</option>
                     {shifts
@@ -3035,20 +3035,20 @@ export function OtClient({
                     onChange={(e) =>
                       setShiftAssignmentStartDate(e.target.value)
                     }
-                    className="rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   />
                   <div className="sm:col-span-3">
                     <Button
                       type="submit"
                       disabled={isPending}
-                      className="bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
+                      className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                     >
                       Save Shift Assignment
                     </Button>
                   </div>
                 </form>
 
-                <div className="mt-4 overflow-hidden rounded-xl border border-mono-border bg-mono-card">
+                <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="overflow-x-auto">
                     <OperationalTable className="mnx-workspace-table">
                       <thead>
@@ -3087,9 +3087,9 @@ export function OtClient({
           </div>
 
           <div className="space-y-4">
-            <Card className="relative overflow-hidden border border-mono-border/60 bg-mono-card shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--mnx-accent)]">
+            <Card className="relative overflow-hidden border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-(--frappe-primary)">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold text-mono-text">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   OT Rate & Comp-Off Rules
                 </CardTitle>
               </CardHeader>
@@ -3110,7 +3110,7 @@ export function OtClient({
                           standardHours: parseFloat(e.target.value) || 8.0,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -3128,7 +3128,7 @@ export function OtClient({
                           otRate: parseFloat(e.target.value) || 1.5,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -3145,13 +3145,13 @@ export function OtClient({
                           graceMinutes: parseInt(e.target.value, 10) || 15,
                         })
                       }
-                      className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
                   <Button
                     type="submit"
                     disabled={isPending}
-                    className="w-full bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
+                    className="w-full bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Saving..." : "Save OT Rate Rules"}
                   </Button>
@@ -3159,15 +3159,15 @@ export function OtClient({
               </CardContent>
             </Card>
 
-            <Card className="relative overflow-hidden border border-mono-border/60 bg-mono-card shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--mnx-accent)]">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-semibold text-mono-text">
+            <Card className="relative overflow-hidden border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-(--frappe-primary)">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Comp-Off Slabs
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 {slabs.length === 0 ? (
-                  <div className="py-16 text-center text-sm text-mono-muted">
+                  <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
                     No compensation slabs defined.
                   </div>
                 ) : (
@@ -3193,14 +3193,14 @@ export function OtClient({
                               {slab.minHours} hours
                             </span>
                           </OperationalTableCell>
-                          <OperationalTableCell className="text-right font-semibold text-[var(--mnx-accent)]">
+                          <OperationalTableCell className="text-right font-semibold text-(--frappe-primary)">
                             {slab.compOffDays} days
                           </OperationalTableCell>
                           <OperationalTableCell className="text-right">
                             <Button
                               size="sm"
                               onClick={() => handleRemoveSlab(index)}
-                              className="h-7 w-7 p-0 bg-transparent border border-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]/10 text-[var(--mnx-danger)] inline-flex items-center justify-center rounded"
+                              className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center rounded"
                             >
                               <Trash className="size-3.5" />
                             </Button>
@@ -3211,14 +3211,14 @@ export function OtClient({
                   </OperationalTable>
                   </OperationalDataTableWrap>
                 )}
-                <div className="flex items-center gap-3 border-t border-mono-border/60 bg-mono-soft/40 p-4">
+                <div className="flex items-center gap-3 border-t border-slate-200/60 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-900/40 p-4">
                   <div className="flex flex-1 gap-2">
                     <MnxInput
                       type="number"
                       placeholder="Min hours worked"
                       value={newSlabMinHours}
                       onChange={(e) => setNewSlabMinHours(e.target.value)}
-                      className="flex-1 rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm text-mono-text placeholder:text-mono-muted"
+                      className="flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:text-slate-400"
                     />
                     <MnxInput
                       type="number"
@@ -3226,12 +3226,12 @@ export function OtClient({
                       placeholder="Comp-off days"
                       value={newSlabDays}
                       onChange={(e) => setNewSlabDays(e.target.value)}
-                      className="flex-1 rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm text-mono-text placeholder:text-mono-muted"
+                      className="flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:text-slate-400"
                     />
                   </div>
                   <Button
                     onClick={handleAddSlab}
-                    className="flex h-9 items-center gap-1 bg-[var(--mnx-accent)] px-3 text-sm text-[var(--mnx-text)] hover:bg-[var(--mnx-accent)]"
+                    className="flex h-9 items-center gap-1 bg-(--frappe-primary) px-3 text-sm text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary)"
                   >
                     <Plus className="size-3.5" /> Add
                   </Button>
@@ -3246,12 +3246,12 @@ export function OtClient({
       {activeTab === "import" && (
         <div className="space-y-6 animate-in fade-in duration-300">
           <div className="grid gap-6 lg:grid-cols-3">
-            <Card className="border-0 shadow-sm bg-mono-card lg:col-span-2">
-              <CardHeader className="pb-3 border-b border-mono-border/60">
-                <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+            <Card className="border-0 shadow-sm bg-white dark:bg-slate-900 lg:col-span-2">
+              <CardHeader className="pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                   Upload Attendance Punch Log
                 </CardTitle>
-                <p className="text-xs text-mono-muted/60 font-semibold mt-1">
+                <p className="text-xs text-slate-500/60 dark:text-slate-400/60 font-semibold mt-1">
                   Upload a raw punch card log in CSV, XLS, or XLSX format. For
                   your Early/Late workbook, columns A-G are imported and the
                   remaining columns are ignored.
@@ -3259,7 +3259,7 @@ export function OtClient({
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 {/* Upload File Input */}
-                <div className="border-2 border-dashed border-mono-border/60 hover:border-[var(--mnx-accent)]/50 rounded-2xl p-8 text-center transition bg-mono-soft/20 bg-[var(--mnx-soft)]/10 cursor-pointer relative">
+                <div className="border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 hover:border-(--frappe-primary) rounded-2xl p-8 text-center transition bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 cursor-pointer relative">
                   <MnxInput
                     type="file"
                     accept=".csv,.xls,.xlsx"
@@ -3267,15 +3267,15 @@ export function OtClient({
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                   <div className="space-y-2">
-                    <div className="mx-auto w-12 h-12 rounded-full bg-mono-soft bg-[var(--mnx-soft)] flex items-center justify-center text-mono-muted/60">
-                      <Download className="size-6 rotate-180 text-[var(--mnx-accent)]" />
+                    <div className="mx-auto w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-900 bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-500/60 dark:text-slate-400/60">
+                      <Download className="size-6 rotate-180 text-(--frappe-primary)" />
                     </div>
-                    <div className="text-sm font-bold text-mono-text text-[var(--mnx-muted)]">
+                    <div className="text-sm font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                       {csvFileName
                         ? `Selected File: ${csvFileName}`
                         : "Drag & Drop CSV/Excel file or click to select"}
                     </div>
-                    <p className="text-xs text-mono-muted/60">
+                    <p className="text-xs text-slate-500/60 dark:text-slate-400/60">
                       Supports `.csv`, `.xls`, and `.xlsx`. Early/Late Excel
                       imports use only columns A-G.
                     </p>
@@ -3284,16 +3284,16 @@ export function OtClient({
 
                 {/* Column Mapping Section */}
                 {csvHeaders.length > 0 && (
-                  <div className="space-y-4 border border-mono-border/60 rounded-xl p-4 bg-mono-card">
-                    <h4 className="text-sm font-black text-mono-text text-[var(--mnx-text)] flex items-center gap-1.5">
-                      <Sliders className="size-4 text-[var(--mnx-accent)]" />{" "}
+                  <div className="space-y-4 border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-4 bg-white dark:bg-slate-900">
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                      <Sliders className="size-4 text-(--frappe-primary)" />{" "}
                       Map Imported Columns to Attendance Variables
                     </h4>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Employee Number / ID
-                          <span className="text-[9px] text-[var(--mnx-accent)] font-black uppercase">
+                          <span className="text-[9px] text-(--frappe-primary) font-black uppercase">
                             (Matches ID)
                           </span>
                         </label>
@@ -3305,7 +3305,7 @@ export function OtClient({
                               employeeNumber: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Optional --
@@ -3319,9 +3319,9 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Official Email Address
-                          <span className="text-[9px] text-[var(--mnx-accent)] font-black uppercase">
+                          <span className="text-[9px] text-(--frappe-primary) font-black uppercase">
                             (Matches Email)
                           </span>
                         </label>
@@ -3333,7 +3333,7 @@ export function OtClient({
                               officialEmail: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Optional --
@@ -3347,9 +3347,9 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Employee Name
-                          <span className="text-[9px] text-[var(--mnx-accent)] font-black uppercase">
+                          <span className="text-[9px] text-(--frappe-primary) font-black uppercase">
                             (Matches Name)
                           </span>
                         </label>
@@ -3361,7 +3361,7 @@ export function OtClient({
                               employeeName: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Optional --
@@ -3375,9 +3375,9 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Attendance Date *
-                          <span className="text-[9px] text-[var(--mnx-danger)] font-black uppercase">
+                          <span className="text-[9px] text-rose-600 dark:text-rose-400 font-black uppercase">
                             (Required)
                           </span>
                         </label>
@@ -3390,7 +3390,7 @@ export function OtClient({
                             })
                           }
                           required
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm border-[var(--mnx-danger)]"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm border-rose-600 dark:border-rose-400"
                         >
                           <option value="">-- Select Column --</option>
                           {csvHeaders.map((h) => (
@@ -3402,7 +3402,7 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Check-in / Clock-in Time
                         </label>
                         <NativeSelect
@@ -3413,7 +3413,7 @@ export function OtClient({
                               checkIn: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Optional --
@@ -3427,7 +3427,7 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Check-out / Clock-out Time
                         </label>
                         <NativeSelect
@@ -3438,7 +3438,7 @@ export function OtClient({
                               checkOut: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Optional --
@@ -3452,7 +3452,7 @@ export function OtClient({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold uppercase tracking-wider text-mono-muted/60 flex items-center justify-between">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Total Hours Worked
                         </label>
                         <NativeSelect
@@ -3463,7 +3463,7 @@ export function OtClient({
                               totalHours: e.target.value,
                             })
                           }
-                          className="w-full rounded-lg border border-mono-border bg-mono-card px-3 py-2 text-sm"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                         >
                           <option value="">
                             -- Don&apos;t Map / Auto-calculate --
@@ -3506,7 +3506,7 @@ export function OtClient({
                           });
                         }}
                         disabled={isPending}
-                        className="bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] text-[var(--mnx-text)] flex items-center gap-1.5"
+                        className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100 flex items-center gap-1.5"
                       >
                         <Check className="size-4" /> Import and Calculate OT
                       </Button>
@@ -3518,13 +3518,13 @@ export function OtClient({
 
             {/* Import Information and Summary Panel */}
             <div className="space-y-4">
-              <Card className="border-0 shadow-sm border-l-4 border-l-[var(--mnx-accent)] bg-mono-card">
+              <Card className="border-0 shadow-sm border-l-4 border-l-(--frappe-primary) bg-white dark:bg-slate-900">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-bold text-mono-text text-[var(--mnx-muted)]">
+                  <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                     Import Information
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-xs text-mono-muted dark:text-mono-muted/60 space-y-2 leading-relaxed font-semibold">
+                <CardContent className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500/60 dark:text-slate-400/60 space-y-2 leading-relaxed font-semibold">
                   <p>
                     • Employees are matched dynamically using a fallback
                     hierarchy: first by **Employee Number / ID**, then by
@@ -3558,42 +3558,42 @@ export function OtClient({
               </Card>
 
               {importSummary && (
-                <Card className="border-0 shadow-sm bg-mono-card animate-in zoom-in-95 duration-200">
+                <Card className="border-0 shadow-sm bg-white dark:bg-slate-900 animate-in zoom-in-95 duration-200">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-mono-text text-[var(--mnx-muted)]">
+                    <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                       Import Statistics Summary
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2 bg-[var(--mnx-success-bg)]/10 rounded-lg">
-                        <div className="text-lg font-black text-[var(--mnx-success)] text-[var(--mnx-success)]">
+                      <div className="p-2 bg-emerald-500/10 rounded-lg">
+                        <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 text-emerald-600 dark:text-emerald-400">
                           {importSummary.imported}
                         </div>
-                        <div className="text-[10px] text-mono-muted/60 font-bold">
+                        <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
                           Imported
                         </div>
                       </div>
-                      <div className="p-2 bg-[var(--mnx-info-bg)]/10 rounded-lg">
-                        <div className="text-lg font-black text-[var(--mnx-info)] text-[var(--mnx-info)]">
+                      <div className="p-2 bg-blue-500/10 rounded-lg">
+                        <div className="text-lg font-black text-blue-600 dark:text-blue-400 text-blue-600 dark:text-blue-400">
                           {importSummary.updated}
                         </div>
-                        <div className="text-[10px] text-mono-muted/60 font-bold">
+                        <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
                           Updated
                         </div>
                       </div>
-                      <div className="p-2 bg-[var(--mnx-danger-bg)]/10 rounded-lg">
-                        <div className="text-lg font-black text-[var(--mnx-danger)] text-[var(--mnx-danger)]">
+                      <div className="p-2 bg-rose-500/10 rounded-lg">
+                        <div className="text-lg font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
                           {importSummary.skipped}
                         </div>
-                        <div className="text-[10px] text-mono-muted/60 font-bold">
+                        <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
                           Skipped
                         </div>
                       </div>
                     </div>
 
                     {importSummary.recalculationDeferred ? (
-                      <div className="rounded-xl border border-[var(--mnx-warning)]/35 bg-[var(--mnx-warning)]/10 p-3 text-xs font-semibold text-[var(--mnx-warning)]">
+                      <div className="rounded-xl border border-amber-600/35 dark:border-amber-400/35 bg-amber-600/10 dark:bg-amber-400/10 p-3 text-xs font-semibold text-amber-600 dark:text-amber-400">
                         Large file import completed without inline OT
                         recalculation to avoid the page hanging. Use{" "}
                         <span className="mnx-numeric">
@@ -3608,10 +3608,10 @@ export function OtClient({
 
                     {importSummary.errors.length > 0 && (
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-mono-muted/60 tracking-wider">
+                        <label className="text-[10px] font-black uppercase text-slate-500/60 dark:text-slate-400/60 tracking-wider">
                           Errors/Logs (Max 50):
                         </label>
-                        <div className="max-h-[150px] overflow-y-auto border border-[var(--mnx-danger)]/50 rounded-lg p-2 bg-[var(--mnx-danger-bg)]/5 text-[10px] text-[var(--mnx-danger)] font-mono space-y-1">
+                        <div className="max-h-[150px] overflow-y-auto border border-rose-600/50 dark:border-rose-400/50 rounded-lg p-2 bg-rose-500/5 text-[10px] text-rose-600 dark:text-rose-400 font-mono space-y-1">
                           {importSummary.errors.map((err, i) => (
                             <div key={i}>{err}</div>
                           ))}
@@ -3676,14 +3676,14 @@ export function OtClient({
               ).getDate();
               const monthlyGross = ctc ? ctc / 12 : 0;
               return (
-                <div className="rounded-xl border border-mono-border bg-mono-soft/50 px-3 py-2 text-[11px] leading-relaxed select-none">
-                  <span className="font-semibold text-mono-text">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-3 py-2 text-[11px] leading-relaxed select-none">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
                     Rate Review:
                   </span>
-                  <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-mono-muted font-medium">
+                  <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-slate-500 dark:text-slate-400 font-medium">
                     <div>
                       Gross Salary:{" "}
-                      <span className="font-semibold font-mono text-mono-text">
+                      <span className="font-semibold font-mono text-slate-900 dark:text-slate-100">
                         {ctc
                           ? `₹${monthlyGross.toLocaleString("en-IN", { minimumFractionDigits: 2 })}/mo`
                           : "N/A"}
@@ -3691,19 +3691,19 @@ export function OtClient({
                     </div>
                     <div>
                       Days in Month:{" "}
-                      <span className="font-semibold font-mono text-mono-text">
+                      <span className="font-semibold font-mono text-slate-900 dark:text-slate-100">
                         {daysInMonth}
                       </span>
                     </div>
                     <div>
                       Minute Salary:{" "}
-                      <span className="font-semibold font-mono text-[var(--mnx-success)]">
+                      <span className="font-semibold font-mono text-emerald-600 dark:text-emerald-400">
                         ₹{minSalary.toFixed(4)}/min
                       </span>
                     </div>
                     <div>
                       OT Multiplier:{" "}
-                      <span className="font-semibold font-mono text-mono-text">
+                      <span className="font-semibold font-mono text-slate-900 dark:text-slate-100">
                         {otSettings.otRate}x
                       </span>
                     </div>
@@ -3713,9 +3713,9 @@ export function OtClient({
             })()}
 
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Overtime Minutes</span>
-                <span className="text-mono-text text-[var(--mnx-text)] font-black">
+                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
                   {adjustedMins} mins ({(adjustedMins / 60).toFixed(2)} hrs)
                 </span>
               </div>
@@ -3726,14 +3726,14 @@ export function OtClient({
                 step="15"
                 value={adjustedMins}
                 onChange={(e) => setAdjustedMins(parseInt(e.target.value, 10))}
-                className="w-full accent-[var(--mnx-accent)]"
+                className="w-full accent-(--frappe-primary)"
               />
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Early Leaving Minutes</span>
-                <span className="text-mono-text text-[var(--mnx-text)] font-black">
+                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
                   {adjustedEarlyMins} mins
                 </span>
               </div>
@@ -3746,14 +3746,14 @@ export function OtClient({
                 onChange={(e) =>
                   setAdjustedEarlyMins(parseInt(e.target.value, 10))
                 }
-                className="w-full accent-[var(--mnx-warning)]"
+                className="w-full accent-amber-600 dark:accent-amber-400"
               />
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-mono-muted/60">
+              <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Comp-Off Days</span>
-                <span className="text-mono-text text-[var(--mnx-text)] font-black">
+                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
                   {adjustedCompOff.toFixed(1)} days
                 </span>
               </div>
@@ -3764,7 +3764,7 @@ export function OtClient({
                 step="0.5"
                 value={adjustedCompOff}
                 onChange={(e) => setAdjustedCompOff(parseFloat(e.target.value))}
-                className="w-full accent-[var(--mnx-accent)]"
+                className="w-full accent-(--frappe-primary)"
               />
             </div>
           </div>

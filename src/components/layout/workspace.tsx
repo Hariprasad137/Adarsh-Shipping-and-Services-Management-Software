@@ -65,26 +65,37 @@ export function WorkspacePageHeader({
   return (
     <header
       className={cn(
-        "mnx-page-header",
-        graphic ? "mnx-page-header-with-graphic" : null,
+        "flex flex-col md:flex-row md:items-center justify-between gap-4",
         className,
       )}
       {...props}
     >
-      <div className="mnx-page-header-copy">
-        {icon ? <span className="mnx-page-header-icon">{icon}</span> : null}
-        <div className="mnx-page-header-copy-body">
-          <MonolithSpecLabel>{eyebrow}</MonolithSpecLabel>
-          <h1>{title}</h1>
-          {description ? <p>{description}</p> : null}
+      <div className="flex items-start gap-4">
+        {icon ? (
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0 [&_svg]:size-5.5">
+            {icon}
+          </div>
+        ) : null}
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+            {eyebrow}
+          </span>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+            {title}
+          </h1>
+          {description ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+              {description}
+            </p>
+          ) : null}
         </div>
+        {graphic ? (
+          <div className="hidden lg:block" aria-hidden="true">
+            {graphic}
+          </div>
+        ) : null}
       </div>
-      {graphic ? (
-        <div className="mnx-page-header-graphic" aria-hidden="true">
-          {graphic}
-        </div>
-      ) : null}
-      {actions ? <div className="mnx-page-header-actions">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 shrink-0">{actions}</div> : null}
     </header>
   );
 }

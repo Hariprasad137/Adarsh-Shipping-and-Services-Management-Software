@@ -51,19 +51,19 @@ export function EditStatutoryDetailsForm({ initial }: { initial: StatutoryDetail
   return (
     <div className="space-y-6">
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[var(--mnx-text)]">
+        <legend className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           Employees&apos; Provident Fund
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">PF Account Number</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">PF Account Number</span>
             <PeopleControlInput
               value={form.pfAccountNumber}
               onChange={(e) => setForm((f) => ({ ...f, pfAccountNumber: e.target.value }))}
             />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">UAN</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">UAN</span>
             <PeopleControlInput
               value={form.uan}
               onChange={(e) => setForm((f) => ({ ...f, uan: e.target.value }))}
@@ -76,21 +76,21 @@ export function EditStatutoryDetailsForm({ initial }: { initial: StatutoryDetail
             checked={form.contributeToEps}
             onChange={(e) => setForm((f) => ({ ...f, contributeToEps: e.target.checked }))}
           />
-          <span className="text-[var(--mnx-text)]">Contribute to Employee Pension Scheme</span>
+          <span className="text-slate-900 dark:text-slate-100">Contribute to Employee Pension Scheme</span>
         </label>
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[var(--mnx-text)]">
+        <legend className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           Employees&apos; State Insurance
         </legend>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">ESI Insurance Number</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">ESI Insurance Number</span>
           <PeopleControlInput
             value={form.esiInsuranceNumber}
             onChange={(e) => setForm((f) => ({ ...f, esiInsuranceNumber: e.target.value }))}
           />
-          <span className="text-xs text-[var(--mnx-muted)]">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Note: ESI deductions will be made only if the employee&apos;s monthly salary is less
             than or equal to ₹21,000.
           </span>
@@ -98,14 +98,14 @@ export function EditStatutoryDetailsForm({ initial }: { initial: StatutoryDetail
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[var(--mnx-text)]">Professional Tax</legend>
+        <legend className="text-sm font-semibold text-slate-900 dark:text-slate-100">Professional Tax</legend>
         <label className="flex items-center gap-2 text-sm">
           <PeopleControlInput
             type="checkbox"
             checked={form.professionalTaxOptIn}
             onChange={(e) => setForm((f) => ({ ...f, professionalTaxOptIn: e.target.checked }))}
           />
-          <span className="text-[var(--mnx-text)]">Deduct Professional Tax for this employee</span>
+          <span className="text-slate-900 dark:text-slate-100">Deduct Professional Tax for this employee</span>
         </label>
       </fieldset>
 

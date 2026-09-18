@@ -2,7 +2,8 @@
 
 import type * as React from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
-import { WorkspaceAction, WorkspaceEmptyTableRow, WorkspaceTable } from "@/components/monolith";
+import { Button } from "@/components/ui/button";
+import { LabEmptyTableRow, LabTable, LabTableBody, LabTableHead } from "./lab-ui";
 
 export type ImportRecordTableColumn<T> = {
   key: string;
@@ -30,52 +31,30 @@ export function ImportRecordTable<T extends { id: string }>({
   records,
 }: ImportRecordTableProps<T>) {
   return (
-    <WorkspaceTable>
-      <thead>
-        <tr>
-          <th>Actions</th>
-          {columns.map((column) => (
-            <th key={column.key}>{column.label}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
+    <LabTable>
+      <LabTableHead>
+        <th>Actions</th>
+        {columns.map((column) => (
+          <th key={column.key}>{column.label}</th>
+        ))}
+      </LabTableHead>
+      <LabTableBody>
         {records.length === 0 ? (
-          <WorkspaceEmptyTableRow colSpan={columns.length + 1}>
-            {emptyMessage}
-          </WorkspaceEmptyTableRow>
+          <LabEmptyTableRow colSpan={columns.length + 1}>{emptyMessage}</LabEmptyTableRow>
         ) : (
           records.map((record) => (
             <tr key={record.id}>
               <td>
-                <div className="flex gap-2">
-                  <WorkspaceAction
-                    aria-label="Edit record"
-                    disabled={disabled}
-                    size="compact"
-                    variant="outline"
-                    onClick={() => onEdit(record)}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </WorkspaceAction>
-                  <WorkspaceAction
-                    aria-label="Duplicate record"
-                    disabled={disabled}
-                    size="compact"
-                    variant="outline"
-                    onClick={() => onDuplicate(record)}
-                  >
-                    <Copy aria-hidden="true" />
-                  </WorkspaceAction>
-                  <WorkspaceAction
-                    aria-label="Delete record"
-                    disabled={disabled}
-                    size="compact"
-                    variant="destructive"
-                    onClick={() => onDelete(record)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </WorkspaceAction>
+                <div className="flex gap-1.5">
+                  <Button type="button" variant="outline" mode="icon" size="sm" aria-label="Edit record" disabled={disabled} onClick={() => onEdit(record)}>
+                    <Pencil size={14} />
+                  </Button>
+                  <Button type="button" variant="outline" mode="icon" size="sm" aria-label="Duplicate record" disabled={disabled} onClick={() => onDuplicate(record)}>
+                    <Copy size={14} />
+                  </Button>
+                  <Button type="button" variant="destructive" mode="icon" size="sm" aria-label="Delete record" disabled={disabled} onClick={() => onDelete(record)}>
+                    <Trash2 size={14} />
+                  </Button>
                 </div>
               </td>
               {columns.map((column) => (
@@ -84,7 +63,7 @@ export function ImportRecordTable<T extends { id: string }>({
             </tr>
           ))
         )}
-      </tbody>
-    </WorkspaceTable>
+      </LabTableBody>
+    </LabTable>
   );
 }

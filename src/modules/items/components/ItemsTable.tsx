@@ -40,7 +40,7 @@ export function ItemsTable({
                   if (el) el.indeterminate = someSelected && !allSelected;
                 }}
                 onChange={onToggleAll}
-                className="rounded accent-[var(--mnx-accent)]"
+                className="rounded accent-[var(--frappe-primary)]"
                 aria-label="Select all items"
               />
             </th>
@@ -92,7 +92,7 @@ export function ItemsTable({
               <tr
                 key={item.id}
                 className={`mnx-row-link transition-colors ${
-                  selectedIds.has(item.id) ? "bg-[var(--mnx-accent-soft)]" : ""
+                  selectedIds.has(item.id) ? "bg-[var(--frappe-primary-soft)]" : ""
                 }`}
               >
                 <td className="px-3 py-1.5">
@@ -100,7 +100,7 @@ export function ItemsTable({
                     type="checkbox"
                     checked={selectedIds.has(item.id)}
                     onChange={() => onToggleSelect(item.id)}
-                    className="rounded accent-[var(--mnx-accent)]"
+                    className="rounded accent-[var(--frappe-primary)]"
                     aria-label={`Select ${item.name}`}
                   />
                 </td>
@@ -140,7 +140,7 @@ export function ItemsTable({
                         e.stopPropagation();
                         onEditItem(item);
                       }}
-                      className="inline-flex whitespace-nowrap text-[var(--mnx-accent)] hover:text-[var(--mnx-accent)] font-medium transition-colors cursor-pointer"
+                      className="inline-flex whitespace-nowrap text-[var(--frappe-primary)] hover:text-[var(--frappe-primary)] font-medium transition-colors cursor-pointer"
                       title="Edit item"
                     >
                       Edit

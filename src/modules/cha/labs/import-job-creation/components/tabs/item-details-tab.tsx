@@ -3,8 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { WorkspaceAction, WorkspaceAlert, WorkspaceSelect, WorkspaceTable } from "@/components/monolith";
-import { Input } from "@/components/ui/input";
+import { LabAction, LabAlert, LabField, LabSelect, LabTable, LabTableBody, LabTableHead, inputClass } from "../lab-ui";
 import { createEmptyDutyRows, importDutyLabels } from "../../domain/import-job.defaults";
 import { demoImportCalculationEngine, formatDecimal } from "../../domain/import-job-calculations";
 import { importItemRecordSchema } from "../../domain/import-job.schemas";
@@ -138,31 +137,30 @@ export function ItemDetailsTab() {
 
   return (
     <div className="space-y-5">
-      <WorkspaceAlert variant="warning">
+      <LabAlert variant="warning">
         Test calculation - verify against statutory customs rules. Manual duty overrides are supported only for lab inspection.
-      </WorkspaceAlert>
+      </LabAlert>
       <ImportFormSection
         title="Item Fields"
         actions={
           <>
-            <WorkspaceAction disabled={isLocked} size="compact" onClick={save}>Save</WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={() => { setEditingId(null); form.reset(emptyItem(draft.mainDetails.jobNo)); }}>Clear Current Editor</WorkspaceAction>
+            <LabAction disabled={isLocked} onClick={save}>Save</LabAction>
+            <LabAction disabled={isLocked} variant="outline" onClick={() => { setEditingId(null); form.reset(emptyItem(draft.mainDetails.jobNo)); }}>Clear Current Editor</LabAction>
           </>
         }
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label className="mnx-field">
-            <span>Invoice Serial No *</span>
-            <WorkspaceSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
+          <LabField label="Invoice Serial No" required>
+            <LabSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
               <option value="">Select invoice</option>
               {draft.invoiceRecords.map((invoice) => (
                 <option key={invoice.id} value={invoice.id}>
                   {invoice.serialNo} - {invoice.invoiceNo}
                 </option>
               ))}
-            </WorkspaceSelect>
-            {errors.invoiceId ? <p className="mnx-text-danger">{errors.invoiceId}</p> : null}
-          </label>
+            </LabSelect>
+            {errors.invoiceId ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.invoiceId}</p> : null}
+          </LabField>
         </div>
         <FieldGrid disabled={isLocked} errors={errors} fields={itemFields} values={values as unknown as Record<string, unknown>} onChange={update} />
         <div className="grid gap-3 md:grid-cols-2">
@@ -171,47 +169,45 @@ export function ItemDetailsTab() {
         </div>
       </ImportFormSection>
       <ImportFormSection title="Duty Rows">
-        <WorkspaceTable>
-          <thead>
-            <tr>
-              <th>Duty</th>
-              <th>Notification</th>
-              <th>Serial No</th>
-              <th>Rate</th>
-              <th>Amount</th>
-              <th>UOM</th>
-              <th>Flag</th>
-              <th>Manual Override</th>
-              <th>Duty Amount</th>
-            </tr>
-          </thead>
-          <tbody>
+        <LabTable>
+          <LabTableHead>
+            <th>Duty</th>
+            <th>Notification</th>
+            <th>Serial No</th>
+            <th>Rate</th>
+            <th>Amount</th>
+            <th>UOM</th>
+            <th>Flag</th>
+            <th>Manual Override</th>
+            <th>Duty Amount</th>
+          </LabTableHead>
+          <LabTableBody>
             {values.duties.map((duty, index) => (
               <tr key={duty.key}>
                 <td>{importDutyLabels[duty.key]}</td>
-                <td><Input disabled={isLocked} value={duty.notification} onChange={(event) => form.setValue(`duties.${index}.notification`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={duty.serialNo} onChange={(event) => form.setValue(`duties.${index}.serialNo`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={duty.rate} onChange={(event) => form.setValue(`duties.${index}.rate`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={duty.amount} onChange={(event) => form.setValue(`duties.${index}.amount`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={duty.uom} onChange={(event) => form.setValue(`duties.${index}.uom`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input disabled={isLocked} value={duty.flag} onChange={(event) => form.setValue(`duties.${index}.flag`, event.currentTarget.value, { shouldDirty: true })} /></td>
-                <td><Input checked={duty.manualOverride} disabled={isLocked} type="checkbox" onChange={(event) => form.setValue(`duties.${index}.manualOverride`, event.currentTarget.checked, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.notification} onChange={(event) => form.setValue(`duties.${index}.notification`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.serialNo} onChange={(event) => form.setValue(`duties.${index}.serialNo`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.rate} onChange={(event) => form.setValue(`duties.${index}.rate`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.amount} onChange={(event) => form.setValue(`duties.${index}.amount`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.uom} onChange={(event) => form.setValue(`duties.${index}.uom`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className={`${inputClass} h-8`} disabled={isLocked} value={duty.flag} onChange={(event) => form.setValue(`duties.${index}.flag`, event.currentTarget.value, { shouldDirty: true })} /></td>
+                <td><input className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" checked={duty.manualOverride} disabled={isLocked} type="checkbox" onChange={(event) => form.setValue(`duties.${index}.manualOverride`, event.currentTarget.checked, { shouldDirty: true })} /></td>
                 <td>{formatDecimal(calculated.duties[index]?.dutyAmount ?? 0)}</td>
               </tr>
             ))}
-          </tbody>
-        </WorkspaceTable>
-        <strong>Total Duty: {formatDecimal(calculated.totalDuty)}</strong>
+          </LabTableBody>
+        </LabTable>
+        <strong className="mt-2 block text-sm text-slate-800 dark:text-slate-100">Total Duty: {formatDecimal(calculated.totalDuty)}</strong>
       </ImportFormSection>
       <ImportFormSection title="Compliance Panel">
         {complianceRules.length === 0 ? (
-          <WorkspaceAlert variant="info">No local fixture compliance rule matched the selected RITC No.</WorkspaceAlert>
+          <LabAlert variant="info">No local fixture compliance rule matched the selected RITC No.</LabAlert>
         ) : (
           <div className="space-y-3">
             {complianceRules.map((rule) => (
-              <WorkspaceAlert key={rule.title} variant={rule.severity === "danger" ? "danger" : rule.severity === "warning" ? "warning" : "info"}>
+              <LabAlert key={rule.title} variant={rule.severity === "danger" ? "danger" : rule.severity === "warning" ? "warning" : "info"}>
                 <strong>{rule.title}</strong> {rule.message}
-              </WorkspaceAlert>
+              </LabAlert>
             ))}
           </div>
         )}

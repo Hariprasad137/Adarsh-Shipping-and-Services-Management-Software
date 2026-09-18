@@ -237,6 +237,25 @@ model Organisation {
   crmServiceEnquiries                   CrmServiceEnquiry[]
   units                                 Unit[]
 
+  // KPI & Performance Management System
+  kpiPolicyVersions   KpiPolicyVersion[]
+  kpiDefinitions      KpiDefinition[]
+  kpiCriterionMaps    KpiCriterionMap[]
+  kpiDepartmentConfigs KpiDepartmentConfig[]
+  kpiRoleConfigs      KpiRoleConfig[]
+  kpiAssignments      KpiAssignment[]
+  kpiPeriods          KpiPeriod[]
+  kpiInputFacts       KpiInputFact[]
+  kpiScores           KpiScore[]
+  kpiMonthlyResults   KpiMonthlyResult[]
+  kpiAnnualPools      KpiAnnualPool[]
+  kpiManualEntries    KpiManualEntry[]
+  kpiAuditLogs        KpiAuditLog[]
+  kpiAnomalyFlags     KpiAnomalyFlag[]
+  kpiAppraisalLinks   KpiAppraisalLink[]
+  eomCategories       EmployeeOfMonthCategory[]
+  eomAwards           EmployeeOfMonthAward[]
+
   @@index([slug])
 }
 
@@ -12039,4 +12058,461 @@ model RateLimitCounter {
   updatedAt    DateTime @updatedAt
 
   @@index([windowEndsAt])
+}
+
+// ─── KPI & Performance Management System ──────────────────────────────────────
+//
+// Objective, mostly-automatic performance scoring that feeds the AMS appraisal
+// engine. ≥90% of inputs are collected from existing modules (attendance, leave,
+// work reports, tasks, CRM, CHA, accounting …). Monthly scores roll up against a
+// configurable points target (default 20,000/month → 240,000/year), lock
+// immutably, and combine 60% system KPI + 40% human evaluation at appraisal time.
+//
+// Cross-module references to User / Department / Role / AppraisalCriterion are
+// stored as plain ids (no Prisma relation) to keep this a surgical bolt-on;
+// joins are done explicitly in `src/modules/kpi`. All rows are orgId-scoped.
+
+/// Versioned KPI & Performance policy. Only one PUBLISHED version is active per
+/// org at a time; previous versions are retained for historical reference.
+model KpiPolicyVersion {
+  id                    String    @id @default(cuid())
+  orgId                 String
+  version               Int
+  status                String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  monthlyTargetPoints   Int       @default(20000)
+  annualTargetPoints    Int       @default(240000)
+  appraisalWeightSystem Int       @default(60) // % of final appraisal from KPI engine
+  appraisalWeightHuman  Int       @default(40) // % from self + reviewer evaluation
+  slabs                 Json // [{ label, minPoints, maxPoints?, tone }] — spec §4
+  bonusRules            Json // [{ code, kpiCode?, type, params }]
+  deductionRules        Json // { exemptLeaveTypes: string[], rules: [...] } — spec §15/16
+  content               Json? // policy-centre narrative sections (spec §20)
+  effectiveFrom         DateTime  @db.Date
+  notes                 String?
+  createdById           String
+  publishedById         String?
+  publishedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, version])
+  @@index([orgId, status])
+}
+
+/// A dynamically-configured KPI. Not hard-coded around today's metrics —
+/// authorised users create these from any module/function/activity (spec §13).
+model KpiDefinition {
+  id              String    @id @default(cuid())
+  orgId           String
+  code            String
+  name            String
+  description     String?
+  scope           String    @default("DEPARTMENT") // DEPARTMENT | ROLE | EMPLOYEE | ORG
+  departmentId    String?
+  roleId          String?
+  roleLevel       String    @default("ALL") // MANAGER | TL | EMPLOYEE | ALL
+  employeeId      String? // when scope = EMPLOYEE
+  sourceModule    String // "attendance" | "leave" | "work-report" | "task" | "crm" | "manual" | …
+  sourceFunction  String? // human label of the source workflow
+  sourceActivity  String? // the measurable activity/event
+  measurement     String    @default("COUNT") // COUNT | SUM | RATIO | DURATION_AVG | BOOLEAN | MANUAL
+  unit            String    @default("count")
+  direction       String    @default("POSITIVE") // POSITIVE (more is better) | NEGATIVE
+  pointsBasis     Json // { mode, allocationPoints?, pointsPerUnit?, deductionPerUnit?, target?, cap?, bonusPct? }
+  target          Json? // { value, comparator }
+  thresholds      Json? // [{ label, min, max, multiplier }]
+  minPoints       Int?
+  maxPoints       Int?
+  frequency       String    @default("MONTHLY") // MONTHLY | QUARTERLY | ANNUAL
+  isAutomatic     Boolean   @default(true)
+  requiresApproval Boolean  @default(false)
+  weightage       Float     @default(1)
+  effectiveFrom   DateTime  @db.Date
+  effectiveTo     DateTime? @db.Date
+  status          String    @default("ACTIVE") // ACTIVE | INACTIVE | DRAFT
+  createdById     String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  org           Organisation      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  criterionMaps KpiCriterionMap[]
+  assignments   KpiAssignment[]
+  inputFacts    KpiInputFact[]
+  scores        KpiScore[]
+
+  @@unique([orgId, code])
+  @@index([orgId, status, scope])
+  @@index([orgId, departmentId])
+  @@index([orgId, roleId])
+  @@index([orgId, sourceModule])
+}
+
+/// Maps a KPI to one or more existing AppraisalCriterion rows (spec §11/12).
+model KpiCriterionMap {
+  id                  String   @id @default(cuid())
+  orgId               String
+  kpiDefinitionId     String
+  appraisalCriterionId String
+  weight              Float    @default(1)
+  rationale           String?
+  status              String   @default("APPROVED") // SUGGESTED | APPROVED | REJECTED
+  suggestedBy         String? // "system" | userId
+  approvedById        String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  org           Organisation  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  kpiDefinition KpiDefinition @relation(fields: [kpiDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([kpiDefinitionId, appraisalCriterionId])
+  @@index([orgId, appraisalCriterionId])
+}
+
+/// Optional per-department override of slabs / base allocation.
+model KpiDepartmentConfig {
+  id                  String   @id @default(cuid())
+  orgId               String
+  departmentId        String
+  monthlyTargetPoints Int?
+  slabs               Json?
+  baseAllocation      Json? // { kpiCode: points } split of the monthly target
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, departmentId])
+}
+
+/// Optional per-role override.
+model KpiRoleConfig {
+  id                  String   @id @default(cuid())
+  orgId               String
+  roleId              String
+  roleLevel           String   @default("ALL")
+  monthlyTargetPoints Int?
+  slabs               Json?
+  baseAllocation      Json?
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, roleId, roleLevel])
+}
+
+/// Resolved applicability of a KPI to a specific employee for a frequency.
+model KpiAssignment {
+  id                String   @id @default(cuid())
+  orgId             String
+  employeeId        String
+  kpiDefinitionId   String
+  weightageOverride Float?
+  source            String   @default("AUTO_SCOPE") // AUTO_SCOPE | MANUAL
+  active            Boolean  @default(true)
+  assignedById      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  org           Organisation  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  kpiDefinition KpiDefinition @relation(fields: [kpiDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, kpiDefinitionId])
+  @@index([orgId, employeeId, active])
+}
+
+/// A monthly scoring period for an org.
+model KpiPeriod {
+  id           String    @id @default(cuid())
+  orgId        String
+  year         Int
+  month        Int // 1-12
+  periodStart  DateTime  @db.Date
+  periodEnd    DateTime  @db.Date
+  status       String    @default("OPEN") // OPEN | CALCULATING | LOCKED | REOPENED
+  lastRunAt    DateTime?
+  lockedAt     DateTime?
+  lockedById   String?
+  reopenReason String?
+  reopenedById String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  org            Organisation       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  inputFacts     KpiInputFact[]
+  scores         KpiScore[]
+  monthlyResults KpiMonthlyResult[]
+  manualEntries  KpiManualEntry[]
+
+  @@unique([orgId, year, month])
+  @@index([orgId, status])
+}
+
+/// Raw automatic input collected from a source module. Frozen once the period
+/// is LOCKED. dedupeHash prevents the same source activity being counted twice.
+model KpiInputFact {
+  id              String   @id @default(cuid())
+  orgId           String
+  periodId        String
+  employeeId      String
+  kpiDefinitionId String
+  metricValue     Float
+  unit            String   @default("count")
+  sourceModule    String
+  sourceRef       Json? // ids of the underlying source rows
+  dedupeHash      String
+  computedAt      DateTime @default(now())
+  meta            Json?
+
+  org           Organisation  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  period        KpiPeriod     @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  kpiDefinition KpiDefinition @relation(fields: [kpiDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, kpiDefinitionId, employeeId, dedupeHash])
+  @@index([orgId, periodId, employeeId])
+}
+
+/// Per employee / KPI / period computed score.
+model KpiScore {
+  id               String   @id @default(cuid())
+  orgId            String
+  periodId         String
+  employeeId       String
+  kpiDefinitionId  String
+  rawValue         Float    @default(0)
+  allocationPoints Float    @default(0)
+  earnedPoints     Float    @default(0)
+  bonusPoints      Float    @default(0)
+  deductionPoints  Float    @default(0)
+  netPoints        Float    @default(0)
+  calcBreakdown    Json?
+  isManual         Boolean  @default(false)
+  calcVersion      Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  org           Organisation  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  period        KpiPeriod     @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  kpiDefinition KpiDefinition @relation(fields: [kpiDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, employeeId, kpiDefinitionId])
+  @@index([orgId, periodId, employeeId])
+}
+
+/// Per employee / period rollup. `snapshot` holds an immutable copy at lock time.
+model KpiMonthlyResult {
+  id              String    @id @default(cuid())
+  orgId           String
+  periodId        String
+  employeeId      String
+  departmentId    String?
+  roleId          String?
+  roleLevel       String?
+  totalPoints     Float     @default(0)
+  targetPoints    Int       @default(20000)
+  percentAchieved Float     @default(0)
+  slabLabel       String?
+  bonusTotal      Float     @default(0)
+  deductionTotal  Float     @default(0)
+  aboveTarget     Boolean   @default(false)
+  kpiCount        Int       @default(0)
+  autoKpiCount    Int       @default(0)
+  deptRank        Int?
+  roleRank        Int?
+  trendDelta      Float? // vs previous month
+  status          String    @default("DRAFT") // DRAFT | FINAL | LOCKED
+  snapshot        Json?
+  lockedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  org    Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  period KpiPeriod    @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, employeeId])
+  @@index([orgId, employeeId])
+  @@index([orgId, departmentId])
+}
+
+/// Per employee / year cumulative pool. Recomputed from locked + draft months.
+model KpiAnnualPool {
+  id               String   @id @default(cuid())
+  orgId            String
+  employeeId       String
+  year             Int
+  totalPoints      Float    @default(0)
+  annualTarget     Int      @default(240000)
+  percentAchieved  Float    @default(0)
+  avgMonthly       Float    @default(0)
+  monthsScored     Int      @default(0)
+  monthsAbove      Int      @default(0)
+  monthsBelow      Int      @default(0)
+  bestMonth        Int?
+  bestMonthPoints  Float?
+  worstMonth       Int?
+  worstMonthPoints Float?
+  consistencyScore Float? // 0-100, lower stdev → higher
+  trend            String? // IMPROVING | DECLINING | STABLE
+  deptRank         Int?
+  roleRank         Int?
+  updatedAt        DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, employeeId, year])
+  @@index([orgId, year])
+}
+
+/// The ≤10% human-evaluated path plus any override of an automatic score.
+/// The original value is always retained; a reason is mandatory.
+model KpiManualEntry {
+  id              String    @id @default(cuid())
+  orgId           String
+  periodId        String
+  employeeId      String
+  kpiDefinitionId String?
+  kind            String // MANUAL_KPI_SCORE | OVERRIDE | ADJUSTMENT
+  proposedValue   Float
+  originalValue   Float?
+  reason          String
+  evidenceRefs    Json?
+  submittedById   String
+  submitterRole   String // MANAGER | TL | HR
+  status          String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedById    String?
+  reviewedAt      DateTime?
+  hrAudited       Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  org    Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  period KpiPeriod    @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, periodId, employeeId])
+  @@index([orgId, status])
+}
+
+/// Append-only audit trail for the KPI system. No update/delete in app code.
+model KpiAuditLog {
+  id            String   @id @default(cuid())
+  orgId         String
+  actorId       String?
+  actorRole     String?
+  action        String // "definition.create" | "period.lock" | "score.override" | …
+  entityType    String
+  entityId      String?
+  periodId      String?
+  employeeId    String?
+  before        Json?
+  after         Json?
+  reason        String?
+  source        String   @default("app") // app | api | system | cron
+  ip            String?
+  userAgent     String?
+  correlationId String?
+  createdAt     DateTime @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([orgId, entityType, entityId])
+  @@index([orgId, employeeId])
+}
+
+/// Fusion of system KPI performance (default 60%) with human appraisal
+/// evaluation (default 40%) for one appraisal (spec §6). Read-only, fully
+/// itemised; does not replace the AMS hike engine.
+model KpiAppraisalLink {
+  id             String   @id @default(cuid())
+  orgId          String
+  appraisalId    String   @unique
+  employeeId     String
+  windowStart    DateTime @db.Date
+  windowEnd      DateTime @db.Date
+  monthsIncluded Int      @default(0)
+  systemScorePct Float    @default(0)
+  humanScorePct  Float    @default(0)
+  weightSystem   Int      @default(60)
+  weightHuman    Int      @default(40)
+  finalScorePct  Float    @default(0)
+  recommendation String?
+  breakdown      Json?
+  computedAt     DateTime @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, employeeId])
+}
+
+/// Employee of the Month category (spec §19). ~3-4 configurable per org, each
+/// scored from `metric` + optional `kpiCodes`.
+model EmployeeOfMonthCategory {
+  id            String   @id @default(cuid())
+  orgId         String
+  code          String
+  label         String
+  description   String?
+  departmentId  String? // null → organisation-wide
+  metric        String   @default("OVERALL_POINTS") // OVERALL_POINTS | KPI_SUBSET | PRODUCTIVITY
+  kpiCodes      String[] @default([])
+  minEligiblePct Float   @default(90)
+  order         Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  org    Organisation           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  awards EmployeeOfMonthAward[]
+
+  @@unique([orgId, code])
+}
+
+/// An Employee of the Month award for one category in one period. Auto-computed
+/// as CANDIDATE, then HR APPROVES and PUBLISHES it to Announcements (spec §19).
+model EmployeeOfMonthAward {
+  id             String    @id @default(cuid())
+  orgId          String
+  periodId       String
+  categoryId     String
+  employeeId     String
+  score          Float     @default(0)
+  citation       String
+  status         String    @default("CANDIDATE") // CANDIDATE | APPROVED | PUBLISHED | REJECTED
+  approvedById   String?
+  announcementId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  publishedAt    DateTime?
+
+  org      Organisation           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  category EmployeeOfMonthCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, categoryId])
+  @@index([orgId, employeeId])
+}
+
+/// Integrity / anti-cheat flags raised by the engine for HR review (spec §22).
+model KpiAnomalyFlag {
+  id              String    @id @default(cuid())
+  orgId           String
+  periodId        String?
+  employeeId      String?
+  kpiDefinitionId String?
+  type            String // DUPLICATE | BACKDATED | SPIKE | BULK | EXCESSIVE_OVERRIDE | TIMESTAMP_CONFLICT | GAMING
+  severity        String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  detail          Json?
+  status          String    @default("OPEN") // OPEN | REVIEWING | DISMISSED | CONFIRMED
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status])
+  @@index([orgId, periodId])
+  @@index([orgId, employeeId])
 }

@@ -1,9 +1,25 @@
 import { notFound, redirect } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { getEmployeeDeclaration } from "@/modules/payroll/investment-declaration-actions";
 import { getPayrollEmployeeDetail } from "@/modules/payroll/employee-detail-service";
 import { InvestmentDeclarationClient } from "@/modules/payroll/components/investment-declaration-client";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({ title }: { title: React.ReactNode }) {
+  return <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>;
+}
 
 function currentFiscalYear() {
   const now = new Date();
@@ -29,13 +45,13 @@ export default async function PayrollEmployeeInvestmentsPage({
   const declaration = await getEmployeeDeclaration(session.user.orgId, id, fiscalYear);
 
   return (
-    <WorkspacePanel className="space-y-4 p-5">
-      <WorkspaceSectionHeading index="01" title="IT Declaration / Proof of Investments" />
+    <Panel>
+      <SectionHeading title="IT Declaration / Proof of Investments" />
       <InvestmentDeclarationClient
         employeeId={id}
         fiscalYear={fiscalYear}
         declaration={declaration ? { status: declaration.status, lines: declaration.lines } : null}
       />
-    </WorkspacePanel>
+    </Panel>
   );
 }

@@ -219,40 +219,40 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
         <CrmButton
           type="button"
           onClick={handleToggleAutoFeed}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none focus:ring-2 focus:ring-[var(--mnx-accent)]/20 ${
-            autoFeed ? "bg-[var(--mnx-accent)]" : "bg-mono-soft"
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none focus:ring-2 focus:ring-[var(--frappe-primary)]/20 ${
+            autoFeed ? "bg-[var(--frappe-primary)]" : "bg-mono-soft"
           }`}
         >
           <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-mono-card transition-transform ${
+            className={`inline-block h-4 w-4 transform rounded-full bg-[var(--frappe-surface)] transition-transform ${
               autoFeed ? "translate-x-6" : "translate-x-1"
             }`}
           />
         </CrmButton>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-[var(--mnx-text-muted)]">
+      <div className="flex items-center gap-2 text-xs text-[var(--frappe-text-muted)]">
         <span>Automatic exchange rate suggestion from online API is</span>
         <span
-          className={`font-semibold ${autoFeed ? "text-[var(--mnx-accent)]" : "text-mono-muted"}`}
+          className={`font-semibold ${autoFeed ? "text-[var(--frappe-primary)]" : "text-mono-muted"}`}
         >
           {autoFeed ? "ON" : "OFF"}
         </span>
         {loadingRates && (
-          <RefreshCw className="size-3 animate-spin text-[var(--mnx-accent)] ml-1" />
+          <RefreshCw className="size-3 animate-spin text-[var(--frappe-primary)] ml-1" />
         )}
       </div>
 
       <div className="overflow-x-auto">
-        <CrmTable className="w-full text-left text-xs text-[var(--mnx-text-strong)]">
+        <CrmTable className="w-full text-left text-xs text-[var(--frappe-text)]">
           <thead>
-            <tr className="border-b border-[var(--mnx-border)] text-[10px] uppercase tracking-wider text-mono-muted font-semibold">
+            <tr className="border-b border-[var(--frappe-border)] text-[10px] uppercase tracking-wider text-mono-muted font-semibold">
               <th className="pb-2">Currency</th>
               <th className="pb-2">Exchange Rate (1 Foreign Unit = X INR)</th>
               <th className="pb-2 text-right">Selling Price</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--mnx-border)]">
+          <tbody className="divide-y divide-[var(--frappe-border)]">
             <tr className="bg-mono-soft">
               <td className="py-2.5 font-semibold text-mono-muted">
                 INR (Base)
@@ -278,7 +278,7 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
                         type="number"
                         step="0.0001"
                         min="0.0001"
-                        className="h-8 w-28 rounded-xl border bg-mono-card px-2 text-xs font-mono outline-none"
+                        className="h-8 w-28 rounded-xl border bg-[var(--frappe-surface)] px-2 text-xs font-mono outline-none"
                         value={item.exchangeRate}
                         onChange={(e) =>
                           handleRateChange(
@@ -289,7 +289,7 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
                         disabled={autoFeed && !!suggested}
                       />
                       {autoFeed && suggested && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--mnx-success-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--mnx-success)]">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--frappe-success-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--frappe-success)]">
                           <Check className="size-3" /> Auto
                         </span>
                       )}
@@ -312,7 +312,7 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
                         type="number"
                         step="0.01"
                         min="0"
-                        className="h-8 w-24 rounded-xl border bg-mono-card px-2 text-right text-xs font-mono outline-none font-semibold text-mono-muted"
+                        className="h-8 w-24 rounded-xl border bg-[var(--frappe-surface)] px-2 text-right text-xs font-mono outline-none font-semibold text-mono-muted"
                         value={item.customPrice ?? ""}
                         onChange={(e) =>
                           handlePriceChange(
@@ -330,7 +330,7 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
         </CrmTable>
       </div>
 
-      <div className="border-t border-dashed border-[var(--mnx-border)] pt-4">
+      <div className="border-t border-dashed border-[var(--frappe-border)] pt-4">
         <h4 className="text-[11px] font-semibold uppercase tracking-wider text-mono-muted mb-2">
           Add New Currency
         </h4>
@@ -346,7 +346,7 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
               type="text"
               placeholder="e.g. USD"
               maxLength={3}
-              className="h-8 w-20 rounded-xl border bg-mono-card px-2 text-xs uppercase outline-none"
+              className="h-8 w-20 rounded-xl border bg-[var(--frappe-surface)] px-2 text-xs uppercase outline-none"
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
             />
@@ -360,14 +360,14 @@ export function ItemPriceListSection({ form }: ItemPriceListSectionProps) {
               step="0.0001"
               min="0.0001"
               placeholder="e.g. 83.5"
-              className="h-8 w-28 rounded-xl border bg-mono-card px-2 text-xs outline-none font-mono"
+              className="h-8 w-28 rounded-xl border bg-[var(--frappe-surface)] px-2 text-xs outline-none font-mono"
               value={newRate}
               onChange={(e) => setNewRate(e.target.value)}
             />
           </div>
           <CrmButton
             type="submit"
-            className="inline-flex h-8 items-center gap-1 rounded-xl bg-[var(--mnx-accent)] px-3 text-xs font-semibold text-mono-text transition-all hover:bg-[var(--mnx-accent)] "
+            className="inline-flex h-8 items-center gap-1 rounded-xl bg-[var(--frappe-primary)] px-3 text-xs font-semibold text-mono-text transition-all hover:bg-[var(--frappe-primary)] "
           >
             <Plus className="size-3.5" /> Add
           </CrmButton>

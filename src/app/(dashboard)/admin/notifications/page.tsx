@@ -1,11 +1,15 @@
 import { DropdownSelect } from "@/components/ui/dropdown-select";
-import { AdminButton, AdminInput, AdminPanel, AdminPanelHeader } from "@/modules/admin/components/admin-workspace";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { listAdminNotifications } from "@/modules/notifications/service";
 import { redirect } from "next/navigation";
 import { AdminNotificationsClient } from "./admin-notifications-client";
+
+const inputClass =
+  "w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)/40";
+const primaryButtonClass =
+  "inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)";
 
 export default async function AdminNotificationsPage({
   searchParams,
@@ -58,34 +62,52 @@ export default async function AdminNotificationsPage({
   }));
 
   return (
-    <>
-      <AdminPanel>
-        <AdminPanelHeader
-          eyebrow="Filters"
-          title="Notification register"
-          description="Filter organisation notifications by recipient, lifecycle, source, acknowledgement, and date."
-        />
-      <form className="mnx-admin-filter-grid">
-        <AdminNotificationFilters
-          activity={typeof params.activity === "string" ? params.activity : "all"}
-          link={typeof params.link === "string" ? params.link : "all"}
-          requiresAck={typeof params.requiresAck === "string" ? params.requiresAck : "all"}
-          source={typeof params.source === "string" ? params.source : ""}
-          status={typeof params.status === "string" ? params.status : "all"}
-          userId={typeof params.userId === "string" ? params.userId : ""}
-          users={users}
-        />
-        <div className="flex gap-2">
-          <AdminInput name="kind" defaultValue={typeof params.kind === "string" ? params.kind : ""} placeholder="Notification kind" />
-          <AdminButton type="submit" size="compact" variant="primary">Filter</AdminButton>
-        </div>
-        <AdminInput name="from" type="date" defaultValue={typeof params.from === "string" ? params.from : ""} />
-        <AdminInput name="to" type="date" defaultValue={typeof params.to === "string" ? params.to : ""} />
-      </form>
-      </AdminPanel>
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <header>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Notification register</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Filter organisation notifications by recipient, lifecycle, source, acknowledgement, and date.
+          </p>
+        </header>
+        <form className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <AdminNotificationFilters
+            activity={typeof params.activity === "string" ? params.activity : "all"}
+            link={typeof params.link === "string" ? params.link : "all"}
+            requiresAck={typeof params.requiresAck === "string" ? params.requiresAck : "all"}
+            source={typeof params.source === "string" ? params.source : ""}
+            status={typeof params.status === "string" ? params.status : "all"}
+            userId={typeof params.userId === "string" ? params.userId : ""}
+            users={users}
+          />
+          <div className="flex gap-2">
+            <input
+              className={inputClass}
+              name="kind"
+              defaultValue={typeof params.kind === "string" ? params.kind : ""}
+              placeholder="Notification kind"
+            />
+            <button type="submit" className={primaryButtonClass}>
+              Filter
+            </button>
+          </div>
+          <input
+            className={inputClass}
+            name="from"
+            type="date"
+            defaultValue={typeof params.from === "string" ? params.from : ""}
+          />
+          <input
+            className={inputClass}
+            name="to"
+            type="date"
+            defaultValue={typeof params.to === "string" ? params.to : ""}
+          />
+        </form>
+      </section>
 
       <AdminNotificationsClient notifications={rows} />
-    </>
+    </div>
   );
 }
 
@@ -111,7 +133,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="userId"
         defaultValue={userId}
-        triggerClassName="border-mono-border"
         options={[
           { value: "", label: "All recipients" },
           ...users.map((user) => ({ value: user.id, label: user.name })),
@@ -120,7 +141,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="status"
         defaultValue={status}
-        triggerClassName="border-mono-border"
         options={[
           { value: "all", label: "All statuses" },
           { value: "unread", label: "Unread" },
@@ -132,7 +152,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="activity"
         defaultValue={activity}
-        triggerClassName="border-mono-border"
         options={[
           { value: "all", label: "All activity states" },
           { value: "active", label: "Active" },
@@ -143,7 +162,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="requiresAck"
         defaultValue={requiresAck}
-        triggerClassName="border-mono-border"
         options={[
           { value: "all", label: "Ack required or not" },
           { value: "yes", label: "Ack required" },
@@ -153,7 +171,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="source"
         defaultValue={source}
-        triggerClassName="border-mono-border"
         options={[
           { value: "", label: "All sources" },
           { value: "AMS", label: "AMS" },
@@ -166,7 +183,6 @@ function AdminNotificationFilters({
       <DropdownSelect
         name="link"
         defaultValue={link}
-        triggerClassName="border-mono-border"
         options={[
           { value: "all", label: "Link or no link" },
           { value: "yes", label: "Has link" },

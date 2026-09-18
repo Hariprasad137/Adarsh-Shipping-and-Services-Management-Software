@@ -8,7 +8,7 @@ import type {
   QuoteListStatus,
   QuoteRecord,
 } from "@/modules/crm/components/quotes/lib/types";
-import { CrmConfigurationState } from "@/modules/crm/components/workspace/crm-workspace";
+import { AlertTriangle } from "lucide-react";
 
 function getQuoteRootId(record: { id: string; sourceQuotationId?: string | null }) {
   return record.sourceQuotationId || record.id;
@@ -30,7 +30,13 @@ export default async function CrmQuotesPage() {
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return <CrmConfigurationState description="Missing organisation context." />;
+    return (
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-rose-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Configuration required</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Missing organisation context.</p>
+      </div>
+    );
   }
 
   // Trigger SLA alert checks dynamically on list view load

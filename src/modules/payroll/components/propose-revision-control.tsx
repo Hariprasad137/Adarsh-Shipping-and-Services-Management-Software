@@ -45,19 +45,19 @@ export function ProposeRevisionControl({ employeeId, currentCtc }: { employeeId:
       <Modal open={open} title="Propose Salary Revision" onClose={() => setOpen(false)}>
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Current CTC (annual)</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Current CTC (annual)</span>
             <PeopleControlInput value={currentCtc.toString()} disabled />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Proposed CTC (annual)</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Proposed CTC (annual)</span>
             <PeopleControlInput type="number" value={proposedCtc} onChange={(e) => setProposedCtc(e.target.value)} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Effective from</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Effective from</span>
             <PeopleControlInput type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Reason</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Reason</span>
             <PeopleControlInput value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Annual increment" />
           </label>
           <div className="flex justify-end gap-2">

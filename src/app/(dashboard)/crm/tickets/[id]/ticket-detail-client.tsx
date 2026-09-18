@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  CrmActionLink,
-  CrmButton,
-  CrmSection,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
+import Link from "next/link";
 import { useState, useTransition, FormEvent } from "react";
 import { toast } from "@/modules/notifications/client";
 import { addTicketCommentAction, updateTicketStatusAction, assignTicketAction } from "../actions";
@@ -37,18 +30,24 @@ type Ticket = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  OPEN: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)] dark:bg-[var(--mnx-accent-soft)] dark:text-[var(--mnx-accent-text)] border border-[var(--mnx-accent)] dark:border-[var(--mnx-accent)]",
-  IN_PROGRESS: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)] border border-[var(--mnx-warning)] dark:border-[var(--mnx-warning)]",
-  RESOLVED: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] dark:bg-[var(--mnx-success-bg)] dark:text-[var(--mnx-success)] border border-[var(--mnx-success)] dark:border-[var(--mnx-success)]",
-  CLOSED: "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] dark:bg-[var(--mnx-soft)] dark:text-[var(--mnx-muted)] border border-[var(--mnx-border)] dark:border-[var(--mnx-border)]",
+  OPEN: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border border-(--frappe-primary-soft-border)",
+  IN_PROGRESS: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800",
+  RESOLVED: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800",
+  CLOSED: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/90 dark:border-slate-800",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  LOW: "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] dark:bg-[var(--mnx-soft)] dark:text-[var(--mnx-muted)]",
-  MEDIUM: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)] border border-[var(--mnx-warning)] dark:border-[var(--mnx-warning)]",
-  HIGH: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] dark:bg-[var(--mnx-warning-bg)] dark:text-[var(--mnx-warning)] border border-[var(--mnx-warning)] dark:border-[var(--mnx-warning)]",
-  URGENT: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] dark:bg-[var(--mnx-danger-bg)] dark:text-[var(--mnx-danger)] border border-[var(--mnx-danger)] dark:border-[var(--mnx-danger)]",
+  LOW: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+  MEDIUM: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800",
+  HIGH: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800",
+  URGENT: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800",
 };
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const inputClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)";
+const fieldLabelClass = "text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400";
 
 interface TicketDetailClientProps {
   initialTicket: Ticket;
@@ -144,25 +143,25 @@ export function TicketDetailClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Back button */}
-      <div>
-        <CrmActionLink
-          href="/crm/tickets"
-          className="flex items-center gap-2 text-sm font-semibold"
-        >
-          <ArrowLeft className="size-4" /> Back to Support Tickets
-        </CrmActionLink>
-      </div>
+      <Link
+        href="/crm/tickets"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+      >
+        <ArrowLeft className="size-4" /> Back to Support Tickets
+      </Link>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {/* Thread and comments column (Left) */}
-        <div className="lg:col-span-2 space-y-6">
-          <CrmSection
-            title={ticket.title}
-            eyebrow={ticket.category}
-            actions={
-              <div className="flex flex-wrap items-center gap-2">
+        <div className="lg:col-span-2 space-y-4">
+          <div className={`${cardClass} p-5 space-y-4`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{ticket.category}</span>
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{ticket.title}</h3>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${PRIORITY_COLORS[ticket.priority]}`}>
                   {ticket.priority}
                 </span>
@@ -170,50 +169,47 @@ export function TicketDetailClient({
                   {ticket.status.replace("_", " ")}
                 </span>
               </div>
-            }
-          >
-            <div className="space-y-4">
-              <div className="bg-[var(--mnx-soft)] p-4 rounded-xl border border-[var(--mnx-border)]/40">
-                <p className="text-sm text-[var(--mnx-muted)] whitespace-pre-wrap leading-relaxed">
-                  {ticket.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--mnx-muted)] font-semibold border-t border-[var(--mnx-border)]/40 pt-4">
-                <span className="flex items-center gap-1">
-                  <User className="size-3.5" />
-                  Raised by: <strong className="text-[var(--mnx-text-strong)]">{ticket.raisedBy.name}</strong>
-                  {ticket.raisedBy.designation && ` (${ticket.raisedBy.designation})`}
-                </span>
-                <span className="flex items-center gap-1" suppressHydrationWarning>
-                  <Calendar className="size-3.5" />
-                  Opened: {new Date(ticket.createdAt).toLocaleString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
             </div>
-          </CrmSection>
+
+            <div className="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
+              <p className="text-sm text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">
+                {ticket.description}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold border-t border-slate-200/90 dark:border-slate-800 pt-4">
+              <span className="flex items-center gap-1">
+                <User className="size-3.5" />
+                Raised by: <strong className="text-slate-800 dark:text-slate-100">{ticket.raisedBy.name}</strong>
+                {ticket.raisedBy.designation && ` (${ticket.raisedBy.designation})`}
+              </span>
+              <span className="flex items-center gap-1" suppressHydrationWarning>
+                <Calendar className="size-3.5" />
+                Opened: {new Date(ticket.createdAt).toLocaleString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+          </div>
 
           {/* Conversation card */}
-          <CrmSection
-            title={
-              <span className="flex items-center gap-2">
-                <MessageSquare className="size-4 text-[var(--mnx-accent)]" /> Conversation Thread
-              </span>
-            }
-          >
+          <div className={cardClass}>
+            <div className="p-5 border-b border-slate-200/90 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <MessageSquare className="size-4 text-(--frappe-primary)" /> Conversation Thread
+              </h3>
+            </div>
             <div>
               {ticket.comments.length === 0 ? (
-                <div className="text-center text-[var(--mnx-muted)] py-12 text-sm font-medium">
+                <div className="text-center text-slate-500 dark:text-slate-400 py-12 text-sm font-medium">
                   No replies on this ticket yet.
                 </div>
               ) : (
-                <div className="p-5 space-y-4 max-h-[500px] overflow-y-auto divide-y divide-outline-variant/30">
+                <div className="p-5 space-y-4 max-h-125 overflow-y-auto">
                   {ticket.comments.map((comment, index) => {
                     const authorRoles = comment.author.roles?.map((r) => r.role?.name) || [];
                     const isAdminComment = authorRoles.some((role) =>
@@ -223,20 +219,20 @@ export function TicketDetailClient({
                     return (
                       <div
                         key={comment.id}
-                        className={`pt-4 ${index === 0 ? "pt-0 border-t-0" : ""} flex flex-col gap-1.5`}
+                        className={`${index > 0 ? "pt-4 border-t border-slate-100 dark:border-slate-800" : ""} flex flex-col gap-1.5`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)]">
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                               {comment.author.name}
                             </span>
                             {isAdminComment && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[var(--mnx-accent)]/10 px-1.5 py-0.5 text-[9px] font-bold text-[var(--mnx-accent)]">
+                              <span className="inline-flex items-center gap-1 rounded bg-(--frappe-primary-soft) px-1.5 py-0.5 text-[9px] font-bold text-(--frappe-primary-strong)">
                                 <Shield className="size-2.5" /> Support Team
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-[var(--mnx-muted)] font-semibold" suppressHydrationWarning>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold" suppressHydrationWarning>
                             {new Date(comment.createdAt).toLocaleString("en-IN", {
                               day: "2-digit",
                               month: "short",
@@ -245,7 +241,7 @@ export function TicketDetailClient({
                             })}
                           </span>
                         </div>
-                        <p className="text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)] bg-[var(--mnx-soft)] dark:bg-[var(--mnx-soft)]/40 p-3 rounded-lg border border-[var(--mnx-border)]/20">
+                        <p className="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200/80 dark:border-slate-800">
                           {comment.message}
                         </p>
                       </div>
@@ -256,76 +252,69 @@ export function TicketDetailClient({
 
               {/* Reply submission */}
               {ticket.status !== "CLOSED" ? (
-                <form onSubmit={handleCommentSubmit} className="border-t border-[var(--mnx-border)]/60 p-5 space-y-3">
+                <form onSubmit={handleCommentSubmit} className="border-t border-slate-200/90 dark:border-slate-800 p-5 space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                      Add Reply
-                    </label>
-                    <CrmTextarea
+                    <label className={fieldLabelClass}>Add Reply</label>
+                    <textarea
                       value={replyMessage}
                       onChange={(e) => setReplyMessage(e.target.value)}
                       rows={3}
                       placeholder="Type your response here..."
-                      className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] transition resize-none"
+                      className={`${inputClass} resize-none`}
                     />
                   </div>
                   <div className="flex justify-end">
-                    <CrmButton
+                    <button
                       type="submit"
                       disabled={commentPending || !replyMessage.trim()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--mnx-accent)] px-4 py-2 text-sm font-semibold text-[var(--mnx-text-strong)]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-50"
                     >
                       {commentPending ? "Sending..." : "Send Reply"} <Send className="size-3.5" />
-                    </CrmButton>
+                    </button>
                   </div>
                 </form>
               ) : (
-                <div className="border-t border-[var(--mnx-border)]/60 p-5 bg-[var(--mnx-soft)] text-center text-[var(--mnx-muted)] text-xs font-semibold flex items-center justify-center gap-1.5">
+                <div className="border-t border-slate-200/90 dark:border-slate-800 p-5 bg-slate-50 dark:bg-slate-800/40 text-center text-slate-500 dark:text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5">
                   <Info className="size-4" /> This ticket is closed. No further replies can be added.
                 </div>
               )}
             </div>
-          </CrmSection>
+          </div>
         </div>
 
         {/* Management tools column (Right) */}
-        <div className="space-y-6">
-          <CrmSection
-            title={
-              <span className="flex items-center gap-2">
-                <Clock className="size-4 text-[var(--mnx-accent)]" /> Ticket Status & Metadata
-              </span>
-            }
-          >
-            <div className="space-y-4">
+        <div className="space-y-4">
+          <div className={cardClass}>
+            <div className="p-5 border-b border-slate-200/90 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <Clock className="size-4 text-(--frappe-primary)" /> Ticket Status &amp; Metadata
+              </h3>
+            </div>
+            <div className="p-5 space-y-4">
               {isAdmin ? (
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                      Ticket Status
-                    </label>
-                    <NativeSelect
+                    <label className={fieldLabelClass}>Ticket Status</label>
+                    <select
                       value={ticket.status}
                       onChange={(e) => handleStatusChange(e.target.value)}
                       disabled={statusPending}
-                      className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                      className={inputClass}
                     >
                       <option value="OPEN">Open</option>
                       <option value="IN_PROGRESS">In Progress</option>
                       <option value="RESOLVED">Resolved</option>
                       <option value="CLOSED">Closed</option>
-                    </NativeSelect>
+                    </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                      Assign Ticket To
-                    </label>
-                    <NativeSelect
+                    <label className={fieldLabelClass}>Assign Ticket To</label>
+                    <select
                       value={ticket.assignee?.id || ""}
                       onChange={(e) => handleAssigneeChange(e.target.value)}
                       disabled={assignPending}
-                      className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                      className={inputClass}
                     >
                       <option value="">Unassigned</option>
                       {admins.map((u) => (
@@ -333,13 +322,13 @@ export function TicketDetailClient({
                           {u.name}
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Status
                     </span>
                     <span className={`inline-flex w-fit text-xs px-2.5 py-0.5 rounded-full border font-bold uppercase ${STATUS_COLORS[ticket.status]}`}>
@@ -348,17 +337,17 @@ export function TicketDetailClient({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Assigned Agent
                     </span>
-                    <span className="text-sm font-bold text-[var(--mnx-muted)]">
+                    <span className="text-sm font-bold text-slate-600 dark:text-slate-300">
                       {ticket.assignee ? ticket.assignee.name : "Unassigned"}
                     </span>
                   </div>
                 </div>
               )}
             </div>
-          </CrmSection>
+          </div>
         </div>
       </div>
     </div>

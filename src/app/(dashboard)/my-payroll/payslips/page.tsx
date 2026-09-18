@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 
 export default async function PayrollMyPayslipsPage() {
   const session = await getSession();
@@ -16,10 +15,10 @@ export default async function PayrollMyPayslipsPage() {
   });
 
   return (
-    <WorkspacePanel className="space-y-4 p-5">
-      <WorkspaceSectionHeading index="01" title="Payslips" />
+    <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Payslips</h2>
       {batches.length === 0 ? (
-        <p className="text-sm text-[var(--mnx-muted)]">No payslips available yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No payslips available yet.</p>
       ) : (
         <ul className="space-y-2">
           {batches.map((batch) => {
@@ -27,12 +26,12 @@ export default async function PayrollMyPayslipsPage() {
             return (
               <li
                 key={key}
-                className="flex items-center justify-between rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm"
+                className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm"
               >
-                <span className="text-[var(--mnx-text)]">
+                <span className="text-slate-900 dark:text-slate-100">
                   {new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(batch.month)}
                 </span>
-                <a className="mnx-button mnx-button-secondary" href={`/api/payroll/employees/${employeeId}/payslip?period=${key}`}>
+                <a className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800" href={`/api/payroll/employees/${employeeId}/payslip?period=${key}`}>
                   Download
                 </a>
               </li>
@@ -40,6 +39,6 @@ export default async function PayrollMyPayslipsPage() {
           })}
         </ul>
       )}
-    </WorkspacePanel>
+    </section>
   );
 }

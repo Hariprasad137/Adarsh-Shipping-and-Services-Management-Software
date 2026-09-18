@@ -265,15 +265,15 @@ export function LeavesClient({
         {balances.map((b) => (
           <div
             key={b.leaveType.id}
-            className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-card)] p-4 text-center"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center"
           >
-            <p className="text-xs text-[var(--mnx-muted)]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {b.leaveType.name}
             </p>
-            <p className="mt-1 text-2xl font-bold text-[var(--mnx-text)]">
+            <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
               {b.balance}
             </p>
-            <p className="text-xs text-[var(--mnx-muted)]">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {b.leaveType.paid ? "Paid" : "Unpaid"}
             </p>
           </div>
@@ -292,7 +292,7 @@ export function LeavesClient({
               />
               <MnxAction
                 onClick={() => setShowForm(!showForm)}
-                className="rounded-lg bg-[var(--mnx-info-bg)] px-3 py-1.5 text-sm text-[var(--mnx-text)] hover:bg-[var(--mnx-info-bg)]"
+                className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 hover:bg-blue-500"
               >
                 + Request Leave
               </MnxAction>
@@ -303,11 +303,11 @@ export function LeavesClient({
         {showForm && (
           <form
             onSubmit={submitLeave}
-            className="space-y-3 border-b border-[var(--mnx-border)] bg-[var(--mnx-card)] px-5 py-4"
+            className="space-y-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4"
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1">
-                <label htmlFor="leave-request-type" className="text-xs font-medium text-[var(--mnx-text)]">
+                <label htmlFor="leave-request-type" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                   Leave Type
                 </label>
                 <DropdownSelect
@@ -323,7 +323,7 @@ export function LeavesClient({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="leave-request-from" className="text-xs font-medium text-[var(--mnx-text)]">
+                <label htmlFor="leave-request-from" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                   From
                 </label>
                 <Input
@@ -338,7 +338,7 @@ export function LeavesClient({
               </div>
               {!isHourUnit && (
                 <div className="space-y-1">
-                  <label htmlFor="leave-request-to" className="text-xs font-medium text-[var(--mnx-text)]">
+                  <label htmlFor="leave-request-to" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                     To
                   </label>
                   <Input
@@ -357,7 +357,7 @@ export function LeavesClient({
             {isHourUnit ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label htmlFor="leave-request-from-time" className="text-xs font-medium text-[var(--mnx-text)]">
+                  <label htmlFor="leave-request-from-time" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                     From time
                   </label>
                   <Input
@@ -370,7 +370,7 @@ export function LeavesClient({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="leave-request-to-time" className="text-xs font-medium text-[var(--mnx-text)]">
+                  <label htmlFor="leave-request-to-time" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                     To time
                   </label>
                   <Input
@@ -385,7 +385,7 @@ export function LeavesClient({
               </div>
             ) : (
               <div className="space-y-1 sm:w-64">
-                <label htmlFor="leave-request-daypart" className="text-xs font-medium text-[var(--mnx-text)]">
+                <label htmlFor="leave-request-daypart" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                   Duration
                 </label>
                 <DropdownSelect
@@ -419,7 +419,7 @@ export function LeavesClient({
             {isOnDuty && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label htmlFor="leave-request-onduty-location" className="text-xs font-medium text-[var(--mnx-text)]">
+                  <label htmlFor="leave-request-onduty-location" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                     Location (required for on-duty)
                   </label>
                   <Input
@@ -433,7 +433,7 @@ export function LeavesClient({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="leave-request-onduty-reference" className="text-xs font-medium text-[var(--mnx-text)]">
+                  <label htmlFor="leave-request-onduty-reference" className="text-xs font-medium text-slate-900 dark:text-slate-100">
                     Reference (optional)
                   </label>
                   <Input
@@ -449,10 +449,10 @@ export function LeavesClient({
             )}
 
             {previewLoading && (
-              <p className="text-xs text-[var(--mnx-muted)]" role="status">Calculating…</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400" role="status">Calculating…</p>
             )}
             {visiblePreview && !previewLoading && (
-              <div className="rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-3 text-xs text-[var(--mnx-text)]" aria-live="polite">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs text-slate-900 dark:text-slate-100" aria-live="polite">
                 <p className="mb-1 font-medium">Calculation Summary</p>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
                   <span>Requested: {visiblePreview.requestedUnits}</span>
@@ -462,15 +462,15 @@ export function LeavesClient({
                   <span>Paid: {visiblePreview.paidUnits}</span>
                   {visiblePreview.partialPaidUnits > 0 && <span>Partial pay: {visiblePreview.partialPaidUnits}</span>}
                   {visiblePreview.lopUnits > 0 && (
-                    <span className="text-[var(--mnx-danger-text,inherit))]">LOP: {visiblePreview.lopUnits}</span>
+                    <span className="text-rose-600 dark:text-rose-400">LOP: {visiblePreview.lopUnits}</span>
                   )}
                   <span>Balance after: {visiblePreview.balanceAfter}</span>
                 </div>
                 {visiblePreview.warnings.map((w) => (
-                  <p key={w.code} role="alert" className="mt-1 text-[var(--mnx-warning-text,inherit)]">⚠ {w.message}</p>
+                  <p key={w.code} role="alert" className="mt-1 text-amber-600 dark:text-amber-400">⚠ {w.message}</p>
                 ))}
                 {visiblePreview.violations.map((v) => (
-                  <p key={v.code} role="alert" className="mt-1 text-[var(--mnx-danger-text,inherit)]">✕ {v.message}</p>
+                  <p key={v.code} role="alert" className="mt-1 text-rose-600 dark:text-rose-400">✕ {v.message}</p>
                 ))}
               </div>
             )}
@@ -479,7 +479,7 @@ export function LeavesClient({
               <MnxAction
                 type="submit"
                 disabled={loading}
-                className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+                className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
               >
                 Submit
               </MnxAction>
@@ -527,7 +527,7 @@ export function LeavesClient({
                             {r.status}
                           </OperationalStatus>
                         </OperationalTableCell>
-                        <OperationalTableCell className="text-[var(--mnx-muted)]">
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                           {r.notes ?? "-"}
                         </OperationalTableCell>
                         <OperationalTableCell>
@@ -538,7 +538,7 @@ export function LeavesClient({
                                   setExtendingId(isExtending ? null : r.id);
                                   setExtendToDate("");
                                 }}
-                                className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]"
+                                className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                               >
                                 {isExtending ? "Close" : "Extend"}
                               </MnxAction>
@@ -546,7 +546,7 @@ export function LeavesClient({
                             {cancellable && (
                               <MnxAction
                                 onClick={() => cancelRequest(r.id)}
-                                className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]"
+                                className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                               >
                                 Cancel
                               </MnxAction>
@@ -557,9 +557,9 @@ export function LeavesClient({
                       {isExtending && (
                         <tr>
                           <OperationalTableCell colSpan={7}>
-                            <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-3">
+                            <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                               <div className="space-y-1">
-                                <label htmlFor={`extend-to-${r.id}`} className="text-xs font-medium text-[var(--mnx-text)]">
+                                <label htmlFor={`extend-to-${r.id}`} className="text-xs font-medium text-slate-900 dark:text-slate-100">
                                   New end date (current: {fmtDate(r.toDate)})
                                 </label>
                                 <Input
@@ -574,7 +574,7 @@ export function LeavesClient({
                               <MnxAction
                                 onClick={() => extendRequest(r.id)}
                                 disabled={extending || !extendToDate}
-                                className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+                                className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
                               >
                                 Confirm extension
                               </MnxAction>
@@ -617,7 +617,7 @@ export function LeavesClient({
 
                   return (
                     <tr key={r.id}>
-                      <OperationalTableCell className="font-medium text-[var(--mnx-text)]">
+                      <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
                         {r.user.name}
                       </OperationalTableCell>
                       <OperationalTableCell>{r.leaveType.name}</OperationalTableCell>
@@ -628,13 +628,13 @@ export function LeavesClient({
                         <div className="flex gap-2">
                           <MnxAction
                             onClick={() => decide(r.id, "approved")}
-                            className="rounded bg-[var(--mnx-success-bg)] px-2 py-1 text-xs text-[var(--mnx-text)] hover:bg-[var(--mnx-success-bg)]"
+                            className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-emerald-500"
                           >
                             Approve
                           </MnxAction>
                           <MnxAction
                             onClick={() => decide(r.id, "rejected")}
-                            className="rounded bg-[var(--mnx-danger-bg)] px-2 py-1 text-xs text-[var(--mnx-text)] hover:bg-[var(--mnx-danger-bg)]"
+                            className="rounded bg-rose-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-rose-500"
                           >
                             Reject
                           </MnxAction>

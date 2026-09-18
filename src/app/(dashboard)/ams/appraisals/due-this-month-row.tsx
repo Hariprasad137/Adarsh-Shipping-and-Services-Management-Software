@@ -30,15 +30,15 @@ export function DueThisMonthRow({ row }: { row: DueRow }) {
       <OperationalTableCell className="px-0 py-0">
         <Link
           href={href}
-          className="block px-5 py-3.5 font-medium text-mono-muted"
+          className="block px-5 py-3.5 font-medium text-slate-500 dark:text-slate-400"
         >
           <span>{row.employeeName}</span>
         </Link>
       </OperationalTableCell>
-      <OperationalTableCell className="text-xs text-mono-muted">
+      <OperationalTableCell className="text-xs text-slate-500 dark:text-slate-400">
         {row.designation ?? "-"}
       </OperationalTableCell>
-      <OperationalTableCell className="text-xs text-mono-muted">
+      <OperationalTableCell className="text-xs text-slate-500 dark:text-slate-400">
         {row.department ?? "-"}
       </OperationalTableCell>
       <OperationalTableCell>
@@ -46,24 +46,24 @@ export function DueThisMonthRow({ row }: { row: DueRow }) {
           <Badge
             className={
               row.kind === "INTERMEDIATE"
-                ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                : "bg-mono-accent/10 text-mono-accent"
+                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                : "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
             }
           >
             {row.kind}
           </Badge>
         ) : (
-          <span className="text-xs text-mono-muted">-</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">-</span>
         )}
       </OperationalTableCell>
-      <OperationalTableCell className="text-xs text-mono-muted">
+      <OperationalTableCell className="text-xs text-slate-500 dark:text-slate-400">
         {dueDateLabel}
       </OperationalTableCell>
       <OperationalTableCell className="text-right">
         <Link
           href={href}
           aria-label={`${row.appraisalId ? "Open" : "Start appraisal for"} ${row.employeeName}`}
-          className="inline-flex text-outline-variant transition-colors hover:text-mono-accent"
+          className="inline-flex text-outline-variant transition-colors hover:text-(--frappe-primary-strong)"
         >
           <ChevronRight className="h-4 w-4" />
         </Link>

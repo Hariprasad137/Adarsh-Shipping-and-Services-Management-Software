@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Fingerprint } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
@@ -68,7 +69,7 @@ export function AttendanceCalendar({ onFetchCalendar }: AttendanceCalendarProps)
   ];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm select-none">
+    <Card className="p-6 select-none">
       {/* Calendar Header */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
         <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -136,6 +137,6 @@ export function AttendanceCalendar({ onFetchCalendar }: AttendanceCalendarProps)
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

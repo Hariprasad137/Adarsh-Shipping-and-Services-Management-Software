@@ -17,11 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-} from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -30,6 +26,51 @@ import { finalizePayrollBatchAction } from "@/modules/accounting/actions";
 import { approvePayrollRunAction } from "@/modules/hrms/payroll-actions";
 import type { PayrollEmployeeRow, PayrollWorkspaceData } from "@/modules/hrms/payroll";
 import { SummaryCardGrid, PeriodCostCard, PayDayCard, TaxesDeductionsCard } from "@/modules/payroll/components/pay-run-summary-header";
+
+function Badge({
+  variant = "neutral",
+  children,
+}: {
+  variant?: "neutral" | "success" | "warning" | "danger" | "accent";
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
+        variant === "success"
+          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+          : variant === "warning"
+            ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+            : variant === "danger"
+              ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
+              : variant === "accent"
+                ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Alert({
+  variant = "info",
+  children,
+}: {
+  variant?: "info" | "warning";
+  children: React.ReactNode;
+}) {
+  const tone =
+    variant === "warning"
+      ? "border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300"
+      : "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return (
+    <div role="alert" className={cn("rounded-2xl border p-4 text-sm", tone)}>
+      {children}
+    </div>
+  );
+}
 
 function formatMoney(value: number) {
   return `₹${value.toLocaleString("en-IN", {
@@ -172,14 +213,14 @@ export function PayRunSummaryClient({
           <Link
             href="/payroll/pay-runs"
             aria-label="Back to Pay Runs"
-            className="inline-flex size-8 items-center justify-center rounded-full text-[var(--mnx-muted)] hover:bg-[var(--mnx-surface-soft)] hover:text-[var(--mnx-text)]"
+            className="inline-flex size-8 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40 hover:text-slate-900 dark:hover:text-slate-100"
           >
             <ArrowLeft className="size-5" aria-hidden="true" />
           </Link>
-          <h1 className="text-xl font-semibold text-[var(--mnx-text)]">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
             Regular Payroll for {workspace.period.label}
           </h1>
-          <WorkspaceBadge
+          <Badge
             variant={
               !workspace.existingBatch
                 ? "neutral"
@@ -189,11 +230,11 @@ export function PayRunSummaryClient({
             }
           >
             {workspace.existingBatch ? workspace.existingBatch.status.replaceAll("_", " ") : "DRAFT"}
-          </WorkspaceBadge>
+          </Badge>
         </div>
         <div className="flex items-center gap-2">
           {!workspace.existingBatch ? (
-            <WorkspaceAction
+            <Button
               onClick={handleApprove}
               disabled={!canSubmit || isApproving}
               variant="accent"
@@ -214,9 +255,9 @@ export function PayRunSummaryClient({
                   Submit and Approve
                 </>
               )}
-            </WorkspaceAction>
+            </Button>
           ) : showPostAccrual ? (
-            <WorkspaceAction
+            <Button
               onClick={handlePostAccrual}
               disabled={isPosting}
               variant="accent"
@@ -233,7 +274,7 @@ export function PayRunSummaryClient({
                   Post accrual journal
                 </>
               )}
-            </WorkspaceAction>
+            </Button>
           ) : workspace.existingBatch.journalEntryId ? (
             <ButtonLink href={`/accounting/journal-entries/${workspace.existingBatch.journalEntryId}`} variant="accent">
               View journal
@@ -252,11 +293,11 @@ export function PayRunSummaryClient({
               <MoreHorizontal className="size-4" aria-hidden="true" />
             </Button>
             {menuOpen ? (
-              <div className="absolute right-0 z-10 mt-1 w-56 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-1 shadow-lg">
+              <div className="absolute right-0 z-10 mt-1 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
                 {workspace.existingBatch?.journalEntryId ? (
                   <Link
                     href={`/accounting/journal-entries/${workspace.existingBatch.journalEntryId}`}
-                    className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--mnx-surface-soft)]"
+                    className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/40"
                     onClick={() => setMenuOpen(false)}
                   >
                     View journal
@@ -264,7 +305,7 @@ export function PayRunSummaryClient({
                 ) : null}
                 <Link
                   href="/payroll/reports"
-                  className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--mnx-surface-soft)]"
+                  className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/40"
                   onClick={() => setMenuOpen(false)}
                 >
                   Payroll reports
@@ -276,15 +317,15 @@ export function PayRunSummaryClient({
       </div>
 
       {!workspace.existingBatch ? (
-        <WorkspaceAlert variant="info">
+        <Alert variant="info">
           Please approve this payroll before{" "}
           <strong>{formatDeadlineLabel(workspace.period.end)} IST</strong>. As per labour laws,
           salaries must be credited by the 7th of every month.
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       {pendingTasks.length > 0 ? (
-        <WorkspaceAlert variant="warning">
+        <Alert variant="warning">
           <p className="font-medium uppercase tracking-wide text-xs">Pending Tasks</p>
           <p className="mt-1">
             {pendingTasks[0].href ? (
@@ -324,7 +365,7 @@ export function PayRunSummaryClient({
               </button>
             </>
           ) : null}
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
       <SummaryCardGrid>
@@ -363,7 +404,7 @@ export function PayRunSummaryClient({
               </NativeSelect>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-2.5 top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--mnx-muted)]"
+                  className="pointer-events-none absolute left-2.5 top-1/2 z-10 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
                   aria-hidden="true"
                 />
                 <Input
@@ -382,10 +423,10 @@ export function PayRunSummaryClient({
             </ButtonLink>
           </div>
 
-          <div className="mnx-table-wrap overflow-x-auto rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)]">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full min-w-[960px] text-sm">
               <thead>
-                <tr className="border-b border-[var(--mnx-border)] text-left text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   <th className="w-10 px-3 py-2">
                     <Input type="checkbox" aria-label="Select all employees" />
                   </th>
@@ -403,7 +444,7 @@ export function PayRunSummaryClient({
               <tbody>
                 {filteredRows.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="px-3 py-8 text-center text-sm text-[var(--mnx-muted)]">
+                    <td colSpan={10} className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                       No employees match the selected filters.
                     </td>
                   </tr>
@@ -412,28 +453,28 @@ export function PayRunSummaryClient({
                     <tr
                       key={row.employeeId}
                       onClick={() => setSelectedRow(row)}
-                      className="cursor-pointer border-b border-[var(--mnx-border)] last:border-b-0 hover:bg-[var(--mnx-surface-soft)]"
+                      className="cursor-pointer border-b border-slate-200 dark:border-slate-800 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40"
                     >
                       <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
                         <Input type="checkbox" aria-label={`Select ${row.employeeName}`} />
                       </td>
                       <td className="px-3 py-2">
-                        <span className="font-medium text-[var(--mnx-accent-strong)]">{row.employeeName}</span>{" "}
-                        <span className="text-xs text-[var(--mnx-muted)]">({row.employeeNumber})</span>
+                        <span className="font-medium text-(--frappe-primary-strong)">{row.employeeName}</span>{" "}
+                        <span className="text-xs text-slate-500 dark:text-slate-400">({row.employeeNumber})</span>
                       </td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">{row.payableDays}</td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">{formatMoney(row.grossEarnings)}</td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">{row.payableDays}</td>
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">{formatMoney(row.grossEarnings)}</td>
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                         {formatMoney(row.employeeDeductions - row.tdsAmount - row.professionalTaxAmount)}
                       </td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                         {formatMoney(row.tdsAmount + row.professionalTaxAmount)}
                       </td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                         {formatMoney(row.epfEmployerAmount + row.esiEmployerAmount)}
                       </td>
-                      <td className="px-3 py-2 text-[var(--mnx-text)]">{formatMoney(row.reimbursements)}</td>
-                      <td className="px-3 py-2 font-semibold text-[var(--mnx-text)]">{formatMoney(row.netPay)}</td>
+                      <td className="px-3 py-2 text-slate-900 dark:text-slate-100">{formatMoney(row.reimbursements)}</td>
+                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">{formatMoney(row.netPay)}</td>
                       <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
                         <Button
                           variant="outline"
@@ -455,10 +496,10 @@ export function PayRunSummaryClient({
       ) : null}
 
       {activeTab === "taxes" ? (
-        <div className="overflow-x-auto rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)]">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-[var(--mnx-border)] text-left text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <th className="px-3 py-2">Employee Name</th>
                 <th className="px-3 py-2">Taxes</th>
                 <th className="px-3 py-2">Benefits</th>
@@ -467,17 +508,17 @@ export function PayRunSummaryClient({
             </thead>
             <tbody>
               {workspace.rows.map((row) => (
-                <tr key={row.employeeId} className="border-b border-[var(--mnx-border)] last:border-b-0">
-                  <td className="px-3 py-2 text-[var(--mnx-text)]">
-                    {row.employeeName} <span className="text-xs text-[var(--mnx-muted)]">({row.employeeNumber})</span>
+                <tr key={row.employeeId} className="border-b border-slate-200 dark:border-slate-800 last:border-b-0">
+                  <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
+                    {row.employeeName} <span className="text-xs text-slate-500 dark:text-slate-400">({row.employeeNumber})</span>
                   </td>
-                  <td className="px-3 py-2 text-[var(--mnx-text)]">
+                  <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                     {formatMoney(row.tdsAmount + row.professionalTaxAmount)}
                   </td>
-                  <td className="px-3 py-2 text-[var(--mnx-text)]">
+                  <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                     {formatMoney(row.epfEmployerAmount + row.esiEmployerAmount)}
                   </td>
-                  <td className="px-3 py-2 text-[var(--mnx-text)]">
+                  <td className="px-3 py-2 text-slate-900 dark:text-slate-100">
                     {formatMoney(row.employeeDeductions - row.tdsAmount - row.professionalTaxAmount)}
                   </td>
                 </tr>
@@ -501,10 +542,10 @@ export function PayRunSummaryClient({
           ].map((tile) => (
             <div
               key={tile.label}
-              className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4"
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">{tile.label}</p>
-              <p className="mt-1 text-xl font-semibold text-[var(--mnx-text)]">{formatMoney(tile.value)}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{tile.label}</p>
+              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">{formatMoney(tile.value)}</p>
             </div>
           ))}
         </div>
@@ -548,20 +589,20 @@ function EmployeeDrawer({
         role="dialog"
         aria-modal="true"
         aria-hidden={!open}
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[420px] flex-col border-l border-[var(--mnx-border)] bg-[var(--mnx-surface)] shadow-2xl transition-transform duration-200 ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[420px] flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-transform duration-200 ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {row ? (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--mnx-border)] p-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 p-4">
               <div>
-                <p className="text-base font-semibold text-[var(--mnx-accent-strong)]">{row.employeeName}</p>
-                <p className="mt-0.5 text-xs text-[var(--mnx-muted)]">Emp. ID: {row.employeeNumber}</p>
+                <p className="text-base font-semibold text-(--frappe-primary-strong)">{row.employeeName}</p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Emp. ID: {row.employeeNumber}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Net Pay</p>
-                <p className="text-lg font-semibold text-[var(--mnx-text)]">{formatMoney(row.netPay)}</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Net Pay</p>
+                <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{formatMoney(row.netPay)}</p>
               </div>
               <Button variant="outline" mode="icon" onClick={onClose} aria-label="Close" className="shrink-0 rounded-full">
                 <X className="size-4" aria-hidden="true" />
@@ -570,17 +611,17 @@ function EmployeeDrawer({
 
             <div className="flex-1 overflow-y-auto p-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[var(--mnx-muted)]">Payable Days</span>
-                <span className="flex items-center gap-2 font-medium text-[var(--mnx-text)]">
+                <span className="text-slate-500 dark:text-slate-400">Payable Days</span>
+                <span className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
                   {row.payableDays}
-                  <Pencil className="size-3.5 text-[var(--mnx-muted)]" aria-hidden="true" />
+                  <Pencil className="size-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 </span>
               </div>
               {/* eslint-disable-next-line no-restricted-syntax -- inline expand toggle for the LOP note, not a standard action button */}
               <button
                 type="button"
                 onClick={() => setLopExpanded((v) => !v)}
-                className="mt-2 flex items-center gap-1 text-sm text-[var(--mnx-accent-strong)]"
+                className="mt-2 flex items-center gap-1 text-sm text-(--frappe-primary-strong)"
               >
                 <Plus className="size-3.5" aria-hidden="true" />
                 Add LOP
@@ -590,82 +631,82 @@ function EmployeeDrawer({
                 />
               </button>
               {lopExpanded ? (
-                <p className="mt-1 text-xs text-[var(--mnx-muted)]">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Manual LOP entry isn&apos;t wired to a mutation yet — LOP days are currently sourced from
                   approved leave and the HRMS LOP register for this period.
                 </p>
               ) : null}
 
               <section className="mt-5">
-                <div className="flex items-center justify-between border-b border-[var(--mnx-border)] pb-2 text-xs font-semibold uppercase tracking-wide text-[var(--mnx-success)]">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                   <span>(+) Earnings</span>
                   <span>Amount</span>
                 </div>
                 <div className="mt-2 space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-[var(--mnx-text)]">Basic &amp; Fixed Pay</span>
-                    <span className="text-[var(--mnx-text)]">
+                    <span className="text-slate-900 dark:text-slate-100">Basic &amp; Fixed Pay</span>
+                    <span className="text-slate-900 dark:text-slate-100">
                       {formatMoney(Math.max(0, row.grossEarnings - row.otAmount - row.incentives))}
                     </span>
                   </div>
                   {row.otAmount > 0 ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-[var(--mnx-text)]">Overtime</span>
-                      <span className="text-[var(--mnx-text)]">{formatMoney(row.otAmount)}</span>
+                      <span className="text-slate-900 dark:text-slate-100">Overtime</span>
+                      <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.otAmount)}</span>
                     </div>
                   ) : null}
                   {row.incentives > 0 ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-[var(--mnx-text)]">Incentives</span>
-                      <span className="text-[var(--mnx-text)]">{formatMoney(row.incentives)}</span>
+                      <span className="text-slate-900 dark:text-slate-100">Incentives</span>
+                      <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.incentives)}</span>
                     </div>
                   ) : null}
                   {row.reimbursements > 0 ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-[var(--mnx-text)]">Reimbursements</span>
-                      <span className="text-[var(--mnx-text)]">{formatMoney(row.reimbursements)}</span>
+                      <span className="text-slate-900 dark:text-slate-100">Reimbursements</span>
+                      <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.reimbursements)}</span>
                     </div>
                   ) : null}
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-sm text-[var(--mnx-accent-strong)]">
+                <p className="mt-2 flex items-center gap-1 text-sm text-(--frappe-primary-strong)">
                   <Plus className="size-3.5" aria-hidden="true" />
                   Add Earning
                 </p>
               </section>
 
               <section className="mt-5">
-                <div className="flex items-center justify-between border-b border-[var(--mnx-border)] pb-2 text-xs font-semibold uppercase tracking-wide text-[var(--mnx-danger)]">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2 text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
                   <span>(-) Deductions</span>
                   <span>Amount</span>
                 </div>
 
                 {(row.epfEmployeeAmount > 0 || row.esiEmployeeAmount > 0) ? (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">Benefits</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Benefits</p>
                     <div className="mt-1 space-y-2 text-sm">
                       {row.epfEmployeeAmount > 0 ? (
                         <div className="flex items-start justify-between">
                           <div>
-                            <p className="text-[var(--mnx-text)]">EPF Contribution</p>
-                            <p className="text-xs text-[var(--mnx-muted)]">
+                            <p className="text-slate-900 dark:text-slate-100">EPF Contribution</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Employer Contribution: {formatMoney(row.epfEmployerAmount)}
                             </p>
                           </div>
-                          <span className="flex items-center gap-2 text-[var(--mnx-text)]">
+                          <span className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
                             {formatMoney(row.epfEmployeeAmount)}
-                            <Pencil className="size-3.5 text-[var(--mnx-muted)]" aria-hidden="true" />
+                            <Pencil className="size-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                           </span>
                         </div>
                       ) : null}
                       {row.esiEmployeeAmount > 0 ? (
                         <div className="flex items-start justify-between">
                           <div>
-                            <p className="text-[var(--mnx-text)]">ESI Contribution</p>
-                            <p className="text-xs text-[var(--mnx-muted)]">
+                            <p className="text-slate-900 dark:text-slate-100">ESI Contribution</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Employer Contribution: {formatMoney(row.esiEmployerAmount)}
                             </p>
                           </div>
-                          <span className="text-[var(--mnx-text)]">{formatMoney(row.esiEmployeeAmount)}</span>
+                          <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.esiEmployeeAmount)}</span>
                         </div>
                       ) : null}
                     </div>
@@ -674,21 +715,21 @@ function EmployeeDrawer({
 
                 {(row.tdsAmount > 0 || row.professionalTaxAmount > 0) ? (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">Taxes</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Taxes</p>
                     <div className="mt-1 space-y-2 text-sm">
                       {row.tdsAmount > 0 ? (
                         <div className="flex items-center justify-between">
-                          <span className="text-[var(--mnx-text)]">Income Tax</span>
-                          <span className="flex items-center gap-2 text-[var(--mnx-text)]">
+                          <span className="text-slate-900 dark:text-slate-100">Income Tax</span>
+                          <span className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
                             {formatMoney(row.tdsAmount)}
-                            <Pencil className="size-3.5 text-[var(--mnx-muted)]" aria-hidden="true" />
+                            <Pencil className="size-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                           </span>
                         </div>
                       ) : null}
                       {row.professionalTaxAmount > 0 ? (
                         <div className="flex items-center justify-between">
-                          <span className="text-[var(--mnx-text)]">Professional Tax</span>
-                          <span className="text-[var(--mnx-text)]">{formatMoney(row.professionalTaxAmount)}</span>
+                          <span className="text-slate-900 dark:text-slate-100">Professional Tax</span>
+                          <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.professionalTaxAmount)}</span>
                         </div>
                       ) : null}
                     </div>
@@ -697,40 +738,40 @@ function EmployeeDrawer({
 
                 {(row.loanEmiDeduction > 0 || row.lwfAmount > 0) ? (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">Deductions</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Deductions</p>
                     <div className="mt-1 space-y-2 text-sm">
                       {row.loanEmiDeduction > 0 ? (
                         <div className="flex items-center justify-between">
-                          <span className="text-[var(--mnx-text)]">Loan Repayment</span>
-                          <span className="flex items-center gap-2 text-[var(--mnx-text)]">
+                          <span className="text-slate-900 dark:text-slate-100">Loan Repayment</span>
+                          <span className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
                             {formatMoney(row.loanEmiDeduction)}
-                            <Pencil className="size-3.5 text-[var(--mnx-muted)]" aria-hidden="true" />
+                            <Pencil className="size-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                           </span>
                         </div>
                       ) : null}
                       {row.lwfAmount > 0 ? (
                         <div className="flex items-center justify-between">
-                          <span className="text-[var(--mnx-text)]">Labour Welfare Fund</span>
-                          <span className="text-[var(--mnx-text)]">{formatMoney(row.lwfAmount)}</span>
+                          <span className="text-slate-900 dark:text-slate-100">Labour Welfare Fund</span>
+                          <span className="text-slate-900 dark:text-slate-100">{formatMoney(row.lwfAmount)}</span>
                         </div>
                       ) : null}
                     </div>
                   </div>
                 ) : null}
 
-                <p className="mt-3 flex items-center gap-1 text-sm text-[var(--mnx-accent-strong)]">
+                <p className="mt-3 flex items-center gap-1 text-sm text-(--frappe-primary-strong)">
                   <Plus className="size-3.5" aria-hidden="true" />
                   Add Deduction
                 </p>
               </section>
 
-              <div className="mt-5 flex items-center justify-between rounded-[var(--mn-radius-control)] bg-[var(--mnx-surface-soft)] px-3 py-2 text-sm font-semibold text-[var(--mnx-text)]">
+              <div className="mt-5 flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800/40 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                 <span>Net Pay</span>
                 <span>{formatMoney(row.netPay)}</span>
               </div>
 
               {row.issues.length > 0 ? (
-                <ul className="mt-3 space-y-1 text-xs text-[var(--mnx-warning)]">
+                <ul className="mt-3 space-y-1 text-xs text-amber-600 dark:text-amber-400">
                   {row.issues.map((issue) => (
                     <li key={issue}>{issue}</li>
                   ))}
@@ -738,7 +779,7 @@ function EmployeeDrawer({
               ) : null}
             </div>
 
-            <div className="flex items-center gap-2 border-t border-[var(--mnx-border)] p-4">
+            <div className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-800 p-4">
               <Button variant="accent" onClick={handleSave} className="flex-1 justify-center">
                 Save
               </Button>

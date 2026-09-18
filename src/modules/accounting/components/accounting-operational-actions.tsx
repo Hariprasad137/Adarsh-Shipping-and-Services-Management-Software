@@ -1,20 +1,23 @@
 "use client";
 
 import { Check, Loader2, RotateCcw, ShieldAlert, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+  useState,
+} from "react";
 import { toast } from "@/modules/notifications/client";
+import { cn } from "@/lib/utils";
+import {
+  WorkspaceDialogLayer,
+  type WorkspaceDialogSize,
+} from "@/components/layout/workspace-dialog";
 
 import { submitJournalEntryAction } from "@/modules/accounting/actions";
-import {
-  AccountingAction,
-  AccountingActionLink,
-  AccountingAlert,
-  AccountingDialog,
-  AccountingField,
-  AccountingInput,
-  AccountingTextarea,
-} from "./accounting-workspace";
 import {
   approveOperationalDocumentAction,
   approveOperationalJournalAction,
@@ -27,6 +30,168 @@ import {
   reverseOperationalDocumentAction,
   reverseOperationalPaymentAction,
 } from "@/modules/accounting/operational-actions";
+
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingField({
+  children,
+  label,
+  required,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+          {required ? <span aria-hidden="true"> *</span> : null}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingInput({
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(fieldClass, className)} {...props} />;
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingActionLink({
+  children,
+  href,
+  variant = "secondary",
+}: {
+  children: ReactNode;
+  href: string;
+  variant?: "primary" | "secondary";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium",
+        tone,
+      )}
+    >
+      <span className="whitespace-nowrap">{children}</span>
+    </Link>
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex items-start gap-2 rounded-xl border px-4 py-3 text-sm",
+        tone[variant] ?? tone.info,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AccountingDialog({
+  children,
+  description,
+  footer,
+  onClose,
+  open,
+  size,
+  title,
+}: {
+  children: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  open: boolean;
+  size?: WorkspaceDialogSize;
+  title: ReactNode;
+}) {
+  return (
+    <WorkspaceDialogLayer open={open} onClose={onClose} size={size}>
+      <div className="flex max-h-[85vh] flex-col">
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {title}
+          </h2>
+          {description ? (
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? (
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 px-6 py-4">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </WorkspaceDialogLayer>
+  );
+}
 
 export function AccountingJournalApprovalAction({
   expectedVersion,
@@ -76,7 +241,7 @@ export function AccountingJournalApprovalAction({
 
   return (
     <>
-      <div className="mnx-accounting-inline-actions">
+      <div className="flex flex-wrap items-center gap-2">
         <AccountingAction disabled={pending} onClick={approve}>
           {pending ? (
             <Loader2 aria-hidden="true" className="animate-spin" size={16} />
@@ -126,7 +291,7 @@ export function AccountingJournalApprovalAction({
         }
       >
         <form
-          className="mnx-accounting-form"
+          className="space-y-4"
           id="accounting-journal-reject"
           onSubmit={reject}
         >
@@ -177,7 +342,7 @@ export function AccountingJournalDraftActions({
   }
 
   return (
-    <div className="mnx-accounting-inline-actions">
+    <div className="flex flex-wrap items-center gap-2">
       <AccountingActionLink href={editHref} variant="secondary">
         Edit draft
       </AccountingActionLink>
@@ -264,7 +429,7 @@ export function AccountingFinancialActions({
 
   return (
     <>
-      <div className="mnx-accounting-inline-actions">
+      <div className="flex flex-wrap items-center gap-2">
         {canApprove ? (
           <>
             <AccountingAction disabled={pending} onClick={approve}>
@@ -333,7 +498,7 @@ export function AccountingFinancialActions({
         }
       >
         <form
-          className="mnx-accounting-form"
+          className="space-y-4"
           id="accounting-reasoned-action"
           onSubmit={submitReasonedAction}
         >
@@ -407,10 +572,9 @@ export function AccountingOutboxActions({
   if (!canRetry && !canMoveToReview) return null;
   return (
     <>
-      <div className="mnx-accounting-inline-actions">
+      <div className="flex flex-wrap items-center gap-2">
         {canRetry ? (
           <AccountingAction
-            className="mnx-button-compact"
             onClick={() => setDialog("retry")}
             type="button"
           >
@@ -419,7 +583,6 @@ export function AccountingOutboxActions({
         ) : null}
         {canMoveToReview ? (
           <AccountingAction
-            className="mnx-button-compact"
             onClick={() => setDialog("review")}
             type="button"
             variant="secondary"
@@ -459,7 +622,7 @@ export function AccountingOutboxActions({
         }
       >
         <form
-          className="mnx-accounting-form"
+          className="space-y-4"
           id="accounting-outbox-action"
           onSubmit={submit}
         >

@@ -2,8 +2,6 @@
 
 import { Loader2, X } from "lucide-react";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
-import { WorkspaceBadge } from "@/components/layout/workspace";
-import { MonolithSpecLabel } from "@/components/ui/foundation";
 import { Button } from "@/components/ui/button";
 
 type LetterPdfPreviewModalProps = {
@@ -68,23 +66,23 @@ export function LetterPdfPreviewModal({
       open={open}
       size="workspace"
     >
-      <div className="flex h-[min(92vh,980px)] flex-col bg-[var(--mn-surface-page)]">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-mono-border bg-mono-card px-6 py-5">
+      <div className="flex h-[min(92vh,980px)] flex-col bg-white dark:bg-slate-900">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5">
           <div className="space-y-2">
-            <MonolithSpecLabel>Document Preview</MonolithSpecLabel>
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Document Preview</p>
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl font-semibold text-mono-text">{title}</h2>
-              <WorkspaceBadge variant="accent">
+              <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                 {pdfPath ? "PDF viewer" : "Letter preview"}
-              </WorkspaceBadge>
+              </span>
             </div>
             {description ? (
-              <p className="max-w-3xl text-sm text-mono-muted">{description}</p>
+              <p className="max-w-3xl text-sm text-slate-500 dark:text-slate-400">{description}</p>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button mode="icon" onClick={onClose} aria-label="Close preview">
+            <Button size="icon" variant="outline" onClick={onClose} aria-label="Close preview">
               <X className="size-5" />
             </Button>
           </div>
@@ -93,8 +91,8 @@ export function LetterPdfPreviewModal({
         <div className="flex-1 overflow-hidden bg-white">
           {loading ? (
             <div className="flex h-full min-h-[28rem] items-center justify-center px-6">
-              <div className="flex items-center gap-3 text-mono-muted">
-                <Loader2 className="size-5 animate-spin text-mono-accent" />
+              <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400">
+                <Loader2 className="size-5 animate-spin text-(--frappe-primary)" />
                 <span className="text-sm">Loading preview...</span>
               </div>
             </div>
@@ -115,7 +113,7 @@ export function LetterPdfPreviewModal({
               />
             </div>
           ) : (
-            <div className="flex h-full min-h-[28rem] items-center justify-center px-6 text-center text-sm text-mono-muted">
+            <div className="flex h-full min-h-[28rem] items-center justify-center px-6 text-center text-sm text-slate-500 dark:text-slate-400">
               No previewable PDF is available for this letter yet.
             </div>
           )}

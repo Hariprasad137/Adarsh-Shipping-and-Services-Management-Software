@@ -13,31 +13,8 @@ import {
   UserCog,
 } from "lucide-react";
 import { useState } from "react";
-import {
-  PeoplePerson,
-  PeopleSection,
-  PeopleSummary,
-  PeopleSummaryGrid,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-  PeopleTableToolbar,
-} from "@/components/monolith";
-import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspaceField,
-  WorkspaceInput,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-  WorkspaceSelect,
-} from "@/components/layout/workspace";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   assignEmployeesToTlAction,
   assignTlsToManagerAction,
@@ -81,6 +58,7 @@ type TlRosterFilter = "all" | "active" | "unassigned" | "stretched";
 type ManagerRosterFilter = "all" | "active" | "unassigned" | "stretched";
 type PoolMode = "unassigned" | "all" | "department";
 type DepartmentFilter = "all" | "gaps" | "healthy";
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
 
 const leadershipExclusions = new Set([
   "TL",
@@ -90,6 +68,71 @@ const leadershipExclusions = new Set([
   "Management",
   "Director",
 ]);
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${BADGE_CLASS[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+function Section({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`${cardClass} p-5 space-y-4 ${className}`}>{children}</div>;
+}
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        {eyebrow ? <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{eyebrow}</p> : null}
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">{title}</h3>
+        {description ? <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+function FieldWrap({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function Person({ name, secondary }: { name: string; secondary?: string }) {
+  return (
+    <div>
+      <p className="font-medium text-slate-800 dark:text-slate-100">{name}</p>
+      {secondary ? <p className="text-xs text-slate-500 dark:text-slate-400">{secondary}</p> : null}
+    </div>
+  );
+}
 
 export function OwnershipReportingWorkspace({
   departments,
@@ -321,28 +364,28 @@ export function OwnershipReportingWorkspace({
   const selectedTlCount = selectedTlIds.length;
 
   return (
-    <div className="mnx-ownership-workspace">
-      <PeopleSummaryGrid>
-        <PeopleSummary
-          icon={<Users aria-hidden="true" />}
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <MetricTile
+          icon={<Users className="size-4" aria-hidden="true" />}
           label="Employees under TLs"
           value={`${tlCoveragePercent}%`}
           detail={`${individualContributors.length - unassignedEmployees.length} of ${individualContributors.length} contributors assigned`}
         />
-        <PeopleSummary
-          icon={<UserCheck aria-hidden="true" />}
+        <MetricTile
+          icon={<UserCheck className="size-4" aria-hidden="true" />}
           label="TLs under managers"
           value={`${managerCoveragePercent}%`}
           detail={`${tlUsers.length - unassignedTls.length} of ${tlUsers.length} TLs covered`}
         />
-        <PeopleSummary
-          icon={<Building2 aria-hidden="true" />}
+        <MetricTile
+          icon={<Building2 className="size-4" aria-hidden="true" />}
           label="Department alignment"
           value={`${departmentCoveragePercent}%`}
           detail={`${departments.length - departmentsWithGaps.length} of ${departments.length} departments structured`}
         />
-        <PeopleSummary
-          icon={<AlertTriangle aria-hidden="true" />}
+        <MetricTile
+          icon={<AlertTriangle className="size-4" aria-hidden="true" />}
           label="Exceptions to resolve"
           value={
             unassignedEmployees.length +
@@ -351,11 +394,10 @@ export function OwnershipReportingWorkspace({
           }
           detail="Unassigned employees, open TL spans, and department gaps"
         />
-      </PeopleSummaryGrid>
+      </div>
 
-      <WorkspaceAlert
-        className="mnx-ownership-alert"
-        variant={
+      <Alert
+        tone={
           unassignedEmployees.length > 0 ||
           unassignedTls.length > 0 ||
           departmentsWithGaps.length > 0
@@ -368,90 +410,88 @@ export function OwnershipReportingWorkspace({
         departmentsWithGaps.length > 0
           ? `Reporting coverage needs attention: ${unassignedEmployees.length} employees have no TL, ${unassignedTls.length} TLs have no manager, and ${departmentsWithGaps.length} departments still need ownership alignment.`
           : "Reporting ownership is fully aligned across team leads, managers, and departments."}
-      </WorkspaceAlert>
+      </Alert>
 
-      <WorkspaceSectionHeading
-        index="01"
-        title="Ownership control centre"
-        description="Framed like an advanced ERP setup workspace: monitor reporting coverage, assign spans of control, and keep department governance visible from one connected surface."
-        actions={
-          <div className="mnx-ownership-tabs" role="tablist" aria-label="Ownership views">
-            <ViewTab
-              active={activeView === "overview"}
-              label="Overview"
-              onClick={() => setActiveView("overview")}
-            />
-            <ViewTab
-              active={activeView === "tl"}
-              label="TL ownership"
-              onClick={() => setActiveView("tl")}
-            />
-            <ViewTab
-              active={activeView === "manager"}
-              label="Manager reporting"
-              onClick={() => setActiveView("manager")}
-            />
-            <ViewTab
-              active={activeView === "departments"}
-              label="Department alignment"
-              onClick={() => setActiveView("departments")}
-            />
-          </div>
-        }
-      />
+      <Section>
+        <SectionHeader
+          eyebrow="Ownership control centre"
+          title="Ownership control centre"
+          description="Framed like an advanced ERP setup workspace: monitor reporting coverage, assign spans of control, and keep department governance visible from one connected surface."
+        />
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ownership views">
+          <ViewTab
+            active={activeView === "overview"}
+            label="Overview"
+            onClick={() => setActiveView("overview")}
+          />
+          <ViewTab
+            active={activeView === "tl"}
+            label="TL ownership"
+            onClick={() => setActiveView("tl")}
+          />
+          <ViewTab
+            active={activeView === "manager"}
+            label="Manager reporting"
+            onClick={() => setActiveView("manager")}
+          />
+          <ViewTab
+            active={activeView === "departments"}
+            label="Department alignment"
+            onClick={() => setActiveView("departments")}
+          />
+        </div>
+      </Section>
 
       {activeView === "overview" ? (
-        <div className="mnx-ownership-shell">
-          <div className="mnx-ownership-primary">
-            <PeopleSection>
-              <WorkspacePanelHeader
-                className="mnx-people-section-header"
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
+          <div className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Coverage"
                 title="Reporting health overview"
                 description="This consolidates the key ideas seen in current Zoho People structure guidance: entity-aware setup, filterable hierarchy views, and visible reporting chains."
               />
 
-              <div className="mnx-ownership-overview-grid">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <OverviewCard
-                  icon={<Users aria-hidden="true" />}
+                  icon={<Users className="size-4" aria-hidden="true" />}
                   title="Individual contributors"
                   value={individualContributors.length}
                   detail={`${unassignedEmployees.length} still waiting for TL ownership`}
                   tone={unassignedEmployees.length === 0 ? "success" : "warning"}
                 />
                 <OverviewCard
-                  icon={<UserCheck aria-hidden="true" />}
+                  icon={<UserCheck className="size-4" aria-hidden="true" />}
                   title="Team lead network"
                   value={tlUsers.length}
                   detail={`${unassignedTls.length} TLs still waiting for manager oversight`}
                   tone={unassignedTls.length === 0 ? "success" : "warning"}
                 />
                 <OverviewCard
-                  icon={<UserCog aria-hidden="true" />}
+                  icon={<UserCog className="size-4" aria-hidden="true" />}
                   title="Manager network"
                   value={managerUsers.length}
                   detail="Use manager spans to supervise TL coverage and employee reach"
                   tone="accent"
                 />
                 <OverviewCard
-                  icon={<GitBranch aria-hidden="true" />}
+                  icon={<GitBranch className="size-4" aria-hidden="true" />}
                   title="Department layers"
                   value={divisions.length}
                   detail={`${departmentsWithGaps.length} departments need manager, TL, or division cleanup`}
                   tone={departmentsWithGaps.length === 0 ? "success" : "warning"}
                 />
               </div>
-            </PeopleSection>
+            </Section>
 
-            <PeopleSection>
-              <WorkspacePanelHeader
-                className="mnx-people-section-header"
+            <Section>
+              <SectionHeader
                 eyebrow="Exceptions"
                 title="Ownership exception desk"
                 description="Prioritize these gaps first to close reporting blind spots."
               />
 
-              <div className="mnx-ownership-exception-grid">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 <ExceptionCard
                   title="Employees without TL"
                   value={unassignedEmployees.length}
@@ -487,10 +527,10 @@ export function OwnershipReportingWorkspace({
                   }))}
                 />
               </div>
-            </PeopleSection>
+            </Section>
           </div>
 
-          <aside className="mnx-ownership-aside">
+          <aside className="space-y-4">
             <GovernancePanel
               title="What this workspace now manages"
               items={[
@@ -513,48 +553,43 @@ export function OwnershipReportingWorkspace({
       ) : null}
 
       {activeView === "tl" ? (
-        <div className="mnx-ownership-shell">
-          <div className="mnx-ownership-primary">
-            <PeopleSection>
-              <WorkspacePanelHeader
-                className="mnx-people-section-header"
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
+          <div className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Team leads"
                 title="TL ownership roster"
                 description="Inspect span of control, manager coverage, and employee composition before you reassign work."
               />
 
-              <PeopleTableToolbar className="mnx-ownership-toolbar">
-                <div className="mnx-ownership-search">
-                  <Search aria-hidden="true" />
-                  <WorkspaceInput
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+                  <Input
                     aria-label="Search TL roster"
                     value={tlSearch}
                     onChange={(event) => setTlSearch(event.target.value)}
                     placeholder="Search TL, department, division, or employee number"
+                    className="pl-9"
                   />
                 </div>
-
-                <div className="mnx-ownership-toolbar-fields">
-                  <WorkspaceField
-                    className="mnx-ownership-toolbar-field"
-                    label="Roster filter"
+                <FieldWrap label="Roster filter">
+                  <select
+                    value={tlRosterFilter}
+                    onChange={(event) =>
+                      setTlRosterFilter(event.target.value as TlRosterFilter)
+                    }
+                    className={selectClass}
                   >
-                    <WorkspaceSelect
-                      value={tlRosterFilter}
-                      onChange={(event) =>
-                        setTlRosterFilter(event.target.value as TlRosterFilter)
-                      }
-                    >
-                      <option value="all">All TLs</option>
-                      <option value="active">Only active teams</option>
-                      <option value="unassigned">No employees yet</option>
-                      <option value="stretched">Stretched spans</option>
-                    </WorkspaceSelect>
-                  </WorkspaceField>
-                </div>
-              </PeopleTableToolbar>
+                    <option value="all">All TLs</option>
+                    <option value="active">Only active teams</option>
+                    <option value="unassigned">No employees yet</option>
+                    <option value="stretched">Stretched spans</option>
+                  </select>
+                </FieldWrap>
+              </div>
 
-              <div className="mnx-ownership-card-stack">
+              <div className="space-y-3">
                 {filteredTlUsers.length === 0 ? (
                   <EmptyCard
                     title="No TL records match this view"
@@ -568,35 +603,31 @@ export function OwnershipReportingWorkspace({
                     );
 
                     return (
-                      <article key={tl.id} className="mnx-ownership-card">
-                        <div className="mnx-ownership-card-hero">
-                          <div className="mnx-ownership-card-person">
-                            <PeoplePerson
+                      <article key={tl.id} className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <Person
                               name={toTitleCase(tl.name)}
                               secondary={formatMeta(tl)}
                             />
-                            <p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                               {manager
                                 ? `Reports to ${toTitleCase(manager.name)}`
                                 : "No manager is mapped for this TL yet."}
                             </p>
                           </div>
 
-                          <div className="mnx-ownership-card-badges">
-                            <WorkspaceBadge
-                              variant={getTlBadgeVariant(team.length)}
-                            >
+                          <div className="flex gap-2">
+                            <Badge tone={getTlBadgeVariant(team.length)}>
                               {team.length} employee{team.length === 1 ? "" : "s"}
-                            </WorkspaceBadge>
-                            <WorkspaceBadge
-                              variant={manager ? "success" : "warning"}
-                            >
+                            </Badge>
+                            <Badge tone={manager ? "success" : "warning"}>
                               {manager ? "Manager mapped" : "Manager pending"}
-                            </WorkspaceBadge>
+                            </Badge>
                           </div>
                         </div>
 
-                        <div className="mnx-ownership-team-list">
+                        <div className="mt-3 space-y-2">
                           {team.length === 0 ? (
                             <InlineState
                               title="No employees assigned"
@@ -606,26 +637,21 @@ export function OwnershipReportingWorkspace({
                             team.map((employee) => (
                               <div
                                 key={employee.id}
-                                className="mnx-ownership-team-item"
+                                className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2"
                               >
-                                <div className="mnx-ownership-team-copy">
-                                  <PeoplePerson
-                                    name={toTitleCase(employee.name)}
-                                    secondary={formatMeta(employee)}
-                                  />
-                                </div>
+                                <Person
+                                  name={toTitleCase(employee.name)}
+                                  secondary={formatMeta(employee)}
+                                />
                                 <form action={unassignEmployeeFromTlAction}>
-                                  <WorkspaceInput
+                                  <input
                                     type="hidden"
                                     name="employeeId"
                                     value={employee.id}
                                   />
-                                  <WorkspaceAction
-                                    size="compact"
-                                    variant="outline"
-                                  >
+                                  <Button type="submit" size="sm" variant="outline">
                                     Remove
-                                  </WorkspaceAction>
+                                  </Button>
                                 </form>
                               </div>
                             ))
@@ -636,23 +662,20 @@ export function OwnershipReportingWorkspace({
                   })
                 )}
               </div>
-            </PeopleSection>
+            </Section>
           </div>
 
-          <aside className="mnx-ownership-aside">
-            <WorkspacePanel className="mnx-ownership-side-panel">
-              <WorkspacePanelHeader
+          <aside className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Workbench"
                 title="Assign employees to TL"
                 description="Search the employee pool, apply scope filters, and assign one batch at a time."
               />
 
-              <form
-                action={assignEmployeesToTlAction}
-                className="mnx-ownership-form"
-              >
-                <WorkspaceField label="Team lead" htmlFor="ownership-tl-select">
-                  <WorkspaceSelect
+              <form action={assignEmployeesToTlAction} className="space-y-3">
+                <FieldWrap label="Team lead">
+                  <select
                     id="ownership-tl-select"
                     name="tlId"
                     value={selectedTlId}
@@ -661,6 +684,7 @@ export function OwnershipReportingWorkspace({
                       setSelectedEmployeeIds([]);
                     }}
                     required
+                    className={selectClass}
                   >
                     <option value="">Choose TL</option>
                     {tlUsers.map((tl) => (
@@ -668,37 +692,39 @@ export function OwnershipReportingWorkspace({
                         {formatPerson(tl)}
                       </option>
                     ))}
-                  </WorkspaceSelect>
-                </WorkspaceField>
+                  </select>
+                </FieldWrap>
 
-                <div className="mnx-ownership-form-grid">
-                  <WorkspaceField label="Pool">
-                    <WorkspaceSelect
+                <div className="grid grid-cols-2 gap-3">
+                  <FieldWrap label="Pool">
+                    <select
                       value={employeePoolMode}
                       onChange={(event) =>
                         setEmployeePoolMode(event.target.value as PoolMode)
                       }
+                      className={selectClass}
                     >
                       <option value="unassigned">Only unassigned</option>
                       <option value="all">All contributors</option>
                       <option value="department">Same department</option>
-                    </WorkspaceSelect>
-                  </WorkspaceField>
+                    </select>
+                  </FieldWrap>
 
-                  <WorkspaceField label="Search">
-                    <WorkspaceInput
+                  <FieldWrap label="Search">
+                    <Input
                       value={employeeSearch}
                       onChange={(event) => setEmployeeSearch(event.target.value)}
                       placeholder="Search employees"
                     />
-                  </WorkspaceField>
+                  </FieldWrap>
                 </div>
 
-                <div className="mnx-ownership-selection-toolbar">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>{selectedEmployeeCount} selected</span>
-                  <div>
-                    <WorkspaceAction
-                      size="compact"
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
                       variant="outline"
                       onClick={() =>
                         toggleVisibleSelection(
@@ -709,18 +735,19 @@ export function OwnershipReportingWorkspace({
                       }
                     >
                       Select visible
-                    </WorkspaceAction>
-                    <WorkspaceAction
-                      size="compact"
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
                       variant="outline"
                       onClick={() => setSelectedEmployeeIds([])}
                     >
                       Clear
-                    </WorkspaceAction>
+                    </Button>
                   </div>
                 </div>
 
-                <div className="mnx-ownership-selection-list">
+                <div className="max-h-72 overflow-y-auto space-y-1">
                   {employeePool.length === 0 ? (
                     <InlineState
                       title="No employees in this pool"
@@ -733,9 +760,8 @@ export function OwnershipReportingWorkspace({
                       return (
                         <label
                           key={employee.id}
-                          className={`mnx-ownership-selection-item${checked ? " is-selected" : ""}`}
+                          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 cursor-pointer transition-colors ${checked ? "bg-(--frappe-primary-soft)" : "hover:bg-slate-50 dark:hover:bg-slate-800/40"}`}
                         >
-                          {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional controlled selection checkbox for the workbench list. */}
                           <input
                             type="checkbox"
                             checked={checked}
@@ -746,10 +772,11 @@ export function OwnershipReportingWorkspace({
                                   : [...current, employee.id],
                               )
                             }
+                            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                           />
-                          <span>
-                            <strong>{formatPerson(employee)}</strong>
-                            <small>
+                          <span className="min-w-0">
+                            <strong className="block text-sm font-medium text-slate-800 dark:text-slate-100">{formatPerson(employee)}</strong>
+                            <small className="text-xs text-slate-500 dark:text-slate-400">
                               {formatMeta(employee)} ·{" "}
                               {employee.tlId ? "Already assigned" : "Unassigned"}
                             </small>
@@ -761,7 +788,7 @@ export function OwnershipReportingWorkspace({
                 </div>
 
                 {selectedEmployeeIds.map((employeeId) => (
-                  <WorkspaceInput
+                  <input
                     key={employeeId}
                     type="hidden"
                     name="employeeId"
@@ -769,15 +796,15 @@ export function OwnershipReportingWorkspace({
                   />
                 ))}
 
-                <WorkspaceAction
+                <Button
                   type="submit"
                   disabled={!selectedTlId || selectedEmployeeCount === 0}
                 >
-                  <ArrowRightLeft aria-hidden="true" />
+                  <ArrowRightLeft className="size-4" aria-hidden="true" />
                   Assign selected employees
-                </WorkspaceAction>
+                </Button>
               </form>
-            </WorkspacePanel>
+            </Section>
 
             <GovernancePanel
               title="Quick watchlist"
@@ -792,50 +819,45 @@ export function OwnershipReportingWorkspace({
       ) : null}
 
       {activeView === "manager" ? (
-        <div className="mnx-ownership-shell">
-          <div className="mnx-ownership-primary">
-            <PeopleSection>
-              <WorkspacePanelHeader
-                className="mnx-people-section-header"
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
+          <div className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Managers"
                 title="Manager oversight roster"
                 description="Track manager ownership across TLs and the employee population beneath each reporting line."
               />
 
-              <PeopleTableToolbar className="mnx-ownership-toolbar">
-                <div className="mnx-ownership-search">
-                  <Search aria-hidden="true" />
-                  <WorkspaceInput
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+                  <Input
                     aria-label="Search manager roster"
                     value={managerSearch}
                     onChange={(event) => setManagerSearch(event.target.value)}
                     placeholder="Search manager, department, division, or employee number"
+                    className="pl-9"
                   />
                 </div>
-
-                <div className="mnx-ownership-toolbar-fields">
-                  <WorkspaceField
-                    className="mnx-ownership-toolbar-field"
-                    label="Roster filter"
+                <FieldWrap label="Roster filter">
+                  <select
+                    value={managerRosterFilter}
+                    onChange={(event) =>
+                      setManagerRosterFilter(
+                        event.target.value as ManagerRosterFilter,
+                      )
+                    }
+                    className={selectClass}
                   >
-                    <WorkspaceSelect
-                      value={managerRosterFilter}
-                      onChange={(event) =>
-                        setManagerRosterFilter(
-                          event.target.value as ManagerRosterFilter,
-                        )
-                      }
-                    >
-                      <option value="all">All managers</option>
-                      <option value="active">Only active oversight</option>
-                      <option value="unassigned">No TLs yet</option>
-                      <option value="stretched">Wide spans</option>
-                    </WorkspaceSelect>
-                  </WorkspaceField>
-                </div>
-              </PeopleTableToolbar>
+                    <option value="all">All managers</option>
+                    <option value="active">Only active oversight</option>
+                    <option value="unassigned">No TLs yet</option>
+                    <option value="stretched">Wide spans</option>
+                  </select>
+                </FieldWrap>
+              </div>
 
-              <div className="mnx-ownership-card-stack">
+              <div className="space-y-3">
                 {filteredManagerUsers.length === 0 ? (
                   <EmptyCard
                     title="No manager records match this view"
@@ -850,36 +872,32 @@ export function OwnershipReportingWorkspace({
                     );
 
                     return (
-                      <article key={manager.id} className="mnx-ownership-card">
-                        <div className="mnx-ownership-card-hero">
-                          <div className="mnx-ownership-card-person">
-                            <PeoplePerson
+                      <article key={manager.id} className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <Person
                               name={toTitleCase(manager.name)}
                               secondary={formatMeta(manager)}
                             />
-                            <p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                               {ownedTls.length === 0
                                 ? "No TLs are reporting to this manager yet."
                                 : `${managedEmployees} employees roll up through ${ownedTls.length} TLs.`}
                             </p>
                           </div>
 
-                          <div className="mnx-ownership-card-badges">
-                            <WorkspaceBadge
-                              variant={getManagerBadgeVariant(ownedTls.length)}
-                            >
+                          <div className="flex gap-2">
+                            <Badge tone={getManagerBadgeVariant(ownedTls.length)}>
                               {ownedTls.length} TL{ownedTls.length === 1 ? "" : "s"}
-                            </WorkspaceBadge>
-                            <WorkspaceBadge
-                              variant={managedEmployees > 0 ? "accent" : "warning"}
-                            >
+                            </Badge>
+                            <Badge tone={managedEmployees > 0 ? "accent" : "warning"}>
                               {managedEmployees} employee
                               {managedEmployees === 1 ? "" : "s"}
-                            </WorkspaceBadge>
+                            </Badge>
                           </div>
                         </div>
 
-                        <div className="mnx-ownership-team-list">
+                        <div className="mt-3 space-y-2">
                           {ownedTls.length === 0 ? (
                             <InlineState
                               title="No TLs assigned"
@@ -887,25 +905,20 @@ export function OwnershipReportingWorkspace({
                             />
                           ) : (
                             ownedTls.map((tl) => (
-                              <div key={tl.id} className="mnx-ownership-team-item">
-                                <div className="mnx-ownership-team-copy">
-                                  <PeoplePerson
-                                    name={toTitleCase(tl.name)}
-                                    secondary={`${formatMeta(tl)} · ${(employeesByTl.get(tl.id) ?? []).length} employees`}
-                                  />
-                                </div>
+                              <div key={tl.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2">
+                                <Person
+                                  name={toTitleCase(tl.name)}
+                                  secondary={`${formatMeta(tl)} · ${(employeesByTl.get(tl.id) ?? []).length} employees`}
+                                />
                                 <form action={unassignTlFromManagerAction}>
-                                  <WorkspaceInput
+                                  <input
                                     type="hidden"
                                     name="tlId"
                                     value={tl.id}
                                   />
-                                  <WorkspaceAction
-                                    size="compact"
-                                    variant="outline"
-                                  >
+                                  <Button type="submit" size="sm" variant="outline">
                                     Remove
-                                  </WorkspaceAction>
+                                  </Button>
                                 </form>
                               </div>
                             ))
@@ -916,26 +929,20 @@ export function OwnershipReportingWorkspace({
                   })
                 )}
               </div>
-            </PeopleSection>
+            </Section>
           </div>
 
-          <aside className="mnx-ownership-aside">
-            <WorkspacePanel className="mnx-ownership-side-panel">
-              <WorkspacePanelHeader
+          <aside className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Workbench"
                 title="Assign TLs to manager"
                 description="Build manager oversight lanes with filtered TL pools."
               />
 
-              <form
-                action={assignTlsToManagerAction}
-                className="mnx-ownership-form"
-              >
-                <WorkspaceField
-                  label="Manager"
-                  htmlFor="ownership-manager-select"
-                >
-                  <WorkspaceSelect
+              <form action={assignTlsToManagerAction} className="space-y-3">
+                <FieldWrap label="Manager">
+                  <select
                     id="ownership-manager-select"
                     name="managerId"
                     value={selectedManagerId}
@@ -944,6 +951,7 @@ export function OwnershipReportingWorkspace({
                       setSelectedTlIds([]);
                     }}
                     required
+                    className={selectClass}
                   >
                     <option value="">Choose manager</option>
                     {managerUsers.map((manager) => (
@@ -951,37 +959,39 @@ export function OwnershipReportingWorkspace({
                         {formatPerson(manager)}
                       </option>
                     ))}
-                  </WorkspaceSelect>
-                </WorkspaceField>
+                  </select>
+                </FieldWrap>
 
-                <div className="mnx-ownership-form-grid">
-                  <WorkspaceField label="Pool">
-                    <WorkspaceSelect
+                <div className="grid grid-cols-2 gap-3">
+                  <FieldWrap label="Pool">
+                    <select
                       value={tlPoolMode}
                       onChange={(event) =>
                         setTlPoolMode(event.target.value as PoolMode)
                       }
+                      className={selectClass}
                     >
                       <option value="unassigned">Only unassigned</option>
                       <option value="all">All TLs</option>
                       <option value="department">Same department</option>
-                    </WorkspaceSelect>
-                  </WorkspaceField>
+                    </select>
+                  </FieldWrap>
 
-                  <WorkspaceField label="Search">
-                    <WorkspaceInput
+                  <FieldWrap label="Search">
+                    <Input
                       value={tlPoolSearch}
                       onChange={(event) => setTlPoolSearch(event.target.value)}
                       placeholder="Search TLs"
                     />
-                  </WorkspaceField>
+                  </FieldWrap>
                 </div>
 
-                <div className="mnx-ownership-selection-toolbar">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>{selectedTlCount} selected</span>
-                  <div>
-                    <WorkspaceAction
-                      size="compact"
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
                       variant="outline"
                       onClick={() =>
                         toggleVisibleSelection(
@@ -992,18 +1002,19 @@ export function OwnershipReportingWorkspace({
                       }
                     >
                       Select visible
-                    </WorkspaceAction>
-                    <WorkspaceAction
-                      size="compact"
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
                       variant="outline"
                       onClick={() => setSelectedTlIds([])}
                     >
                       Clear
-                    </WorkspaceAction>
+                    </Button>
                   </div>
                 </div>
 
-                <div className="mnx-ownership-selection-list">
+                <div className="max-h-72 overflow-y-auto space-y-1">
                   {tlPool.length === 0 ? (
                     <InlineState
                       title="No TLs in this pool"
@@ -1016,9 +1027,8 @@ export function OwnershipReportingWorkspace({
                       return (
                         <label
                           key={tl.id}
-                          className={`mnx-ownership-selection-item${checked ? " is-selected" : ""}`}
+                          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 cursor-pointer transition-colors ${checked ? "bg-(--frappe-primary-soft)" : "hover:bg-slate-50 dark:hover:bg-slate-800/40"}`}
                         >
-                          {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional controlled selection checkbox for the manager workbench list. */}
                           <input
                             type="checkbox"
                             checked={checked}
@@ -1029,10 +1039,11 @@ export function OwnershipReportingWorkspace({
                                   : [...current, tl.id],
                               )
                             }
+                            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                           />
-                          <span>
-                            <strong>{formatPerson(tl)}</strong>
-                            <small>
+                          <span className="min-w-0">
+                            <strong className="block text-sm font-medium text-slate-800 dark:text-slate-100">{formatPerson(tl)}</strong>
+                            <small className="text-xs text-slate-500 dark:text-slate-400">
                               {formatMeta(tl)} ·{" "}
                               {tl.managerId ? "Already supervised" : "Needs manager"}
                             </small>
@@ -1044,7 +1055,7 @@ export function OwnershipReportingWorkspace({
                 </div>
 
                 {selectedTlIds.map((tlId) => (
-                  <WorkspaceInput
+                  <input
                     key={tlId}
                     type="hidden"
                     name="tlId"
@@ -1052,15 +1063,15 @@ export function OwnershipReportingWorkspace({
                   />
                 ))}
 
-                <WorkspaceAction
+                <Button
                   type="submit"
                   disabled={!selectedManagerId || selectedTlCount === 0}
                 >
-                  <ArrowRightLeft aria-hidden="true" />
+                  <ArrowRightLeft className="size-4" aria-hidden="true" />
                   Assign selected TLs
-                </WorkspaceAction>
+                </Button>
               </form>
-            </WorkspacePanel>
+            </Section>
 
             <GovernancePanel
               title="Oversight watchlist"
@@ -1075,134 +1086,130 @@ export function OwnershipReportingWorkspace({
       ) : null}
 
       {activeView === "departments" ? (
-        <div className="mnx-ownership-shell">
-          <div className="mnx-ownership-primary">
-            <PeopleSection>
-              <WorkspacePanelHeader
-                className="mnx-people-section-header"
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
+          <div className="space-y-4">
+            <Section>
+              <SectionHeader
                 eyebrow="Alignment"
                 title="Department and division reporting map"
                 description="Check whether every department has leadership coverage, employees, and division framing."
               />
 
-              <PeopleTableToolbar className="mnx-ownership-toolbar">
-                <div className="mnx-ownership-search">
-                  <Search aria-hidden="true" />
-                  <WorkspaceInput
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" aria-hidden="true" />
+                  <Input
                     aria-label="Search departments"
                     value={departmentSearch}
                     onChange={(event) => setDepartmentSearch(event.target.value)}
                     placeholder="Search departments, divisions, or people"
+                    className="pl-9"
                   />
                 </div>
-
-                <div className="mnx-ownership-toolbar-fields">
-                  <WorkspaceField
-                    className="mnx-ownership-toolbar-field"
-                    label="Coverage"
+                <FieldWrap label="Coverage">
+                  <select
+                    value={departmentFilter}
+                    onChange={(event) =>
+                      setDepartmentFilter(
+                        event.target.value as DepartmentFilter,
+                      )
+                    }
+                    className={selectClass}
                   >
-                    <WorkspaceSelect
-                      value={departmentFilter}
-                      onChange={(event) =>
-                        setDepartmentFilter(
-                          event.target.value as DepartmentFilter,
-                        )
-                      }
-                    >
-                      <option value="all">All departments</option>
-                      <option value="gaps">Needs attention</option>
-                      <option value="healthy">Healthy only</option>
-                    </WorkspaceSelect>
-                  </WorkspaceField>
-                </div>
-              </PeopleTableToolbar>
+                    <option value="all">All departments</option>
+                    <option value="gaps">Needs attention</option>
+                    <option value="healthy">Healthy only</option>
+                  </select>
+                </FieldWrap>
+              </div>
 
-              <PeopleTable tableClassName="mnx-ownership-table">
-                <PeopleTableHeader>
-                  <PeopleTableRow>
-                    <PeopleTableHead>Department</PeopleTableHead>
-                    <PeopleTableHead>Managers</PeopleTableHead>
-                    <PeopleTableHead>Team leads</PeopleTableHead>
-                    <PeopleTableHead>Contributors</PeopleTableHead>
-                    <PeopleTableHead>Divisions</PeopleTableHead>
-                    <PeopleTableHead>Status</PeopleTableHead>
-                  </PeopleTableRow>
-                </PeopleTableHeader>
-                <PeopleTableBody>
-                  {filteredDepartments.length === 0 ? (
-                    <PeopleTableEmpty
-                      colSpan={6}
-                      message="No departments match this view."
-                    />
-                  ) : (
-                    filteredDepartments.map((department) => {
-                      const departmentUsers =
-                        usersByDepartment.get(department.id) ?? [];
-                      const departmentDivisions =
-                        divisionsByDepartment.get(department.id) ?? [];
-                      const managers = departmentUsers.filter((user) =>
-                        user.roles.includes("Manager"),
-                      );
-                      const tls = departmentUsers.filter((user) =>
-                        user.roles.includes("TL"),
-                      );
-                      const contributors = departmentUsers.filter(
-                        (user) =>
-                          !user.roles.some((role) =>
-                            leadershipExclusions.has(role),
-                          ),
-                      );
-                      const isHealthy =
-                        managers.length > 0 &&
-                        tls.length > 0 &&
-                        departmentDivisions.length > 0;
+              <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                      <th className="px-4 py-2.5">Department</th>
+                      <th className="px-4 py-2.5">Managers</th>
+                      <th className="px-4 py-2.5">Team leads</th>
+                      <th className="px-4 py-2.5">Contributors</th>
+                      <th className="px-4 py-2.5">Divisions</th>
+                      <th className="px-4 py-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredDepartments.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                          No departments match this view.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredDepartments.map((department) => {
+                        const departmentUsers =
+                          usersByDepartment.get(department.id) ?? [];
+                        const departmentDivisions =
+                          divisionsByDepartment.get(department.id) ?? [];
+                        const managers = departmentUsers.filter((user) =>
+                          user.roles.includes("Manager"),
+                        );
+                        const tls = departmentUsers.filter((user) =>
+                          user.roles.includes("TL"),
+                        );
+                        const contributors = departmentUsers.filter(
+                          (user) =>
+                            !user.roles.some((role) =>
+                              leadershipExclusions.has(role),
+                            ),
+                        );
+                        const isHealthy =
+                          managers.length > 0 &&
+                          tls.length > 0 &&
+                          departmentDivisions.length > 0;
 
-                      return (
-                        <PeopleTableRow key={department.id}>
-                          <PeopleTableCell>
-                            <div className="mnx-ownership-table-copy">
-                              <strong>{department.name}</strong>
-                              <small>
-                                {departmentDivisions.length === 0
-                                  ? "Division framing pending"
-                                  : departmentDivisions
-                                      .map((division) => division.name)
-                                      .join(", ")}
-                              </small>
-                            </div>
-                          </PeopleTableCell>
-                          <PeopleTableCell>
-                            {renderNames(managers, "No managers")}
-                          </PeopleTableCell>
-                          <PeopleTableCell>{renderNames(tls, "No TLs")}</PeopleTableCell>
-                          <PeopleTableCell>
-                            {contributors.length} employee
-                            {contributors.length === 1 ? "" : "s"}
-                          </PeopleTableCell>
-                          <PeopleTableCell>
-                            {departmentDivisions.length === 0
-                              ? "No divisions"
-                              : `${departmentDivisions.length} division${
-                                  departmentDivisions.length === 1 ? "" : "s"
-                                }`}
-                          </PeopleTableCell>
-                          <PeopleTableCell>
-                            <WorkspaceBadge
-                              variant={isHealthy ? "success" : "warning"}
-                            >
-                              {isHealthy ? "Aligned" : "Needs attention"}
-                            </WorkspaceBadge>
-                          </PeopleTableCell>
-                        </PeopleTableRow>
-                      );
-                    })
-                  )}
-                </PeopleTableBody>
-              </PeopleTable>
-            </PeopleSection>
+                        return (
+                          <tr key={department.id}>
+                            <td className="px-4 py-2.5">
+                              <div className="space-y-0.5">
+                                <strong className="text-slate-800 dark:text-slate-100">{department.name}</strong>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  {departmentDivisions.length === 0
+                                    ? "Division framing pending"
+                                    : departmentDivisions
+                                        .map((division) => division.name)
+                                        .join(", ")}
+                                </p>
+                              </div>
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                              {renderNames(managers, "No managers")}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{renderNames(tls, "No TLs")}</td>
+                            <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                              {contributors.length} employee
+                              {contributors.length === 1 ? "" : "s"}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+                              {departmentDivisions.length === 0
+                                ? "No divisions"
+                                : `${departmentDivisions.length} division${
+                                    departmentDivisions.length === 1 ? "" : "s"
+                                  }`}
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <Badge tone={isHealthy ? "success" : "warning"}>
+                                {isHealthy ? "Aligned" : "Needs attention"}
+                              </Badge>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
           </div>
 
-          <aside className="mnx-ownership-aside">
+          <aside className="space-y-4">
             <GovernancePanel
               title="Department governance"
               items={[
@@ -1212,14 +1219,14 @@ export function OwnershipReportingWorkspace({
               ]}
             />
 
-            <WorkspacePanel className="mnx-ownership-side-panel">
-              <WorkspacePanelHeader
+            <Section>
+              <SectionHeader
                 eyebrow="Coverage"
                 title="Department exception summary"
                 description="Use this watchlist while finishing structural cleanup."
               />
 
-              <div className="mnx-ownership-watch-list">
+              <div className="space-y-2">
                 {departmentsWithGaps.length === 0 ? (
                   <InlineState
                     title="No department gaps"
@@ -1229,11 +1236,11 @@ export function OwnershipReportingWorkspace({
                   departmentsWithGaps.map((department) => (
                     <div
                       key={department.id}
-                      className="mnx-ownership-watch-item"
+                      className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2"
                     >
                       <div>
-                        <strong>{department.name}</strong>
-                        <p>
+                        <strong className="text-sm text-slate-800 dark:text-slate-100">{department.name}</strong>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {describeDepartmentGap(
                             department,
                             usersByDepartment,
@@ -1241,12 +1248,12 @@ export function OwnershipReportingWorkspace({
                           )}
                         </p>
                       </div>
-                      <WorkspaceBadge variant="warning">Gap</WorkspaceBadge>
+                      <Badge tone="warning">Gap</Badge>
                     </div>
                   ))
                 )}
               </div>
-            </WorkspacePanel>
+            </Section>
           </aside>
         </div>
       ) : null}
@@ -1264,17 +1271,40 @@ function ViewTab({
   onClick: () => void;
 }) {
   return (
-    // eslint-disable-next-line no-restricted-syntax -- This is a tab control button with explicit tab semantics, not a general action button.
     <button
       type="button"
       role="tab"
       aria-selected={active}
-      className={`mnx-ownership-tab${active ? " is-active" : ""}`}
+      className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+        active
+          ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary) text-white"
+          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-(--frappe-primary-soft-border)"
+      }`}
       onClick={onClick}
     >
       {label}
     </button>
   );
+}
+
+function MetricTile({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: React.ReactNode; detail: string }) {
+  return (
+    <div className={`${cardClass} p-4`}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
+
+function Alert({ tone, children }: { tone: "success" | "warning"; children: React.ReactNode }) {
+  const cls = tone === "success"
+    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+    : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400";
+  return <div className={`rounded-lg px-3 py-2 text-sm leading-relaxed ${cls}`}>{children}</div>;
 }
 
 function OverviewCard({
@@ -1291,13 +1321,13 @@ function OverviewCard({
   value: number;
 }) {
   return (
-    <article className="mnx-ownership-overview-card">
-      <div className="mnx-ownership-overview-card-top">
-        <span>{icon}</span>
-        <WorkspaceBadge variant={tone}>{title}</WorkspaceBadge>
+    <article className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-slate-400">{icon}</span>
+        <Badge tone={tone}>{title}</Badge>
       </div>
-      <strong>{value}</strong>
-      <p>{detail}</p>
+      <strong className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</strong>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
     </article>
   );
 }
@@ -1314,27 +1344,25 @@ function ExceptionCard({
   value: number;
 }) {
   return (
-    <article className="mnx-ownership-exception-card">
-      <div className="mnx-ownership-exception-card-top">
+    <article className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4">
+      <div className="flex items-start justify-between gap-2 mb-3">
         <div>
-          <strong>{title}</strong>
-          <p>{value} open items</p>
+          <strong className="text-sm text-slate-800 dark:text-slate-100">{title}</strong>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{value} open items</p>
         </div>
-        <WorkspaceBadge variant={value === 0 ? "success" : "warning"}>
+        <Badge tone={value === 0 ? "success" : "warning"}>
           {value === 0 ? "Clear" : "Open"}
-        </WorkspaceBadge>
+        </Badge>
       </div>
 
-      <div className="mnx-ownership-exception-list">
+      <div className="space-y-2 max-h-48 overflow-y-auto">
         {items.length === 0 ? (
           <InlineState title="Nothing pending" description={emptyMessage} />
         ) : (
           items.map((item) => (
-            <div key={item.key} className="mnx-ownership-watch-item">
-              <div>
-                <strong>{item.label}</strong>
-                <p>{item.meta}</p>
-              </div>
+            <div key={item.key} className="rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2">
+              <strong className="text-sm text-slate-800 dark:text-slate-100">{item.label}</strong>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{item.meta}</p>
             </div>
           ))
         )}
@@ -1351,22 +1379,22 @@ function GovernancePanel({
   title: string;
 }) {
   return (
-    <WorkspacePanel className="mnx-ownership-side-panel">
-      <WorkspacePanelHeader
+    <Section>
+      <SectionHeader
         eyebrow="Governance"
         title={title}
         description="Keep structure, reporting, and operational ownership synchronized."
       />
 
-      <div className="mnx-ownership-watch-list">
+      <div className="space-y-2">
         {items.map((item, index) => (
-          <div key={item} className="mnx-ownership-watch-item">
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <p>{item}</p>
+          <div key={item} className="flex gap-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2">
+            <span className="text-xs font-semibold text-(--frappe-primary) shrink-0">{String(index + 1).padStart(2, "0")}</span>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{item}</p>
           </div>
         ))}
       </div>
-    </WorkspacePanel>
+    </Section>
   );
 }
 
@@ -1378,11 +1406,11 @@ function InlineState({
   title: string;
 }) {
   return (
-    <div className="mnx-ownership-inline-state">
-      <ShieldCheck aria-hidden="true" />
+    <div className="flex flex-col items-center gap-3 py-4 text-center">
+      <ShieldCheck className="size-6 text-emerald-500" aria-hidden="true" />
       <div>
-        <strong>{title}</strong>
-        <p>{description}</p>
+        <strong className="text-sm text-slate-800 dark:text-slate-100">{title}</strong>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
       </div>
     </div>
   );
@@ -1396,11 +1424,11 @@ function EmptyCard({
   title: string;
 }) {
   return (
-    <div className="mnx-ownership-empty-card">
-      <Network aria-hidden="true" />
+    <div className="flex flex-col items-center gap-2 py-10 text-center text-slate-500 dark:text-slate-400">
+      <Network className="size-6" aria-hidden="true" />
       <div>
-        <strong>{title}</strong>
-        <p>{description}</p>
+        <strong className="text-sm text-slate-800 dark:text-slate-100">{title}</strong>
+        <p className="text-xs">{description}</p>
       </div>
     </div>
   );
@@ -1449,13 +1477,13 @@ function toggleVisibleSelection(
   setValue(Array.from(next));
 }
 
-function getTlBadgeVariant(count: number) {
+function getTlBadgeVariant(count: number): BadgeTone {
   if (count === 0) return "warning";
   if (count >= 8) return "accent";
   return "success";
 }
 
-function getManagerBadgeVariant(count: number) {
+function getManagerBadgeVariant(count: number): BadgeTone {
   if (count === 0) return "warning";
   if (count >= 4) return "accent";
   return "success";

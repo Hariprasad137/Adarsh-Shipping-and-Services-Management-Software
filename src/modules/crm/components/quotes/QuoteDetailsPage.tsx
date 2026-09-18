@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmDialog,
-  CrmInput,
-  CrmPanel,
-  CrmSection,
-  CrmStatus,
-  CrmTable,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -36,6 +26,7 @@ import {
   Trash2,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { quoteDetails } from "@/modules/crm/components/quotes/lib/quote-details-data";
@@ -47,7 +38,6 @@ import type { ApprovalStatus } from "@/modules/crm/approval-workflow";
 import { toast } from "@/modules/notifications/client";
 import { deleteInvoiceAction } from "@/modules/crm/actions";
 import { getStateCodeForLocation } from "@/modules/crm/components/quotes/lib/gst-states";
-import { useCollapsiblePanel } from "@/modules/core/hooks/use-collapsible-panel";
 import { QuoteMoreActionsMenu } from "@/modules/crm/components/quotes/QuoteMoreActionsMenu";
 import { actionDuplicateQuote, actionSendQuoteEmail } from "@/modules/crm/actions";
 import { Copy, Printer } from "lucide-react";
@@ -74,24 +64,24 @@ function toApprovalStatus(s: Exclude<QuoteListStatus, "all">): ApprovalStatus {
 }
 
 const statusTone: Record<Exclude<QuoteListStatus, "all">, string> = {
-  draft: "bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]",
+  draft: "bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)]",
   "pending-manager-approval":
-    "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
+    "bg-[var(--frappe-warning-soft)] text-[var(--frappe-warning)]",
   "pending-customer-approval":
-    "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent)]",
+    "bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary)]",
   "customer-approved":
-    "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
+    "bg-[var(--frappe-success-soft)] text-[var(--frappe-success)]",
   "booking-created":
-    "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  "pending-approval": "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
-  approved: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]",
-  sent: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]",
+    "bg-[var(--frappe-success-soft)] text-[var(--frappe-success)]",
+  "pending-approval": "bg-[var(--frappe-warning-soft)] text-[var(--frappe-warning)]",
+  approved: "bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary-strong)]",
+  sent: "bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary-strong)]",
   "customer-viewed":
-    "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]",
-  accepted: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  invoiced: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]",
-  declined: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
-  rework: "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]",
+    "bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary-strong)]",
+  accepted: "bg-[var(--frappe-success-soft)] text-[var(--frappe-success)]",
+  invoiced: "bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary-strong)]",
+  declined: "bg-[var(--frappe-danger-soft)] text-[var(--frappe-danger)]",
+  rework: "bg-[var(--frappe-warning-soft)] text-[var(--frappe-warning)]",
 };
 
 function formatStatus(status: Exclude<QuoteListStatus, "all">) {
@@ -232,6 +222,181 @@ function matchesSearch(record: QuoteRecord, query: string) {
   ].some((value) => value.toLowerCase().includes(normalized));
 }
 
+/* ── Local Stitch shims (drop-in replacements for the legacy `Crm*` workspace
+   primitives so the many JSX call sites below needed zero changes) ── */
+
+type CrmStatusVariant = "success" | "warning" | "danger" | "neutral" | "accent";
+
+function CrmStatus({
+  variant = "accent",
+  children,
+}: {
+  variant?: CrmStatusVariant;
+  children: React.ReactNode;
+}) {
+  const toneClass =
+    variant === "success"
+      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+      : variant === "warning"
+        ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+        : variant === "danger"
+          ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400"
+          : variant === "neutral"
+            ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+            : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
+        toneClass,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function CrmSection({
+  title,
+  description,
+  actions,
+  children,
+  className,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900", className)}>
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/90 pb-3 dark:border-slate-800">
+        <div>
+          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
+          {description ? (
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions ? <div className="shrink-0">{actions}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function CrmPanel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const CrmButton = React.forwardRef<
+  HTMLButtonElement,
+  Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "size"> & {
+    variant?: "primary" | "secondary" | "accent";
+    size?: "default" | "compact";
+  }
+>(({ className, variant = "secondary", size: _size, type = "button", ...props }, ref) => (
+  <button
+    ref={ref}
+    type={type}
+    className={cn(
+      "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 [&>svg]:size-3.5",
+      variant === "primary" || variant === "accent"
+        ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
+      className,
+    )}
+    {...props}
+  />
+));
+CrmButton.displayName = "CrmButton";
+
+const crmFieldControlClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-(--frappe-primary)";
+
+const CrmInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(crmFieldControlClass, className)} {...props} />,
+);
+CrmInput.displayName = "CrmInput";
+
+const CrmTextarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  ({ className, rows = 3, ...props }, ref) => (
+    <textarea ref={ref} rows={rows} className={cn(crmFieldControlClass, className)} {...props} />
+  ),
+);
+CrmTextarea.displayName = "CrmTextarea";
+
+const CrmTable = React.forwardRef<HTMLTableElement, React.TableHTMLAttributes<HTMLTableElement>>(
+  ({ className, ...props }, ref) => <table ref={ref} className={cn("text-xs", className)} {...props} />,
+);
+CrmTable.displayName = "CrmTable";
+
+function CrmDialog({
+  open,
+  onClose,
+  title,
+  size,
+  footer,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: React.ReactNode;
+  size?: "default" | "compact" | "workspace" | "large";
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className={cn(
+          "max-h-[90vh] w-full overflow-y-auto scrollbar-gutter-stable rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900",
+          size === "large"
+            ? "max-w-5xl"
+            : size === "workspace"
+              ? "max-w-3xl"
+              : size === "compact"
+                ? "max-w-md"
+                : "max-w-lg",
+        )}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200/90 pb-3 dark:border-slate-800">
+          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="space-y-4 pt-4">{children}</div>
+        {footer ? (
+          <div className="flex justify-end gap-3 border-t border-slate-200/90 pt-4 mt-4 dark:border-slate-800">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function QuoteDetailsPage({
   quote,
   caps,
@@ -279,10 +444,7 @@ export function QuoteDetailsPage({
   const [search, setSearch] = useState("");
   const [activeView, setActiveView] = useState<QuoteListStatus>("all");
   const [activeTab, setActiveTab] = useState<"details" | "activity">("details");
-  const {
-    collapsed: pdfPanelCollapsed,
-    toggle: togglePdfPanel,
-  } = useCollapsiblePanel("quotePdfPanelCollapsed");
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [displayCurrency, setDisplayCurrency] = useState<"INR" | "foreign">(
     "INR",
   );
@@ -431,33 +593,33 @@ export function QuoteDetailsPage({
       : null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 text-[var(--mnx-text-strong)]">
+    <div className="flex min-w-0 flex-col gap-4 text-[var(--frappe-text)]">
       <div
-        className="grid min-w-0 items-start gap-4 lg:grid-cols-[var(--mnx-quote-sidebar-width)_minmax(0,1fr)]"
+        className="grid min-w-0 items-start gap-4 lg:grid-cols-[var(--quote-sidebar-width)_minmax(0,1fr)]"
         style={
           {
-            "--mnx-quote-sidebar-width": isSidebarCollapsed ? "64px" : "300px",
+            "--quote-sidebar-width": isSidebarCollapsed ? "64px" : "300px",
           } as React.CSSProperties
         }
       >
         <aside
           className={cn(
-            "sticky top-0 flex w-full min-w-0 shrink-0 flex-col overflow-hidden rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] transition-all mnx-shadow-panel",
+            "sticky top-0 flex w-full min-w-0 shrink-0 flex-col overflow-hidden rounded-[var(--mn-radius-panel)] border border-[var(--frappe-border)] bg-[var(--frappe-surface)] transition-all shadow-xs",
           )}
         >
-          <div className="border-b border-[var(--mnx-border)] px-3 py-3">
+          <div className="border-b border-[var(--frappe-border)] px-3 py-3">
             {!isSidebarCollapsed ? (
               <div ref={filterRef} className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <CrmButton
                     type="button"
                     onClick={() => setFilterOpen((current) => !current)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-4 py-2 text-sm font-semibold text-[var(--mnx-text-strong)]"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-4 py-2 text-sm font-semibold text-[var(--frappe-text)]"
                   >
                     <span>{activeViewLabel} Quotes</span>
                     <ChevronDown
                       className={cn(
-                        "size-4 text-[var(--mnx-text-muted)] transition-transform",
+                        "size-4 text-[var(--frappe-text-muted)] transition-transform",
                         filterOpen ? "rotate-180" : "",
                       )}
                     />
@@ -469,7 +631,7 @@ export function QuoteDetailsPage({
                         setFilterOpen(false);
                         setIsSidebarCollapsed(true);
                       }}
-                      className="inline-flex size-10 items-center justify-center rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]"
+                      className="inline-flex size-10 items-center justify-center rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)]"
                       aria-label="Collapse quote sidebar"
                       title="Collapse quote sidebar"
                     >
@@ -477,7 +639,7 @@ export function QuoteDetailsPage({
                     </CrmButton>
                     <Link
                       href="/crm/quotes/new"
-                      className="inline-flex size-10 items-center justify-center rounded-xl bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] transition-colors hover:bg-[var(--mnx-accent)]/90"
+                      className="inline-flex size-10 items-center justify-center rounded-xl bg-[var(--frappe-primary)] text-[var(--frappe-text)] transition-colors hover:bg-[var(--frappe-primary)]/90"
                       aria-label="Create quote"
                     >
                       <Plus className="size-4" />
@@ -528,8 +690,8 @@ export function QuoteDetailsPage({
                         className={cn(
                           "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                           activeView === view.id
-                            ? "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)]"
-                            : "bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] hover:bg-[var(--mnx-border)]",
+                            ? "bg-[var(--frappe-primary)]/10 text-[var(--frappe-primary)]"
+                            : "bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)] hover:bg-[var(--frappe-border)]",
                         )}
                       >
                         {view.label}
@@ -543,7 +705,7 @@ export function QuoteDetailsPage({
                 <CrmButton
                   type="button"
                   onClick={() => setIsSidebarCollapsed(false)}
-                  className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]"
+                  className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)]"
                   aria-label="Expand quote sidebar"
                   title="Expand quote sidebar"
                 >
@@ -551,7 +713,7 @@ export function QuoteDetailsPage({
                 </CrmButton>
                 <Link
                   href="/crm/quotes/new"
-                  className="inline-flex size-9 items-center justify-center rounded-lg bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] transition-colors hover:bg-[var(--mnx-accent)]/90"
+                  className="inline-flex size-9 items-center justify-center rounded-lg bg-[var(--frappe-primary)] text-[var(--frappe-text)] transition-colors hover:bg-[var(--frappe-primary)]/90"
                   aria-label="Create quote"
                   title="Create quote"
                 >
@@ -586,21 +748,21 @@ export function QuoteDetailsPage({
                         ]
                       : []),
                   ]}
-                  triggerClassName="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)]"
+                  triggerClassName="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)]"
                 />
               </div>
             )}
           </div>
 
           {!isSidebarCollapsed ? (
-            <div className="border-b border-[var(--mnx-border)] px-3 py-3">
+            <div className="border-b border-[var(--frappe-border)] px-3 py-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-[var(--mnx-text-muted)]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-[var(--frappe-text-muted)]" />
                 <CrmInput
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search quotes"
-                  className="h-9 w-full rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] pl-9 pr-3 text-sm text-[var(--mnx-text-strong)] outline-none focus:border-[var(--mnx-accent)] focus:ring-2 focus:ring-[var(--mnx-accent)]/20"
+                  className="h-9 w-full rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] pl-9 pr-3 text-sm text-[var(--frappe-text)] outline-none focus:border-[var(--frappe-primary)] focus:ring-2 focus:ring-[var(--frappe-primary)]/20"
                 />
               </div>
             </div>
@@ -615,31 +777,31 @@ export function QuoteDetailsPage({
                   key={record.id}
                   href={`/crm/quotes/${record.id}`}
                   className={cn(
-                    "block border-b border-[var(--mnx-border)] px-3 py-2.5 transition-colors",
+                    "block border-b border-[var(--frappe-border)] px-3 py-2.5 transition-colors",
                     active
-                      ? "bg-[var(--mnx-accent)]/5 mnx-shadow-panel"
-                      : "hover:bg-[var(--mnx-surface)]",
+                      ? "bg-[var(--frappe-primary)]/5 shadow-xs"
+                      : "hover:bg-[var(--frappe-surface)]",
                   )}
                 >
                   <div className="flex items-start gap-2.5">
                     <span
-                      className="mt-1 block size-3.5 rounded border border-[var(--mnx-border)] bg-[var(--mnx-surface)]"
+                      className="mt-1 block size-3.5 rounded border border-[var(--frappe-border)] bg-[var(--frappe-surface)]"
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-[var(--mnx-text-strong)]">
+                        <p className="truncate text-sm font-semibold text-[var(--frappe-text)]">
                           {record.customerName}
                         </p>
-                        <span className="shrink-0 text-sm font-semibold text-[var(--mnx-text-strong)]">
+                        <span className="shrink-0 text-sm font-semibold text-[var(--frappe-text)]">
                           {formatAmount(record.amount)}
                         </span>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--mnx-text-muted)]">
-                        <span className="font-medium text-[var(--mnx-accent)]">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--frappe-text-muted)]">
+                        <span className="font-medium text-[var(--frappe-primary)]">
                           {record.quoteNumber}
                         </span>
-                        <span className="size-1 rounded-full bg-[var(--mnx-border)]" />
+                        <span className="size-1 rounded-full bg-[var(--frappe-border)]" />
                         <span>{formatDate(record.date)}</span>
                       </div>
                       <div className="mt-2">
@@ -674,8 +836,8 @@ export function QuoteDetailsPage({
                     className={cn(
                       "flex size-9 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold uppercase transition-colors",
                       active
-                        ? "border-[var(--mnx-accent)] bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)]"
-                        : "border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] hover:bg-[var(--mnx-border)]/35",
+                        ? "border-[var(--frappe-primary)] bg-[var(--frappe-primary)]/10 text-[var(--frappe-primary)]"
+                        : "border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)] hover:bg-[var(--frappe-border)]/35",
                     )}
                   >
                     {record.customerName.slice(0, 2)}
@@ -689,26 +851,26 @@ export function QuoteDetailsPage({
         <div className="min-w-0 space-y-4">
           <CrmPanel
             className={cn(
-              "relative overflow-visible border border-[var(--mnx-border)] bg-[var(--mnx-surface)]",
+              "relative overflow-visible border border-[var(--frappe-border)] bg-[var(--frappe-surface)]",
               actionsOpen ? "z-20" : "",
             )}
           >
-            <div className="border-b border-[var(--mnx-border)] px-4 py-3 sm:px-5">
+            <div className="border-b border-[var(--frappe-border)] px-4 py-3 sm:px-5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex items-start gap-3">
                   <Link
                     href="/crm/quotes"
-                    className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] transition-colors hover:bg-[var(--mnx-border)]/35"
+                    className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)] transition-colors hover:bg-[var(--frappe-border)]/35"
                     aria-label="Back to quote list"
                   >
                     <ArrowLeft className="size-4" />
                   </Link>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--frappe-text-muted)]">
                       Location: {quote.location}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-[clamp(1.2rem,1.8vw,1.6rem)] font-semibold tracking-[-0.02em] text-[var(--mnx-text-strong)]">
+                      <h1 className="text-[clamp(1.2rem,1.8vw,1.6rem)] font-semibold tracking-[-0.02em] text-[var(--frappe-text)]">
                         {quote.quoteNumber}
                       </h1>
                       <span
@@ -722,7 +884,7 @@ export function QuoteDetailsPage({
                     </div>
                   </div>
                 </div>
-                <p className="text-sm font-medium text-[var(--mnx-text-muted)] lg:text-right">
+                <p className="text-sm font-medium text-[var(--frappe-text-muted)] lg:text-right">
                   Total {formatAmount(quote.total)} for {quote.customerName}
                 </p>
               </div>
@@ -734,22 +896,22 @@ export function QuoteDetailsPage({
                 actionsOpen ? "pb-24" : "",
               )}
             >
-              <div className="flex flex-wrap items-center gap-2 text-[var(--mnx-text-muted)]">
+              <div className="flex flex-wrap items-center gap-2 text-[var(--frappe-text-muted)]">
                 {quote.status === "draft" ? (
                   <Link
                     href={`/crm/quotes/${quote.id}/edit`}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 text-sm font-medium text-[var(--mnx-text-muted)] shadow-sm hover:bg-[var(--mnx-surface)]"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 text-sm font-medium text-[var(--frappe-text-muted)] shadow-sm hover:bg-[var(--frappe-surface)]"
                   >
-                    <Pencil className="size-4 text-[var(--mnx-text-muted)]" />
+                    <Pencil className="size-4 text-[var(--frappe-text-muted)]" />
                     <span>Edit</span>
                   </Link>
                 ) : (
                   <CrmButton
                     disabled
                     type="button"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 text-sm font-medium text-[var(--mnx-text-muted)] shadow-sm opacity-50 cursor-not-allowed"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 text-sm font-medium text-[var(--frappe-text-muted)] shadow-sm opacity-50 cursor-not-allowed"
                   >
-                    <Pencil className="size-4 text-[var(--mnx-text-muted)]" />
+                    <Pencil className="size-4 text-[var(--frappe-text-muted)]" />
                     <span>Edit</span>
                   </CrmButton>
                 )}
@@ -763,8 +925,8 @@ export function QuoteDetailsPage({
                   className={cn(
                     "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium shadow-sm",
                     canSubmitForApproval
-                      ? "bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)]/90"
-                      : "cursor-not-allowed border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] opacity-50",
+                      ? "bg-[var(--frappe-primary)] text-[var(--frappe-text)] hover:bg-[var(--frappe-primary)]/90"
+                      : "cursor-not-allowed border border-[var(--frappe-border)] bg-[var(--frappe-surface)] text-[var(--frappe-text-muted)] opacity-50",
                   )}
                 >
                   <Send className="size-4" />
@@ -792,13 +954,13 @@ export function QuoteDetailsPage({
                   <CrmButton
                     type="button"
                     onClick={() => setActionsOpen((current) => !current)}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 text-sm font-medium text-[var(--mnx-text-muted)] shadow-sm hover:bg-[var(--mnx-surface)]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 text-sm font-medium text-[var(--frappe-text-muted)] shadow-sm hover:bg-[var(--frappe-surface)]"
                     aria-label="More quote actions"
                   >
                     <MoreHorizontal className="size-4" />
                   </CrmButton>
                   {actionsOpen ? (
-                    <div className="absolute right-0 top-11 z-30 w-60 overflow-hidden rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] mnx-shadow-panel">
+                    <div className="absolute right-0 top-11 z-30 w-60 overflow-hidden rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] shadow-xs">
                       {quote.status === "draft" && (
                         <ActionMenuButton
                           icon={Trash2}
@@ -807,16 +969,16 @@ export function QuoteDetailsPage({
                           onClick={handleDelete}
                         />
                       )}
-                      <div className="border-t border-[var(--mnx-border)] p-2">
+                      <div className="border-t border-[var(--frappe-border)] p-2">
                         <CrmButton
                           type="button"
                           onClick={() => {
                             setActionsOpen(false);
                             toast.info("Workflow preferences are coming soon (pending a database update).");
                           }}
-                          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-[var(--mnx-text-muted)] hover:bg-[var(--mnx-surface)]"
+                          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-[var(--frappe-text-muted)] hover:bg-[var(--frappe-surface)]"
                         >
-                          <span className="flex size-6 items-center justify-center rounded-full border border-[var(--mnx-border)] text-[var(--mnx-text-muted)]">
+                          <span className="flex size-6 items-center justify-center rounded-full border border-[var(--frappe-border)] text-[var(--frappe-text-muted)]">
                             <ChevronRight className="size-3" />
                           </span>
                           Workflow preferences
@@ -849,7 +1011,7 @@ export function QuoteDetailsPage({
             >
               <div className="space-y-4">
                 <label className="block space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-muted)]">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--frappe-text-muted)]">
                     To
                   </span>
                   <CrmInput
@@ -861,7 +1023,7 @@ export function QuoteDetailsPage({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-muted)]">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--frappe-text-muted)]">
                     Subject
                   </span>
                   <CrmInput
@@ -871,7 +1033,7 @@ export function QuoteDetailsPage({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-muted)]">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--frappe-text-muted)]">
                     Message
                   </span>
                   <CrmTextarea
@@ -881,7 +1043,7 @@ export function QuoteDetailsPage({
                     className="w-full rounded-xl"
                   />
                 </label>
-                <p className="text-xs text-[var(--mnx-text-muted)]">
+                <p className="text-xs text-[var(--frappe-text-muted)]">
                   The quote will be attached as a PDF.
                 </p>
               </div>
@@ -896,11 +1058,11 @@ export function QuoteDetailsPage({
                   description={
                     <>
                       Base quotation{" "}
-                      <span className="font-semibold text-[var(--mnx-text-strong)]">
+                      <span className="font-semibold text-[var(--frappe-text)]">
                         {quote.rootQuoteNumber || quote.quoteNumber}
                       </span>{" "}
                       is currently on{" "}
-                      <span className="font-semibold text-[var(--mnx-text-strong)]">
+                      <span className="font-semibold text-[var(--frappe-text)]">
                         V{quote.versionNumber}
                       </span>
                       .
@@ -912,8 +1074,8 @@ export function QuoteDetailsPage({
                 >
                   <div className="space-y-4">
                     {quote.workflowContext?.pendingDepartments?.length ? (
-                      <CrmPanel className="border-[var(--mnx-warning)]/35 bg-[var(--mnx-warning-bg)]/35 p-4">
-                        <p className="text-sm text-[var(--mnx-warning)]">
+                      <CrmPanel className="border-[var(--frappe-warning)]/35 bg-[var(--frappe-warning-soft)]/35 p-4">
+                        <p className="text-sm text-[var(--frappe-warning)]">
                           Pending department rates:{" "}
                           {quote.workflowContext.pendingDepartments
                             .map((item) =>
@@ -933,14 +1095,14 @@ export function QuoteDetailsPage({
                             key={entry.id}
                             href={`/crm/quotes/${entry.id}`}
                             className={cn(
-                              "rounded-xl border border-[var(--mnx-border)] px-4 py-3 text-sm transition-colors",
+                              "rounded-xl border border-[var(--frappe-border)] px-4 py-3 text-sm transition-colors",
                               entry.id === quote.id
-                                ? "bg-[var(--mnx-accent)]/8"
-                                : "bg-[var(--mnx-surface)] hover:bg-[var(--mnx-surface)]/70",
+                                ? "bg-[var(--frappe-primary)]/8"
+                                : "bg-[var(--frappe-surface)] hover:bg-[var(--frappe-surface)]/70",
                             )}
                           >
                             <div className="flex items-center justify-between gap-3">
-                              <span className="font-semibold text-[var(--mnx-text-strong)]">
+                              <span className="font-semibold text-[var(--frappe-text)]">
                                 {entry.quoteNumber}
                               </span>
                               <CrmStatus
@@ -951,7 +1113,7 @@ export function QuoteDetailsPage({
                                 {formatStatus(entry.status)}
                               </CrmStatus>
                             </div>
-                            <div className="mt-1 text-xs text-[var(--mnx-text-muted)]">
+                            <div className="mt-1 text-xs text-[var(--frappe-text-muted)]">
                               {formatDate(entry.createdAt)}
                               {entry.createdBy ? ` · ${entry.createdBy}` : ""}
                             </div>
@@ -972,7 +1134,7 @@ export function QuoteDetailsPage({
                     <CrmPanel
                       className={
                         pricingTrace.status === "STALE" || pricingTrace.status === "MISSING"
-                          ? "border-[var(--mnx-warning)]/35 bg-[var(--mnx-warning-bg)]/35 p-4"
+                          ? "border-[var(--frappe-warning)]/35 bg-[var(--frappe-warning-soft)]/35 p-4"
                           : "p-4"
                       }
                     >
@@ -991,7 +1153,7 @@ export function QuoteDetailsPage({
                           </CrmStatus>
                         ) : null}
                       </div>
-                      <p className="mt-3 text-sm text-[var(--mnx-text-muted)]">
+                      <p className="mt-3 text-sm text-[var(--frappe-text-muted)]">
                         {pricingTrace.message}
                       </p>
                     </CrmPanel>
@@ -1030,7 +1192,7 @@ export function QuoteDetailsPage({
                 </div>
               </CrmSection>
 
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 <InfoPanel
                   title="Manager Approval Details"
                   icon={UserCheck}
@@ -1090,9 +1252,7 @@ export function QuoteDetailsPage({
                     (item, index) => [`Notice ${index + 1}`, item],
                   )}
                 />
-              </div>
 
-              <section className="grid gap-4 xl:grid-cols-2">
                 <InfoPanel
                   title="Booking And Job Conversion Status"
                   icon={ShipWheel}
@@ -1149,7 +1309,7 @@ export function QuoteDetailsPage({
                     ],
                   ]}
                 />
-              </section>
+              </div>
 
               <CrmSection
                 title={activeTab === "details" ? "Quote Details" : "Activity Logs"}
@@ -1179,12 +1339,12 @@ export function QuoteDetailsPage({
                   </div>
                 }
               >
-              <section className="overflow-hidden border border-[var(--mnx-border)] bg-[var(--mnx-surface)] mnx-shadow-panel">
-                <div className="border-b border-[var(--mnx-border)] px-5 pt-4">
+              <section className="overflow-hidden border border-[var(--frappe-border)] bg-[var(--frappe-surface)] shadow-xs">
+                <div className="border-b border-[var(--frappe-border)] px-5 pt-4">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     {activeTab === "details" ? (
                       <div className="mb-3 flex flex-wrap items-center gap-3">
-                        <div className="inline-flex items-center rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-1">
+                        <div className="inline-flex items-center rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-1">
                           {(
                             [
                               "FREIGHT_FORWARDING",
@@ -1207,8 +1367,8 @@ export function QuoteDetailsPage({
                                 className={cn(
                                   "rounded-lg px-4 py-2 text-left transition-colors",
                                   isActive
-                                    ? "bg-[var(--mnx-surface)] shadow-sm"
-                                    : "text-[var(--mnx-text-muted)]",
+                                    ? "bg-[var(--frappe-surface)] shadow-sm"
+                                    : "text-[var(--frappe-text-muted)]",
                                   state === "unavailable" &&
                                     "cursor-not-allowed opacity-45",
                                 )}
@@ -1222,10 +1382,10 @@ export function QuoteDetailsPage({
                                   className={cn(
                                     "text-[11px] uppercase tracking-[0.12em]",
                                     state === "pending"
-                                      ? "text-[var(--mnx-warning)]"
+                                      ? "text-[var(--frappe-warning)]"
                                       : state === "available"
-                                        ? "text-[var(--mnx-success)]"
-                                        : "text-[var(--mnx-text-muted)]",
+                                        ? "text-[var(--frappe-success)]"
+                                        : "text-[var(--frappe-text-muted)]",
                                   )}
                                 >
                                   {state === "pending"
@@ -1238,15 +1398,15 @@ export function QuoteDetailsPage({
                             );
                           })}
                         </div>
-                        <div className="inline-flex items-center rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-1">
+                        <div className="inline-flex items-center rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-1">
                           <CrmButton
                             type="button"
                             onClick={() => setDisplayCurrency("INR")}
                             className={cn(
                               "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors",
                               displayCurrency === "INR"
-                                ? "bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] shadow-sm"
-                                : "text-[var(--mnx-text-muted)]",
+                                ? "bg-[var(--frappe-primary)] text-[var(--frappe-text)] shadow-sm"
+                                : "text-[var(--frappe-text-muted)]",
                             )}
                           >
                             INR
@@ -1257,8 +1417,8 @@ export function QuoteDetailsPage({
                             className={cn(
                               "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors",
                               displayCurrency === "foreign"
-                                ? "bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] shadow-sm"
-                                : "text-[var(--mnx-text-muted)]",
+                                ? "bg-[var(--frappe-primary)] text-[var(--frappe-text)] shadow-sm"
+                                : "text-[var(--frappe-text-muted)]",
                             )}
                           >
                             Foreign
@@ -1266,18 +1426,13 @@ export function QuoteDetailsPage({
                         </div>
                         <CrmButton
                           type="button"
-                          onClick={togglePdfPanel}
-                          className="inline-flex items-center gap-2 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 py-2 text-sm font-medium text-[var(--mnx-text-muted)]"
-                          aria-label={pdfPanelCollapsed ? "Show PDF preview" : "Hide PDF preview"}
-                          title={pdfPanelCollapsed ? "Show PDF preview" : "Hide PDF preview"}
+                          onClick={() => setPdfPreviewOpen(true)}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 py-2 text-sm font-medium text-[var(--frappe-text-muted)]"
+                          aria-label="Open PDF preview"
+                          title="Open PDF preview"
                         >
                           <FileText className="size-4" />
-                          <span>PDF Preview</span>
-                          {pdfPanelCollapsed ? (
-                            <ChevronLeft className="size-4" />
-                          ) : (
-                            <ChevronRight className="size-4" />
-                          )}
+                          <span>Preview</span>
                         </CrmButton>
                       </div>
                     ) : null}
@@ -1285,36 +1440,27 @@ export function QuoteDetailsPage({
                 </div>
 
                 {activeTab === "details" ? (
-                  <div
-                    className={cn(
-                      "grid items-start gap-0 lg:grid-cols-[minmax(0,1fr)_var(--mnx-pdf-panel-width)]",
-                    )}
-                    style={
-                      {
-                        "--mnx-pdf-panel-width": pdfPanelCollapsed ? "48px" : "420px",
-                      } as React.CSSProperties
-                    }
-                  >
+                  <div>
                     <div className="space-y-4 p-4">
                       {(quote.status === "sent" ||
                         quote.status === "customer-viewed") &&
                         quote.slaDeadline &&
                         new Date() > new Date(quote.slaDeadline) && (
-                          <div className="flex items-start gap-4 p-4 rounded-2xl bg-[var(--mnx-warning-bg)] border border-[var(--mnx-warning)] text-[var(--mnx-warning)] shadow-sm">
+                          <div className="flex items-start gap-4 p-4 rounded-2xl bg-[var(--frappe-warning-soft)] border border-[var(--frappe-warning)] text-[var(--frappe-warning)] shadow-sm">
                             <span
-                              className="mnx-crm-icon-badge mt-0.5 flex-shrink-0"
+                              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-(--frappe-primary)/30 bg-(--frappe-primary-soft) text-(--frappe-primary-strong) mt-0.5 flex-shrink-0"
                               style={{
-                                background: "var(--mnx-warning-bg)",
-                                color: "var(--mnx-accent)",
+                                background: "var(--frappe-warning-soft)",
+                                color: "var(--frappe-primary)",
                               }}
                             >
                               <ShieldAlert size={18} />
                             </span>
                             <div>
-                              <h4 className="mnx-title-3 font-semibold text-[var(--mnx-warning)]">
+                              <h4 className="text-lg font-semibold tracking-tight font-semibold text-[var(--frappe-warning)]">
                                 2-Day Response SLA Breached
                               </h4>
-                              <p className="text-sm text-[var(--mnx-warning)] mt-1">
+                              <p className="text-sm text-[var(--frappe-warning)] mt-1">
                                 No update has been received from the customer on
                                 this quote within 2 business days. The owner and
                                 accounts department have been notified.
@@ -1322,7 +1468,7 @@ export function QuoteDetailsPage({
                             </div>
                           </div>
                         )}
-                      <section className="rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
+                      <section className="rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-4">
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                           <DetailPair
                             label="Quote Number"
@@ -1351,21 +1497,21 @@ export function QuoteDetailsPage({
                         </div>
                       </section>
 
-                      <section className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-                        <div className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+                      <section className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-4">
+                        <div className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--frappe-text-muted)]">
                           Customer Details
                         </div>
                         <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr]">
                           <div>
                             <div className="flex items-center gap-3">
-                              <div className="flex size-10 items-center justify-center rounded-full bg-[var(--mnx-accent)]/10 text-sm font-semibold text-[var(--mnx-accent)]">
+                              <div className="flex size-10 items-center justify-center rounded-full bg-[var(--frappe-primary)]/10 text-sm font-semibold text-[var(--frappe-primary)]">
                                 {quote.customerInitial}
                               </div>
                               <div>
-                                <p className="font-semibold text-[var(--mnx-text-strong)]">
+                                <p className="font-semibold text-[var(--frappe-text)]">
                                   {quote.customerName}
                                 </p>
-                                <p className="text-sm text-[var(--mnx-text-muted)]">
+                                <p className="text-sm text-[var(--frappe-text-muted)]">
                                   {quote.referenceNumber}
                                 </p>
                               </div>
@@ -1382,8 +1528,8 @@ export function QuoteDetailsPage({
                         </div>
                       </section>
 
-                      <section className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-                        <div className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+                      <section className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-4">
+                        <div className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--frappe-text-muted)]">
                           Logistics Details
                         </div>
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -1428,8 +1574,8 @@ export function QuoteDetailsPage({
 
                       {selectedDepartmentState !== "available" ||
                       !selectedDepartmentQuote ? (
-                        <section className="rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-8 text-center">
-                          <p className="text-lg font-semibold text-[var(--mnx-text-strong)]">
+                        <section className="rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-8 text-center">
+                          <p className="text-lg font-semibold text-[var(--frappe-text)]">
                             {resolvedDepartmentView === "FREIGHT_FORWARDING"
                               ? selectedDepartmentState === "pending"
                                 ? "Freight quote yet to receive"
@@ -1438,24 +1584,24 @@ export function QuoteDetailsPage({
                                 ? "Clearance quote yet to receive"
                                 : "Clearance quote not available"}
                           </p>
-                          <p className="mt-2 text-sm text-[var(--mnx-text-muted)]">
+                          <p className="mt-2 text-sm text-[var(--frappe-text-muted)]">
                             {selectedDepartmentState === "pending"
                               ? "This department is part of the shipment, but the quotation details are still pending from the team."
                               : "This shipment does not include that department quotation."}
                           </p>
                         </section>
                       ) : (
-                      <section className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)]">
-                        <div className="flex items-center justify-between border-b border-[var(--mnx-border)] px-4 py-3">
+                      <section className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+                        <div className="flex items-center justify-between border-b border-[var(--frappe-border)] px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--mnx-text-strong)]">
+                            <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--frappe-text)]">
                               Items
                             </h2>
-                            <span className="rounded-full bg-[var(--mnx-accent)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--mnx-accent)]">
+                            <span className="rounded-full bg-[var(--frappe-primary)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--frappe-primary)]">
                               {selectedDepartmentQuote.items.length}
                             </span>
                           </div>
-                          <div className="inline-flex items-center gap-2 rounded-full bg-[var(--mnx-surface)] px-3 py-1.5 text-xs font-medium text-[var(--mnx-text-muted)]">
+                          <div className="inline-flex items-center gap-2 rounded-full bg-[var(--frappe-surface)] px-3 py-1.5 text-xs font-medium text-[var(--frappe-text-muted)]">
                             <FileText className="size-4" />
                             {resolvedDepartmentView === "FREIGHT_FORWARDING"
                               ? "Freight Details View"
@@ -1465,7 +1611,7 @@ export function QuoteDetailsPage({
 
                         <div className="overflow-x-auto">
                           <CrmTable className="w-full min-w-[760px]">
-                            <thead className="bg-[var(--mnx-surface)] text-left text-[11px] uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
+                            <thead className="bg-[var(--frappe-surface)] text-left text-[11px] uppercase tracking-[0.12em] text-[var(--frappe-text-muted)]">
                               <tr>
                                 <th className="px-4 py-2.5">S.No</th>
                                 <th className="px-4 py-2.5">Item</th>
@@ -1475,7 +1621,7 @@ export function QuoteDetailsPage({
                                 <th className="px-4 py-2.5 text-right">Amount</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[var(--mnx-border)] text-sm">
+                            <tbody className="divide-y divide-[var(--frappe-border)] text-sm">
                               {selectedDepartmentQuote.items.map((item, index) => {
                                 const showForeign =
                                   displayCurrency === "foreign" &&
@@ -1513,35 +1659,35 @@ export function QuoteDetailsPage({
 
                                 return (
                                   <tr key={item.id}>
-                                    <td className="px-4 py-3 text-[var(--mnx-text-muted)]">
+                                    <td className="px-4 py-3 text-[var(--frappe-text-muted)]">
                                       {index + 1}
                                     </td>
                                     <td className="px-4 py-3">
-                                      <div className="font-medium text-[var(--mnx-text-strong)]">
+                                      <div className="font-medium text-[var(--frappe-text)]">
                                         {item.name}
                                       </div>
                                       {item.description ? (
-                                        <div className="mt-1 text-xs text-[var(--mnx-text-muted)]">
+                                        <div className="mt-1 text-xs text-[var(--frappe-text-muted)]">
                                           {item.description}
                                         </div>
                                       ) : null}
                                       {showForeign && (
-                                        <div className="mt-1 text-[11px] text-[var(--mnx-text-muted)]">
+                                        <div className="mt-1 text-[11px] text-[var(--frappe-text-muted)]">
                                           Ex. Rate: 1 {item.currency} = ₹
                                           {item.exchangeRate ?? 1} INR
                                         </div>
                                       )}
                                     </td>
-                                    <td className="px-4 py-3 text-[var(--mnx-text-muted)]">
+                                    <td className="px-4 py-3 text-[var(--frappe-text-muted)]">
                                       {item.hsnSac || "—"}
                                     </td>
-                                    <td className="px-4 py-3 text-right text-[var(--mnx-text-muted)]">
+                                    <td className="px-4 py-3 text-right text-[var(--frappe-text-muted)]">
                                       {item.quantity}
                                     </td>
-                                    <td className="px-4 py-3 text-right text-[var(--mnx-text-muted)] font-mono">
+                                    <td className="px-4 py-3 text-right text-[var(--frappe-text-muted)] font-mono">
                                       {formattedPrice}
                                     </td>
-                                    <td className="px-4 py-3 text-right font-medium text-[var(--mnx-text-strong)] font-mono">
+                                    <td className="px-4 py-3 text-right font-medium text-[var(--frappe-text)] font-mono">
                                       {formattedAmountVal}
                                     </td>
                                   </tr>
@@ -1551,7 +1697,7 @@ export function QuoteDetailsPage({
                           </CrmTable>
                         </div>
 
-                        <div className="border-t border-[var(--mnx-border)] px-4 py-4">
+                        <div className="border-t border-[var(--frappe-border)] px-4 py-4">
                           <div className="ml-auto w-full max-w-[360px] space-y-3 text-sm">
                             <SummaryRow
                               label="Sub Total"
@@ -1577,7 +1723,7 @@ export function QuoteDetailsPage({
                               label="Round Off"
                               value={formatAmount(selectedDepartmentQuote.roundOff)}
                             />
-                            <div className="mt-3 flex items-center justify-between border-t border-[var(--mnx-border)] pt-3 text-base font-semibold text-[var(--mnx-text-strong)]">
+                            <div className="mt-3 flex items-center justify-between border-t border-[var(--frappe-border)] pt-3 text-base font-semibold text-[var(--frappe-text)]">
                               <span>Total</span>
                               <span>{formatAmount(selectedDepartmentQuote.total)}</span>
                             </div>
@@ -1586,21 +1732,21 @@ export function QuoteDetailsPage({
                       </section>
                       )}
 
-                      <section className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
+                      <section className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-4">
                         <div className="grid gap-4 xl:grid-cols-2">
                           <div>
-                            <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+                            <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--frappe-text-muted)]">
                               Notes
                             </div>
-                            <p className="text-sm leading-7 text-[var(--mnx-text-muted)]">
+                            <p className="text-sm leading-7 text-[var(--frappe-text-muted)]">
                               {quote.notes || "No notes added."}
                             </p>
                           </div>
                           <div>
-                            <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+                            <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--frappe-text-muted)]">
                               Terms and Conditions
                             </div>
-                            <p className="text-sm leading-7 text-[var(--mnx-text-muted)]">
+                            <p className="text-sm leading-7 text-[var(--frappe-text-muted)]">
                               {quote.terms || "No Terms and Conditions"}
                             </p>
                           </div>
@@ -1611,57 +1757,57 @@ export function QuoteDetailsPage({
                           );
                           if (!bank) return null;
                           return (
-                            <div className="mt-5 border-t border-[var(--mnx-border)] pt-5">
-                              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+                            <div className="mt-5 border-t border-[var(--frappe-border)] pt-5">
+                              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--frappe-text-muted)]">
                                 Bank Details
                               </div>
                               <div className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
                                 <div>
-                                  <span className="text-[var(--mnx-text-muted)]">
+                                  <span className="text-[var(--frappe-text-muted)]">
                                     Bank:{" "}
                                   </span>
-                                  <span className="font-medium text-[var(--mnx-text-strong)]">
+                                  <span className="font-medium text-[var(--frappe-text)]">
                                     {bank.bankName}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[var(--mnx-text-muted)]">
+                                  <span className="text-[var(--frappe-text-muted)]">
                                     Account Name:{" "}
                                   </span>
-                                  <span className="font-medium text-[var(--mnx-text-strong)]">
+                                  <span className="font-medium text-[var(--frappe-text)]">
                                     {bank.accountName}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[var(--mnx-text-muted)]">
+                                  <span className="text-[var(--frappe-text-muted)]">
                                     Account No:{" "}
                                   </span>
-                                  <span className="font-medium text-[var(--mnx-text-strong)]">
+                                  <span className="font-medium text-[var(--frappe-text)]">
                                     {bank.accountNumber}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[var(--mnx-text-muted)]">
+                                  <span className="text-[var(--frappe-text-muted)]">
                                     IFSC:{" "}
                                   </span>
-                                  <span className="font-medium text-[var(--mnx-text-strong)]">
+                                  <span className="font-medium text-[var(--frappe-text)]">
                                     {bank.ifsc}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[var(--mnx-text-muted)]">
+                                  <span className="text-[var(--frappe-text-muted)]">
                                     Branch:{" "}
                                   </span>
-                                  <span className="font-medium text-[var(--mnx-text-strong)]">
+                                  <span className="font-medium text-[var(--frappe-text)]">
                                     {bank.branch}
                                   </span>
                                 </div>
                                 {bank.upi && (
                                   <div>
-                                    <span className="text-[var(--mnx-text-muted)]">
+                                    <span className="text-[var(--frappe-text-muted)]">
                                       UPI:{" "}
                                     </span>
-                                    <span className="font-medium text-[var(--mnx-text-strong)]">
+                                    <span className="font-medium text-[var(--frappe-text)]">
                                       {bank.upi}
                                     </span>
                                   </div>
@@ -1672,55 +1818,9 @@ export function QuoteDetailsPage({
                         })()}
                       </section>
                     </div>
-
-                    <aside
-                      className={cn(
-                        "sticky top-0 flex min-w-0 flex-col overflow-hidden border-l border-[var(--mnx-border)] bg-[var(--mnx-surface)] transition-all",
-                      )}
-                    >
-                      {pdfPanelCollapsed ? (
-                        <CrmButton
-                          type="button"
-                          onClick={togglePdfPanel}
-                          variant="secondary"
-                          className="flex h-full min-h-[240px] flex-1 items-center justify-center py-4"
-                          aria-label="Show PDF preview"
-                          title="Show PDF preview"
-                        >
-                          <span className="rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)] [writing-mode:vertical-rl]">
-                            PDF Preview
-                          </span>
-                        </CrmButton>
-                      ) : selectedDepartmentState === "available" &&
-                        selectedDepartmentQuote ? (
-                        <div className="flex-1 overflow-y-auto p-4">
-                          <QuotePdfPreview
-                            quote={selectedDepartmentQuote}
-                            displayCurrency={displayCurrency}
-                          />
-                        </div>
-                      ) : (
-                        <div className="p-6 text-center">
-                          <p className="text-sm font-semibold text-[var(--mnx-text-strong)]">
-                            {resolvedDepartmentView === "FREIGHT_FORWARDING"
-                              ? selectedDepartmentState === "pending"
-                                ? "Freight PDF yet to receive"
-                                : "Freight PDF not available"
-                              : selectedDepartmentState === "pending"
-                                ? "Clearance PDF yet to receive"
-                                : "Clearance PDF not available"}
-                          </p>
-                          <p className="mt-2 text-xs text-[var(--mnx-text-muted)]">
-                            {selectedDepartmentState === "pending"
-                              ? "The department quotation has not been submitted yet."
-                              : "This shipment does not have a quotation for the selected department."}
-                          </p>
-                        </div>
-                      )}
-                    </aside>
                   </div>
                 ) : (
-                  <div className="p-6 bg-[var(--mnx-surface)] rounded-2xl border border-[var(--mnx-border)]">
+                  <div className="p-6 bg-[var(--frappe-surface)] rounded-2xl border border-[var(--frappe-border)]">
                     <ApprovalLogList logs={quote.approvalLogs || []} />
                   </div>
                 )}
@@ -1730,6 +1830,37 @@ export function QuoteDetailsPage({
           </div>
         </div>
       </div>
+
+      <CrmDialog
+        open={pdfPreviewOpen}
+        onClose={() => setPdfPreviewOpen(false)}
+        title="Quote Preview"
+        size="large"
+      >
+        {selectedDepartmentState === "available" && selectedDepartmentQuote ? (
+          <QuotePdfPreview
+            quote={selectedDepartmentQuote}
+            displayCurrency={displayCurrency}
+          />
+        ) : (
+          <div className="p-6 text-center">
+            <p className="text-sm font-semibold text-[var(--frappe-text)]">
+              {resolvedDepartmentView === "FREIGHT_FORWARDING"
+                ? selectedDepartmentState === "pending"
+                  ? "Freight PDF yet to receive"
+                  : "Freight PDF not available"
+                : selectedDepartmentState === "pending"
+                  ? "Clearance PDF yet to receive"
+                  : "Clearance PDF not available"}
+            </p>
+            <p className="mt-2 text-xs text-[var(--frappe-text-muted)]">
+              {selectedDepartmentState === "pending"
+                ? "The department quotation has not been submitted yet."
+                : "This shipment does not have a quotation for the selected department."}
+            </p>
+          </div>
+        )}
+      </CrmDialog>
     </div>
   );
 }
@@ -1752,12 +1883,12 @@ function ToolbarButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-3 text-sm font-medium text-[var(--mnx-text-muted)] shadow-sm hover:bg-[var(--mnx-surface)] disabled:opacity-50 disabled:cursor-not-allowed"
+      className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 text-sm font-medium text-[var(--frappe-text-muted)] shadow-sm hover:bg-[var(--frappe-surface)] disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      <Icon className="size-4 text-[var(--mnx-text-muted)]" />
+      <Icon className="size-4 text-[var(--frappe-text-muted)]" />
       <span>{label}</span>
       {dropdown ? (
-        <ChevronDown className="size-4 text-[var(--mnx-text-muted)]" />
+        <ChevronDown className="size-4 text-[var(--frappe-text-muted)]" />
       ) : null}
     </CrmButton>
   );
@@ -1784,8 +1915,8 @@ function ActionMenuButton({
       className={cn(
         "flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium transition-colors",
         active
-          ? "bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-          : "text-[var(--mnx-text-muted)] hover:bg-[var(--mnx-surface)]",
+          ? "bg-[var(--frappe-primary)] text-[var(--frappe-text)]"
+          : "text-[var(--frappe-text-muted)] hover:bg-[var(--frappe-surface)]",
         disabled && "opacity-50 cursor-not-allowed",
       )}
     >
@@ -1793,6 +1924,19 @@ function ActionMenuButton({
       {label}
     </CrmButton>
   );
+}
+
+const PLACEHOLDER_VALUES = new Set([
+  "-",
+  "not recorded",
+  "not available",
+  "not created",
+  "no pending notifications",
+  "no details available",
+]);
+
+function isPlaceholderValue(value: string) {
+  return PLACEHOLDER_VALUES.has(value.trim().toLowerCase());
 }
 
 function InfoPanel({
@@ -1806,41 +1950,50 @@ function InfoPanel({
 }) {
   const safeRows = rows.length ? rows : [["Status", "No details available"]];
   return (
-    <CrmPanel className="p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)]">
-          <Icon className="size-4" />
+    <CrmPanel className="p-3.5">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
+          <Icon className="size-3.5" />
         </span>
-        <h2 className="text-sm font-semibold text-[var(--mnx-text-strong)]">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-800 dark:text-slate-100">
           {title}
         </h2>
       </div>
-      <div className="space-y-2">
-        {safeRows.map(([label, value]) => (
-          <div
-            key={`${title}-${label}`}
-            className="flex flex-col gap-0.5 rounded-lg bg-[var(--mnx-surface)] px-3 py-2"
-          >
-            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--mnx-text-muted)]">
-              {label}
-            </span>
-            <span className="text-sm text-[var(--mnx-text-strong)] break-words">
-              {value}
-            </span>
-          </div>
-        ))}
-      </div>
+      <dl className="divide-y divide-slate-100 dark:divide-slate-800">
+        {safeRows.map(([label, value]) => {
+          const empty = isPlaceholderValue(value);
+          return (
+            <div
+              key={`${title}-${label}`}
+              className="flex items-baseline justify-between gap-3 py-1.5 first:pt-0 last:pb-0"
+            >
+              <dt className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">{label}</dt>
+              <dd
+                className={cn(
+                  "min-w-0 truncate text-right text-xs font-medium",
+                  empty
+                    ? "italic text-slate-400 dark:text-slate-600"
+                    : "text-slate-800 dark:text-slate-100",
+                )}
+                title={value}
+              >
+                {value}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </CrmPanel>
   );
 }
 
 function DetailPair({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-[var(--mnx-surface)] px-3 py-2">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--mnx-text-muted)]">
+    <div className="rounded-lg bg-[var(--frappe-surface)] px-3 py-2">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--frappe-text-muted)]">
         {label}
       </div>
-      <div className="mt-0.5 text-sm font-medium text-[var(--mnx-text-strong)] break-words">
+      <div className="mt-0.5 text-sm font-medium text-[var(--frappe-text)] break-words">
         {value}
       </div>
     </div>
@@ -1849,11 +2002,11 @@ function DetailPair({ label, value }: { label: string; value: string }) {
 
 function AddressBlock({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="rounded-lg bg-[var(--mnx-surface)] px-3 py-2">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--mnx-text-muted)]">
+    <div className="rounded-lg bg-[var(--frappe-surface)] px-3 py-2">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--frappe-text-muted)]">
         {label}
       </div>
-      <div className="mt-1 text-sm leading-6 text-[var(--mnx-text-muted)] break-words">
+      <div className="mt-1 text-sm leading-6 text-[var(--frappe-text-muted)] break-words">
         {value || "-"}
       </div>
     </div>
@@ -1874,8 +2027,8 @@ function SummaryRow({
       className={cn(
         "flex items-center justify-between gap-4",
         strong
-          ? "font-semibold text-[var(--mnx-text-strong)]"
-          : "text-[var(--mnx-text-muted)]",
+          ? "font-semibold text-[var(--frappe-text)]"
+          : "text-[var(--frappe-text-muted)]",
       )}
     >
       <span>{label}</span>
@@ -1912,36 +2065,41 @@ function QuotePdfPreview({
       const availableWidth = outer.clientWidth;
       if (!naturalWidth || !naturalHeight || !availableWidth) return;
       const scale = Math.min(1, availableWidth / naturalWidth);
-      setFit({
-        scale,
-        width: naturalWidth * scale,
-        height: naturalHeight * scale,
-      });
+      setFit((prev) =>
+        Math.abs(prev.scale - scale) < 0.001 ? prev : {
+          scale,
+          width: naturalWidth * scale,
+          height: naturalHeight * scale,
+        },
+      );
     };
 
     update();
+    // Only observe `outer` — `content` has a fixed pixel width/height and never
+    // changes size itself; observing it too caused a feedback loop with the
+    // dialog's scrollbar (height change -> scrollbar toggles -> outer width
+    // changes -> rescale -> height changes again), producing a visible shake.
     const observer = new ResizeObserver(update);
     observer.observe(outer);
-    observer.observe(content);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={outerRef} className="bg-[var(--mnx-surface)]">
+    <div ref={outerRef} className="bg-[var(--frappe-surface)]">
       <div
         className="mx-auto overflow-hidden"
         style={{ width: fit.width || undefined, height: fit.height || undefined }}
       >
         <div
           ref={contentRef}
-          className="w-[1120px] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-6 mnx-shadow-panel sm:p-10"
+          className="w-[1120px] border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-6 shadow-xs sm:p-10"
           style={{ transform: `scale(${fit.scale})`, transformOrigin: "top left" }}
         >
-        <div className="relative mx-auto max-w-[920px] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] overflow-hidden">
+        <div className="relative mx-auto max-w-[920px] border border-[var(--frappe-border)] bg-[var(--frappe-surface)] overflow-hidden">
           <StatusWatermark status={quote.status} />
 
-          <div className="grid grid-cols-[220px_1fr_200px] border-b border-[var(--mnx-border)]">
-            <div className="flex items-center justify-center border-r border-[var(--mnx-border)] px-4 py-6">
+          <div className="grid grid-cols-[220px_1fr_200px] border-b border-[var(--frappe-border)]">
+            <div className="flex items-center justify-center border-r border-[var(--frappe-border)] px-4 py-6">
               <Image
                 src="/Logo.png"
                 alt="Adarsh Shipping & Services"
@@ -1950,20 +2108,20 @@ function QuotePdfPreview({
                 className="h-auto w-[180px]"
               />
             </div>
-            <div className="px-5 py-5 text-[17px] leading-8 text-[var(--mnx-text-strong)]">
+            <div className="px-5 py-5 text-[17px] leading-8 text-[var(--frappe-text)]">
               <div className="font-semibold">Adarsh shipping and services</div>
               <div>CHOOLAI</div>
               <div>Chennai Tamil Nadu 600112</div>
               <div>India</div>
               <div>GSTIN 33AAAFA4117G1Z5</div>
             </div>
-            <div className="flex items-center justify-center px-5 py-5 text-[34px] tracking-wide text-[var(--mnx-text-strong)]">
+            <div className="flex items-center justify-center px-5 py-5 text-[34px] tracking-wide text-[var(--frappe-text)]">
               QUOTE
             </div>
           </div>
 
-          <div className="grid grid-cols-2 border-b border-[var(--mnx-border)] text-[14px] text-[var(--mnx-text-strong)]">
-            <div className="border-r border-[var(--mnx-border)]">
+          <div className="grid grid-cols-2 border-b border-[var(--frappe-border)] text-[14px] text-[var(--frappe-text)]">
+            <div className="border-r border-[var(--frappe-border)]">
               <PdfMetaRow label="#" value={quote.quoteNumber} />
               <PdfMetaRow label="Quote Date" value={formatDate(quote.date)} />
             </div>
@@ -1972,17 +2130,17 @@ function QuotePdfPreview({
             </div>
           </div>
 
-          <div className="border-b border-[var(--mnx-border)] px-3 py-2 text-[13px] font-semibold text-[var(--mnx-text-strong)]">
+          <div className="border-b border-[var(--frappe-border)] px-3 py-2 text-[13px] font-semibold text-[var(--frappe-text)]">
             Bill To
           </div>
-          <div className="border-b border-[var(--mnx-border)] px-3 py-2 text-[15px] font-semibold text-[var(--mnx-accent)]">
+          <div className="border-b border-[var(--frappe-border)] px-3 py-2 text-[15px] font-semibold text-[var(--frappe-primary)]">
             {quote.customerName}
           </div>
 
           <div className="overflow-x-auto w-full">
-            <CrmTable className="w-full border-collapse text-[13px] text-[var(--mnx-text-strong)] min-w-[920px]">
+            <CrmTable className="w-full border-collapse text-[13px] text-[var(--frappe-text)] min-w-[920px]">
               <thead>
-                <tr className="bg-[var(--mnx-surface)]">
+                <tr className="bg-[var(--frappe-surface)]">
                   <PdfCell
                     as="th"
                     className="w-[42px] text-center font-semibold"
@@ -2114,12 +2272,12 @@ function QuotePdfPreview({
                       <PdfCell className="align-top">
                         <div>{item.name}</div>
                         {item.description ? (
-                          <div className="mt-1 text-[12px] text-[var(--mnx-text-muted)]">
+                          <div className="mt-1 text-[12px] text-[var(--frappe-text-muted)]">
                             {item.description}
                           </div>
                         ) : null}
                         {showForeign && (
-                          <div className="mt-1 text-[10px] text-[var(--mnx-text-muted)]">
+                          <div className="mt-1 text-[10px] text-[var(--frappe-text-muted)]">
                             Ex. Rate: 1 {item.currency} = ₹
                             {item.exchangeRate ?? 1} INR
                           </div>
@@ -2167,7 +2325,7 @@ function QuotePdfPreview({
                 <tr>
                   <td
                     colSpan={isSameState ? 11 : 9}
-                    className="border border-[var(--mnx-border)] p-0"
+                    className="border border-[var(--frappe-border)] p-0"
                   >
                     <div className="ml-auto max-w-[360px] space-y-2 px-4 py-4 text-[13px]">
                       <PdfSummaryRow
@@ -2194,7 +2352,7 @@ function QuotePdfPreview({
                         label="Round Off"
                         value={formatPdfMoney(quote.roundOff)}
                       />
-                      <div className="mt-3 flex items-center justify-between border-t border-[var(--mnx-border)] pt-3 text-[16px] font-semibold">
+                      <div className="mt-3 flex items-center justify-between border-t border-[var(--frappe-border)] pt-3 text-[16px] font-semibold">
                         <span>Total</span>
                         <span>{formatPdfMoney(quote.total)}</span>
                       </div>
@@ -2205,12 +2363,12 @@ function QuotePdfPreview({
             </CrmTable>
           </div>
 
-          <div className="border-t border-[var(--mnx-border)] px-4 py-4 text-[13px] text-[var(--mnx-text-strong)]">
+          <div className="border-t border-[var(--frappe-border)] px-4 py-4 text-[13px] text-[var(--frappe-text)]">
             <div className="mb-2 font-semibold">Notes</div>
             <div>{quote.notes || "Looking forward for your business."}</div>
           </div>
 
-          <div className="border-t border-[var(--mnx-border)] px-4 py-4 text-[13px] text-[var(--mnx-text-strong)]">
+          <div className="border-t border-[var(--frappe-border)] px-4 py-4 text-[13px] text-[var(--frappe-text)]">
             <div className="mb-2 font-semibold">Terms and Conditions</div>
             <div>{quote.terms || "No Terms and Conditions"}</div>
           </div>
@@ -2218,38 +2376,38 @@ function QuotePdfPreview({
             const bank = bankAccounts.find((b) => b.id === quote.bankDetailsId);
             if (!bank) return null;
             return (
-              <div className="border-t border-[var(--mnx-border)] px-4 py-4 text-[13px] text-[var(--mnx-text-strong)]">
+              <div className="border-t border-[var(--frappe-border)] px-4 py-4 text-[13px] text-[var(--frappe-text)]">
                 <div className="mb-2 font-semibold">Bank Details</div>
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1">
                   <div>
-                    <span className="text-[var(--mnx-text-muted)]">Bank: </span>
+                    <span className="text-[var(--frappe-text-muted)]">Bank: </span>
                     {bank.bankName}
                   </div>
                   <div>
-                    <span className="text-[var(--mnx-text-muted)]">
+                    <span className="text-[var(--frappe-text-muted)]">
                       Account Name:{" "}
                     </span>
                     {bank.accountName}
                   </div>
                   <div>
-                    <span className="text-[var(--mnx-text-muted)]">
+                    <span className="text-[var(--frappe-text-muted)]">
                       Account No:{" "}
                     </span>
                     {bank.accountNumber}
                   </div>
                   <div>
-                    <span className="text-[var(--mnx-text-muted)]">IFSC: </span>
+                    <span className="text-[var(--frappe-text-muted)]">IFSC: </span>
                     {bank.ifsc}
                   </div>
                   <div>
-                    <span className="text-[var(--mnx-text-muted)]">
+                    <span className="text-[var(--frappe-text-muted)]">
                       Branch:{" "}
                     </span>
                     {bank.branch}
                   </div>
                   {bank.upi && (
                     <div>
-                      <span className="text-[var(--mnx-text-muted)]">
+                      <span className="text-[var(--frappe-text-muted)]">
                         UPI:{" "}
                       </span>
                       {bank.upi}
@@ -2268,7 +2426,7 @@ function QuotePdfPreview({
 
 function PdfMetaRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid grid-cols-[170px_1fr] border-b border-[var(--mnx-border)] last:border-b-0">
+    <div className="grid grid-cols-[170px_1fr] border-b border-[var(--frappe-border)] last:border-b-0">
       <div className="px-3 py-2">{label}</div>
       <div className="px-3 py-2 font-semibold">: {value}</div>
     </div>
@@ -2287,7 +2445,7 @@ function PdfCell({
   const Comp = as;
   return (
     <Comp
-      className={cn("border border-[var(--mnx-border)] px-2 py-2", className)}
+      className={cn("border border-[var(--frappe-border)] px-2 py-2", className)}
     >
       {children}
     </Comp>
@@ -2328,95 +2486,95 @@ const watermarkConfig: Record<
   { from: string; via: string; to: string; shadow: string; text: string }
 > = {
   draft: {
-    from: "var(--mnx-text-muted)",
-    via: "var(--mnx-text-muted)",
-    to: "var(--mnx-text-muted)",
-    shadow: "var(--mnx-accent-soft)",
-    text: "var(--mnx-text-muted)",
+    from: "var(--frappe-text-muted)",
+    via: "var(--frappe-text-muted)",
+    to: "var(--frappe-text-muted)",
+    shadow: "var(--frappe-primary-soft)",
+    text: "var(--frappe-text-muted)",
   },
   "pending-manager-approval": {
-    from: "var(--mnx-warning)",
-    via: "var(--mnx-warning)",
-    to: "var(--mnx-warning)",
-    shadow: "var(--mnx-warning-bg)",
-    text: "var(--mnx-warning-bg)",
+    from: "var(--frappe-warning)",
+    via: "var(--frappe-warning)",
+    to: "var(--frappe-warning)",
+    shadow: "var(--frappe-warning-soft)",
+    text: "var(--frappe-warning-soft)",
   },
   "pending-customer-approval": {
-    from: "var(--mnx-accent)",
-    via: "var(--mnx-accent)",
-    to: "var(--mnx-accent)",
-    shadow: "var(--mnx-accent-soft)",
-    text: "var(--mnx-text-muted)",
+    from: "var(--frappe-primary)",
+    via: "var(--frappe-primary)",
+    to: "var(--frappe-primary)",
+    shadow: "var(--frappe-primary-soft)",
+    text: "var(--frappe-text-muted)",
   },
   "customer-approved": {
-    from: "var(--mnx-success)",
-    via: "var(--mnx-success)",
-    to: "var(--mnx-success)",
-    shadow: "var(--mnx-success-bg)",
-    text: "var(--mnx-success-bg)",
+    from: "var(--frappe-success)",
+    via: "var(--frappe-success)",
+    to: "var(--frappe-success)",
+    shadow: "var(--frappe-success-soft)",
+    text: "var(--frappe-success-soft)",
   },
   "booking-created": {
-    from: "var(--mnx-success)",
-    via: "var(--mnx-success)",
-    to: "var(--mnx-success)",
-    shadow: "var(--mnx-success-bg)",
-    text: "var(--mnx-success-bg)",
+    from: "var(--frappe-success)",
+    via: "var(--frappe-success)",
+    to: "var(--frappe-success)",
+    shadow: "var(--frappe-success-soft)",
+    text: "var(--frappe-success-soft)",
   },
   "pending-approval": {
-    from: "var(--mnx-warning)",
-    via: "var(--mnx-warning)",
-    to: "var(--mnx-warning)",
-    shadow: "var(--mnx-warning-bg)",
-    text: "var(--mnx-warning-bg)",
+    from: "var(--frappe-warning)",
+    via: "var(--frappe-warning)",
+    to: "var(--frappe-warning)",
+    shadow: "var(--frappe-warning-soft)",
+    text: "var(--frappe-warning-soft)",
   },
   approved: {
-    from: "var(--mnx-success)",
-    via: "var(--mnx-success)",
-    to: "var(--mnx-success)",
-    shadow: "var(--mnx-success-bg)",
-    text: "var(--mnx-success-bg)",
+    from: "var(--frappe-success)",
+    via: "var(--frappe-success)",
+    to: "var(--frappe-success)",
+    shadow: "var(--frappe-success-soft)",
+    text: "var(--frappe-success-soft)",
   },
   sent: {
-    from: "var(--mnx-accent)",
-    via: "var(--mnx-accent)",
-    to: "var(--mnx-accent)",
-    shadow: "var(--mnx-accent-soft)",
-    text: "var(--mnx-text-muted)",
+    from: "var(--frappe-primary)",
+    via: "var(--frappe-primary)",
+    to: "var(--frappe-primary)",
+    shadow: "var(--frappe-primary-soft)",
+    text: "var(--frappe-text-muted)",
   },
   "customer-viewed": {
-    from: "var(--mnx-accent)",
-    via: "var(--mnx-accent)",
-    to: "var(--mnx-accent)",
-    shadow: "var(--mnx-accent-soft)",
-    text: "var(--mnx-text-muted)",
+    from: "var(--frappe-primary)",
+    via: "var(--frappe-primary)",
+    to: "var(--frappe-primary)",
+    shadow: "var(--frappe-primary-soft)",
+    text: "var(--frappe-text-muted)",
   },
   accepted: {
-    from: "var(--mnx-success)",
-    via: "var(--mnx-success)",
-    to: "var(--mnx-success)",
-    shadow: "var(--mnx-success-bg)",
-    text: "var(--mnx-success-bg)",
+    from: "var(--frappe-success)",
+    via: "var(--frappe-success)",
+    to: "var(--frappe-success)",
+    shadow: "var(--frappe-success-soft)",
+    text: "var(--frappe-success-soft)",
   },
   invoiced: {
-    from: "var(--mnx-accent)",
-    via: "var(--mnx-accent)",
-    to: "var(--mnx-accent)",
-    shadow: "var(--mnx-accent-soft)",
-    text: "var(--mnx-text-muted)",
+    from: "var(--frappe-primary)",
+    via: "var(--frappe-primary)",
+    to: "var(--frappe-primary)",
+    shadow: "var(--frappe-primary-soft)",
+    text: "var(--frappe-text-muted)",
   },
   declined: {
-    from: "var(--mnx-danger)",
-    via: "var(--mnx-danger)",
-    to: "var(--mnx-danger)",
-    shadow: "var(--mnx-danger-bg)",
-    text: "var(--mnx-danger-bg)",
+    from: "var(--frappe-danger)",
+    via: "var(--frappe-danger)",
+    to: "var(--frappe-danger)",
+    shadow: "var(--frappe-danger-soft)",
+    text: "var(--frappe-danger-soft)",
   },
   rework: {
-    from: "var(--mnx-accent)",
-    via: "var(--mnx-warning)",
-    to: "var(--mnx-warning)",
-    shadow: "var(--mnx-warning-bg)",
-    text: "var(--mnx-warning-bg)",
+    from: "var(--frappe-primary)",
+    via: "var(--frappe-warning)",
+    to: "var(--frappe-warning)",
+    shadow: "var(--frappe-warning-soft)",
+    text: "var(--frappe-warning-soft)",
   },
 };
 
@@ -2439,9 +2597,9 @@ function StatusWatermark({
         background: `linear-gradient(180deg, ${cfg.from} 0%, ${cfg.via} 50%, ${cfg.to} 100%)`,
         boxShadow: [
           `0 4px 12px ${cfg.shadow}`,
-          `0 1px 3px var(--mnx-border)`,
-          `inset 0 1px 0 var(--mnx-accent-soft)`,
-          `inset 0 -1px 0 var(--mnx-border)`,
+          `0 1px 3px var(--frappe-border)`,
+          `inset 0 1px 0 var(--frappe-primary-soft)`,
+          `inset 0 -1px 0 var(--frappe-border)`,
         ].join(", "),
         padding: "5px 0 4px",
         textAlign: "center",
@@ -2450,9 +2608,9 @@ function StatusWatermark({
         fontSize: "10px",
         letterSpacing: "0.16em",
         textTransform: "uppercase",
-        textShadow: `0 1px 3px var(--mnx-border)`,
-        borderTop: `1px solid var(--mnx-accent-soft)`,
-        borderBottom: `1px solid var(--mnx-border)`,
+        textShadow: `0 1px 3px var(--frappe-border)`,
+        borderTop: `1px solid var(--frappe-primary-soft)`,
+        borderBottom: `1px solid var(--frappe-border)`,
       }}
     >
       {formatStatus(status)}

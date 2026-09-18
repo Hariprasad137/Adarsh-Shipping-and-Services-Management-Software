@@ -1,16 +1,30 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-  PeopleControlTextarea as MnxTextarea,
-} from "@/modules/people/components/people-controls";
-
+import { Button, ButtonLink } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DateInput } from "@/components/ui/date-input";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+
+const cardClass =
+  "space-y-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const textareaClass =
+  "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </label>
+  );
+}
 
 export default function NewJobPage() {
   const router = useRouter();
@@ -62,61 +76,55 @@ export default function NewJobPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="mnx-title-1 text-mono-text">Post a Job</h1>
-        <p className="text-sm text-mono-muted">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Post a Job
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Create a new job opening and start the hiring pipeline
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Role Details</h3>
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Role Details</h3>
           <div className="space-y-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Job Title *
-              </label>
-              <MnxInput
+              <FieldLabel>Job Title *</FieldLabel>
+              <input
                 required
                 value={form.title}
                 onChange={(e) => set("title", e.target.value)}
                 placeholder="e.g. Senior Customs Officer"
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Department
-                </label>
-                <MnxInput
+                <FieldLabel>Department</FieldLabel>
+                <input
                   value={form.department}
                   onChange={(e) => set("department", e.target.value)}
                   placeholder="e.g. Operations"
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Location
-                </label>
-                <MnxInput
+                <FieldLabel>Location</FieldLabel>
+                <input
                   value={form.location}
                   onChange={(e) => set("location", e.target.value)}
                   placeholder="e.g. Mumbai"
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={inputClass}
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Workplace Type
-                </label>
+                <FieldLabel>Workplace Type</FieldLabel>
                 <NativeSelect
                   value={form.workplaceType}
                   onChange={(e) => set("workplaceType", e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={selectClass}
                 >
                   <option value="ONSITE">On-site</option>
                   <option value="HYBRID">Hybrid</option>
@@ -124,13 +132,11 @@ export default function NewJobPage() {
                 </NativeSelect>
               </div>
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Employment Type
-                </label>
+                <FieldLabel>Employment Type</FieldLabel>
                 <NativeSelect
                   value={form.employmentType}
                   onChange={(e) => set("employmentType", e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={selectClass}
                 >
                   <option value="FULL_TIME">Full Time</option>
                   <option value="PART_TIME">Part Time</option>
@@ -141,72 +147,62 @@ export default function NewJobPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Headcount
-                </label>
-                <MnxInput
+                <FieldLabel>Headcount</FieldLabel>
+                <input
                   type="number"
                   min={1}
                   value={form.headcount}
                   onChange={(e) => set("headcount", e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mnx-dashboard-spec-label mb-1 block">
-                  Target Fill Date
-                </label>
+                <FieldLabel>Target Fill Date</FieldLabel>
                 <DateInput
                   value={form.targetFillDate}
                   onChange={(e) => set("targetFillDate", e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-sm"
+                  className="w-full"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Job Description</h3>
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Job Description</h3>
           <div className="space-y-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Description (Markdown)
-              </label>
-              <MnxTextarea
+              <FieldLabel>Description (Markdown)</FieldLabel>
+              <textarea
                 rows={6}
                 value={form.descriptionMd}
                 onChange={(e) => set("descriptionMd", e.target.value)}
                 placeholder="Describe the role, responsibilities, and team..."
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={textareaClass}
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Requirements (Markdown)
-              </label>
-              <MnxTextarea
+              <FieldLabel>Requirements (Markdown)</FieldLabel>
+              <textarea
                 rows={4}
                 value={form.requirementsMd}
                 onChange={(e) => set("requirementsMd", e.target.value)}
                 placeholder="List qualifications, skills, and experience..."
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={textareaClass}
               />
             </div>
           </div>
         </div>
 
-        <div className="mnx-form-section space-y-4 rounded-xl border border-mono-border bg-mono-card p-6">
-          <h3 className="text-mono-text">Compensation</h3>
+        <div className={cardClass}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Compensation</h3>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Currency
-              </label>
+              <FieldLabel>Currency</FieldLabel>
               <NativeSelect
                 value={form.salaryCcy}
                 onChange={(e) => set("salaryCcy", e.target.value)}
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={selectClass}
               >
                 <option value="INR">INR</option>
                 <option value="USD">USD</option>
@@ -215,54 +211,43 @@ export default function NewJobPage() {
               </NativeSelect>
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Min (annual)
-              </label>
-              <MnxInput
+              <FieldLabel>Min (annual)</FieldLabel>
+              <input
                 type="number"
                 min={0}
                 value={form.salaryMin}
                 onChange={(e) => set("salaryMin", e.target.value)}
                 placeholder="0"
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Max (annual)
-              </label>
-              <MnxInput
+              <FieldLabel>Max (annual)</FieldLabel>
+              <input
                 type="number"
                 min={0}
                 value={form.salaryMax}
                 onChange={(e) => set("salaryMax", e.target.value)}
                 placeholder="0"
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
         {error && (
-          <p className="rounded-xl border border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)] border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)]/30 text-[var(--mnx-danger)]">
+          <p className="rounded-xl border border-rose-300/60 bg-rose-50 dark:bg-rose-950/20 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
 
         <div className="flex gap-3">
-          <MnxAction
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-[var(--mnx-accent)] px-6 py-2 text-sm font-medium uppercase tracking-wide text-[var(--mnx-text)] transition hover:bg-[var(--mnx-accent-soft)] disabled:opacity-50"
-          >
+          <Button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Post Job"}
-          </MnxAction>
-          <Link
-            href="/hrms/recruit/employer/jobs"
-            className="rounded-xl border border-mono-border px-6 py-2 text-sm text-mono-muted transition hover:text-mono-text"
-          >
+          </Button>
+          <ButtonLink href="/hrms/recruit/employer/jobs" variant="outline">
             Cancel
-          </Link>
+          </ButtonLink>
         </div>
       </form>
     </div>

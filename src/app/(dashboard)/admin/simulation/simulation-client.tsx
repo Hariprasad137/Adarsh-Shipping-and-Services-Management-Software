@@ -23,7 +23,7 @@ type DailyJobResult = {
 };
 
 const CARD =
-  "rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-5 shadow-sm sm:p-6";
+  "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6";
 
 function CardHeader({
   eyebrow,
@@ -41,18 +41,18 @@ function CardHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-soft)] text-[var(--mnx-text)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100">
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-[var(--mnx-text-muted)]">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
             {eyebrow}
           </p>
-          <h2 className="mt-0.5 text-[1.0625rem] font-semibold leading-tight text-[var(--mnx-text-strong)]">
+          <h2 className="mt-0.5 text-[1.0625rem] font-semibold leading-tight text-slate-900 dark:text-slate-100">
             {title}
           </h2>
           {description ? (
-            <p className="mt-1.5 max-w-[56ch] text-[0.8125rem] leading-relaxed text-[var(--mnx-text-muted)]">
+            <p className="mt-1.5 max-w-[56ch] text-[0.8125rem] leading-relaxed text-slate-500 dark:text-slate-400">
               {description}
             </p>
           ) : null}
@@ -65,7 +65,7 @@ function CardHeader({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-[var(--mnx-text-muted)]">
+    <label className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
       {children}
     </label>
   );
@@ -165,17 +165,17 @@ export function SimulationClient({
           title="Current system time"
           icon={<Clock className="size-[18px]" />}
         />
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-soft)] px-4 py-3 lg:min-w-[22rem]">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-4 py-3 lg:min-w-[22rem]">
           <Badge variant={effectiveNow ? "warning" : "success"}>
             {effectiveNow ? "Frozen" : "Live"}
           </Badge>
           <div className="min-w-0">
-            <p className="mnx-numeric truncate text-[0.95rem] font-semibold text-[var(--mnx-text-strong)]">
+            <p className="mnx-numeric truncate text-[0.95rem] font-semibold text-slate-900 dark:text-slate-100">
               {effectiveNow
                 ? effectiveNow.toLocaleString("en-IN")
                 : "Using real time"}
             </p>
-            <p className="text-[0.75rem] text-[var(--mnx-text-muted)]">
+            <p className="text-[0.75rem] text-slate-500 dark:text-slate-400">
               {effectiveNow
                 ? "Workflow logic runs against this frozen instant."
                 : "Workflow logic follows the real server clock."}
@@ -214,7 +214,7 @@ export function SimulationClient({
                 </Button>
               ) : null}
               {!dateInput ? (
-                <span className="text-[0.75rem] text-[var(--mnx-text-muted)]">
+                <span className="text-[0.75rem] text-slate-500 dark:text-slate-400">
                   Pick a date and time to enable.
                 </span>
               ) : null}
@@ -239,7 +239,7 @@ export function SimulationClient({
               {jobRunning ? "Running…" : "Run daily job"}
             </Button>
             {jobResult ? (
-              <div className="flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--mnx-success)_30%,var(--mnx-border))] bg-[var(--mnx-success-bg)] px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--mnx-success)]">
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-[0.8125rem] leading-relaxed text-emerald-700 dark:text-emerald-400">
                 <Info className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {jobResult.created} appraisal(s) created and {jobResult.opened}{" "}
@@ -255,13 +255,13 @@ export function SimulationClient({
 
       {/* Danger zone */}
       <div
-        className={`${CARD} border-[color-mix(in_srgb,var(--mnx-danger)_42%,var(--mnx-border))]`}
+        className={`${CARD} border-rose-300 dark:border-rose-900`}
       >
         <CardHeader
           eyebrow="Destructive operation"
           title="Reset appraisal data"
           description="Deletes every appraisal cycle, appraisal, reviewer, rating, review, meeting, minute, and hike decision for this organisation. This cannot be undone."
-          icon={<AlertTriangle className="size-[18px] text-[var(--mnx-danger)]" />}
+          icon={<AlertTriangle className="size-[18px] text-rose-600 dark:text-rose-400" />}
         />
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="space-y-2 sm:max-w-xs sm:flex-1">
@@ -283,7 +283,7 @@ export function SimulationClient({
             {resetting ? "Deleting…" : "Delete all appraisal data"}
           </Button>
         </div>
-        <p className="mt-2 text-[0.75rem] text-[var(--mnx-text-muted)]">
+        <p className="mt-2 text-[0.75rem] text-slate-500 dark:text-slate-400">
           Type <span className="font-semibold">DELETE</span> to confirm the
           organisation appraisal reset.
         </p>

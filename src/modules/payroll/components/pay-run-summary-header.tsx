@@ -35,8 +35,8 @@ export function PeriodCostCard({
   totalNetPay: number;
 }) {
   return (
-    <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-      <div className="flex items-center gap-2 text-sm text-[var(--mnx-muted)]">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
         <span>
           {periodLabel}
           {baseDays != null ? ` | ${baseDays} Base Days` : ""}
@@ -44,12 +44,12 @@ export function PeriodCostCard({
         <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
       </div>
       <div className="mt-3">
-        <p className="text-2xl font-semibold text-[var(--mnx-text)]">{formatMoney(payrollCost)}</p>
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Payroll Cost</p>
+        <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100">{formatMoney(payrollCost)}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Payroll Cost</p>
       </div>
       <div className="mt-3">
-        <p className="text-2xl font-semibold text-[var(--mnx-text)]">{formatMoney(totalNetPay)}</p>
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Total Net Pay</p>
+        <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100">{formatMoney(totalNetPay)}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Net Pay</p>
       </div>
     </div>
   );
@@ -57,11 +57,11 @@ export function PeriodCostCard({
 
 export function PayDayCard({ day, monthYear, employeeCount }: { day: string; monthYear: string; employeeCount: number }) {
   return (
-    <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Pay Day</p>
-      <p className="mt-1 text-3xl font-semibold text-[var(--mnx-text)]">{day}</p>
-      <p className="text-sm text-[var(--mnx-muted)]">{monthYear}</p>
-      <p className="mt-3 text-sm text-[var(--mnx-text)]">{employeeCount} Employees</p>
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pay Day</p>
+      <p className="mt-1 text-3xl font-semibold text-slate-900 dark:text-slate-100">{day}</p>
+      <p className="text-sm text-slate-500 dark:text-slate-400">{monthYear}</p>
+      <p className="mt-3 text-sm text-slate-900 dark:text-slate-100">{employeeCount} Employees</p>
     </div>
   );
 }
@@ -76,20 +76,20 @@ export function TaxesDeductionsCard({
   otherDeductionsTotal: number;
 }) {
   return (
-    <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4">
-      <p className="text-sm font-semibold text-[var(--mnx-text)]">Taxes &amp; Deductions</p>
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Taxes &amp; Deductions</p>
       <dl className="mt-3 space-y-2 text-sm">
         <div className="flex items-center justify-between">
-          <dt className="text-[var(--mnx-muted)]">Taxes</dt>
-          <dd className="font-medium text-[var(--mnx-text)]">{formatMoney(taxesTotal)}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">Taxes</dt>
+          <dd className="font-medium text-slate-900 dark:text-slate-100">{formatMoney(taxesTotal)}</dd>
         </div>
         <div className="flex items-center justify-between">
-          <dt className="text-[var(--mnx-muted)]">Benefits</dt>
-          <dd className="font-medium text-[var(--mnx-text)]">{formatMoney(benefitsTotal)}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">Benefits</dt>
+          <dd className="font-medium text-slate-900 dark:text-slate-100">{formatMoney(benefitsTotal)}</dd>
         </div>
-        <div className="flex items-center justify-between border-t border-[var(--mnx-border)] pt-2">
-          <dt className="text-[var(--mnx-muted)]">Total Deductions</dt>
-          <dd className="font-medium text-[var(--mnx-text)]">{formatMoney(otherDeductionsTotal)}</dd>
+        <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-2">
+          <dt className="text-slate-500 dark:text-slate-400">Total Deductions</dt>
+          <dd className="font-medium text-slate-900 dark:text-slate-100">{formatMoney(otherDeductionsTotal)}</dd>
         </div>
       </dl>
     </div>

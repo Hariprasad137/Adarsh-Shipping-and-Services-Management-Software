@@ -1,8 +1,5 @@
 "use client";
 
-import { CrmButton, CrmInput } from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -22,6 +19,13 @@ interface ContactFormProps {
   accounts: Option[];
   employees: Option[];
 }
+
+const inputClass =
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)";
+const labelClass =
+  "block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5";
+const sectionHeadingClass =
+  "text-sm font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-2";
 
 export function ContactForm({
   initialData,
@@ -65,50 +69,44 @@ export function ContactForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 max-w-5xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/60 rounded-xl p-6 shadow-2xl"
+      className="space-y-8 max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs"
     >
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <User className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <User className="size-4 text-(--frappe-primary)" />
           <span>Contact Identity</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              First Name
-            </label>
-            <CrmInput
+            <label className={labelClass}>First Name</label>
+            <input
               type="text"
               name="firstName"
               defaultValue={initialData?.firstName || ""}
               placeholder="e.g. Adarsh"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Last Name *
-            </label>
-            <CrmInput
+            <label className={labelClass}>Last Name *</label>
+            <input
               type="text"
               name="lastName"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="e.g. Hari"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Linked Account (Company) *
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Linked Account (Company) *</label>
+            <select
               name="accountId"
               defaultValue={initialData?.accountId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             >
               <option value="">Select Account</option>
@@ -117,44 +115,40 @@ export function ContactForm({
                   {acc.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Designation
-            </label>
-            <CrmInput
+            <label className={labelClass}>Designation</label>
+            <input
               type="text"
               name="designation"
               defaultValue={initialData?.designation || ""}
               placeholder="e.g. Purchase Manager"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Department
-            </label>
-            <CrmInput
+            <label className={labelClass}>Department</label>
+            <input
               type="text"
               name="department"
               defaultValue={initialData?.department || ""}
               placeholder="e.g. Procurement / Import"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div className="flex items-center gap-2.5 pt-6">
-            <CrmInput
+            <input
               type="checkbox"
               name="isDecisionMaker"
               value="true"
               defaultChecked={initialData?.isDecisionMaker}
               id="is-decision-maker"
-              className="size-4 rounded border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-[var(--mnx-accent)] focus:ring-0 focus:ring-offset-0 cursor-pointer"
+              className="size-4 rounded border-slate-300 dark:border-slate-700 text-(--frappe-primary) focus:ring-0 focus:ring-offset-0 cursor-pointer"
             />
             <label
               htmlFor="is-decision-maker"
-              className="text-xs font-bold text-[var(--mnx-text-strong)] uppercase tracking-wide cursor-pointer select-none"
+              className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide cursor-pointer select-none"
             >
               Key Decision Maker / CHA Liaison
             </label>
@@ -164,46 +158,40 @@ export function ContactForm({
 
       {/* ─── SECTION: CONTACT CHANNELS ───────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Mail className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <Mail className="size-4 text-(--frappe-primary)" />
           <span>Contact Channels</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Email Address
-            </label>
-            <CrmInput
+            <label className={labelClass}>Email Address</label>
+            <input
               type="email"
               name="email"
               defaultValue={initialData?.email || ""}
               placeholder="e.g. contact@domain.com"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Phone (Direct)
-            </label>
-            <CrmInput
+            <label className={labelClass}>Phone (Direct)</label>
+            <input
               type="text"
               name="phone"
               defaultValue={initialData?.phone || ""}
               placeholder="e.g. +91 44 2819 1234"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Mobile Number
-            </label>
-            <CrmInput
+            <label className={labelClass}>Mobile Number</label>
+            <input
               type="text"
               name="mobile"
               defaultValue={initialData?.mobile || ""}
               placeholder="e.g. +91 98840 12345"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
@@ -211,20 +199,18 @@ export function ContactForm({
 
       {/* ─── SECTION: ASSIGNMENT ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2 flex items-center gap-2">
-          <Tag className="size-4 text-[var(--mnx-accent)]" />
-          <span>Assignment & Ownership</span>
+        <h3 className={sectionHeadingClass}>
+          <Tag className="size-4 text-(--frappe-primary)" />
+          <span>Assignment &amp; Ownership</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Contact Owner *
-            </label>
-            <NativeSelect
+            <label className={labelClass}>Contact Owner *</label>
+            <select
               name="ownerId"
               defaultValue={initialData?.ownerId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
               required
             >
               <option value="">Select Owner</option>
@@ -233,36 +219,34 @@ export function ContactForm({
                   {emp.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Street Address
-            </label>
-            <CrmInput
+            <label className={labelClass}>Street Address</label>
+            <input
               type="text"
               name="address"
               defaultValue={initialData?.address || ""}
               placeholder="e.g. Chennai Office details"
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={inputClass}
             />
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-end gap-3.5 pt-4 border-t border-[var(--mnx-border)]/30">
-        <CrmButton
+      <div className="flex justify-end gap-3.5 pt-4 border-t border-slate-200/90 dark:border-slate-800">
+        <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]/80 rounded-lg text-sm font-semibold cursor-pointer"
+          className="px-5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-sm font-semibold transition-colors"
         >
           Cancel
-        </CrmButton>
-        <CrmButton
+        </button>
+        <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) disabled:opacity-50 text-white rounded-lg text-sm font-bold shadow-sm transition-colors"
         >
           <Save className="size-4.5" />
           <span>
@@ -272,7 +256,7 @@ export function ContactForm({
                 ? "Update Contact"
                 : "Save Contact"}
           </span>
-        </CrmButton>
+        </button>
       </div>
     </form>
   );

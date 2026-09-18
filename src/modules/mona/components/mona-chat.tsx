@@ -19,6 +19,12 @@ import { MonaAvatar } from "@/modules/mona/components/mona-avatar";
 import { MonaMessage } from "@/modules/mona/components/mona-message";
 import { MonaInput } from "@/modules/mona/components/mona-input";
 
+function subscribePetHost(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
 /**
  * The main Mona chat widget — panel only.
  *
@@ -65,10 +71,19 @@ export function MonaChat() {
   const [showModelPicker, setShowModelPicker] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const portalTarget = useSyncExternalStore(
-    () => () => undefined,
-    () => document.body,
+    subscribePetHost,
+    () => document.getElementById("mona-pet-conversation"),
     () => null,
   );
+
+  useEffect(() => {
+    if (!isOpen || !portalTarget) return;
+    const frame = requestAnimationFrame(() => portalTarget.querySelector("textarea")?.focus());
+    return () => {
+      cancelAnimationFrame(frame);
+      document.querySelector<HTMLButtonElement>("[data-mona-pet-trigger]")?.focus();
+    };
+  }, [isOpen, portalTarget]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -139,13 +154,16 @@ export function MonaChat() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="mnx-floating-surface mnx-mona-panel fixed z-[9999] flex flex-col overflow-hidden"
+            role="region"
+            aria-label={`${preferences.petName} conversation`}
+            onKeyDown={(event) => { if (event.key === "Escape") closeChat(); }}
+            className="mnx-floating-surface mnx-mona-panel relative flex flex-col overflow-hidden"
             style={{
-              bottom: "max(0.75rem, env(safe-area-inset-bottom))",
-              right: "max(0.75rem, env(safe-area-inset-right))",
-              width: "min(420px, calc(100vw - 1rem))",
+              bottom: 0,
+              right: 0,
+              width: "100%",
               maxWidth: "calc(100vw - 1rem)",
-              height: "min(640px, calc(100vh - 1rem))",
+              height: "min(560px, calc(100dvh - 220px))",
               maxHeight: "calc(100vh - 1rem)",
             }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -161,7 +179,7 @@ export function MonaChat() {
               }}
             >
               <MonaAvatar size={36} isActive={isLoading} showRing={false} />
-              <div className="flex flex-1 flex-col">
+              <div className="flex min-w-0 flex-1 flex-col">
                 <span
                   className="text-[14px] font-bold tracking-wide text-mono-text"
                   style={{ fontFamily: "var(--mn-font-sans)" }}
@@ -182,9 +200,9 @@ export function MonaChat() {
                   ) : (
                     <>
                       <Cpu size={10} />
-                      {models
+                      <span className="truncate">{models
                         .find((m) => m.id === currentModel)
-                        ?.name?.toUpperCase() || "MONOLITH COMPANION"}
+                        ?.name?.toUpperCase() || "MONOLITH COMPANION"}</span>
                       <ChevronDown
                         size={10}
                         className={`transition-transform ${showModelPicker ? "rotate-180" : ""}`}

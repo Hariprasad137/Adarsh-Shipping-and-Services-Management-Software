@@ -5,9 +5,9 @@ import {
   Settings2,
   Sparkles,
 } from "lucide-react";
-import { WorkspacePanel, WorkspacePanelHeader } from "@/components/layout/workspace";
 import {
   PerformanceActionLink,
+  PerformanceCard,
   PerformanceGrid,
   PerformanceSection,
   PerformanceSectionHeader,
@@ -96,23 +96,27 @@ export default async function LmsSettingsPage() {
           {controlAreas.map((area) => {
             const Icon = area.icon;
             return (
-              <WorkspacePanel key={area.href} className="h-full">
-                <WorkspacePanelHeader
-                  eyebrow="Linked control"
-                  title={area.title}
-                  description={area.description}
-                  actions={
-                    <PerformanceActionLink href={area.href}>
-                      Open
-                    </PerformanceActionLink>
-                  }
-                />
-                <div className="px-5 pb-5">
-                  <span className="mnx-icon-badge">
-                    <Icon aria-hidden="true" />
-                  </span>
-                </div>
-              </WorkspacePanel>
+              <PerformanceCard key={area.href} className="h-full space-y-4">
+                <header className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-(--frappe-primary-strong)">
+                      Linked control
+                    </p>
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                      {area.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {area.description}
+                    </p>
+                  </div>
+                  <PerformanceActionLink href={area.href}>
+                    Open
+                  </PerformanceActionLink>
+                </header>
+                <span className="inline-flex size-10 items-center justify-center rounded-lg bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) text-(--frappe-primary)">
+                  <Icon aria-hidden="true" />
+                </span>
+              </PerformanceCard>
             );
           })}
         </PerformanceGrid>

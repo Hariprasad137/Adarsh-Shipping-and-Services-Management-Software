@@ -50,7 +50,7 @@ export function ArrearsClient({ rows, canDecide }: { rows: ArrearRow[]; canDecid
 
   if (rows.length === 0) {
     return (
-      <p className="px-5 py-16 text-center text-sm text-mono-muted">No arrears recorded.</p>
+      <p className="px-5 py-16 text-center text-sm text-slate-500 dark:text-slate-400">No arrears recorded.</p>
     );
   }
 
@@ -58,7 +58,7 @@ export function ArrearsClient({ rows, canDecide }: { rows: ArrearRow[]; canDecid
     <div className="overflow-x-auto">
       <PerformanceTable className="min-w-[900px] w-full text-left text-sm">
         <PerformanceTableHeader>
-          <PerformanceTableRow className="border-b border-mono-border bg-mono-soft text-xs font-bold text-mono-muted">
+          <PerformanceTableRow className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-bold text-slate-500 dark:text-slate-400">
             <PerformanceTableHead className="px-5 py-3.5">Employee</PerformanceTableHead>
             <PerformanceTableHead className="px-5 py-3.5">Cycle</PerformanceTableHead>
             <PerformanceTableHead className="px-5 py-3.5">Period</PerformanceTableHead>
@@ -68,14 +68,14 @@ export function ArrearsClient({ rows, canDecide }: { rows: ArrearRow[]; canDecid
             {canDecide && <PerformanceTableHead className="px-5 py-3.5 text-right">Actions</PerformanceTableHead>}
           </PerformanceTableRow>
         </PerformanceTableHeader>
-        <PerformanceTableBody className="divide-y divide-mono-border/60 text-mono-muted">
+        <PerformanceTableBody className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-slate-500 dark:text-slate-400">
           {rows.map((row) => (
             <PerformanceTableRow key={row.id}>
-              <PerformanceTableCell className="px-5 py-3.5 font-semibold text-mono-text">
-                <Link href={`/ams/appraisals/${row.appraisalId}`} className="text-mono-accent hover:underline">
+              <PerformanceTableCell className="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
+                <Link href={`/ams/appraisals/${row.appraisalId}`} className="text-(--frappe-primary-strong) hover:underline">
                   {row.employeeName}
                 </Link>
-                {row.designation ? <span className="block text-xs text-mono-muted">{row.designation}</span> : null}
+                {row.designation ? <span className="block text-xs text-slate-500 dark:text-slate-400">{row.designation}</span> : null}
               </PerformanceTableCell>
               <PerformanceTableCell className="px-5 py-3.5">{row.cycleLabel}</PerformanceTableCell>
               <PerformanceTableCell className="px-5 py-3.5">
@@ -83,11 +83,11 @@ export function ArrearsClient({ rows, canDecide }: { rows: ArrearRow[]; canDecid
                 {new Date(row.periodTo).toLocaleDateString("en-IN")}
               </PerformanceTableCell>
               <PerformanceTableCell className="px-5 py-3.5">{row.arrearDays}</PerformanceTableCell>
-              <PerformanceTableCell className="px-5 py-3.5 font-semibold text-mono-text">
+              <PerformanceTableCell className="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
                 ₹{row.amount.toLocaleString("en-IN")}
               </PerformanceTableCell>
               <PerformanceTableCell className="px-5 py-3.5">
-                <span className="rounded-full bg-mono-accent/10 px-2.5 py-1 text-xs font-semibold text-mono-accent">
+                <span className="rounded-full bg-(--frappe-primary-soft)/10 px-2.5 py-1 text-xs font-semibold text-(--frappe-primary-strong)">
                   {ARREAR_STATUS_LABELS[row.status] ?? row.status}
                 </span>
               </PerformanceTableCell>

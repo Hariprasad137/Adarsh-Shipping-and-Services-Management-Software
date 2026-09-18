@@ -1,0 +1,29 @@
+.pet:global(.mnx-mona-pet) {
+  width: min(420px, calc(100vw - 2rem));
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.conversation {
+  width: min(420px, calc(100vw - 2rem));
+}
+
+.conversation:empty { display: none; }
+
+.stage {
+  height: 126px;
+  width: 140px;
+}
+
+.stage button { width: 112px; height: 126px; }
+
+.toolbar { display: flex; gap: var(--mn-space-2); }
+
+.pet :global(.mnx-mona-pet-controls) {
+  max-height: calc(100dvh - 260px);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet *, .conversation * { animation: none !important; transition: none !important; }
+}

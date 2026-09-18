@@ -26,11 +26,6 @@ import {
   OperationalTableEmpty,
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
-import {
-  ChaPageHeader,
-  ChaMetricCard,
-  ChaMetrics,
-} from "@/modules/cha/components/workspace/cha-operations-shared";
 import { CustomersFilterBar } from "./customers-filter-bar";
 
 type CustomerSearchParams = {
@@ -39,6 +34,31 @@ type CustomerSearchParams = {
   portal?: string;
   balance?: string;
 };
+
+function MetricTile({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  detail: string;
+}) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
+          {label}
+        </span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
 
 export default async function ChaCustomersPage({
   searchParams,
@@ -138,39 +158,28 @@ export default async function ChaCustomersPage({
   });
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <ChaPageHeader
-        eyebrow={null}
-        title="Customers"
-        description="Monitor and manage your customer master list, portal accessibility, and corporate parameters."
-        icon={<Users size={20} />}
-      />
-
+    <div className="space-y-4">
       {/* KPI Metrics */}
-      <ChaMetrics>
-        <ChaMetricCard
-          title="Total Customers"
-          value={totalCount}
-          note="All registered profiles"
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <MetricTile
           icon={<Users size={16} />}
-          accent="blue"
+          label="Total Customers"
+          value={totalCount}
+          detail="All registered profiles"
         />
-        <ChaMetricCard
-          title="Active Customers"
-          value={activeCount}
-          note="Currently trading profiles"
+        <MetricTile
           icon={<CheckCircle2 size={16} />}
-          accent="green"
+          label="Active Customers"
+          value={activeCount}
+          detail="Currently trading profiles"
         />
-        <ChaMetricCard
-          title="Portal Access Enabled"
-          value={portalCount}
-          note="Customers with portal logins"
+        <MetricTile
           icon={<Globe size={16} />}
-          accent="violet"
+          label="Portal Access Enabled"
+          value={portalCount}
+          detail="Customers with portal logins"
         />
-      </ChaMetrics>
+      </div>
 
       {/* Action/Filter Command Bar */}
       <CustomersFilterBar
@@ -202,10 +211,10 @@ export default async function ChaCustomersPage({
               {customers.length === 0 ? (
                 <OperationalTableEmpty colSpan={7}>
                   <div className="flex flex-col items-center justify-center p-14 text-center">
-                    <p className="text-sm mnx-text-primary">
+                    <p className="text-sm text-slate-800 dark:text-slate-100">
                       {hasActiveFilters ? "No customers match the current filters." : "No customers found in your master database."}
                     </p>
-                    <p className="mt-1 text-xs mnx-text-muted">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       {hasActiveFilters ? "Try clearing filters or broadening the search." : "Create a new customer profile to start building the register."}
                     </p>
                   </div>
@@ -224,30 +233,30 @@ export default async function ChaCustomersPage({
                       <OperationalTableCell>{customer.companyName || customer.name}</OperationalTableCell>
                       <OperationalTableCell>
                         {customer.email || customer.phone ? (
-                          <div className="space-y-1 text-sm mnx-text-primary">
+                          <div className="space-y-1 text-sm text-slate-700 dark:text-slate-300">
                             {customer.email ? (
                               <div className="flex items-center gap-2">
-                                <Mail className="size-4 mnx-text-muted" />
+                                <Mail className="size-4 text-slate-400" />
                                 <span>{customer.email}</span>
                               </div>
                             ) : null}
                             {customer.phone ? (
                               <div className="flex items-center gap-2">
-                                <Phone className="size-4 mnx-text-muted" />
+                                <Phone className="size-4 text-slate-400" />
                                 <span>{customer.phone}</span>
                               </div>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-sm italic mnx-text-muted">No contact details</span>
+                          <span className="text-sm italic text-slate-400">No contact details</span>
                         )}
                       </OperationalTableCell>
                       <OperationalTableCell>
-                        <span className="mnx-numeric text-sm mnx-text-primary">
+                        <span className="text-sm text-slate-700 dark:text-slate-300">
                           {currencyFormatter.format(balance)}
                         </span>
                       </OperationalTableCell>
-                      <OperationalTableCell className="mnx-numeric mnx-text-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         {customer.updatedAt.toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -260,12 +269,12 @@ export default async function ChaCustomersPage({
                         </OperationalStatus>
                       </OperationalTableCell>
                       <OperationalTableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1">
                           <Link
                             href={`/crm/customers/${customer.id}`}
-                            className="mnx-operational-row-action mnx-text-info"
                             title="View details"
                             aria-label={`View ${customer.name}`}
+                            className="inline-flex p-1.5 rounded-lg text-(--frappe-primary) hover:bg-(--frappe-primary-soft) transition-colors"
                           >
                             <Eye className="size-4" />
                           </Link>
@@ -273,9 +282,9 @@ export default async function ChaCustomersPage({
                             <>
                               <Link
                                 href={`/cha/customers/${customer.id}/edit`}
-                                className="mnx-operational-row-action mnx-text-accent"
                                 title="Edit customer"
                                 aria-label={`Edit ${customer.name}`}
+                                className="inline-flex p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                               >
                                 <Pencil className="size-4" />
                               </Link>
@@ -283,7 +292,7 @@ export default async function ChaCustomersPage({
                                 recordId={customer.id}
                                 confirmMessage="Are you sure you want to delete this customer account? All linked contacts, jobs, and portal access may be affected."
                                 deleteAction={deleteAccountAction}
-                                className="mnx-plain mnx-operational-row-action mnx-text-danger"
+                                className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                               />
                             </>
                           ) : null}

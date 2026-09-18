@@ -1,6 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  TableHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -24,13 +30,81 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useCan } from "@/lib/caps-context";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
-import { Input } from "@/components/ui/input";
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlTable,
-  PeopleControlTextarea,
-} from "@/modules/people/components/people-controls";
+import { NativeSelect } from "@/components/ui/native-select";
+
+const INPUT_CLASS =
+  "w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors disabled:opacity-60";
+
+function Input({
+  className,
+  type,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  const isChoice = type === "checkbox" || type === "radio";
+  return (
+    <input
+      type={type}
+      className={
+        isChoice
+          ? `size-4 rounded border-slate-300 dark:border-slate-600 text-(--frappe-primary) focus:ring-(--frappe-primary-soft-border) ${className ?? ""}`
+          : `${INPUT_CLASS} ${className ?? ""}`
+      }
+      {...props}
+    />
+  );
+}
+
+const ACTION_VARIANT_CLASS: Record<string, string> = {
+  primary: "bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm",
+  accent: "bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm",
+  secondary:
+    "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300",
+  outline:
+    "bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300",
+  destructive:
+    "bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400",
+};
+
+function MnxAction({
+  variant = "primary",
+  size = "default",
+  className,
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "accent" | "secondary" | "outline" | "destructive";
+  size?: "default" | "compact";
+}) {
+  const sizeClass = size === "compact" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
+  return (
+    <button
+      type={type}
+      className={`inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-60 ${ACTION_VARIANT_CLASS[variant]} ${sizeClass} ${className ?? ""}`}
+      {...props}
+    />
+  );
+}
+
+function PeopleControlTable({
+  className,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <table className={`w-full text-left text-xs ${className ?? ""}`} {...props} />
+  );
+}
+
+function PeopleControlTextarea({
+  className,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      className={`${INPUT_CLASS} resize-none ${className ?? ""}`}
+      {...props}
+    />
+  );
+}
 
 type PayrollMeta = {
   employeeNumber?: string;
@@ -863,17 +937,17 @@ export function EmployeeProfile({
   }
 
   return (
-    <div className="mnx-employee-profile">
+    <div className="space-y-6">
       {canEdit ? (
-        <div className="mnx-employee-profile-toolbar">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
           {!canEditAll ? (
-            <p className="mnx-employee-profile-help">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Self-service editing covers personal, contact, identity,
               education, experience, and dependant details. HR controls work,
               payroll, bank, joining, and organisation fields.
             </p>
           ) : <span />}
-          <div className="mnx-employee-profile-actions">
+          <div className="flex items-center gap-2 shrink-0">
           {editing ? (
             <>
               <MnxAction variant="primary" onClick={saveProfile} disabled={saving}>
@@ -897,13 +971,13 @@ export function EmployeeProfile({
       ) : null}
 
       {!user.active && latestInvitation ? (
-        <section className="mnx-employee-profile-alert">
-          <div className="mnx-employee-profile-alert-copy">
-            <span className="mnx-employee-profile-alert-icon">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400">
               <MailCheck className="size-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="mnx-employee-profile-alert-title">
+              <h2 className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                 Employee invitation{" "}
                 {latestInvitation.deliveryStatus === "FAILED"
                   ? "delivery failed"
@@ -912,7 +986,7 @@ export function EmployeeProfile({
                     ? "expired"
                     : "pending"}
               </h2>
-              <p className="mnx-employee-profile-alert-description">
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Login stays disabled until the employee accepts the secure link
                 and creates a password.
                 {latestInvitation.deliveryError
@@ -934,14 +1008,16 @@ export function EmployeeProfile({
         </section>
       ) : null}
 
-      <div className="mnx-employee-profile-sections">
+      <div className="space-y-5">
         <InfoCard icon={<CircleUserRound />} title="Basic Information">
           <ValueGrid>
-            <div className="mnx-employee-profile-field is-span">
-              <div className="mnx-employee-profile-label">Profile photo</div>
-              <div className="mnx-employee-profile-avatar-field">
+            <div className="sm:col-span-2">
+              <div className="text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-1.5">
+                Profile photo
+              </div>
+              <div className="flex flex-wrap items-start gap-4">
                 <div
-                  className="mnx-employee-profile-avatar-preview"
+                  className="relative flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-600 dark:text-slate-300"
                   aria-label={
                     form.photo
                       ? `${form.firstName || user.name} profile photo preview`
@@ -961,7 +1037,7 @@ export function EmployeeProfile({
                     <span>{initialsFor(form.firstName || user.name)}</span>
                   )}
                 </div>
-                <div className="mnx-employee-profile-avatar-copy">
+                <div className="min-w-0 flex-1 space-y-1.5">
                   {editing ? (
                     <>
                       <Input
@@ -970,13 +1046,13 @@ export function EmployeeProfile({
                         onChange={(event) => set("photo", event.target.value)}
                         placeholder="Paste employee photo URL"
                       />
-                      <p className="mnx-employee-profile-avatar-help">
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">
                         Add a direct image link to show the employee photo
                         across profile, lists, and approvals.
                       </p>
                     </>
                   ) : (
-                    <div className="mnx-employee-profile-value">
+                    <div className="text-sm text-slate-700 dark:text-slate-300 pt-2">
                       {form.photo
                         ? "Employee photo added"
                         : "No profile photo"}
@@ -1279,7 +1355,7 @@ export function EmployeeProfile({
         </InfoCard>
       ))}
 
-      <div className="mnx-employee-profile-sections">
+      <div className="space-y-5">
         <InfoCard icon={<Building2 />} title="System Fields">
           <ValueGrid>
             <ValueField label="Added By" value={user.employeeProfile?.createdById ? actorNames.get(user.employeeProfile.createdById) : "Imported / System"} />
@@ -1303,7 +1379,7 @@ export function EmployeeProfile({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">{user.roles.length ? user.roles.map((role) => <span key={role.role.id} className="mnx-status-pill">{role.role.name}</span>) : <span className="mnx-people-muted">No roles assigned</span>}</div>
+              <div className="flex flex-wrap gap-2">{user.roles.length ? user.roles.map((role) => <span key={role.role.id} className="inline-flex items-center rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-2.5 py-1 text-[10px] font-bold text-(--frappe-primary-strong)">{role.role.name}</span>) : <span className="text-xs text-slate-400 dark:text-slate-500">No roles assigned</span>}</div>
               <div className="flex flex-wrap gap-2">
                 {canEditRoles ? <MnxAction onClick={() => setEditRoles(true)}>Edit roles</MnxAction> : null}
                 {canDeactivate ? <MnxAction variant={user.active ? "destructive" : "secondary"} onClick={toggleActive} disabled={saving}>{user.active ? "Deactivate" : "Reactivate"} employee</MnxAction> : null}
@@ -1326,10 +1402,10 @@ export function EmployeeProfile({
 
 function InfoCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <section className="mnx-employee-profile-section">
-      <div className="mnx-employee-profile-section-header">
-        <span className="mnx-employee-profile-section-icon [&>svg]:size-5">{icon}</span>
-        <h2 className="mnx-title-3">{title}</h2>
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+      <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <span className="text-(--frappe-primary) [&>svg]:size-5">{icon}</span>
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
       </div>
       {children}
     </section>
@@ -1338,7 +1414,7 @@ function InfoCard({ icon, title, children }: { icon: ReactNode; title: string; c
 
 function ValueGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="mnx-employee-profile-grid">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {children}
     </div>
   );
@@ -1346,9 +1422,9 @@ function ValueGrid({ children }: { children: ReactNode }) {
 
 function ValueField({ label, value, editing = false, children, span = false }: { label: string; value: unknown; editing?: boolean; children?: ReactNode; span?: boolean }) {
   return (
-    <div className={span ? "mnx-employee-profile-field is-span" : "mnx-employee-profile-field"}>
-      <div className="mnx-employee-profile-label">{label}</div>
-      {editing && children ? children : <div className="mnx-employee-profile-value">{display(value)}</div>}
+    <div className={span ? "sm:col-span-2 lg:col-span-3 space-y-1" : "space-y-1"}>
+      <div className="text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">{label}</div>
+      {editing && children ? children : <div className="text-sm text-slate-800 dark:text-slate-200 pt-1">{display(value)}</div>}
     </div>
   );
 }
@@ -1381,27 +1457,61 @@ function CurrencyField({
 }
 
 function Select({ value, onChange, options, placeholder, disabled }: { value: string; onChange: (value: string) => void; options: { id: string; name: string }[]; placeholder: string; disabled?: boolean }) {
-  return <DropdownSelect ariaLabel={placeholder} disabled={disabled} onValueChange={onChange} options={[{ value: "", label: placeholder }, ...options.map((option) => ({ value: option.id, label: option.name }))]} triggerClassName="w-full" value={value} />;
+  return (
+    <NativeSelect
+      aria-label={placeholder}
+      disabled={disabled}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={INPUT_CLASS}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.name}
+        </option>
+      ))}
+    </NativeSelect>
+  );
 }
 
 function TextSelect({ value, onChange, options, placeholder, labels = {} }: { value: string; onChange: (value: string) => void; options: string[]; placeholder: string; labels?: Record<string, string> }) {
-  return <DropdownSelect ariaLabel={placeholder} onValueChange={onChange} options={[{ value: "", label: placeholder }, ...options.map((option) => ({ value: option, label: labels[option] ?? option }))]} triggerClassName="w-full" value={value} />;
+  return (
+    <NativeSelect
+      aria-label={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={INPUT_CLASS}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {labels[option] ?? option}
+        </option>
+      ))}
+    </NativeSelect>
+  );
 }
 
 function RepeatableSection<T extends RepeatableRow>({ icon, title, editing, columns, emptyMessage, rows, onAdd, onRemove, renderRow }: { icon: ReactNode; title: string; editing: boolean; columns: string[]; emptyMessage: string; rows: T[]; onAdd: () => void; onRemove: (id: string) => void; renderRow: (row: T) => ReactNode }) {
   return (
     <InfoCard icon={icon} title={title}>
-      <div className="mnx-employee-profile-table-wrap">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
         <PeopleControlTable>
-          <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}{editing ? <th aria-label="Actions" /> : null}</tr></thead>
-          <tbody>
-            {rows.length === 0 ? <tr><td colSpan={columns.length + (editing ? 1 : 0)} className="px-3 py-8 text-center text-sm text-mono-muted">{emptyMessage}</td></tr> : rows.map((row) => (
+          <thead>
+            <tr className="bg-slate-50 dark:bg-slate-800/40 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+              {columns.map((column) => <th key={column} className="px-3 py-2 text-left">{column}</th>)}
+              {editing ? <th aria-label="Actions" /> : null}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {rows.length === 0 ? <tr><td colSpan={columns.length + (editing ? 1 : 0)} className="px-3 py-8 text-center text-sm text-slate-400 dark:text-slate-500">{emptyMessage}</td></tr> : rows.map((row) => (
               <tr key={row.id}>{renderRow(row)}{editing ? <td className="px-3 py-2"><MnxAction aria-label={`Remove ${title} row`} variant="destructive" onClick={() => onRemove(row.id)}><Trash2 className="size-4" /></MnxAction></td> : null}</tr>
             ))}
           </tbody>
         </PeopleControlTable>
       </div>
-      {editing ? <MnxAction className="mnx-employee-profile-add-row" onClick={onAdd}><Plus className="size-4" /> Add row</MnxAction> : null}
+      {editing ? <MnxAction className="mt-2" onClick={onAdd}><Plus className="size-4" /> Add row</MnxAction> : null}
     </InfoCard>
   );
 }
@@ -1415,7 +1525,7 @@ function TableInput({ value, onChange, type = "text" }: { value: string; onChang
 }
 
 function TableValue({ value }: { value: unknown }) {
-  return <td className="px-3 py-3 text-sm text-mono-muted">{display(value)}</td>;
+  return <td className="px-3 py-3 text-sm text-slate-600 dark:text-slate-400">{display(value)}</td>;
 }
 
 function CustomFieldControl({ field, value, onChange }: { field: CustomField; value: string | number | boolean | null | undefined; onChange: (value: string | number | boolean | null) => void }) {

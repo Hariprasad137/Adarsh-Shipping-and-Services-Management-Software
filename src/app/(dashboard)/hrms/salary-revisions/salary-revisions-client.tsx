@@ -1,7 +1,5 @@
 "use client";
 
-import { PeopleControlButton as MnxAction } from "@/modules/people/components/people-controls";
-
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import {
@@ -13,7 +11,6 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import {
   OperationalDataTableWrap,
   OperationalTable,
@@ -34,14 +31,20 @@ import {
 type StatusFilter = "ALL" | "APPROVED" | "PENDING" | "REJECTED";
 type SortMode = "LATEST" | "EMPLOYEE";
 
-function statusBadgeClass(status: StatusFilter | "UNKNOWN") {
-  if (status === "APPROVED")
-    return "border-[var(--mnx-success)] bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]";
-  if (status === "PENDING")
-    return "border-[var(--mnx-warning)] bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]";
-  if (status === "REJECTED")
-    return "border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]";
-  return "border-mono-border bg-mono-soft text-mono-muted";
+const STATUS_BADGE_CLASS: Record<StatusFilter | "UNKNOWN", string> = {
+  ALL: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+  APPROVED: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  PENDING: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  REJECTED: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  UNKNOWN: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function StatusBadge({ status, children }: { status: StatusFilter | "UNKNOWN"; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_BADGE_CLASS[status]}`}>
+      {children}
+    </span>
+  );
 }
 
 function StatsCard({
@@ -54,26 +57,18 @@ function StatsCard({
   value: string;
 }) {
   return (
-    <article className="group relative overflow-hidden rounded-[var(--mn-radius-panel)] border border-mono-border/20 bg-mono-card p-5 shadow-ambient transition duration-300 hover:-translate-y-1 hover:shadow-ambient-hover dark:bg-mono-card dark:shadow-ambient dark:hover:shadow-ambient-hover">
-      <div className="absolute inset-x-0 top-0 h-14 bg-[var(--mnx-surface-gradient)] bg-[var(--mnx-surface-gradient)]" />
-      <div className="relative flex h-full flex-col">
-        <div className="flex items-start justify-between">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--mnx-accent)]/10 transition duration-300 group-hover:scale-105 group-hover:bg-[var(--mnx-accent)]/14">
-            {icon}
-          </div>
-          <ArrowUpRight className="size-4 text-[var(--mnx-muted)] transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--mnx-accent)] dark:text-outline" />
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5">
+      <div className="flex items-start justify-between">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-(--frappe-primary-soft)">
+          {icon}
         </div>
-
-        <div className="mt-6">
-          <p className="text-[2.35rem] font-extralight leading-none tracking-[-0.04em] text-[var(--mnx-text)] dark:text-mono-text">
-            {value}
-          </p>
-          <p className="mt-1.5 text-[14px] font-normal text-mono-muted dark:text-mono-muted">
-            {label}
-          </p>
-        </div>
+        <ArrowUpRight className="size-4 text-slate-400" />
       </div>
-    </article>
+      <div className="mt-4">
+        <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{label}</p>
+      </div>
+    </div>
   );
 }
 
@@ -141,90 +136,70 @@ export function SalaryRevisionsClient({
   }, [search, sortMode, statusFilter, summaries]);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-4">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <StatsCard
-          icon={
-            <IndianRupee
-              className="size-5 text-[var(--mnx-accent)]"
-              strokeWidth={1.9}
-            />
-          }
+          icon={<IndianRupee className="size-5 text-(--frappe-primary)" strokeWidth={1.9} />}
           label="Total revisions"
           value={String(stats.totalRevisions)}
         />
         <StatsCard
-          icon={
-            <Users
-              className="size-5 text-[var(--mnx-accent)]"
-              strokeWidth={1.9}
-            />
-          }
+          icon={<Users className="size-5 text-(--frappe-primary)" strokeWidth={1.9} />}
           label="Employees"
           value={String(stats.employees)}
         />
         <StatsCard
-          icon={
-            <FileText
-              className="size-5 text-[var(--mnx-accent)]"
-              strokeWidth={1.9}
-            />
-          }
+          icon={<FileText className="size-5 text-(--frappe-primary)" strokeWidth={1.9} />}
           label="Approved"
           value={String(stats.approved)}
         />
         <StatsCard
-          icon={
-            <TrendingUp
-              className="size-5 text-[var(--mnx-warning)]"
-              strokeWidth={1.9}
-            />
-          }
+          icon={<TrendingUp className="size-5 text-amber-500" strokeWidth={1.9} />}
           label="Pending"
           value={String(stats.pending)}
         />
       </div>
 
-      <div className="mnx-panel mnx-accent-edge mnx-content-wide overflow-hidden border border-mono-border/40 bg-mono-card shadow-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
         <div className="flex flex-col gap-3 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {(["ALL", "APPROVED", "PENDING", "REJECTED"] as const).map(
               (status) => (
-                <MnxAction
+                <button
                   key={status}
                   type="button"
                   onClick={() => setStatusFilter(status)}
-                  className={`rounded-full border px-4 py-2 text-sm transition ${
+                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                     statusFilter === status
-                      ? "border-[var(--mnx-accent)] bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
-                      : "border-mono-border/40 bg-mono-card text-mono-muted hover:border-[var(--mnx-accent)]/45 hover:text-mono-text"
+                      ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary) text-white"
+                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-(--frappe-primary-soft-border)"
                   }`}
                 >
                   {status === "ALL"
                     ? "All"
                     : `${status.charAt(0)}${status.slice(1).toLowerCase()}`}
-                </MnxAction>
+                </button>
               ),
             )}
-            <MnxAction
+            <button
               type="button"
               onClick={() =>
                 setSortMode((current) =>
                   current === "LATEST" ? "EMPLOYEE" : "LATEST",
                 )
               }
-              className="rounded-full border border-mono-border/40 bg-mono-card px-4 py-2 text-sm text-mono-muted transition hover:border-[var(--mnx-accent)]/45 hover:text-mono-text"
+              className="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:border-(--frappe-primary-soft-border)"
             >
               {sortMode === "LATEST" ? "Latest first" : "By Emp #"}
-            </MnxAction>
-            <MnxAction
+            </button>
+            <button
               type="button"
               onClick={clearCriteria}
               disabled={!hasActiveCriteria}
-              className="rounded-full border border-mono-border/40 bg-mono-card px-4 py-2 text-sm text-mono-muted transition hover:border-[var(--mnx-accent)]/45 hover:text-mono-text disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:border-(--frappe-primary-soft-border) disabled:cursor-not-allowed disabled:opacity-50"
             >
               Clear criteria
-            </MnxAction>
+            </button>
           </div>
           <Input
             value={search}
@@ -235,223 +210,205 @@ export function SalaryRevisionsClient({
         </div>
 
         <OperationalDataTableWrap>
-        <OperationalTable className="w-full overflow-visible rounded-none border-0 border-t border-mono-border/30 bg-transparent shadow-none">
-          <thead>
-            <tr>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                EMP ID
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                NAME
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                DEPARTMENT
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                EFFECTIVE
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                REVISED CTC
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                REV %
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-left">
-                STATUS
-              </OperationalTableHead>
-              <OperationalTableHead className="px-5 py-3 text-right">
-                ACTION
-              </OperationalTableHead>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredSummaries.length === 0 ? (
-              <OperationalTableEmpty colSpan={8}>
-                No salary revisions match the current filters.
-              </OperationalTableEmpty>
-            ) : (
-              filteredSummaries.map((summary) => {
-                const latest = summary.latestRevision;
-                const hasHistory = summary.revisions.length > 1;
-                const isExpanded = expandedEmployeeId === summary.userId;
-                const pastRevisions = summary.revisions.slice(1);
+          <OperationalTable className="w-full border-0 border-t border-slate-200/90 dark:border-slate-800">
+            <thead>
+              <tr>
+                <OperationalTableHead>EMP ID</OperationalTableHead>
+                <OperationalTableHead>NAME</OperationalTableHead>
+                <OperationalTableHead>DEPARTMENT</OperationalTableHead>
+                <OperationalTableHead>EFFECTIVE</OperationalTableHead>
+                <OperationalTableHead>REVISED CTC</OperationalTableHead>
+                <OperationalTableHead>REV %</OperationalTableHead>
+                <OperationalTableHead>STATUS</OperationalTableHead>
+                <OperationalTableHead className="text-right">ACTION</OperationalTableHead>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSummaries.length === 0 ? (
+                <OperationalTableEmpty colSpan={8}>
+                  No salary revisions match the current filters.
+                </OperationalTableEmpty>
+              ) : (
+                filteredSummaries.map((summary) => {
+                  const latest = summary.latestRevision;
+                  const hasHistory = summary.revisions.length > 1;
+                  const isExpanded = expandedEmployeeId === summary.userId;
+                  const pastRevisions = summary.revisions.slice(1);
+                  const status = (latest?.status ?? "UNKNOWN") as StatusFilter | "UNKNOWN";
 
-                return (
-                  <Fragment key={summary.userId}>
-                    <tr>
-                      <OperationalTableCell className="px-5 py-4 font-medium text-mono-text">
-                        {summary.employeeNumber}
-                      </OperationalTableCell>
-                      {hasHistory ? (
-                        <OperationalTableCell className="px-5 py-4">
-                          <MnxAction
-                            type="button"
-                            onClick={() =>
-                              setExpandedEmployeeId((current) =>
-                                current === summary.userId
-                                  ? ""
-                                  : summary.userId,
-                              )
-                            }
-                            className="block min-w-0 text-left"
-                          >
-                            <div className="min-w-0 space-y-0.5">
-                              <p className="font-medium text-mono-text">
-                                {summary.employeeName}
-                              </p>
-                              <p className="text-xs text-mono-muted">
-                                {summary.designation ?? "-"}
-                              </p>
-                            </div>
-                          </MnxAction>
+                  return (
+                    <Fragment key={summary.userId}>
+                      <tr>
+                        <OperationalTableCell className="font-medium text-slate-800 dark:text-slate-100">
+                          {summary.employeeNumber}
                         </OperationalTableCell>
-                      ) : (
-                        <OperationalTableCell className="px-0 py-0">
-                          <Link
-                            href={`/hrms/employees/${summary.userId}`}
-                            className="block min-w-0 py-4"
-                          >
-                            <div className="space-y-0.5">
-                              <p className="font-medium text-mono-text">
-                                {summary.employeeName}
-                              </p>
-                              <p className="text-xs text-mono-muted">
-                                {summary.designation ?? "-"}
-                              </p>
-                            </div>
-                          </Link>
-                        </OperationalTableCell>
-                      )}
-                      <OperationalTableCell className="px-5 py-4 text-mono-muted">
-                        {summary.departmentName ?? "-"}
-                      </OperationalTableCell>
-                      <OperationalTableCell className="px-5 py-4 text-mono-muted">
-                        {latest?.effectiveLabel ?? "-"}
-                      </OperationalTableCell>
-                      <OperationalTableCell className="mnx-numeric px-5 py-4 font-semibold text-mono-text">
-                        {formatINR(latest?.revisedCtcAnnual ?? null)}
-                      </OperationalTableCell>
-                      <OperationalTableCell className="mnx-numeric px-5 py-4 font-medium text-[var(--mnx-success)]">
-                        {formatPercent(latest?.revisionPercent ?? null)}
-                      </OperationalTableCell>
-                      <OperationalTableCell className="px-5 py-4">
-                        <Badge
-                          className={`border ${statusBadgeClass(latest?.status ?? "UNKNOWN")}`}
-                        >
-                          {latest?.statusLabel ?? "Unknown"}
-                        </Badge>
-                      </OperationalTableCell>
-                      <OperationalTableCell className="px-5 py-4 text-right">
                         {hasHistory ? (
-                          <MnxAction
-                            type="button"
-                            onClick={() =>
-                              setExpandedEmployeeId((current) =>
-                                current === summary.userId
-                                  ? ""
-                                  : summary.userId,
-                              )
-                            }
-                            className="inline-flex text-outline-variant transition-colors hover:text-[var(--mnx-accent)]"
-                            aria-label={
-                              isExpanded
-                                ? `Collapse revisions for ${summary.employeeName}`
-                                : `Expand revisions for ${summary.employeeName}`
-                            }
-                          >
-                            {isExpanded ? (
-                              <ChevronDown className="size-4" />
-                            ) : (
-                              <ChevronRight className="size-4" />
-                            )}
-                          </MnxAction>
+                          <OperationalTableCell>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedEmployeeId((current) =>
+                                  current === summary.userId
+                                    ? ""
+                                    : summary.userId,
+                                )
+                              }
+                              className="block min-w-0 text-left"
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <p className="font-medium text-slate-800 dark:text-slate-100">
+                                  {summary.employeeName}
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  {summary.designation ?? "-"}
+                                </p>
+                              </div>
+                            </button>
+                          </OperationalTableCell>
                         ) : (
-                          <Link
-                            href={`/hrms/employees/${summary.userId}`}
-                            className="inline-flex text-outline-variant transition-colors hover:text-[var(--mnx-accent)]"
-                            aria-label={`View ${summary.employeeName}`}
-                          >
-                            <ChevronRight className="size-4" />
-                          </Link>
+                          <OperationalTableCell className="p-0">
+                            <Link
+                              href={`/hrms/employees/${summary.userId}`}
+                              className="block min-w-0 px-4 py-3"
+                            >
+                              <div className="space-y-0.5">
+                                <p className="font-medium text-slate-800 dark:text-slate-100">
+                                  {summary.employeeName}
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  {summary.designation ?? "-"}
+                                </p>
+                              </div>
+                            </Link>
+                          </OperationalTableCell>
                         )}
-                      </OperationalTableCell>
-                    </tr>
-                    {isExpanded && hasHistory ? (
-                      <tr className="bg-mono-soft/40">
-                        <td colSpan={8} className="px-5 py-4">
-                          <div className="space-y-4">
-                            <div className="flex items-center justify-between gap-3">
-                              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mono-muted">
-                                Revision History
-                              </p>
-                              <Link
-                                href={`/hrms/employees/${summary.userId}`}
-                                className="inline-flex text-sm font-medium text-[var(--mnx-accent)] transition hover:text-[var(--mnx-accent-text)]"
-                              >
-                                View employee
-                              </Link>
-                            </div>
-                            <div className="grid gap-3">
-                              {pastRevisions.map((revision) => (
-                                <div
-                                  key={revision.id}
-                                  className="grid gap-3 rounded-[var(--mn-radius-panel)] border border-mono-border/30 bg-mono-card px-4 py-4 md:grid-cols-4"
-                                >
-                                  <div>
-                                    <p className="text-xs text-mono-muted">
-                                      Effective
-                                    </p>
-                                    <p className="mt-1 font-medium text-mono-text">
-                                      {revision.effectiveLabel}
-                                    </p>
-                                    <p className="text-xs text-mono-muted">
-                                      Payout {revision.payoutLabel}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-mono-muted">
-                                      Gross / Revised Gross
-                                    </p>
-                                    <p className="mnx-numeric mt-1 font-medium text-mono-text">
-                                      {formatINR(revision.grossAnnual)} to{" "}
-                                      {formatINR(revision.revisedGrossAnnual)}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-mono-muted">
-                                      CTC / Revised CTC
-                                    </p>
-                                    <p className="mnx-numeric mt-1 font-medium text-mono-text">
-                                      {formatINR(revision.ctcAnnual)} to{" "}
-                                      {formatINR(revision.revisedCtcAnnual)}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs text-mono-muted">
-                                      Revision / Status
-                                    </p>
-                                    <p className="mt-1 text-sm font-medium text-[var(--mnx-success)]">
-                                      {formatPercent(revision.revisionPercent)}
-                                    </p>
-                                    <Badge
-                                      className={`mt-2 border ${statusBadgeClass(revision.status ?? "UNKNOWN")}`}
-                                    >
-                                      {revision.statusLabel ?? "Unknown"}
-                                    </Badge>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </td>
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
+                          {summary.departmentName ?? "-"}
+                        </OperationalTableCell>
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
+                          {latest?.effectiveLabel ?? "-"}
+                        </OperationalTableCell>
+                        <OperationalTableCell className="font-semibold text-slate-800 dark:text-slate-100">
+                          {formatINR(latest?.revisedCtcAnnual ?? null)}
+                        </OperationalTableCell>
+                        <OperationalTableCell className="font-medium text-emerald-600 dark:text-emerald-400">
+                          {formatPercent(latest?.revisionPercent ?? null)}
+                        </OperationalTableCell>
+                        <OperationalTableCell>
+                          <StatusBadge status={status}>{latest?.statusLabel ?? "Unknown"}</StatusBadge>
+                        </OperationalTableCell>
+                        <OperationalTableCell className="text-right">
+                          {hasHistory ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedEmployeeId((current) =>
+                                  current === summary.userId
+                                    ? ""
+                                    : summary.userId,
+                                )
+                              }
+                              className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
+                              aria-label={
+                                isExpanded
+                                  ? `Collapse revisions for ${summary.employeeName}`
+                                  : `Expand revisions for ${summary.employeeName}`
+                              }
+                            >
+                              {isExpanded ? (
+                                <ChevronDown className="size-4" />
+                              ) : (
+                                <ChevronRight className="size-4" />
+                              )}
+                            </button>
+                          ) : (
+                            <Link
+                              href={`/hrms/employees/${summary.userId}`}
+                              className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
+                              aria-label={`View ${summary.employeeName}`}
+                            >
+                              <ChevronRight className="size-4" />
+                            </Link>
+                          )}
+                        </OperationalTableCell>
                       </tr>
-                    ) : null}
-                  </Fragment>
-                );
-              })
-            )}
-          </tbody>
-        </OperationalTable>
+                      {isExpanded && hasHistory ? (
+                        <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                          <td colSpan={8} className="px-5 py-4">
+                            <div className="space-y-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                  Revision History
+                                </p>
+                                <Link
+                                  href={`/hrms/employees/${summary.userId}`}
+                                  className="inline-flex text-sm font-medium text-(--frappe-primary) transition-colors hover:text-(--frappe-primary-hover)"
+                                >
+                                  View employee
+                                </Link>
+                              </div>
+                              <div className="grid gap-3">
+                                {pastRevisions.map((revision) => {
+                                  const revisionStatus = (revision.status ?? "UNKNOWN") as StatusFilter | "UNKNOWN";
+                                  return (
+                                    <div
+                                      key={revision.id}
+                                      className="grid gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 md:grid-cols-4"
+                                    >
+                                      <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">Effective</p>
+                                        <p className="mt-1 font-medium text-slate-800 dark:text-slate-100">
+                                          {revision.effectiveLabel}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                          Payout {revision.payoutLabel}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                          Gross / Revised Gross
+                                        </p>
+                                        <p className="mt-1 font-medium text-slate-800 dark:text-slate-100">
+                                          {formatINR(revision.grossAnnual)} to{" "}
+                                          {formatINR(revision.revisedGrossAnnual)}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                          CTC / Revised CTC
+                                        </p>
+                                        <p className="mt-1 font-medium text-slate-800 dark:text-slate-100">
+                                          {formatINR(revision.ctcAnnual)} to{" "}
+                                          {formatINR(revision.revisedCtcAnnual)}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                          Revision / Status
+                                        </p>
+                                        <p className="mt-1 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                                          {formatPercent(revision.revisionPercent)}
+                                        </p>
+                                        <div className="mt-2">
+                                          <StatusBadge status={revisionStatus}>
+                                            {revision.statusLabel ?? "Unknown"}
+                                          </StatusBadge>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })
+              )}
+            </tbody>
+          </OperationalTable>
         </OperationalDataTableWrap>
       </div>
     </div>

@@ -1406,7 +1406,7 @@ export async function getAccountingConfigurationAdminSnapshot(orgId: string) {
         where: { orgId },
         orderBy: [{ startedAt: "desc" }],
         include: {
-          inbox: { select: { sourceSystem: true, sourceType: true, sourceId: true } },
+          inbox: { select: { sourceSystem: true, messageType: true, requestId: true } },
           journalEntry: { select: { voucherNo: true } },
         },
         take: 80,
@@ -2332,7 +2332,7 @@ export async function getAccountingConfigurationAdminSnapshot(orgId: string) {
       requestId: attempt.requestId,
       attemptNumber: attempt.attemptNumber,
       status: attempt.status,
-      sourceLabel: `${attempt.inbox.sourceSystem} · ${attempt.inbox.sourceType} · ${attempt.inbox.sourceId}`,
+      sourceLabel: `${attempt.inbox.sourceSystem} · ${attempt.inbox.messageType} · ${attempt.inbox.requestId ?? "—"}`,
       journalLabel: attempt.journalEntry?.voucherNo ?? null,
       errorCode: attempt.errorCode,
       errorClassification: attempt.errorClassification,

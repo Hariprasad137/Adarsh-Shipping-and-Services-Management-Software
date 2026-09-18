@@ -1,9 +1,5 @@
 "use client";
 
-import {
-  PeopleControlInput as MnxInput,
-  PeopleControlTextarea as MnxTextarea,
-} from "@/modules/people/components";
 /* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -28,10 +24,11 @@ import {
   Trash,
   Upload,
   WandSparkles,
+  X,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
   OperationalDataTable,
@@ -46,16 +43,12 @@ import {
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
 import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspacePage,
-  WorkspacePanel,
-} from "@/components/layout/workspace";
-import {
   type TemplateRecord,
   renderDraftPreviewHtml,
 } from "@/modules/hrms/components/letters-shared";
+
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
+type AlertTone = "success" | "warning" | "info";
 
 const TABS = [
   { key: "register", label: "Letters Registry" },
@@ -63,6 +56,91 @@ const TABS = [
   { key: "templates", label: "Letter Templates" },
   { key: "settings", label: "Signatory Settings" },
 ] as const;
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const textareaClass =
+  "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800",
+  danger:
+    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800",
+  warning:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800",
+  accent:
+    "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+  neutral:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+};
+
+const ALERT_TONE_CLASS: Record<AlertTone, string> = {
+  success:
+    "border-emerald-300/60 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300",
+  warning:
+    "border-amber-300/60 bg-amber-50 text-amber-800 dark:bg-amber-950/20 dark:text-amber-300",
+  info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${BADGE_TONE_CLASS[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Alert({
+  tone,
+  className = "",
+  children,
+}: {
+  tone: AlertTone;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${ALERT_TONE_CLASS[tone]} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </span>
+  );
+}
+
+function getStatusVariant(status: string): BadgeTone {
+  if (status === "ISSUED" || status === "ACCEPTED") return "success";
+  if (status === "READY_TO_ISSUE") return "accent";
+  if (status === "DRAFT") return "neutral";
+  if (status.includes("REVIEW") || status.includes("APPROVAL")) return "warning";
+  return "danger";
+}
+
+function getOperationalStatusTone(
+  status: string,
+): "success" | "warning" | "danger" | "info" | "neutral" {
+  if (status === "ISSUED" || status === "ACCEPTED") return "success";
+  if (status === "READY_TO_ISSUE") return "info";
+  if (status === "DRAFT") return "neutral";
+  if (status.includes("REVIEW") || status.includes("APPROVAL")) return "warning";
+  return "danger";
+}
 
 function RichTemplateEditor({
   value,
@@ -75,7 +153,7 @@ function RichTemplateEditor({
   onChange: (value: string) => void;
   onUploadImage: (file: File) => Promise<string | null>;
 }) {
-  const toolbarIconButtonClass = "min-w-[2.75rem]";
+  const toolbarIconButtonClass = "min-w-11";
   const toolbarActionButtonClass = "px-4";
   const editorRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -147,8 +225,8 @@ function RichTemplateEditor({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-[24px] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(249,247,242,0.98))] shadow-[0_18px_44px_rgba(15,23,42,0.06)]">
-        <div className="flex flex-wrap items-center gap-2 bg-[linear-gradient(180deg,rgba(248,244,236,0.88),rgba(243,238,229,0.78))] px-4 py-3">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
           <Button
             type="button"
             variant="outline"
@@ -197,7 +275,7 @@ function RichTemplateEditor({
           >
             <List className="size-4" />
           </Button>
-          <div className="mx-1 hidden h-7 w-px bg-mono-border/45 sm:block" />
+          <div className="mx-1 hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
           <Button
             type="button"
             variant="outline"
@@ -207,7 +285,7 @@ function RichTemplateEditor({
             onClick={insertPlaceholder}
             title="Insert placeholder"
           >
-            <span className="rounded-md bg-mono-soft px-1.5 py-0.5 font-mono text-[10px] leading-none">
+            <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] leading-none">
               {`{{ }}`}
             </span>
             <span>Placeholder</span>
@@ -224,7 +302,7 @@ function RichTemplateEditor({
             <ImagePlus className="size-4" />
             <span>Image</span>
           </Button>
-          <MnxInput
+          <input
             ref={imageInputRef}
             type="file"
             accept="image/*"
@@ -241,7 +319,7 @@ function RichTemplateEditor({
           onKeyUp={saveSelection}
           onBlur={saveSelection}
           onInput={syncValue}
-          className="min-h-[34rem] bg-white px-5 py-5 text-sm leading-7 text-mono-text outline-none"
+          className="min-h-136 bg-white dark:bg-slate-900 px-5 py-5 text-sm leading-7 text-slate-800 dark:text-slate-100 outline-none"
         />
       </div>
     </div>
@@ -372,26 +450,6 @@ export function LettersView() {
         },
       })
     : "";
-
-  const getStatusVariant = (
-    status: string,
-  ): "accent" | "neutral" | "success" | "warning" | "danger" => {
-    if (status === "ISSUED" || status === "ACCEPTED") return "success";
-    if (status === "READY_TO_ISSUE") return "accent";
-    if (status === "DRAFT") return "neutral";
-    if (status.includes("REVIEW") || status.includes("APPROVAL")) return "warning";
-    return "danger";
-  };
-
-  const getOperationalStatusTone = (
-    status: string,
-  ): "success" | "warning" | "danger" | "info" | "neutral" => {
-    if (status === "ISSUED" || status === "ACCEPTED") return "success";
-    if (status === "READY_TO_ISSUE") return "info";
-    if (status === "DRAFT") return "neutral";
-    if (status.includes("REVIEW") || status.includes("APPROVAL")) return "warning";
-    return "danger";
-  };
 
   const handleWorkflowTransition = async (
     requestId: string,
@@ -577,63 +635,58 @@ export function LettersView() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[24rem] flex-col items-center justify-center gap-3 text-mono-muted">
-        <Loader2 className="size-8 animate-spin text-mono-accent" />
-        <p className="mnx-dashboard-spec-label">Loading HR Letters</p>
+      <div className={`flex min-h-96 flex-col items-center justify-center gap-3 p-12 text-center ${cardClass}`}>
+        <Loader2 className="size-8 animate-spin text-(--frappe-primary)" />
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          Loading HR Letters
+        </p>
       </div>
     );
   }
 
   return (
-    <WorkspacePage className="space-y-6">
-      <WorkspacePanel className="overflow-hidden border-transparent bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(255,248,220,0.88))] shadow-none">
+    <div className="flex flex-col gap-6">
+      <div className={`overflow-hidden ${cardClass}`}>
         <div className="flex flex-wrap items-start justify-between gap-5 px-6 py-6">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-[rgba(255,214,10,0.14)] text-mono-text">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
                 <Mail className="size-5" />
               </span>
               <div className="space-y-1">
-                <p className="mnx-dashboard-spec-label">Documents</p>
-                <h1 className="text-[2rem] font-semibold tracking-[-0.03em] text-mono-text">
+                <FieldLabel>Documents</FieldLabel>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
                   HR Letters &amp; Contracts
                 </h1>
               </div>
             </div>
-            <p className="max-w-3xl text-sm leading-6 text-mono-muted">
+            <p className="max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
               DOCX-backed templates, guided drafting, structured approvals, and
               in-app document review in one workspace.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {isHR ? (
-              <WorkspaceAction
-                size="compact"
-                onClick={() => router.push("/hrms/letters/prepare")}
-              >
+              <Button type="button" onClick={() => router.push("/hrms/letters/prepare")}>
                 <Plus className="size-4" />
                 <span>Prepare Letter</span>
-              </WorkspaceAction>
+              </Button>
             ) : null}
-            <WorkspaceAction
-              size="compact"
-              variant="outline"
-              onClick={fetchData}
-            >
+            <Button type="button" variant="outline" onClick={fetchData}>
               <RefreshCw className="size-4" />
               <span>Refresh</span>
-            </WorkspaceAction>
+            </Button>
           </div>
         </div>
-      </WorkspacePanel>
+      </div>
 
-      <WorkspacePanel className="space-y-4 border-transparent p-6 shadow-none">
+      <div className={`space-y-4 p-6 ${cardClass}`}>
         <div className="space-y-2">
-          <p className="mnx-dashboard-spec-label">Workspace views</p>
-          <h2 className="text-2xl font-semibold tracking-[-0.02em] text-mono-text">
+          <FieldLabel>Workspace views</FieldLabel>
+          <h2 className="text-lg font-bold tracking-tight text-slate-800 dark:text-slate-100">
             Letters workflow
           </h2>
-          <p className="text-sm leading-6 text-mono-muted">
+          <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
             Switch between the live registry, approval queue, template library,
             and signatory controls.
           </p>
@@ -642,17 +695,17 @@ export function LettersView() {
           {TABS.filter((tab) =>
             tab.key === "templates" || tab.key === "settings" ? isHR : true,
           ).map((tab) => (
-            <WorkspaceAction
+            <Button
               key={tab.key}
+              type="button"
               onClick={() => setActiveTab(tab.key)}
-              size="compact"
-              variant={activeTab === tab.key ? "accent" : "outline"}
+              variant={activeTab === tab.key ? undefined : "outline"}
             >
               {tab.label}
-            </WorkspaceAction>
+            </Button>
           ))}
         </div>
-      </WorkspacePanel>
+      </div>
 
       {activeTab === "register" ? (
         <OperationalDataTable>
@@ -702,10 +755,10 @@ export function LettersView() {
                         <OperationalTableCell>
                           {template?.name || "Letter"}
                         </OperationalTableCell>
-                        <OperationalTableCell className="mnx-numeric">
+                        <OperationalTableCell className="font-mono">
                           {request.letterNumber}
                         </OperationalTableCell>
-                        <OperationalTableCell className="text-mono-muted">
+                        <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                           {new Date(request.createdAt).toLocaleString()}
                         </OperationalTableCell>
                         <OperationalTableCell>
@@ -786,37 +839,31 @@ export function LettersView() {
       {activeTab === "inbox" ? (
         <div className="space-y-4">
           {inboxRequests.length === 0 ? (
-            <WorkspaceAlert
-              variant="success"
-              className="items-center justify-center p-10 text-center"
-            >
-              <CheckCircle2 className="size-10 text-mono-accent" />
+            <Alert tone="success" className="flex-col items-center justify-center p-10 text-center">
+              <CheckCircle2 className="size-10 text-emerald-500" />
               <p className="text-sm">
                 No letters are waiting for your approval.
               </p>
-            </WorkspaceAlert>
+            </Alert>
           ) : (
             inboxRequests.map((request) => {
               const template = templates.find(
                 (item) => item.id === request.templateId,
               );
               return (
-                <WorkspacePanel
-                  key={request.id}
-                  className="w-full rounded-2xl p-5"
-                >
+                <div key={request.id} className={`w-full p-5 ${cardClass}`}>
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-2">
-                      <p className="text-base font-semibold uppercase tracking-[0.05em] text-mono-text">
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
                         {template?.name} for {request.user.name}
                       </p>
-                      <p className="font-sans text-sm text-mono-muted">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Stage: {request.status.replace(/_/g, " ")} | Created:{" "}
                         {new Date(request.createdAt).toLocaleString()}
                       </p>
-                      <WorkspaceBadge variant={getStatusVariant(request.status)}>
+                      <Badge tone={getStatusVariant(request.status)}>
                         {request.status.replace(/_/g, " ")}
-                      </WorkspaceBadge>
+                      </Badge>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Button
@@ -880,7 +927,7 @@ export function LettersView() {
                       ) : null}
                     </div>
                   </div>
-                </WorkspacePanel>
+                </div>
               );
             })
           )}
@@ -889,21 +936,21 @@ export function LettersView() {
 
       {activeTab === "templates" && isHR ? (
         <div className="space-y-6">
-          <WorkspacePanel className="overflow-hidden border-transparent shadow-none">
+          <div className={`overflow-hidden ${cardClass}`}>
             <div className="space-y-2 px-5 py-5">
-              <p className="mnx-dashboard-spec-label">Template controls</p>
-              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-mono-text">
+              <FieldLabel>Template controls</FieldLabel>
+              <h2 className="text-lg font-bold tracking-tight text-slate-800 dark:text-slate-100">
                 Template selector
               </h2>
-              <p className="text-sm leading-6 text-mono-muted">
+              <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
                 Choose the template you want to edit, and manage source-file
                 actions alongside it.
               </p>
             </div>
             <div className="space-y-4 px-5 pb-5">
               <div className="space-y-2">
-                <label className="mnx-dashboard-spec-label">
-                  Active template
+                <label className="block">
+                  <FieldLabel>Active template</FieldLabel>
                 </label>
                 <NativeSelect
                   value={selectedTemplate?.id || ""}
@@ -918,7 +965,7 @@ export function LettersView() {
                         "",
                     );
                   }}
-                  className="w-full font-sans text-sm"
+                  className={selectClass}
                 >
                   <option value="">Choose template</option>
                   {templates.map((template) => (
@@ -930,26 +977,28 @@ export function LettersView() {
                 </NativeSelect>
               </div>
 
-              <div className="rounded-[22px] bg-[linear-gradient(180deg,rgba(255,252,247,0.98),rgba(247,243,234,0.94))] px-4 py-4 shadow-[0_12px_32px_rgba(15,23,42,0.05)]">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 px-4 py-4">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-mono-text">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
                       Source DOCX actions
                     </p>
-                    <p className="max-w-2xl text-xs leading-5 text-mono-muted">
+                    <p className="max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
                       Manage the authoritative DOCX files used for template
                       revisions, legal approval, and issue-time generation.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <WorkspaceAction
+                    <Button
+                      type="button"
                       onClick={handleImportBundledTemplates}
                       disabled={submitting}
                     >
                       <WandSparkles className="size-4" />
                       <span>Import bundled DOCX</span>
-                    </WorkspaceAction>
-                    <WorkspaceAction
+                    </Button>
+                    <Button
+                      type="button"
                       variant="outline"
                       onClick={() => templateUploadInputRef.current?.click()}
                       disabled={templateUploading}
@@ -958,106 +1007,94 @@ export function LettersView() {
                       <span>
                         {templateUploading ? "Uploading..." : "Upload template"}
                       </span>
-                    </WorkspaceAction>
+                    </Button>
                   </div>
                 </div>
-                <MnxInput
+                <input
                   ref={templateUploadInputRef}
                   type="file"
                   accept=".docx"
                   className="hidden"
                   onChange={handleUploadTemplateDocx}
                 />
-                <WorkspaceAlert variant="info" className="mt-4 font-sans text-sm">
+                <Alert tone="info" className="mt-4">
                   Template revisions, legal approval, and issue-time generation
                   all use these DOCX sources.
-                </WorkspaceAlert>
+                </Alert>
               </div>
             </div>
-          </WorkspacePanel>
+          </div>
 
           <div className="space-y-6">
             {selectedTemplate ? (
-              <div className="space-y-5">
-                <WorkspacePanel className="overflow-hidden border-transparent">
-                  <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
-                    <div className="space-y-2">
-                      <p className="mnx-dashboard-spec-label">Active template</p>
-                      <h2 className="text-2xl font-semibold text-mono-text">
-                        {selectedTemplate.name}
-                      </h2>
-                      <p className="text-sm text-mono-muted">
-                        Source file: {selectedTemplate.sourceFileName || "DOCX"}
-                        {selectedTemplate.sourceDocxPath
-                          ? ` • Stored at ${selectedTemplate.sourceDocxPath}`
-                          : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <WorkspaceBadge
-                        variant={
-                          selectedTemplate.isLegalReviewed
-                            ? "success"
-                            : "warning"
+              <div className={`overflow-hidden ${cardClass}`}>
+                <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
+                  <div className="space-y-2">
+                    <FieldLabel>Active template</FieldLabel>
+                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                      {selectedTemplate.name}
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                      Source file: {selectedTemplate.sourceFileName || "DOCX"}
+                      {selectedTemplate.sourceDocxPath
+                        ? ` • Stored at ${selectedTemplate.sourceDocxPath}`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={selectedTemplate.isLegalReviewed ? "success" : "warning"}>
+                      {selectedTemplate.isLegalReviewed
+                        ? "Legal approved"
+                        : "Needs legal review"}
+                    </Badge>
+                    {isLegal && !selectedTemplate.isLegalReviewed ? (
+                      <Button
+                        type="button"
+                        onClick={() =>
+                          handleLegalApproveTemplate(selectedTemplate.id)
                         }
                       >
-                        {selectedTemplate.isLegalReviewed
-                          ? "Legal approved"
-                          : "Needs legal review"}
-                      </WorkspaceBadge>
-                      {isLegal && !selectedTemplate.isLegalReviewed ? (
-                        <WorkspaceAction
-                          onClick={() =>
-                            handleLegalApproveTemplate(selectedTemplate.id)
-                          }
-                        >
-                          <FileCheck className="size-4" />
-                          <span>Approve legal</span>
-                        </WorkspaceAction>
-                      ) : null}
-                      <WorkspaceAction
-                        variant="outline"
-                        onClick={handleSaveTemplateRevision}
-                        disabled={submitting}
-                      >
-                        <Save className="size-4" />
-                        <span>Save revision</span>
-                      </WorkspaceAction>
-                    </div>
+                        <FileCheck className="size-4" />
+                        <span>Approve legal</span>
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleSaveTemplateRevision}
+                      disabled={submitting}
+                    >
+                      <Save className="size-4" />
+                      <span>Save revision</span>
+                    </Button>
                   </div>
+                </div>
 
-                  <div className="space-y-5 px-3 pb-5">
-                    <div className="pt-1">
-                      <RichTemplateEditor
-                        value={editorHtml}
-                        variables={selectedTemplate.variables}
-                        onChange={setEditorHtml}
-                        onUploadImage={uploadEditorImage}
-                      />
-                    </div>
-
-                  </div>
-                </WorkspacePanel>
+                <div className="px-3 pb-5 pt-1">
+                  <RichTemplateEditor
+                    value={editorHtml}
+                    variables={selectedTemplate.variables}
+                    onChange={setEditorHtml}
+                    onUploadImage={uploadEditorImage}
+                  />
+                </div>
               </div>
             ) : (
-              <WorkspacePanel className="border-dashed p-12 text-center text-mono-muted">
-                <FilePenLine className="mx-auto mb-3 size-12 text-mono-accent" />
+              <div className={`border-dashed p-12 text-center text-slate-500 dark:text-slate-400 ${cardClass}`}>
+                <FilePenLine className="mx-auto mb-3 size-12 text-(--frappe-primary)" />
                 <p className="text-sm">
                   Select a template to preview and edit it.
                 </p>
-              </WorkspacePanel>
+              </div>
             )}
           </div>
         </div>
       ) : null}
 
       {activeTab === "settings" && isHR ? (
-        <form
-          onSubmit={handleUpdateSettings}
-          className="max-w-4xl rounded-2xl border border-mono-border bg-mono-card p-6 shadow-sm"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mono-border pb-4">
-            <h2 className="mnx-title-2 font-semibold text-mono-text">
+        <form onSubmit={handleUpdateSettings} className={`max-w-4xl p-6 ${cardClass}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
               Letter Settings
             </h2>
             <Button type="submit" disabled={submitting}>
@@ -1119,10 +1156,10 @@ export function LettersView() {
                 key={field.key}
                 className={`space-y-2 ${field.key === "companySealUrl" || field.key === "signatorySignatureUrl" ? "sm:col-span-2" : ""}`}
               >
-                <label className="mnx-dashboard-spec-label">
-                  {field.label}
+                <label className="block">
+                  <FieldLabel>{field.label}</FieldLabel>
                 </label>
-                <MnxInput
+                <input
                   type={field.type}
                   value={(settingsForm as any)[field.key]}
                   onChange={(event) =>
@@ -1134,14 +1171,16 @@ export function LettersView() {
                           : event.target.value,
                     }))
                   }
-                  className="w-full text-sm"
+                  className={inputClass}
                 />
               </div>
             ))}
 
             <div className="space-y-2 sm:col-span-2">
-              <label className="mnx-dashboard-spec-label">Email Template</label>
-              <MnxTextarea
+              <label className="block">
+                <FieldLabel>Email Template</FieldLabel>
+              </label>
+              <textarea
                 rows={4}
                 value={settingsForm.emailTemplate}
                 onChange={(event) =>
@@ -1150,33 +1189,47 @@ export function LettersView() {
                     emailTemplate: event.target.value,
                   }))
                 }
-                className="w-full text-sm"
+                className={textareaClass}
               />
             </div>
           </div>
         </form>
       ) : null}
 
-      <Modal
+      <WorkspaceDialogLayer
         open={showViewModal && !!selectedRequest}
-        title={
-          selectedRequest
-            ? `Review ${selectedRequest.letterNumber}`
-            : "Review Letter"
-        }
-        description={
-          selectedRequest
-            ? `${selectedRequest.user.name} | ${selectedRequest.status.replace(/_/g, " ")}`
-            : ""
-        }
         onClose={() => setShowViewModal(false)}
         size="workspace"
+        labelledBy="letter-review-title"
       >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div>
+            <h2 id="letter-review-title" className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              {selectedRequest
+                ? `Review ${selectedRequest.letterNumber}`
+                : "Review Letter"}
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {selectedRequest
+                ? `${selectedRequest.user.name} | ${selectedRequest.status.replace(/_/g, " ")}`
+                : ""}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowViewModal(false)}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
         {selectedRequest ? (
-          <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
             <div className="space-y-4">
-              <WorkspacePanel className="rounded-2xl bg-mono-soft p-4">
-                <h3 className="mnx-title-3 font-semibold text-mono-text">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/40 p-4">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   Field Values
                 </h3>
                 <div className="mt-4 space-y-3">
@@ -1184,81 +1237,77 @@ export function LettersView() {
                     ([key, value]) => (
                       <div
                         key={key}
-                        className="rounded-xl bg-mono-card p-3 shadow-[inset_0_0_0_1px_rgba(17,18,14,0.06)]"
+                        className="rounded-xl bg-white dark:bg-slate-900 p-3 shadow-xs"
                       >
-                        <p className="mnx-dashboard-spec-label">
-                          {key.replace(/_/g, " ")}
-                        </p>
-                        <p className="mt-2 text-sm text-mono-text break-words">
+                        <FieldLabel>{key.replace(/_/g, " ")}</FieldLabel>
+                        <p className="mt-2 wrap-break-word text-sm text-slate-800 dark:text-slate-100">
                           {String(value || "N/A")}
                         </p>
                       </div>
                     ),
                   )}
                 </div>
-              </WorkspacePanel>
+              </div>
             </div>
 
             <div className="space-y-4">
-              <div className="space-y-4">
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="space-y-2">
-                      <p className="mnx-dashboard-spec-label">Letter preview</p>
-                      <h3 className="text-lg font-semibold text-mono-text">
-                        Letter viewer
-                      </h3>
-                      <p className="max-w-2xl text-sm leading-6 text-mono-muted">
-                        Draft letters render directly as formatted letter content
-                        inside this popup. Issued letters still use the browser
-                        PDF viewer.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedRequest.pdfPath ? (
-                        <>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() =>
-                              openBrowserPdf(selectedRequest.pdfPath)
-                            }
-                          >
-                            <Eye className="size-4" />
-                            <span>Open in tab</span>
-                          </Button>
-                          <a
-                            href={`${buildPreviewViewerPath(selectedRequest.pdfPath)}&download=true`}
-                            download
-                            className="inline-flex"
-                          >
-                            <Button type="button" variant="outline">
-                              <Save className="size-4" />
-                              <span>Download PDF</span>
-                            </Button>
-                          </a>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="space-y-2">
+                  <FieldLabel>Letter preview</FieldLabel>
+                  <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
+                    Letter viewer
+                  </h3>
+                  <p className="max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+                    Draft letters render directly as formatted letter content
+                    inside this popup. Issued letters still use the browser
+                    PDF viewer.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   {selectedRequest.pdfPath ? (
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
-                      <iframe
-                        src={`${buildPreviewViewerPath(selectedRequest.pdfPath)}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
-                        className="h-[78vh] min-h-[38rem] w-full border-0 bg-white"
-                        title={`${selectedRequest.letterNumber} PDF preview`}
-                      />
-                    </div>
-                  ) : (
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
-                      <iframe
-                        srcDoc={`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><style>html,body{margin:0;padding:0;background:#fff;color:#111827;}body{font-family:'Times New Roman',Georgia,serif;}.sheet{max-width:980px;margin:0 auto;padding:36px 40px 64px;line-height:1.6;font-size:17px;}p{margin:0 0 12px;}h1,h2,h3{margin:20px 0 12px;line-height:1.3;}ul,ol{margin:0 0 14px 24px;}img{max-width:100%;height:auto;}@media (max-width:900px){.sheet{padding:24px 18px 48px;font-size:15px;}}</style></head><body><article class="sheet">${selectedRequestPreviewHtml}</article></body></html>`}
-                        className="h-[78vh] min-h-[38rem] w-full border-0 bg-white"
-                        title={`${selectedRequest.letterNumber} letter preview`}
-                      />
-                    </div>
-                  )}
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                          openBrowserPdf(selectedRequest.pdfPath)
+                        }
+                      >
+                        <Eye className="size-4" />
+                        <span>Open in tab</span>
+                      </Button>
+                      <a
+                        href={`${buildPreviewViewerPath(selectedRequest.pdfPath)}&download=true`}
+                        download
+                        className="inline-flex"
+                      >
+                        <Button type="button" variant="outline">
+                          <Save className="size-4" />
+                          <span>Download PDF</span>
+                        </Button>
+                      </a>
+                    </>
+                  ) : null}
+                </div>
               </div>
+
+              {selectedRequest.pdfPath ? (
+                <div className="overflow-hidden rounded-2xl bg-white shadow-lg">
+                  <iframe
+                    src={`${buildPreviewViewerPath(selectedRequest.pdfPath)}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
+                    className="h-[78vh] min-h-152 w-full border-0 bg-white"
+                    title={`${selectedRequest.letterNumber} PDF preview`}
+                  />
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-2xl bg-white shadow-lg">
+                  <iframe
+                    srcDoc={`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><style>html,body{margin:0;padding:0;background:#fff;color:#111827;}body{font-family:'Times New Roman',Georgia,serif;}.sheet{max-width:980px;margin:0 auto;padding:36px 40px 64px;line-height:1.6;font-size:17px;}p{margin:0 0 12px;}h1,h2,h3{margin:20px 0 12px;line-height:1.3;}ul,ol{margin:0 0 14px 24px;}img{max-width:100%;height:auto;}@media (max-width:900px){.sheet{padding:24px 18px 48px;font-size:15px;}}</style></head><body><article class="sheet">${selectedRequestPreviewHtml}</article></body></html>`}
+                    className="h-[78vh] min-h-152 w-full border-0 bg-white"
+                    title={`${selectedRequest.letterNumber} letter preview`}
+                  />
+                </div>
+              )}
 
               <div className="flex flex-wrap justify-end gap-2">
                 {isHR && selectedRequest.status === "DRAFT" ? (
@@ -1320,49 +1369,46 @@ export function LettersView() {
                 {(selectedRequest.status === "ISSUED" ||
                   selectedRequest.status === "ACCEPTED") &&
                 selectedRequest.pdfPath ? (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={async () => {
-                        try {
-                          const response = await fetch(
-                            "/api/hrms/letters/share-mail",
-                            {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({
-                                letterRequestId: selectedRequest.id,
-                              }),
-                            },
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const response = await fetch(
+                          "/api/hrms/letters/share-mail",
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              letterRequestId: selectedRequest.id,
+                            }),
+                          },
+                        );
+                        const json = await response.json();
+                        if (!json.ok)
+                          throw new Error(
+                            json.error?.message ||
+                              json.error ||
+                              "Failed to prepare email",
                           );
-                          const json = await response.json();
-                          if (!json.ok)
-                            throw new Error(
-                              json.error?.message ||
-                                json.error ||
-                                "Failed to prepare email",
-                            );
-                          // Open communication module mail composer
-                          window.open(json.data.composerLink, "_blank");
-                          toast.success("Opening mail composer...");
-                        } catch (error: any) {
-                          toast.error(
-                            error.message || "Failed to share via mail",
-                          );
-                        }
-                      }}
-                    >
-                      <Send className="size-4" />
-                      <span>Share via Mail</span>
-                    </Button>
-                  </>
+                        window.open(json.data.composerLink, "_blank");
+                        toast.success("Opening mail composer...");
+                      } catch (error: any) {
+                        toast.error(
+                          error.message || "Failed to share via mail",
+                        );
+                      }
+                    }}
+                  >
+                    <Send className="size-4" />
+                    <span>Share via Mail</span>
+                  </Button>
                 ) : null}
               </div>
             </div>
           </div>
         ) : null}
-      </Modal>
-    </WorkspacePage>
+      </WorkspaceDialogLayer>
+    </div>
   );
 }

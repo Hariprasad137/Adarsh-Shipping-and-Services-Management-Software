@@ -4,7 +4,32 @@ import { useState } from "react";
 import { ArrowRight, ExternalLink, RefreshCw, Search } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { CommunicationButton, CommunicationInput, CommunicationPanel, CommunicationPanelHeader } from "@/modules/communication/components/workspace/communication-workspace";
-import { WorkspaceState } from "@/components/layout/workspace";
+import type { ReactNode } from "react";
+
+function CommGuardState({
+  eyebrow,
+  title,
+  description,
+  icon,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  description: ReactNode;
+  icon: ReactNode;
+}) {
+  return (
+    <section className="flex min-h-[30vh] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center shadow-sm">
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) text-(--frappe-primary)">
+        {icon}
+      </span>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong)">
+        {eyebrow}
+      </p>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{title}</h2>
+      <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">{description}</p>
+    </section>
+  );
+}
 
 type EmailResult = {
   id: string;
@@ -182,8 +207,7 @@ export default function UnifiedSearchPortal() {
           </ResultPanel>
         </div>
       ) : query && !loading ? (
-        <WorkspaceState
-          variant="empty"
+        <CommGuardState
           eyebrow="Connected search"
           title="No matches"
           description="Try a different customer, shipment, subject, or document keyword."

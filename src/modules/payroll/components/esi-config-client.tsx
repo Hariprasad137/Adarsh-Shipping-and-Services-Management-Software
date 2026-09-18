@@ -49,14 +49,14 @@ export function EsiConfigClient({ initial }: { initial: EsiConfigValue }) {
   return (
     <div className="space-y-4">
       <BoolField label="Enable ESI" checked={form.enabled} onChange={(v) => setForm((f) => ({ ...f, enabled: v }))} />
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         ESI applicability depends on employee headcount thresholds under the ESI Act — confirm your
         organisation is covered before enabling. Rates and the wage ceiling below are the standard
         national defaults; adjust only if a government notification has changed them.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Employee Contribution Rate (%)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Employee Contribution Rate (%)</span>
           <PeopleControlInput
             type="number"
             value={String(form.employeeContributionPercent)}
@@ -64,7 +64,7 @@ export function EsiConfigClient({ initial }: { initial: EsiConfigValue }) {
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Employer Contribution Rate (%)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Employer Contribution Rate (%)</span>
           <PeopleControlInput
             type="number"
             value={String(form.employerContributionPercent)}
@@ -72,7 +72,7 @@ export function EsiConfigClient({ initial }: { initial: EsiConfigValue }) {
           />
         </label>
         <label className="block max-w-xs space-y-1 text-sm">
-          <span className="font-medium text-[var(--mnx-text)]">Wage Ceiling (₹/month)</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100">Wage Ceiling (₹/month)</span>
           <PeopleControlInput
             type="number"
             value={String(form.wageCeiling)}
@@ -80,7 +80,7 @@ export function EsiConfigClient({ initial }: { initial: EsiConfigValue }) {
           />
         </label>
       </div>
-      <p className="text-xs text-[var(--mnx-muted)]">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Employees whose monthly gross exceeds the wage ceiling are not ESI-applicable. A per-employee
         salary structure entry always overrides this calculation.
       </p>

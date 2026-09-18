@@ -44,7 +44,7 @@ function NumberField({
         className="mt-1.5"
         required
       />
-      {hint && <p className="mt-1 text-xs text-mono-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }
@@ -61,17 +61,17 @@ function ToggleField({
   defaultChecked: boolean;
 }) {
   return (
-    <label className="flex items-start gap-3 rounded-xl border border-mono-border bg-mono-card p-3">
+    <label className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
       {/* eslint-disable-next-line no-restricted-syntax -- native checkbox; the Input primitive is a text field */}
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="mt-0.5 h-4 w-4 accent-mono-accent"
+        className="mt-0.5 h-4 w-4 accent-(--frappe-primary)"
       />
       <span>
-        <span className="block text-sm font-semibold text-mono-text">{label}</span>
-        <span className="block text-xs text-mono-muted">{hint}</span>
+        <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{label}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>
       </span>
     </label>
   );
@@ -135,15 +135,15 @@ export function AppraisalSettingsForm({ settings }: { settings: AppraisalSetting
             <NativeSelect
               name="digestDayOfWeek"
               defaultValue={String(settings.digestDayOfWeek)}
-              className="mt-1.5 flex h-11 w-full rounded-xl border border-mono-border bg-mono-card px-4 py-2.5 text-mono-text focus:outline-none focus:ring-2 focus:ring-primary/15"
+              className="mt-1.5 flex h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/15"
             >
               {DAY_LABELS.map((day, index) => (
-                <option key={day} value={index} className="bg-mono-card">
+                <option key={day} value={index} className="bg-white dark:bg-slate-900">
                   {day}
                 </option>
               ))}
             </NativeSelect>
-            <p className="mt-1 text-xs text-mono-muted">Day the pending-actions digest email is sent.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Day the pending-actions digest email is sent.</p>
           </div>
         </div>
       </PerformanceSection>
@@ -205,16 +205,16 @@ export function AppraisalSettingsForm({ settings }: { settings: AppraisalSetting
             name="escalationLadder"
             rows={6}
             defaultValue={JSON.stringify(settings.escalationLadder, null, 2)}
-            className="w-full rounded-xl border border-mono-border bg-mono-card px-4 py-3 font-mono text-xs text-mono-text focus:outline-none focus:ring-2 focus:ring-primary/15"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
       </PerformanceSection>
 
       {state && !state.ok && (
-        <p className="text-sm font-semibold text-[var(--mnx-danger)]">{state.error}</p>
+        <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{state.error}</p>
       )}
       {state && state.ok && (
-        <p className="text-sm font-semibold text-[var(--mnx-success)]">Appraisal settings saved.</p>
+        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Appraisal settings saved.</p>
       )}
 
       <Button type="submit" disabled={pending} className="h-11">

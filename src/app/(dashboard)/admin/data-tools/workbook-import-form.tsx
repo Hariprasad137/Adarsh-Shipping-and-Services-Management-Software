@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle } from "lucide-react";
 import { importWorkbookAction } from "./actions";
 import { AdminButton, AdminInput } from "@/modules/admin/components/admin-workspace";
-import { WorkspaceAlert } from "@/components/layout/workspace";
 
 export function WorkbookImportForm() {
   const [message, setMessage] = useState<string | null>(null);
@@ -73,17 +72,17 @@ export function WorkbookImportForm() {
       </label>
 
       {message && (
-        <WorkspaceAlert variant="success">
-          <CheckCircle aria-hidden="true" />
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-400">
+          <CheckCircle aria-hidden="true" className="size-4 shrink-0" />
           <span>{message}</span>
-        </WorkspaceAlert>
+        </div>
       )}
 
       {error && (
-        <WorkspaceAlert variant="danger">
-          <AlertTriangle aria-hidden="true" />
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-400">
+          <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
           <span>{error}</span>
-        </WorkspaceAlert>
+        </div>
       )}
 
       <AdminButton type="submit" disabled={pending || !fileName} variant="primary">

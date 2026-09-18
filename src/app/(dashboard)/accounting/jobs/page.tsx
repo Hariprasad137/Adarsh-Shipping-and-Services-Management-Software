@@ -3,7 +3,6 @@ import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { JobsClient } from "./jobs-client";
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 
 export default async function JobsPage() {
   const session = await getSession();
@@ -68,13 +67,5 @@ export default async function JobsPage() {
     };
   });
 
-  return (
-    <>
-      <AccountingRoutePageHeader />
-      <JobsClient
-        jobs={jobsWithMetrics}
-        customers={customers}
-      />
-    </>
-  );
+  return <JobsClient jobs={jobsWithMetrics} customers={customers} />;
 }

@@ -4,19 +4,136 @@
 
 import { Loader2, RefreshCw, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "@/modules/notifications/client";
 import {
-  AccountingAction,
-  AccountingAlert,
-  AccountingField,
-  AccountingSection,
-  AccountingSelect,
-} from "@/modules/accounting/components/accounting-workspace";
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  useState,
+} from "react";
+import { toast } from "@/modules/notifications/client";
+import { cn } from "@/lib/utils";
 import {
   initializeCOAAction,
   updateAccountingSettingsAction,
 } from "@/modules/accounting/actions";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({ children, label }: { children: ReactNode; label?: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingSelect({
+  children,
+  className,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cn(fieldClass, className)} {...props}>
+      {children}
+    </select>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div role="alert" className={cn("rounded-xl border px-4 py-3 text-sm", tone[variant] ?? tone.info)}>
+      {children}
+    </div>
+  );
+}
 
 type Account = {
   id: string;
@@ -170,8 +287,8 @@ export function SettingsClient({
   }
 
   return (
-    <>
-      <form className="mnx-accounting-form" onSubmit={save}>
+    <div className="space-y-4">
+      <form className="space-y-4" onSubmit={save}>
         {mappingSections.map((section) => (
           <AccountingSection
             eyebrow={section.index}
@@ -179,7 +296,7 @@ export function SettingsClient({
             description={section.description}
             key={section.title}
           >
-            <div className="mnx-accounting-form-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {section.fields.map(([field, label, types]) => (
                 <AccountingField label={label} key={field}>
                   <AccountingSelect
@@ -207,8 +324,8 @@ export function SettingsClient({
             </div>
           </AccountingSection>
         ))}
-        <div className="mnx-accounting-form-actions">
-          <AccountingAction disabled={isSaving} type="submit">
+        <div className="flex items-center gap-2">
+          <AccountingAction disabled={isSaving} type="submit" variant="primary">
             {isSaving ? (
               <Loader2 aria-hidden="true" className="animate-spin" size={16} />
             ) : (
@@ -243,6 +360,6 @@ export function SettingsClient({
           retained.
         </AccountingAlert>
       </AccountingSection>
-    </>
+    </div>
   );
 }

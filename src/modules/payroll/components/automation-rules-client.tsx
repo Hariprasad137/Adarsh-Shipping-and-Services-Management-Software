@@ -5,20 +5,16 @@ import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { WorkspaceBadge } from "@/components/layout/workspace";
-import {
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
 import {
   createAutomationRuleAction,
   toggleAutomationRuleAction,
   deleteAutomationRuleAction,
 } from "@/modules/payroll/automation-actions";
+
+const tableHeadClass =
+  "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
+const tableCellClass =
+  "px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-200/90 dark:border-slate-800 align-top";
 
 const TRIGGER_LABELS: Record<string, string> = {
   LOAN_FULLY_REPAID: "Loan fully repaid",
@@ -43,6 +39,20 @@ export type AutomationLog = {
   outcome: string;
   detail: string | null;
 };
+
+function StatusPill({ enabled }: { enabled: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+        enabled
+          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+      }`}
+    >
+      {enabled ? "Enabled" : "Disabled"}
+    </span>
+  );
+}
 
 export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]; logs: AutomationLog[] }) {
   const router = useRouter();
@@ -92,11 +102,11 @@ export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-4">
-        <p className="mb-3 text-sm font-medium text-[var(--mnx-text)]">Add rule</p>
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+        <p className="mb-3 text-sm font-medium text-slate-900 dark:text-slate-100">Add rule</p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">When</span>
+            <span className="text-slate-500 dark:text-slate-400">When</span>
             <NativeSelect value={trigger} onChange={(e) => setTrigger(e.target.value)}>
               {Object.entries(TRIGGER_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
@@ -104,7 +114,7 @@ export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]
             </NativeSelect>
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="text-[var(--mnx-muted)]">Then</span>
+            <span className="text-slate-500 dark:text-slate-400">Then</span>
             <NativeSelect value={actionType} onChange={(e) => setActionType(e.target.value)}>
               {Object.entries(ACTION_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
@@ -118,47 +128,49 @@ export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]
       </div>
 
       {rules.length === 0 ? (
-        <p className="text-sm text-[var(--mnx-muted)]">No automation rules yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No automation rules yet.</p>
       ) : (
-        <PeopleTable>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              <PeopleTableHead>When</PeopleTableHead>
-              <PeopleTableHead>Then</PeopleTableHead>
-              <PeopleTableHead>Status</PeopleTableHead>
-              <PeopleTableHead>Actions</PeopleTableHead>
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
-            {rules.map((rule) => (
-              <PeopleTableRow key={rule.id}>
-                <PeopleTableCell>{TRIGGER_LABELS[rule.trigger] ?? rule.trigger}</PeopleTableCell>
-                <PeopleTableCell>{ACTION_LABELS[rule.actionType] ?? rule.actionType}</PeopleTableCell>
-                <PeopleTableCell>
-                  <WorkspaceBadge variant={rule.enabled ? "success" : "neutral"}>{rule.enabled ? "Enabled" : "Disabled"}</WorkspaceBadge>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  <div className="flex gap-2">
-                    <Button type="button" variant="inverse" size="sm" disabled={busyId === rule.id} onClick={() => void handleToggle(rule.id, !rule.enabled)}>
-                      {rule.enabled ? "Disable" : "Enable"}
-                    </Button>
-                    <Button type="button" variant="destructive" size="sm" disabled={busyId === rule.id} onClick={() => void handleDelete(rule.id)}>
-                      Remove
-                    </Button>
-                  </div>
-                </PeopleTableCell>
-              </PeopleTableRow>
-            ))}
-          </PeopleTableBody>
-        </PeopleTable>
+        <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+          <table className="w-full min-w-[520px] border-collapse text-sm">
+            <thead>
+              <tr>
+                <th className={tableHeadClass}>When</th>
+                <th className={tableHeadClass}>Then</th>
+                <th className={tableHeadClass}>Status</th>
+                <th className={tableHeadClass}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rules.map((rule) => (
+                <tr key={rule.id}>
+                  <td className={tableCellClass}>{TRIGGER_LABELS[rule.trigger] ?? rule.trigger}</td>
+                  <td className={tableCellClass}>{ACTION_LABELS[rule.actionType] ?? rule.actionType}</td>
+                  <td className={tableCellClass}>
+                    <StatusPill enabled={rule.enabled} />
+                  </td>
+                  <td className={tableCellClass}>
+                    <div className="flex gap-2">
+                      <Button type="button" variant="inverse" size="sm" disabled={busyId === rule.id} onClick={() => void handleToggle(rule.id, !rule.enabled)}>
+                        {rule.enabled ? "Disable" : "Enable"}
+                      </Button>
+                      <Button type="button" variant="destructive" size="sm" disabled={busyId === rule.id} onClick={() => void handleDelete(rule.id)}>
+                        Remove
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <div>
-        <p className="mb-2 text-sm font-medium text-[var(--mnx-text)]">Recent activity</p>
+        <p className="mb-2 text-sm font-medium text-slate-900 dark:text-slate-100">Recent activity</p>
         {logs.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No automation activity yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No automation activity yet.</p>
         ) : (
-          <ul className="space-y-1 text-xs text-[var(--mnx-muted)]">
+          <ul className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
             {logs.map((log) => (
               <li key={log.id}>
                 {new Date(log.triggeredAt).toLocaleString("en-IN")} — {log.subjectType} — {log.outcome}

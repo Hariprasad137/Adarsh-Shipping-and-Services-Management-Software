@@ -231,24 +231,24 @@ export function LmsView() {
                       <PerformanceStatus variant="neutral">
                         {course.category}
                       </PerformanceStatus>
-                      <span className="mnx-text-muted font-mono text-xs">
+                      <span className="text-slate-500 dark:text-slate-400 font-mono text-xs">
                         {course.duration}
                       </span>
                     </div>
-                    <h3 className="mnx-title-3 mt-5">{course.title}</h3>
-                    <p className="mnx-text-muted mt-2 line-clamp-3 text-sm leading-6">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-5">{course.title}</h3>
+                    <p className="text-slate-500 dark:text-slate-400 mt-2 line-clamp-3 text-sm leading-6">
                       {course.description}
                     </p>
                   </div>
 
-                  <div className="mt-6 border-t border-mono-border pt-5">
+                  <div className="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
                     {isEnrolled ? (
                       <div className="grid gap-3">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="mnx-text-muted font-semibold uppercase tracking-wider">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
                             Course progress
                           </span>
-                          <span className="mnx-text-strong font-mono">
+                          <span className="text-slate-900 dark:text-slate-100 font-mono">
                             {Math.round(progress)}%
                           </span>
                         </div>
@@ -287,7 +287,7 @@ export function LmsView() {
                       >
                         {actingCourseId === course.id ? (
                           <Loader2
-                            className="mnx-state-spinner"
+                            className="size-4 animate-spin"
                             aria-hidden="true"
                           />
                         ) : (

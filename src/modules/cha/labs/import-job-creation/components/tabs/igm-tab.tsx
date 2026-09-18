@@ -4,7 +4,7 @@ import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Search } from "lucide-react";
-import { WorkspaceAction, WorkspaceAlert } from "@/components/monolith";
+import { LabAction, LabAlert } from "../lab-ui";
 import { importIgmRecordSchema } from "../../domain/import-job.schemas";
 import type { ImportIgmRecord } from "../../domain/import-job.types";
 import { importMasterData } from "../../fixtures/import-master-data";
@@ -102,17 +102,17 @@ export function IgmTab() {
 
   return (
     <div className="space-y-5">
-      {lookupMessage ? <WorkspaceAlert variant="info">{lookupMessage}</WorkspaceAlert> : null}
+      {lookupMessage ? <LabAlert variant="info">{lookupMessage}</LabAlert> : null}
       <ImportFormSection
         title="IGM Record Editor"
         actions={
           <>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={loadLookup}>
-              <Search aria-hidden="true" />
+            <LabAction disabled={isLocked} variant="outline" onClick={loadLookup}>
+              <Search size={14} />
               Test lookup
-            </WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" onClick={save}>Save</WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={() => { setEditingId(null); form.reset(emptyIgm()); }}>Clear Current Editor</WorkspaceAction>
+            </LabAction>
+            <LabAction disabled={isLocked} onClick={save}>Save</LabAction>
+            <LabAction disabled={isLocked} variant="outline" onClick={() => { setEditingId(null); form.reset(emptyIgm()); }}>Clear Current Editor</LabAction>
           </>
         }
       >

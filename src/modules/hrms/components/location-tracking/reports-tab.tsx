@@ -1,19 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeopleSection,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import { WorkspaceField, WorkspaceInput, WorkspaceSectionHeading, WorkspaceSelect } from "@/components/layout/workspace";
+import { Input } from "@/components/ui/input";
 import { fetchJson } from "./shared";
 
 const REPORTS = [
@@ -21,6 +9,11 @@ const REPORTS = [
   { value: "customer-visits", label: "Customer Visits" },
   { value: "geofence-events", label: "Geofence Events" },
 ];
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -51,59 +44,75 @@ export function ReportsTab() {
   const columns = rows && rows.length > 0 ? Object.keys(rows[0]) : [];
 
   return (
-    <PeopleSection>
-      <WorkspaceSectionHeading
-        index="01"
-        title="Reports"
-        description="Daily Employee Movement, Customer Visits, and Geofence Events are implemented against real tracking data. Route Deviations, Territory Coverage, and Visit Completion-rate reports need territory/planned-route modeling not yet built (see Settings)."
-        actions={
-          <div className="flex gap-3">
-            <WorkspaceField label="Report" htmlFor="report-type" className="m-0!">
-              <WorkspaceSelect id="report-type" value={report} onChange={(e) => setReport(e.target.value)}>
-                {REPORTS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </WorkspaceSelect>
-            </WorkspaceField>
-            <WorkspaceField label="Date" htmlFor="report-date" className="m-0!">
-              <WorkspaceInput id="report-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} max={todayIso()} />
-            </WorkspaceField>
-          </div>
-        }
-      />
-
-      {error ? (
-        <PeopleErrorState description={error} onRetry={load} />
-      ) : rows === null ? (
-        <PeopleLoadingState description="Loading report." />
-      ) : (
-        <PeopleTable>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              {columns.map((c) => (
-                <PeopleTableHead key={c}>{c.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</PeopleTableHead>
+    <div className={cardClass}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Reports</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+            Daily Employee Movement, Customer Visits, and Geofence Events are implemented against real tracking data. Route Deviations, Territory Coverage, and Visit Completion-rate reports need territory/planned-route modeling not yet built (see Settings).
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <div className="space-y-1">
+            <label htmlFor="report-type" className="text-xs font-medium text-slate-700 dark:text-slate-300">Report</label>
+            <select id="report-type" value={report} onChange={(e) => setReport(e.target.value)} className={selectClass}>
+              {REPORTS.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
               ))}
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
-            {rows.length === 0 ? (
-              <PeopleTableEmpty colSpan={Math.max(columns.length, 1)} message="No data for this report and date." />
-            ) : (
-              rows.map((row, idx) => (
-                <PeopleTableRow key={idx}>
-                  {columns.map((c) => {
-                    const v = row[c];
-                    const display = v == null ? "—" : typeof v === "string" && /\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v).toLocaleString() : String(v);
-                    return <PeopleTableCell key={c}>{display}</PeopleTableCell>;
-                  })}
-                </PeopleTableRow>
-              ))
-            )}
-          </PeopleTableBody>
-        </PeopleTable>
-      )}
-    </PeopleSection>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="report-date" className="text-xs font-medium text-slate-700 dark:text-slate-300">Date</label>
+            <Input id="report-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} max={todayIso()} />
+          </div>
+        </div>
+      </div>
+
+      <div className="p-6">
+        {error ? (
+          <div className="flex flex-col items-center text-center gap-3 py-10">
+            <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+            <button type="button" onClick={load} className="text-sm font-medium text-(--frappe-primary) hover:text-(--frappe-primary-hover)">
+              Try again
+            </button>
+          </div>
+        ) : rows === null ? (
+          <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">Loading report.</div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+                  {columns.map((c) => (
+                    <th key={c} className="px-4 py-2.5">{c.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={Math.max(columns.length, 1)} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                      No data for this report and date.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((row, idx) => (
+                    <tr key={idx}>
+                      {columns.map((c) => {
+                        const v = row[c];
+                        const display = v == null ? "—" : typeof v === "string" && /\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v).toLocaleString() : String(v);
+                        return <td key={c} className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{display}</td>;
+                      })}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

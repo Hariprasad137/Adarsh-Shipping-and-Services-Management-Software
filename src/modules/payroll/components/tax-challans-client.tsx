@@ -6,9 +6,37 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
 import { PeopleControlInput } from "@/modules/people/components";
 import { associateChallanAction, recordTaxChallanAction } from "@/modules/payroll/tax-challan-actions";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  actions,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
 
 type Challan = {
   id: string;
@@ -91,8 +119,8 @@ export function TaxChallansClient({
 
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title="Unassociated"
           actions={
@@ -103,8 +131,8 @@ export function TaxChallansClient({
         />
         {unassociated.length === 0 ? (
           <>
-            <p className="text-sm text-[var(--mnx-muted)]">You have no unassociated Challans as of now.</p>
-            <p className="text-sm text-[var(--mnx-muted)]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">You have no unassociated Challans as of now.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Your Challans will be displayed here if you have payment amount that hasn&apos;t been
               associated to TDS liabilities. Record a new Challan and associate its payment amount to
               TDS liabilities.
@@ -113,10 +141,10 @@ export function TaxChallansClient({
         ) : (
           <ul className="space-y-2">
             {unassociated.map((c) => (
-              <li key={c.id} className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
+              <li key={c.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--mnx-text)]">{c.challanNumber} · {formatDate(c.paymentDate)}</span>
-                  <span className="text-[var(--mnx-text)]">{formatMoney(c.amount)} (unassociated {formatMoney(c.unassociatedAmount)})</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{c.challanNumber} · {formatDate(c.paymentDate)}</span>
+                  <span className="text-slate-900 dark:text-slate-100">{formatMoney(c.amount)} (unassociated {formatMoney(c.unassociatedAmount)})</span>
                   <Button
                     type="button"
                     variant="inverse"
@@ -134,36 +162,36 @@ export function TaxChallansClient({
             ))}
           </ul>
         )}
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="02" title="Associated" />
+      <Panel>
+        <SectionHeading index="02" title="Associated" />
         {associated.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">There are no fully associated challans.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">There are no fully associated challans.</p>
         ) : (
           <ul className="space-y-2">
             {associated.map((c) => (
-              <li key={c.id} className="flex items-center justify-between rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-                <span className="font-semibold text-[var(--mnx-text)]">{c.challanNumber} · {formatDate(c.paymentDate)}</span>
-                <span className="text-[var(--mnx-text)]">{formatMoney(c.amount)}</span>
+              <li key={c.id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{c.challanNumber} · {formatDate(c.paymentDate)}</span>
+                <span className="text-slate-900 dark:text-slate-100">{formatMoney(c.amount)}</span>
               </li>
             ))}
           </ul>
         )}
-      </WorkspacePanel>
+      </Panel>
 
       <Modal open={recordOpen} title="Record Challan" onClose={() => setRecordOpen(false)}>
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Amount</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Amount</span>
             <PeopleControlInput type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Payment date</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Payment date</span>
             <PeopleControlInput type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} />
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Reference (BSR code / CIN)</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Reference (BSR code / CIN)</span>
             <PeopleControlInput value={reference} onChange={(e) => setReference(e.target.value)} />
           </label>
           <div className="flex justify-end gap-2">
@@ -180,7 +208,7 @@ export function TaxChallansClient({
       <Modal open={associateChallanId != null} title="Associate Challan" onClose={() => setAssociateChallanId(null)}>
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Liability period</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Liability period</span>
             <NativeSelect value={associateMonth} onChange={(e) => setAssociateMonth(e.target.value)}>
               {liabilityOptions.map((opt) => (
                 <option key={opt.month} value={opt.month}>
@@ -190,7 +218,7 @@ export function TaxChallansClient({
             </NativeSelect>
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[var(--mnx-text)]">Amount to associate</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">Amount to associate</span>
             <PeopleControlInput type="number" value={associateAmount} onChange={(e) => setAssociateAmount(e.target.value)} />
           </label>
           <div className="flex justify-end gap-2">

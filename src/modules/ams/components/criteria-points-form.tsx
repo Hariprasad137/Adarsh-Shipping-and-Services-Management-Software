@@ -183,7 +183,7 @@ function buildSliderStyle(value: number, minValue = 1, maxValue = 5) {
   const range = maxValue - minValue;
   const progress = range === 0 ? 0 : ((safeValue - minValue) / range) * 100;
   return {
-    background: `linear-gradient(90deg, var(--mnx-accent) 0%, var(--mnx-accent) ${progress}%, var(--mnx-soft) ${progress}%, var(--mnx-soft) 100%)`,
+    background: `linear-gradient(90deg, var(--frappe-primary) 0%, var(--frappe-primary) ${progress}%, var(--color-slate-200, #e2e8f0) ${progress}%, var(--color-slate-200, #e2e8f0) 100%)`,
   };
 }
 
@@ -241,7 +241,7 @@ export function RatingInput({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(clampRating(Number(event.target.value)))}
-      className="w-20 text-center font-semibold text-mono-text"
+      className="w-20 text-center font-semibold text-slate-900 dark:text-slate-100"
     />
   );
 }
@@ -265,7 +265,7 @@ export function TextAnswerInput({
 }) {
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium text-mono-muted">{label}</Label>
+      <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</Label>
       {multiline ? (
         <PerformanceControlTextarea
           value={value}
@@ -274,10 +274,10 @@ export function TextAnswerInput({
           rows={4}
           placeholder={placeholder ?? "Type your answer"}
           className={cn(
-            "min-h-28 w-full rounded-2xl border px-4 py-3 text-sm text-mono-text outline-none transition focus:ring-2 disabled:bg-mono-card",
+            "min-h-28 w-full rounded-2xl border px-4 py-3 text-sm text-slate-900 dark:text-slate-100 outline-none transition focus:ring-2 disabled:bg-white dark:bg-slate-900",
             invalid
-              ? "border-mono-border bg-[var(--mnx-danger-bg)] focus:border-mono-border focus:ring-primary/20"
-              : "border-mono-border focus:border-mono-border focus:ring-primary/20",
+              ? "border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 focus:border-slate-200 dark:border-slate-800 focus:ring-primary/20"
+              : "border-slate-200 dark:border-slate-800 focus:border-slate-200 dark:border-slate-800 focus:ring-primary/20",
           )}
         />
       ) : (
@@ -288,8 +288,8 @@ export function TextAnswerInput({
           placeholder={placeholder ?? "Type your answer"}
           className={cn(
             invalid
-              ? "border-mono-border bg-[var(--mnx-danger-bg)] focus-visible:ring-primary/20"
-              : "border-mono-border focus-visible:border-mono-border focus-visible:ring-primary/20",
+              ? "border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 focus-visible:ring-primary/20"
+              : "border-slate-200 dark:border-slate-800 focus-visible:border-slate-200 dark:border-slate-800 focus-visible:ring-primary/20",
           )}
         />
       )}
@@ -312,7 +312,7 @@ export function OptionQuestionInput({
 }) {
   return (
     <div className="space-y-3">
-      <Label className="text-sm font-medium text-mono-muted">
+      <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">
         {question.prompt}
       </Label>
       <div className="space-y-2">
@@ -322,11 +322,11 @@ export function OptionQuestionInput({
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-sm transition",
               value.option === option.value
-                ? "border-mono-border bg-mono-accent/60 text-mono-text"
-                : "border-mono-border bg-mono-card text-mono-muted hover:border-mono-border",
+                ? "border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/60 text-slate-900 dark:text-slate-100"
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:border-slate-800",
               invalid &&
                 !value.option &&
-                "border-mono-border bg-[var(--mnx-danger-bg)]",
+                "border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40",
               disabled && "cursor-not-allowed opacity-70",
             )}
           >
@@ -341,7 +341,7 @@ export function OptionQuestionInput({
                   value: option.label,
                 })
               }
-              className="mt-0.5 accent-mono-accent"
+              className="mt-0.5 accent-(--frappe-primary)"
             />
             <span>{option.label}</span>
           </label>
@@ -384,17 +384,17 @@ function ReviewerNumberQuestionInput({
     <div className="space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Label className="text-sm font-medium text-mono-muted">
+          <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">
             {question.prompt}
           </Label>
-          <p className="text-xs text-mono-muted">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {question.startLabel || "Low"} to {question.endLabel || "High"}
           </p>
         </div>
         <div
           className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold text-mono-text",
-            invalid ? "bg-[var(--mnx-danger-bg)]" : "bg-mono-accent/10",
+            "rounded-full px-3 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100",
+            invalid ? "bg-rose-50 dark:bg-rose-950/40" : "bg-(--frappe-primary-soft)/10",
           )}
         >
           {numericValue}
@@ -417,7 +417,7 @@ function ReviewerNumberQuestionInput({
         }}
         className="cyan-range-slider h-2.5 w-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
       />
-      <div className="flex justify-between text-xs font-medium text-mono-muted/60">
+      <div className="flex justify-between text-xs font-medium text-slate-500/60 dark:text-slate-400/60">
         <span>{question.startLabel || minValue}</span>
         <span>{question.endLabel || maxValue}</span>
       </div>
@@ -450,19 +450,19 @@ function SelfNumberQuestionInput({
     <div className="space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Label className="text-sm font-medium text-mono-muted">
+          <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">
             {question.prompt}
           </Label>
           {question.startLabel || question.endLabel ? (
-            <p className="text-xs text-mono-muted">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {question.startLabel || "Low"} to {question.endLabel || "High"}
             </p>
           ) : null}
         </div>
         <div
           className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold text-mono-text",
-            invalid ? "bg-[var(--mnx-danger-bg)]" : "bg-mono-accent/10",
+            "rounded-full px-3 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100",
+            invalid ? "bg-rose-50 dark:bg-rose-950/40" : "bg-(--frappe-primary-soft)/10",
           )}
         >
           {numericValue}
@@ -485,7 +485,7 @@ function SelfNumberQuestionInput({
         }}
         className="cyan-range-slider h-2.5 w-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
       />
-      <div className="flex justify-between text-xs font-medium text-mono-muted/60">
+      <div className="flex justify-between text-xs font-medium text-slate-500/60 dark:text-slate-400/60">
         <span>{question.startLabel || minValue}</span>
         <span>{question.endLabel || maxValue}</span>
       </div>
@@ -509,7 +509,7 @@ export function ReviewerCommentBox({
       onChange={(event) => onChange(event.target.value)}
       rows={3}
       placeholder="Add evaluator comments"
-      className="min-h-24 w-full rounded-xl border border-mono-border px-3 py-2 text-sm text-mono-text outline-none transition focus:border-mono-border focus:ring-2 focus:ring-primary/20 disabled:bg-mono-card"
+      className="min-h-24 w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-200 focus:ring-2 focus:ring-primary/20 disabled:bg-white dark:bg-slate-900"
     />
   );
 }
@@ -526,31 +526,31 @@ export function CriteriaRatingTable({
   disabled?: boolean;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-mono-border/40 bg-mono-card">
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/40 dark:border-slate-800/40 bg-white dark:bg-slate-900">
       <PerformanceTable className="min-w-full divide-y divide-outline-variant/30 text-sm">
-        <PerformanceTableHeader className="bg-mono-soft text-mono-text">
+        <PerformanceTableHeader className="bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100">
           <PerformanceTableRow>
-            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-mono-muted">
+            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               Competency
             </PerformanceTableHead>
-            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-mono-muted">
+            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               Weightage
             </PerformanceTableHead>
-            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-mono-muted">
+            <PerformanceTableHead className="px-5 py-3 text-left text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               Self Rating (1-5)
             </PerformanceTableHead>
           </PerformanceTableRow>
         </PerformanceTableHeader>
-        <PerformanceTableBody className="divide-y divide-outline-variant/30 bg-mono-card">
+        <PerformanceTableBody className="divide-y divide-outline-variant/30 bg-white dark:bg-slate-900">
           {criteria.map((criterion) => (
             <PerformanceTableRow
               key={criterion.id}
-              className="hover:bg-mono-soft/80 transition-colors"
+              className="hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
             >
-              <PerformanceTableCell className="px-5 py-4 text-sm text-mono-text">
+              <PerformanceTableCell className="px-5 py-4 text-sm text-slate-900 dark:text-slate-100">
                 {criterion.label}
               </PerformanceTableCell>
-              <PerformanceTableCell className="px-5 py-4 text-sm text-mono-muted">
+              <PerformanceTableCell className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">
                 {criterion.weightage}
               </PerformanceTableCell>
               <PerformanceTableCell className="px-5 py-4">
@@ -562,7 +562,7 @@ export function CriteriaRatingTable({
                     onChange={(value) => onChange(criterion.id, value)}
                   />
                 ) : (
-                  <span className="mnx-numeric font-semibold text-mono-text">
+                  <span className="mnx-numeric font-semibold text-slate-900 dark:text-slate-100">
                     {ratings[criterion.id] ?? "-"}
                   </span>
                 )}
@@ -598,30 +598,30 @@ export function SelfAssessmentSection({
   const allDone = total > 0 && answeredCount === total;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-mono-border/40 bg-mono-card shadow-sm">
+    <Card className="overflow-hidden">
       <div
         className={cn(
           "flex items-center gap-4 border-b px-6 py-4 transition",
           allDone
-            ? "border-mono-border bg-mono-card"
-            : "border-mono-border/30 bg-mono-card",
+            ? "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+            : "border-slate-200/30 dark:border-slate-800/30 bg-white dark:bg-slate-900",
         )}
       >
         <div
           className={cn(
             "h-11 w-1.5 shrink-0 rounded-full",
-            allDone ? "bg-mono-accent/10" : "bg-mono-accent/55",
+            allDone ? "bg-(--frappe-primary-soft)/10" : "bg-(--frappe-primary-soft)/55",
           )}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mono-accent">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-(--frappe-primary-strong)">
             Criterion {sectionIndex + 1}
           </p>
-          <h3 className="mt-1 text-base font-semibold uppercase tracking-[0.12em] leading-tight text-mono-text">
+          <h3 className="mt-1 text-base font-semibold uppercase tracking-[0.12em] leading-tight text-slate-900 dark:text-slate-100">
             {section.title}
           </h3>
           {section.description ? (
-            <p className="mt-0.5 text-xs text-mono-muted">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               {section.description}
             </p>
           ) : null}
@@ -630,8 +630,8 @@ export function SelfAssessmentSection({
           className={cn(
             "shrink-0 rounded-full px-3 py-1 text-xs font-medium",
             allDone
-              ? "bg-mono-accent/10 text-mono-accent"
-              : "bg-mono-soft text-mono-muted",
+              ? "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
+              : "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400",
           )}
         >
           {answeredCount}/{total}
@@ -650,14 +650,14 @@ export function SelfAssessmentSection({
               data-field-id={questionKey}
               className={cn(
                 "px-6 py-5 transition",
-                invalid ? "bg-[var(--mnx-danger-bg)]" : "bg-mono-card",
+                invalid ? "bg-rose-50 dark:bg-rose-950/40" : "bg-white dark:bg-slate-900",
               )}
             >
               <div className="mb-3 min-w-0">
                 <p
                   className={cn(
                     "text-[11px] font-semibold uppercase tracking-[0.18em]",
-                    invalid ? "text-[var(--mnx-danger)]" : "text-mono-muted",
+                    invalid ? "text-rose-700 dark:text-rose-300" : "text-slate-500 dark:text-slate-400",
                   )}
                 >
                   Question {qi + 1}
@@ -698,7 +698,7 @@ export function SelfAssessmentSection({
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -742,32 +742,32 @@ export function ReviewerCriteriaSection({
           onClick={() => setCollapsed((c) => !c)}
           className={cn(
             "flex w-full flex-wrap items-start justify-between gap-3 pb-3 text-left",
-            collapsed ? "" : "border-b border-mono-border/20",
+            collapsed ? "" : "border-b border-slate-200/20 dark:border-slate-800/20",
             hasInvalid && collapsed
-              ? "rounded-lg border border-mono-border bg-[var(--mnx-danger-bg)] px-3 py-2"
+              ? "rounded-lg border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-2"
               : "",
           )}
         >
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="mnx-title-3 text-mono-text">{criterion.label}</h3>
+              <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">{criterion.label}</h3>
               <Badge variant="secondary">{criterion.weightage}%</Badge>
               {hasInvalid && (
-                <span className="rounded-full bg-[var(--mnx-danger-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--mnx-danger)]">
+                <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
                   Incomplete
                 </span>
               )}
             </div>
             {criterion.description ? (
-              <p className="text-sm text-mono-muted">{criterion.description}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{criterion.description}</p>
             ) : null}
             {hasChanged ? (
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full border border-mono-border bg-[var(--mnx-danger-bg)] px-3 py-1 font-semibold text-[var(--mnx-danger)] line-through">
+                <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1 font-semibold text-rose-700 dark:text-rose-300 line-through">
                   {baselineValue?.categoryScore ?? "-"}
                 </span>
-                <span className="text-mono-muted/60">to</span>
-                <span className="rounded-full border border-mono-border bg-mono-accent/10 px-3 py-1 font-semibold text-mono-accent">
+                <span className="text-slate-500/60 dark:text-slate-400/60">to</span>
+                <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 px-3 py-1 font-semibold text-(--frappe-primary-strong)">
                   {value.categoryScore || "-"}
                 </span>
               </div>
@@ -775,16 +775,16 @@ export function ReviewerCriteriaSection({
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-xs uppercase tracking-[0.14em] text-mono-muted">
+              <p className="text-xs uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 Overall Rating
               </p>
-              <p className="mnx-numeric text-lg font-semibold text-mono-accent">
+              <p className="mnx-numeric text-lg font-semibold text-(--frappe-primary-strong)">
                 {value.categoryScore || "-"}
               </p>
             </div>
             <ChevronDown
               className={cn(
-                "size-4 shrink-0 text-mono-muted/60 transition-transform duration-200",
+                "size-4 shrink-0 text-slate-500/60 dark:text-slate-400/60 transition-transform duration-200",
                 collapsed ? "rotate-0" : "rotate-180",
               )}
             />
@@ -804,7 +804,7 @@ export function ReviewerCriteriaSection({
                     data-field-id={`criterion:${criterion.id}:${question.id}`}
                     className={cn(
                       "space-y-3 border-b py-3 last:border-b-0",
-                      invalid ? "border-mono-border" : "border-mono-border/20",
+                      invalid ? "border-slate-200 dark:border-slate-800" : "border-slate-200/20 dark:border-slate-800/20",
                     )}
                   >
                     {question.type === "radio" ? (
@@ -878,11 +878,11 @@ export function ReviewerCriteriaSection({
               className={cn(
                 "space-y-2",
                 commentInvalid &&
-                  "rounded-xl border border-mono-border bg-[var(--mnx-danger-bg)] p-3",
+                  "rounded-xl border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 p-3",
               )}
               data-field-id={`comment:${criterion.id}`}
             >
-              <Label className="text-sm font-medium text-mono-muted">
+              <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 Comments
               </Label>
               <ReviewerCommentBox
@@ -898,10 +898,10 @@ export function ReviewerCriteriaSection({
                 className={cn(
                   "space-y-2",
                   changeReasonInvalid &&
-                    "rounded-xl border border-mono-border bg-[var(--mnx-danger-bg)] p-3",
+                    "rounded-xl border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 p-3",
                 )}
               >
-                <Label className="text-sm font-medium text-mono-muted">
+                <Label className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   Reason for rating change
                 </Label>
                 <ReviewerCommentBox
@@ -911,7 +911,7 @@ export function ReviewerCriteriaSection({
                   }
                   disabled={disabled}
                 />
-                <p className="text-xs text-mono-muted/70">
+                <p className="text-xs text-slate-500/70 dark:text-slate-400/70">
                   Explain why this criterion was changed from the last submitted
                   rating.
                 </p>
@@ -933,21 +933,21 @@ export function FormProgress({
 }) {
   const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
   return (
-    <div className="sticky top-4 z-10 space-y-3 rounded-2xl border border-mono-border/40 bg-mono-card p-4 shadow-sm">
+    <Card className="sticky top-4 z-10 space-y-3 p-4">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-mono-muted">Progress</span>
-        <span className="rounded-full bg-mono-accent/10 px-3 py-1 text-mono-accent">
+        <span className="font-medium text-slate-500 dark:text-slate-400">Progress</span>
+        <span className="rounded-full bg-(--frappe-primary-soft)/10 px-3 py-1 text-(--frappe-primary-strong)">
           {completed}/{total}
         </span>
       </div>
-      <div className="overflow-hidden rounded-full border border-mono-border bg-mono-soft p-1">
+      <div className="overflow-hidden rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-1">
         <div
-          className="h-2.5 rounded-full bg-linear-to-r from-mono-accent via-mono-accent to-mono-soft transition-all"
+          className="h-2.5 rounded-full bg-linear-to-r from-(--frappe-primary) via-(--frappe-primary) to-slate-100 dark:to-slate-800 transition-all"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className="text-xs text-mono-muted/70">{pct}% complete</p>
-    </div>
+      <p className="text-xs text-slate-500/70 dark:text-slate-400/70">{pct}% complete</p>
+    </Card>
   );
 }
 
@@ -966,7 +966,7 @@ export function SaveDraftButton({
       variant="outline"
       disabled={disabled || pending}
       onClick={onClick}
-      className="border-mono-border bg-mono-card text-mono-accent hover:bg-mono-accent/10 hover:text-mono-accent"
+      className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)/10 hover:text-(--frappe-primary-strong)"
     >
       {pending ? "Saving..." : "Save Draft"}
     </Button>
@@ -989,7 +989,7 @@ export function SubmitButton({
       type="button"
       disabled={disabled || pending}
       onClick={onClick}
-      className="border-0 bg-mono-accent/10 text-mono-text hover:bg-mono-accent/10"
+      className="border-0 bg-(--frappe-primary-soft)/10 text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary-soft)/10"
     >
       {pending ? "Submitting..." : label}
     </Button>
@@ -1362,7 +1362,7 @@ export function DynamicAppraisalForm({
           ) : null}
 
           {formPrompt ? (
-            <div className="rounded-2xl border border-mono-border bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)]">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
               {formPrompt}
             </div>
           ) : null}
@@ -1390,7 +1390,7 @@ export function DynamicAppraisalForm({
           <FormProgress total={questionCount} completed={completedCount} />
 
           {formPrompt ? (
-            <div className="rounded-2xl border border-mono-border bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)]">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
               {formPrompt}
             </div>
           ) : null}
@@ -1524,7 +1524,7 @@ export function DynamicAppraisalForm({
         </>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-mono-border/40 pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200/40 dark:border-slate-800/40 pt-4">
         {!readOnly ? (
           <>
             <SaveDraftButton
@@ -1535,7 +1535,7 @@ export function DynamicAppraisalForm({
               <Button
                 type="button"
                 variant="outline"
-                className="border-mono-border bg-mono-card text-mono-accent hover:bg-mono-accent/10 hover:text-mono-accent"
+                className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-(--frappe-primary-strong) hover:bg-(--frappe-primary-soft)/10 hover:text-(--frappe-primary-strong)"
                 onClick={() => {
                   if (submitDisabled) {
                     setFormPrompt(
@@ -1571,7 +1571,7 @@ export function DynamicAppraisalForm({
             />
           </>
         ) : (
-          <p className="text-sm text-mono-muted">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             This submission is read-only.
           </p>
         )}
@@ -1595,10 +1595,10 @@ function renderQuestionResponse(
     return (
       <div
         key={key}
-        className="border-b border-mono-border/20 py-3 last:border-b-0"
+        className="border-b border-slate-200/20 dark:border-slate-800/20 py-3 last:border-b-0"
       >
-        <p className="mb-1 text-xs text-mono-muted/50">{question.prompt}</p>
-        <p className="text-sm text-mono-text">{display}</p>
+        <p className="mb-1 text-xs text-slate-500/50 dark:text-slate-400/50">{question.prompt}</p>
+        <p className="text-sm text-slate-900 dark:text-slate-100">{display}</p>
       </div>
     );
   });
@@ -1621,7 +1621,7 @@ export function CriteriaPointsView({
 }) {
   void supplementary;
   if (!answers) {
-    return <p className="text-sm italic text-mono-muted">No submission yet.</p>;
+    return <p className="text-sm italic text-slate-500 dark:text-slate-400">No submission yet.</p>;
   }
 
   if ("employeeInfo" in answers) {
@@ -1631,7 +1631,7 @@ export function CriteriaPointsView({
     return (
       <div className="space-y-5">
         {editCount !== undefined ? (
-          <p className="text-xs text-mono-muted/70">
+          <p className="text-xs text-slate-500/70 dark:text-slate-400/70">
             Edited {editCount} time{editCount === 1 ? "" : "s"}
           </p>
         ) : null}
@@ -1645,8 +1645,8 @@ export function CriteriaPointsView({
 
           return (
             <div key={section.id} className="space-y-0">
-              <div className="mb-1 flex flex-wrap items-start justify-between gap-3 border-l-4 border-mono-border pl-3">
-                <h3 className="mnx-title-3 text-mono-text">{section.title}</h3>
+              <div className="mb-1 flex flex-wrap items-start justify-between gap-3 border-l-4 border-slate-200 dark:border-slate-800 pl-3">
+                <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">{section.title}</h3>
               </div>
               {content}
             </div>
@@ -1677,7 +1677,7 @@ export function CriteriaPointsView({
 
         return (
           <div key={criterion.id} className="space-y-0">
-            <div className="mb-2 flex flex-wrap items-start justify-between gap-3 border-l-4 border-mono-border pl-3">
+            <div className="mb-2 flex flex-wrap items-start justify-between gap-3 border-l-4 border-slate-200 dark:border-slate-800 pl-3">
               <div>
                 {onReviewerFieldNavigate ? (
                   // eslint-disable-next-line no-restricted-syntax -- inline jump-to-field link, not a standard Button
@@ -1688,30 +1688,30 @@ export function CriteriaPointsView({
                         `reviewer-criterion:${criterion.id}`,
                       )
                     }
-                    className="text-left transition hover:text-mono-accent hover:underline"
+                    className="text-left transition hover:text-(--frappe-primary-strong) hover:underline"
                   >
                     <h3 className="mnx-title-3 text-current">
                       {criterion.label}
                     </h3>
                   </button>
                 ) : (
-                  <h3 className="mnx-title-3 text-mono-text">
+                  <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">
                     {criterion.label}
                   </h3>
                 )}
                 {criterion.description ? (
-                  <p className="text-xs text-mono-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {criterion.description}
                   </p>
                 ) : null}
                 {typeof previousCategoryScore === "number" &&
                 previousCategoryScore !== categoryScore ? (
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full border border-mono-border bg-[var(--mnx-danger-bg)] px-2 py-0.5 font-semibold text-[var(--mnx-danger)] line-through">
+                    <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300 line-through">
                       {previousCategoryScore}
                     </span>
-                    <span className="text-mono-muted/60">→</span>
-                    <span className="rounded-full border border-mono-border bg-mono-accent/10 px-2 py-0.5 font-semibold text-mono-accent">
+                    <span className="text-slate-500/60 dark:text-slate-400/60">→</span>
+                    <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-(--frappe-primary-soft)/10 px-2 py-0.5 font-semibold text-(--frappe-primary-strong)">
                       {categoryScore ?? "-"}
                     </span>
                   </div>
@@ -1737,7 +1737,7 @@ export function CriteriaPointsView({
               return (
                 <div
                   key={question.id}
-                  className="border-b border-mono-border/20 py-3 last:border-b-0"
+                  className="border-b border-slate-200/20 dark:border-slate-800/20 py-3 last:border-b-0"
                 >
                   {onReviewerFieldNavigate ? (
                     // eslint-disable-next-line no-restricted-syntax -- inline jump-to-field link, not a standard Button
@@ -1748,18 +1748,18 @@ export function CriteriaPointsView({
                           `criterion:${criterion.id}:${question.id}`,
                         )
                       }
-                      className="mb-1 block text-left text-xs text-mono-muted/50 transition hover:text-mono-accent hover:underline"
+                      className="mb-1 block text-left text-xs text-slate-500/50 dark:text-slate-400/50 transition hover:text-(--frappe-primary-strong) hover:underline"
                     >
                       {question.prompt}
                     </button>
                   ) : (
-                    <p className="mb-1 text-xs text-mono-muted/50">
+                    <p className="mb-1 text-xs text-slate-500/50 dark:text-slate-400/50">
                       {question.prompt}
                     </p>
                   )}
                   <p
                     className={cn(
-                      "text-sm font-semibold text-mono-text",
+                      "text-sm font-semibold text-slate-900 dark:text-slate-100",
                       question.type === "number" && "mnx-numeric",
                     )}
                   >
@@ -1770,18 +1770,18 @@ export function CriteriaPointsView({
             })}
 
             {comment ? (
-              <div className="border-b border-mono-border/20 py-3 last:border-b-0">
-                <p className="mb-1 text-xs text-mono-muted/50">Comments</p>
-                <p className="text-sm text-mono-muted">{comment}</p>
+              <div className="border-b border-slate-200/20 dark:border-slate-800/20 py-3 last:border-b-0">
+                <p className="mb-1 text-xs text-slate-500/50 dark:text-slate-400/50">Comments</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{comment}</p>
               </div>
             ) : null}
 
             {changeReason ? (
               <div className="py-3">
-                <p className="mb-1 text-xs text-mono-muted/50">
+                <p className="mb-1 text-xs text-slate-500/50 dark:text-slate-400/50">
                   Reason for change
                 </p>
-                <p className="text-sm text-mono-text">{changeReason}</p>
+                <p className="text-sm text-slate-900 dark:text-slate-100">{changeReason}</p>
               </div>
             ) : null}
           </div>

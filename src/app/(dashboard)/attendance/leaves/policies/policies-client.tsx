@@ -136,7 +136,7 @@ export function PoliciesClient({
           actions={
             <MnxAction
               onClick={() => setShowWizard(!showWizard)}
-              className="rounded-lg bg-[var(--mnx-info-bg)] px-3 py-1.5 text-sm text-[var(--mnx-text)]"
+              className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100"
             >
               + New Leave Type
             </MnxAction>
@@ -174,7 +174,7 @@ export function PoliciesClient({
                   const latest = lt.versions[0];
                   return (
                     <tr key={lt.id}>
-                      <OperationalTableCell className="font-medium text-[var(--mnx-text)]">
+                      <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
                         {lt.name}
                       </OperationalTableCell>
                       <OperationalTableCell>{lt.code ?? "-"}</OperationalTableCell>
@@ -193,7 +193,7 @@ export function PoliciesClient({
                           {latest && (
                             <MnxAction
                               onClick={() => viewVersion(latest.id)}
-                              className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]"
+                              className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                             >
                               View
                             </MnxAction>
@@ -202,14 +202,14 @@ export function PoliciesClient({
                             <>
                               <MnxAction
                                 onClick={() => publish(latest.id)}
-                                className="rounded bg-[var(--mnx-success-bg)] px-2 py-1 text-xs text-[var(--mnx-text)]"
+                                className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                               >
                                 Publish
                               </MnxAction>
                               <MnxAction
                                 onClick={() => deleteDraft(latest.id)}
                                 disabled={busyVersionId === latest.id}
-                                className="rounded bg-[var(--mnx-danger-bg)] px-2 py-1 text-xs text-[var(--mnx-text)] disabled:opacity-50"
+                                className="rounded bg-rose-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50"
                               >
                                 Delete
                               </MnxAction>
@@ -219,7 +219,7 @@ export function PoliciesClient({
                             <MnxAction
                               onClick={() => archiveVersion(latest.id)}
                               disabled={busyVersionId === latest.id}
-                              className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)] disabled:opacity-50"
+                              className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50"
                             >
                               Archive
                             </MnxAction>
@@ -243,19 +243,19 @@ export function PoliciesClient({
         description="Read-only view of this policy version's configuration."
       >
         {viewLoading && !viewing ? (
-          <p className="text-sm text-[var(--mnx-muted)]">Loading…</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
         ) : viewing ? (
-          <div className="space-y-3 text-sm text-[var(--mnx-text)]">
+          <div className="space-y-3 text-sm text-slate-900 dark:text-slate-100">
             <div className="grid grid-cols-2 gap-3">
-              <div><span className="text-xs text-[var(--mnx-muted)]">Status</span><p>{String(viewing.status)}</p></div>
-              <div><span className="text-xs text-[var(--mnx-muted)]">Classification</span><p>{String(viewing.classification)}</p></div>
-              <div><span className="text-xs text-[var(--mnx-muted)]">Unit</span><p>{String(viewing.unit)}</p></div>
-              <div><span className="text-xs text-[var(--mnx-muted)]">Rounding</span><p>{String(viewing.roundingMode)}</p></div>
-              <div><span className="text-xs text-[var(--mnx-muted)]">Effective from</span><p>{new Date(viewing.effectiveFrom as string).toLocaleDateString()}</p></div>
-              <div><span className="text-xs text-[var(--mnx-muted)]">Effective until</span><p>{viewing.effectiveUntil ? new Date(viewing.effectiveUntil as string).toLocaleDateString() : "—"}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Status</span><p>{String(viewing.status)}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Classification</span><p>{String(viewing.classification)}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Unit</span><p>{String(viewing.unit)}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Rounding</span><p>{String(viewing.roundingMode)}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Effective from</span><p>{new Date(viewing.effectiveFrom as string).toLocaleDateString()}</p></div>
+              <div><span className="text-xs text-slate-500 dark:text-slate-400">Effective until</span><p>{viewing.effectiveUntil ? new Date(viewing.effectiveUntil as string).toLocaleDateString() : "—"}</p></div>
             </div>
             <div>
-              <span className="text-xs text-[var(--mnx-muted)]">Applicability rules</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Applicability rules</span>
               {Array.isArray(viewing.applicabilityRules) && viewing.applicabilityRules.length > 0 ? (
                 <ul className="mt-1 space-y-1 text-xs">
                   {(viewing.applicabilityRules as { mode: string; dimension: string; value: string }[]).map((r, i) => (
@@ -263,12 +263,12 @@ export function PoliciesClient({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-[var(--mnx-muted)]">None — applies to everyone</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">None — applies to everyone</p>
               )}
             </div>
             <div>
-              <span className="text-xs text-[var(--mnx-muted)]">Full configuration</span>
-              <pre className="mt-1 max-h-80 overflow-auto rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-3 text-xs">
+              <span className="text-xs text-slate-500 dark:text-slate-400">Full configuration</span>
+              <pre className="mt-1 max-h-80 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs">
                 {JSON.stringify(viewing.configuration, null, 2)}
               </pre>
             </div>

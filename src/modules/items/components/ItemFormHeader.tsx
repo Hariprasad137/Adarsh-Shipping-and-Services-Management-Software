@@ -28,13 +28,13 @@ export function ItemFormHeader({
   };
 
   return (
-    <div className="bg-mono-card border-b border-[var(--mnx-border)] flex-shrink-0">
+    <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
       <div className="flex items-center justify-between px-6 py-3">
-        <h1 className="text-sm font-semibold text-[var(--mnx-text-strong)]">{title}</h1>
+        <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
         <CrmButton
           type="button"
           onClick={handleClose}
-          className="p-1.5 rounded border border-[var(--mnx-border)] hover:bg-[var(--mnx-surface)] text-[var(--mnx-text-muted)] hover:text-[var(--mnx-text-strong)] transition-colors"
+          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
           aria-label="Close form"
         >
           <X size={15} />

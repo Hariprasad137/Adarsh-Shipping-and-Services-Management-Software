@@ -51,8 +51,8 @@ function MetaRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="mnx-label text-mono-muted">{label}</span>
-      <span className="text-mono-text">{value || "-"}</span>
+      <span className="mnx-label text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="text-slate-900 dark:text-slate-100">{value || "-"}</span>
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function FormPreviewModal({
       description={`${appraisee.name} · ${appraisee.designation ?? "No designation"} · ${cycle.name} ${cycle.year}`}
     >
       <div className="space-y-6">
-        <section className="grid gap-3 rounded-2xl border border-mono-border/35 bg-mono-soft p-4 md:grid-cols-2">
+        <section className="grid gap-3 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-slate-50 dark:bg-slate-900/60 p-4 md:grid-cols-2">
           <MetaRow label="Appraisee" value={appraisee.name} />
           <MetaRow label="Designation" value={appraisee.designation} />
           <MetaRow label="Cycle" value={`${cycle.name} ${cycle.year}`} />
@@ -89,11 +89,11 @@ export function FormPreviewModal({
         </section>
 
         {selfPreview ? (
-          <section className="space-y-4 rounded-2xl border border-mono-border/35 bg-mono-card p-5">
+          <section className="space-y-4 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="mnx-title-3 text-mono-text">Self Assessment</h3>
-                <p className="mt-1 text-sm text-mono-muted">
+                <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">Self Assessment</h3>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Employee submitted responses and self ratings.
                 </p>
               </div>
@@ -142,14 +142,14 @@ export function FormPreviewModal({
           return (
             <section
               key={preview.id}
-              className="space-y-4 rounded-2xl border border-mono-border/35 bg-mono-card p-5"
+              className="space-y-4 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-white dark:bg-slate-900 p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="mnx-title-3 text-mono-text">
+                  <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">
                     {preview.reviewerName}
                   </h3>
-                  <p className="mt-1 text-sm text-mono-muted">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {preview.reviewerRole} form, ratings, comments, and edits.
                   </p>
                 </div>

@@ -14,11 +14,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-  PeopleNotice,
-} from "@/modules/people/components";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface ApprovalsViewProps {
   isAdmin: boolean;
@@ -138,7 +135,7 @@ function displayEmployeeNumber(value: number | null) {
 
 function renderAvatar(user: ApprovalEmployee) {
   return (
-    <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--frappe-radius-md)] border border-[var(--mnx-border)] bg-[var(--mnx-bg-subtle)] text-xs font-semibold text-[var(--mnx-text-muted)]">
+    <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
       {user.photo ? (
         <Image
           alt=""
@@ -163,11 +160,11 @@ function SummaryTile({
   value: number;
 }) {
   return (
-    <div className="border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-4 py-4">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+    <div className="border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
       </div>
-      <div className="mt-2 text-2xl font-semibold text-[var(--mnx-text)]">
+      <div className="mt-2 text-2xl font-semibold text-slate-800 dark:text-slate-100">
         {value}
       </div>
     </div>
@@ -185,10 +182,10 @@ function ApprovalSection({
 }) {
   return (
     <section className="space-y-3">
-      <div className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-text-muted)]">
+      <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {title} ({count})
       </div>
-      <div className="border border-[var(--mnx-border)] bg-[var(--mnx-surface)]">
+      <div className="border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900">
         {children}
       </div>
     </section>
@@ -225,22 +222,22 @@ function ApprovalRow({
   const isBusy = actingId === requestId;
 
   return (
-    <div className="border-b border-[var(--mnx-border)] px-4 py-4 last:border-b-0 hover:bg-[var(--mnx-bg-subtle)]">
+    <div className="border-b border-slate-200/90 dark:border-slate-800 px-4 py-4 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           {renderAvatar(user)}
           <div className="min-w-0 flex-1 space-y-2">
             <div>
-              <div className="text-sm font-medium text-[var(--mnx-text)]">
+              <div className="text-sm font-medium text-slate-800 dark:text-slate-100">
                 {title}
               </div>
-              <div className="mt-1 text-xs text-[var(--mnx-text-muted)]">
+              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {displayEmployeeNumber(user.employeeNumber)}
               </div>
             </div>
-            <div className="text-sm text-[var(--mnx-text-muted)]">{meta}</div>
+            <div className="text-sm text-slate-500 dark:text-slate-400">{meta}</div>
             {description ? (
-              <div className="text-sm leading-normal text-[var(--mnx-text-muted)]">
+              <div className="text-sm leading-normal text-slate-500 dark:text-slate-400">
                 {description}
               </div>
             ) : null}
@@ -248,7 +245,7 @@ function ApprovalRow({
         </div>
 
         <div className="flex w-full max-w-md flex-col gap-3 lg:w-[22rem]">
-          <MnxInput
+          <Input
             type="text"
             placeholder="Add review comments..."
             value={remarks}
@@ -257,7 +254,7 @@ function ApprovalRow({
             }
           />
           <div className="flex flex-wrap justify-end gap-2">
-            <MnxAction
+            <Button
               type="button"
               variant="destructive"
               disabled={isBusy}
@@ -265,16 +262,15 @@ function ApprovalRow({
             >
               <XCircle className="size-4" />
               Reject
-            </MnxAction>
-            <MnxAction
+            </Button>
+            <Button
               type="button"
-              variant="primary"
               disabled={isBusy}
               onClick={() => void onDecision(requestId, type, "APPROVED")}
             >
               <CheckCircle2 className="size-4" />
               {isBusy ? "Saving..." : "Approve"}
-            </MnxAction>
+            </Button>
           </div>
         </div>
       </div>
@@ -376,8 +372,8 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 py-20 text-[var(--mnx-text-muted)]">
-        <Loader2 className="size-8 animate-spin text-[var(--mnx-accent)]" />
+      <div className="flex flex-col items-center justify-center gap-3 py-20 text-slate-500 dark:text-slate-400">
+        <Loader2 className="size-8 animate-spin text-(--frappe-primary-strong)" />
         <p className="text-xs font-semibold tracking-wider">
           Syncing pending approvals inbox...
         </p>
@@ -387,52 +383,54 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
 
   if (!data || totalPending === 0) {
     return (
-      <PeopleNotice
-        eyebrow="Approvals inbox"
-        title="No pending approvals"
-        description={
-          isAdmin
-            ? "There are no employee, attendance, travel, or work-report requests waiting for approval right now."
-            : "Your team approval queue is clear. New requests will appear here when they are routed to you."
-        }
-        icon={<CheckCircle2 className="size-5" aria-hidden="true" />}
-        action={
-          <MnxAction type="button" variant="secondary" onClick={() => void fetchApprovals()}>
-            <RefreshCw className="size-4" />
-            Refresh inbox
-          </MnxAction>
-        }
-      />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-full bg-(--frappe-primary-soft) text-(--frappe-primary)">
+          <CheckCircle2 className="size-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Approvals inbox</p>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">No pending approvals</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {isAdmin
+              ? "There are no employee, attendance, travel, or work-report requests waiting for approval right now."
+              : "Your team approval queue is clear. New requests will appear here when they are routed to you."}
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={() => void fetchApprovals()}>
+          <RefreshCw className="size-4" />
+          Refresh inbox
+        </Button>
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--mnx-border)] pb-6">
+      <div className="border-b border-slate-200/90 dark:border-slate-800 pb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex size-12 items-center justify-center rounded-[var(--frappe-radius-md)] border border-[var(--mnx-border)] bg-[var(--mnx-bg-subtle)] text-[var(--mnx-accent)]">
+            <div className="flex size-12 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-(--frappe-primary-strong)">
               <CheckCircle2 className="size-5" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mnx-accent)]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-(--frappe-primary-strong)">
                 Action queue
               </p>
-              <p className="mt-1 text-sm text-[var(--mnx-text-muted)]">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {isAdmin
                   ? "Review live approval queues, record decisions, and refresh organisation-wide requests."
                   : "Work through your routed approvals, record decisions, and refresh your team queue."}
               </p>
             </div>
           </div>
-          <MnxAction
+          <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             onClick={() => void fetchApprovals()}
           >
             <RefreshCw className="size-4" />
             Refresh inbox
-          </MnxAction>
+          </Button>
         </div>
       </div>
 
@@ -461,7 +459,7 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 title={
                   <>
                     {request.user.name}
-                    <span className="ml-2 text-xs font-medium uppercase text-[var(--mnx-text-soft)]">
+                    <span className="ml-2 text-xs font-medium uppercase text-slate-400">
                       {request.leaveType.name}
                     </span>
                   </>
@@ -469,7 +467,7 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 meta={
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Calendar className="size-3.5 text-slate-400" />
                       {formatDateRange(request.fromDate, request.toDate)}
                     </span>
                   </div>
@@ -499,7 +497,7 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 meta={
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Calendar className="size-3.5 text-slate-400" />
                       Adjust date: {formatDate(request.date)}
                     </span>
                   </div>
@@ -526,15 +524,15 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 meta={
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
-                      <Timer className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Timer className="size-3.5 text-slate-400" />
                       {request.otHours.toFixed(2)} OT hrs
                     </span>
                     <span className="flex items-center gap-1">
-                      <Clock3 className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Clock3 className="size-3.5 text-slate-400" />
                       {request.hoursWorked.toFixed(2)} worked hrs
                     </span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Calendar className="size-3.5 text-slate-400" />
                       {formatDate(request.date)}
                     </span>
                   </div>
@@ -567,11 +565,11 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 meta={
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
-                      <BriefcaseBusiness className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <BriefcaseBusiness className="size-3.5 text-slate-400" />
                       Destination: {request.destination}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Calendar className="size-3.5 text-slate-400" />
                       {formatDateRange(request.fromDate, request.toDate)}
                     </span>
                   </div>
@@ -598,11 +596,11 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                 meta={
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <Calendar className="size-3.5 text-slate-400" />
                       Week: {formatDateRange(request.startDate, request.endDate)}
                     </span>
                     <span className="flex items-center gap-1">
-                      <ClipboardList className="size-3.5 text-[var(--mnx-text-soft)]" />
+                      <ClipboardList className="size-3.5 text-slate-400" />
                       Submitted: {formatDate(request.createdAt)}
                     </span>
                   </div>
@@ -637,7 +635,7 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                   title={
                     <>
                       {report.user.name}
-                      <span className="ml-2 text-xs font-medium uppercase text-[var(--mnx-text-soft)]">
+                      <span className="ml-2 text-xs font-medium uppercase text-slate-400">
                         Level {approval.level}
                       </span>
                     </>
@@ -645,11 +643,11 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                   meta={
                     <div className="flex flex-wrap items-center gap-4">
                       <span className="flex items-center gap-1">
-                        <Calendar className="size-3.5 text-[var(--mnx-text-soft)]" />
+                        <Calendar className="size-3.5 text-slate-400" />
                         {formatDate(report.date)}
                       </span>
                       <span className="flex items-center gap-1">
-                        <ClipboardList className="size-3.5 text-[var(--mnx-text-soft)]" />
+                        <ClipboardList className="size-3.5 text-slate-400" />
                         {itemCount} work line{itemCount === 1 ? "" : "s"}
                       </span>
                     </div>

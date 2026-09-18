@@ -13,6 +13,9 @@ import {
   ArrowRight,
 } from "@carbon/icons-react";
 
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
 export default async function EmployerDashboardPage() {
   if (!isRecruitEnabled()) notFound();
   const session = await getSession();
@@ -32,36 +35,32 @@ export default async function EmployerDashboardPage() {
       value: counts.activeOpenings,
       icon: Analytics,
       href: "/hrms/recruit/employer/jobs",
-      accentClass: "mnx-panel mnx-accent-edge",
-      iconBg: "bg-[var(--mnx-accent)]/10",
-      iconColor: "text-[var(--mnx-accent)]",
+      iconBg: "bg-(--frappe-primary-soft)",
+      iconColor: "text-(--frappe-primary)",
     },
     {
       label: "New Candidates (7d)",
       value: counts.newCandidates,
       icon: UserMultiple,
       href: "/hrms/recruit/employer/candidates",
-      accentClass: "mnx-panel mnx-accent-warning",
-      iconBg: "bg-[var(--mnx-warning)]/10",
-      iconColor: "text-[var(--mnx-warning)]",
+      iconBg: "bg-amber-50 dark:bg-amber-950/30",
+      iconColor: "text-amber-600 dark:text-amber-400",
     },
     {
       label: "Applications",
       value: totalApplications,
       icon: Task,
       href: "/hrms/recruit/employer/applications",
-      accentClass: "mnx-panel mnx-accent-edge",
-      iconBg: "bg-[var(--mnx-accent)]/10",
-      iconColor: "text-[var(--mnx-accent)]",
+      iconBg: "bg-(--frappe-primary-soft)",
+      iconColor: "text-(--frappe-primary)",
     },
     {
       label: "Offers Pending Approval",
       value: counts.offersAwaitingApproval,
       icon: Calendar,
       href: "/hrms/recruit/employer/applications",
-      accentClass: "mnx-panel mnx-accent-warning",
-      iconBg: "bg-[var(--mnx-warning)]/10",
-      iconColor: "text-[var(--mnx-warning)]",
+      iconBg: "bg-amber-50 dark:bg-amber-950/30",
+      iconColor: "text-amber-600 dark:text-amber-400",
     },
   ];
 
@@ -77,11 +76,12 @@ export default async function EmployerDashboardPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="mnx-title-1 text-mono-text">Employer Workspace</h1>
-        <p className="text-sm text-mono-muted">Hiring pipeline overview</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+          Employer Workspace
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Hiring pipeline overview</p>
       </div>
 
-      {/* Stats */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -89,7 +89,7 @@ export default async function EmployerDashboardPage() {
             <Link
               key={stat.label}
               href={stat.href}
-              className={`${stat.accentClass} group flex flex-col gap-3 rounded-xl border border-mono-border bg-mono-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
+              className={`group flex flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-md ${cardClass}`}
             >
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg}`}
@@ -97,30 +97,29 @@ export default async function EmployerDashboardPage() {
                 <Icon size={20} className={stat.iconColor} />
               </div>
               <div>
-                <p className="mnx-numeric text-3xl font-light text-mono-text">
+                <p className="font-mono text-3xl font-light text-slate-800 dark:text-slate-100">
                   {stat.value}
                 </p>
-                <p className="mt-0.5 text-sm text-mono-muted">{stat.label}</p>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{stat.label}</p>
               </div>
             </Link>
           );
         })}
       </section>
 
-      {/* Quick Links */}
       <section className="space-y-3">
-        <h2 className="mnx-title-3 text-mono-text">Quick Actions</h2>
+        <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">Quick Actions</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {quickLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center justify-between rounded-xl border border-mono-border bg-mono-card px-4 py-3 text-sm text-mono-text transition hover:border-[var(--mnx-accent)]/40 hover:shadow-sm"
+              className={`group flex items-center justify-between px-4 py-3 text-sm text-slate-700 dark:text-slate-200 transition hover:border-(--frappe-primary) hover:shadow-xs ${cardClass}`}
             >
               <span>{link.label}</span>
               <ArrowRight
                 size={16}
-                className="text-outline transition group-hover:translate-x-0.5 group-hover:text-[var(--mnx-accent)]"
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-(--frappe-primary)"
               />
             </Link>
           ))}

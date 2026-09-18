@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { cn } from "@/lib/utils";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   OperationalDataTable,
   OperationalDataTableFooter,
@@ -33,24 +34,6 @@ import {
   OperationalTableHead,
   OperationalVisibleRecords,
 } from "@/components/data-display/operational-data-table";
-import {
-  WorkspaceAction,
-  WorkspaceAlert,
-  WorkspaceBadge,
-  WorkspaceField,
-  WorkspaceMetric,
-  WorkspaceSectionHeading,
-  WorkspaceSelect,
-} from "@/components/layout/workspace";
-import {
-  PeopleControlInput,
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeoplePerson,
-  PeopleSection,
-  PeopleSectionHeader,
-  PeopleTableToolbar,
-} from "@/modules/people/components";
 
 interface UsersTableProps {
   onFetchUsers: () => Promise<UserRecord[]>;
@@ -110,6 +93,42 @@ type AccessStateKey =
   | "invited"
   | "invite-failed"
   | "invite-expired";
+
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
+
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
+  danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  warning: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+};
+
+function Badge({ tone, className, children }: { tone: BadgeTone; className?: string; children: React.ReactNode }) {
+  return (
+    <span className={cn("inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold", BADGE_CLASS[tone], className)}>
+      {children}
+    </span>
+  );
+}
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
+
+function MetricTile({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: React.ReactNode; detail: string }) {
+  return (
+    <div className={`${cardClass} p-4`}>
+      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
+        {icon}
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+      </div>
+      <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+    </div>
+  );
+}
 
 const ACCESS_SEGMENTS: Array<{
   key: AccessSegment;
@@ -302,7 +321,7 @@ function matchesSegment(user: UserRecord, segment: AccessSegment) {
   }
 }
 
-function statusToneForEmployment(user: UserRecord) {
+function statusToneForEmployment(user: UserRecord): BadgeTone {
   return employmentStatusFor(user).toLowerCase() === "active"
     ? "success"
     : "warning";
@@ -535,58 +554,64 @@ export function UsersTable({
 
   if (loading && users.length === 0) {
     return (
-      <PeopleLoadingState description="Loading employee credentials, invite posture, and access controls." />
+      <div className={`${cardClass} p-10 text-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading employee credentials, invite posture, and access controls.
+      </div>
     );
   }
 
   if (error && users.length === 0) {
-    return <PeopleErrorState description={error} onRetry={() => void loadData()} />;
+    return (
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={() => void loadData()}>Try again</Button>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <WorkspaceSectionHeading
-        index="01"
-        title="Access posture"
-        description="Monitor who can sign in, which accounts are still pending activation, and where employee-access cleanup is required."
-        badge={
-          metrics.exceptions > 0 ? (
-            <WorkspaceBadge variant="warning">
-              {metrics.exceptions} attention item{metrics.exceptions === 1 ? "" : "s"}
-            </WorkspaceBadge>
-          ) : (
-            <WorkspaceBadge variant="success">No active exceptions</WorkspaceBadge>
-          )
-        }
-      />
+    <div className="flex flex-col gap-4">
+      <div className={`${cardClass} p-5 flex flex-wrap items-start justify-between gap-3`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Access posture</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+            Monitor who can sign in, which accounts are still pending activation, and where employee-access cleanup is required.
+          </p>
+        </div>
+        {metrics.exceptions > 0 ? (
+          <Badge tone="warning">{metrics.exceptions} attention item{metrics.exceptions === 1 ? "" : "s"}</Badge>
+        ) : (
+          <Badge tone="success">No active exceptions</Badge>
+        )}
+      </div>
 
-      <div className="mnx-workspace-metrics">
-        <WorkspaceMetric
-          icon={<UserCog aria-hidden="true" />}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+        <MetricTile
+          icon={<UserCog className="size-4" aria-hidden="true" />}
           label="Employee directory"
           value={metrics.total}
           detail="Employees with credential records in this workspace."
         />
-        <WorkspaceMetric
-          icon={<ShieldCheck aria-hidden="true" />}
+        <MetricTile
+          icon={<ShieldCheck className="size-4" aria-hidden="true" />}
           label="Login enabled"
           value={metrics.enabled}
           detail="Accounts able to sign in right now."
         />
-        <WorkspaceMetric
-          icon={<KeyRound aria-hidden="true" />}
+        <MetricTile
+          icon={<KeyRound className="size-4" aria-hidden="true" />}
           label="Pending activation"
           value={metrics.invited}
           detail="Invites sent but not yet accepted."
         />
-        <WorkspaceMetric
-          icon={<ShieldAlert aria-hidden="true" />}
+        <MetricTile
+          icon={<ShieldAlert className="size-4" aria-hidden="true" />}
           label="Access exceptions"
           value={metrics.exceptions}
           detail="Invite failures, expired access, or profile mismatches."
         />
-        <WorkspaceMetric
-          icon={<CheckCircle2 aria-hidden="true" />}
+        <MetricTile
+          icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
           label="Privileged accounts"
           value={metrics.privileged}
           detail="Admin, HR, management, and supervisory users."
@@ -594,38 +619,41 @@ export function UsersTable({
       </div>
 
       {metrics.exceptions > 0 ? (
-        <WorkspaceAlert variant="warning">
+        <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-3 py-2 text-xs leading-relaxed">
           <strong>Cleanup recommended.</strong> Focus the <em>Needs attention</em>{" "}
           segment to review expired invites, failed invite delivery, exited users
           with active access, and privileged accounts missing reporting context.
-        </WorkspaceAlert>
+        </div>
       ) : null}
 
-      <WorkspaceSectionHeading
-        index="02"
-        title="Directory and controls"
-        description="Use segment filters and row-level controls to manage employee sign-in without breaking the linked HR record."
-        actions={
-          <WorkspaceAction
-            size="compact"
-            variant="outline"
-            onClick={() => void loadData()}
-            disabled={loading}
-          >
-            <RefreshCw className="size-4" aria-hidden="true" />
-            Refresh directory
-          </WorkspaceAction>
-        }
-      />
+      <div className={`${cardClass} p-5 flex flex-wrap items-start justify-between gap-3`}>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Directory and controls</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Use segment filters and row-level controls to manage employee sign-in without breaking the linked HR record.
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void loadData()}
+          disabled={loading}
+        >
+          <RefreshCw className="size-4" aria-hidden="true" />
+          Refresh directory
+        </Button>
+      </div>
 
-      <PeopleSection>
-        <PeopleSectionHeader
-          eyebrow="Access governance"
-          title="Employee access register"
-          description="A tighter ERP-style control surface for login enablement, invite posture, organisational placement, and privileged-access review."
-        />
+      <div className={cardClass}>
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4">
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Access governance</p>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Employee access register</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            A tighter ERP-style control surface for login enablement, invite posture, organisational placement, and privileged-access review.
+          </p>
+        </div>
 
-        <PeopleTableToolbar>
+        <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-1 flex-col gap-3">
             <OperationalFilterGroup>
               {ACCESS_SEGMENTS.map((entry) => (
@@ -639,8 +667,8 @@ export function UsersTable({
               ))}
             </OperationalFilterGroup>
 
-            <p className="text-sm text-mono-muted">
-              <strong className="text-mono-text">{activeSegmentMeta.label}:</strong>{" "}
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              <strong className="text-slate-800 dark:text-slate-100">{activeSegmentMeta.label}:</strong>{" "}
               {activeSegmentMeta.description}
             </p>
           </div>
@@ -650,7 +678,7 @@ export function UsersTable({
             visible={filteredUsers.length}
             label="Employees in current view"
           />
-        </PeopleTableToolbar>
+        </div>
 
         <OperationalDataTable>
           <OperationalDataTableHeader
@@ -658,25 +686,22 @@ export function UsersTable({
             actions={
               selectedIds.length > 0 ? (
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <WorkspaceBadge variant="accent">
-                    {selectedIds.length} selected
-                  </WorkspaceBadge>
-                  <WorkspaceAction
-                    size="compact"
-                    variant="accent"
+                  <Badge tone="accent">{selectedIds.length} selected</Badge>
+                  <Button
+                    size="sm"
                     disabled={actionLoading}
                     onClick={() => void handleBulkAction("LOGIN_ENABLED")}
                   >
                     Enable login
-                  </WorkspaceAction>
-                  <WorkspaceAction
-                    size="compact"
+                  </Button>
+                  <Button
+                    size="sm"
                     variant="destructive"
                     disabled={actionLoading}
                     onClick={() => void handleBulkAction("LOGIN_DISABLED")}
                   >
                     Disable login
-                  </WorkspaceAction>
+                  </Button>
                 </div>
               ) : null
             }
@@ -688,21 +713,24 @@ export function UsersTable({
             </p>
           </OperationalDataTableHeader>
 
-          <PeopleTableToolbar className="border-b-0">
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4">
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <WorkspaceField label="Search directory">
-                <PeopleControlInput
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Search directory</label>
+                <Input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search employee, role, manager, or email"
                 />
-              </WorkspaceField>
+              </div>
 
-              <WorkspaceField label="Department">
-                <WorkspaceSelect
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Department</label>
+                <select
                   value={departmentFilter}
                   onChange={(event) => setDepartmentFilter(event.target.value)}
+                  className={selectClass}
                 >
                   <option value="all">All departments</option>
                   {departments.map((department) => (
@@ -710,13 +738,15 @@ export function UsersTable({
                       {department}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </select>
+              </div>
 
-              <WorkspaceField label="Role">
-                <WorkspaceSelect
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Role</label>
+                <select
                   value={roleFilter}
                   onChange={(event) => setRoleFilter(event.target.value)}
+                  className={selectClass}
                 >
                   <option value="all">All roles</option>
                   {roles.map((role) => (
@@ -724,30 +754,32 @@ export function UsersTable({
                       {role}
                     </option>
                   ))}
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </select>
+              </div>
 
-              <WorkspaceField label="Employment state">
-                <WorkspaceSelect
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Employment state</label>
+                <select
                   value={employmentFilter}
                   onChange={(event) =>
                     setEmploymentFilter(event.target.value as EmploymentFilter)
                   }
+                  className={selectClass}
                 >
                   <option value="all">All employees</option>
                   <option value="active">Active employment</option>
                   <option value="exited">Exited employees</option>
-                </WorkspaceSelect>
-              </WorkspaceField>
+                </select>
+              </div>
             </div>
-          </PeopleTableToolbar>
+          </div>
 
           <OperationalDataTableWrap>
             <OperationalTable className="min-w-[1180px]">
               <thead>
                 <tr>
                   <OperationalTableHead className="w-14">
-                    <PeopleControlInput
+                    <input
                       type="checkbox"
                       aria-label="Select all visible employees"
                       checked={selectedAllVisible}
@@ -758,6 +790,7 @@ export function UsersTable({
                             : [],
                         )
                       }
+                      className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                     />
                   </OperationalTableHead>
                   <OperationalTableHead>Employee</OperationalTableHead>
@@ -787,11 +820,11 @@ export function UsersTable({
                       <tr
                         key={user.id}
                         className={cn(
-                          isSelected ? "bg-[var(--mnx-info-bg)]/35" : null,
+                          isSelected ? "bg-(--frappe-primary-soft)/40" : null,
                         )}
                       >
                         <OperationalTableCell>
-                          <PeopleControlInput
+                          <input
                             type="checkbox"
                             aria-label={`Select ${user.name}`}
                             checked={isSelected}
@@ -802,25 +835,22 @@ export function UsersTable({
                                   : current.filter((id) => id !== user.id),
                               )
                             }
+                            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                           />
                         </OperationalTableCell>
 
                         <OperationalTableCell>
                           <div className="flex min-w-0 flex-col gap-2">
-                            <PeoplePerson
-                              name={user.name}
-                              secondary={`${employeeNumberFor(user)} · ${user.email}`}
-                            />
+                            <div>
+                              <p className="font-medium text-slate-800 dark:text-slate-100">{user.name}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{employeeNumberFor(user)} · {user.email}</p>
+                            </div>
                             <div className="flex flex-wrap gap-2">
                               {user.designation ? (
-                                <WorkspaceBadge variant="neutral">
-                                  {user.designation}
-                                </WorkspaceBadge>
+                                <Badge tone="neutral">{user.designation}</Badge>
                               ) : null}
                               {hasPrivilegedAccess(user) ? (
-                                <WorkspaceBadge variant="accent">
-                                  Privileged access
-                                </WorkspaceBadge>
+                                <Badge tone="accent">Privileged access</Badge>
                               ) : null}
                             </div>
                           </div>
@@ -829,22 +859,22 @@ export function UsersTable({
                         <OperationalTableCell>
                           <div className="flex min-w-0 flex-col gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <WorkspaceBadge variant={accessState.badgeVariant}>
+                              <Badge tone={accessState.badgeVariant}>
                                 {accessState.label}
-                              </WorkspaceBadge>
+                              </Badge>
                               {user.active && user.activatedAt ? (
-                                <span className="text-xs text-mono-muted">
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   Activated
                                 </span>
                               ) : null}
                             </div>
-                            <small>{accessState.detail}</small>
+                            <small className="text-xs text-slate-500 dark:text-slate-400">{accessState.detail}</small>
                             {exceptions.length > 0 ? (
                               <div className="flex flex-wrap gap-2">
                                 {exceptions.slice(0, 2).map((item) => (
-                                  <WorkspaceBadge key={item} variant="warning">
+                                  <Badge key={item} tone="warning">
                                     {item}
-                                  </WorkspaceBadge>
+                                  </Badge>
                                 ))}
                               </div>
                             ) : null}
@@ -853,13 +883,13 @@ export function UsersTable({
 
                         <OperationalTableCell>
                           <div className="flex min-w-0 flex-col gap-1">
-                            <strong className="text-sm text-mono-text">
+                            <strong className="text-sm text-slate-800 dark:text-slate-100">
                               {user.department?.name ?? "Department not assigned"}
                             </strong>
-                            <small>
+                            <small className="text-xs text-slate-500 dark:text-slate-400">
                               {user.branch?.name ?? "Location not assigned"}
                             </small>
-                            <small>
+                            <small className="text-xs text-slate-500 dark:text-slate-400">
                               Reports to {user.manager?.name ?? "Manager not assigned"}
                             </small>
                           </div>
@@ -870,33 +900,30 @@ export function UsersTable({
                             <div className="flex flex-wrap gap-2">
                               {roleNames.length > 0 ? (
                                 roleNames.map((role) => (
-                                  <WorkspaceBadge
+                                  <Badge
                                     key={`${user.id}-${role}`}
-                                    variant={
+                                    tone={
                                       PRIVILEGED_ROLES.has(role)
                                         ? "accent"
                                         : "neutral"
                                     }
                                   >
                                     {role}
-                                  </WorkspaceBadge>
+                                  </Badge>
                                 ))
                               ) : (
-                                <WorkspaceBadge variant="warning">
+                                <Badge tone="warning">
                                   No role assigned
-                                </WorkspaceBadge>
+                                </Badge>
                               )}
                             </div>
-                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-mono-muted">
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                               <span>Joined {formatDate(user.employmentRecord?.joinDate)}</span>
-                              <span>
+                              <span className="inline-flex items-center gap-1">
                                 Employment:{" "}
-                                <WorkspaceBadge
-                                  variant={statusToneForEmployment(user)}
-                                  className="align-middle"
-                                >
+                                <Badge tone={statusToneForEmployment(user)}>
                                   {employmentStatusFor(user)}
-                                </WorkspaceBadge>
+                                </Badge>
                               </span>
                             </div>
                           </div>
@@ -905,8 +932,8 @@ export function UsersTable({
                         <OperationalTableCell className="text-right">
                           <div className="flex flex-wrap items-center justify-end gap-2">
                             {user.active ? (
-                              <WorkspaceAction
-                                size="compact"
+                              <Button
+                                size="sm"
                                 variant="destructive"
                                 disabled={actionLoading || isRowLoading}
                                 onClick={() =>
@@ -915,11 +942,10 @@ export function UsersTable({
                               >
                                 <UserX2 className="size-4" aria-hidden="true" />
                                 Disable
-                              </WorkspaceAction>
+                              </Button>
                             ) : (
-                              <WorkspaceAction
-                                size="compact"
-                                variant="accent"
+                              <Button
+                                size="sm"
                                 disabled={actionLoading || isRowLoading}
                                 onClick={() =>
                                   void handleSingleAction(user, "LOGIN_ENABLED")
@@ -930,7 +956,7 @@ export function UsersTable({
                                   aria-hidden="true"
                                 />
                                 Enable
-                              </WorkspaceAction>
+                              </Button>
                             )}
 
                             <ButtonLink
@@ -943,7 +969,7 @@ export function UsersTable({
 
                             {exceptions.length > 0 ? (
                               <Link
-                                className="text-xs font-medium text-[var(--mnx-accent-text)] underline-offset-4 hover:underline"
+                                className="text-xs font-medium text-(--frappe-primary) underline-offset-4 hover:underline"
                                 href={`/hrms/employees/${user.id}`}
                               >
                                 Resolve issue
@@ -963,13 +989,13 @@ export function UsersTable({
             summary={`${filteredUsers.length} of ${users.length} employees in the current governance view`}
           >
             {selectedVisibleUsers.length > 0 ? (
-              <span className="text-xs text-mono-muted">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {selectedVisibleUsers.length} selected in the visible result set
               </span>
             ) : null}
           </OperationalDataTableFooter>
         </OperationalDataTable>
-      </PeopleSection>
+      </div>
     </div>
   );
 }

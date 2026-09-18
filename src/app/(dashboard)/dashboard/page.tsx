@@ -103,6 +103,8 @@ export default async function DashboardPage() {
     totalInTime: profileData.totalInTime,
     widgets: profileData.widgets,
     pendingCounts: profileData.pendingCounts,
+    shiftSchedule: profileData.shiftSchedule,
+    reporteeCount: profileData.reporteeCount,
   };
 
   return (

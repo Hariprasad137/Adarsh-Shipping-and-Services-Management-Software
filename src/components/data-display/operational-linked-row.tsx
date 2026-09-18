@@ -38,7 +38,10 @@ export function OperationalLinkedRow({
 
   return (
     <tr
-      className={cn("mnx-operational-linked-row", className)}
+      className={cn(
+        "cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40",
+        className,
+      )}
       tabIndex={0}
       role="link"
       aria-label={ariaLabel}

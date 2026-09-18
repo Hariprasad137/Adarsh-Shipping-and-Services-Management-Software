@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { WorkspacePage, WorkspaceSectionHeading } from "@/components/monolith";
 import { BeMainDetailsTab } from "@/modules/cha/labs/import-job-creation/components/tabs/be-main-details-tab";
 import { ChecklistTab } from "@/modules/cha/labs/import-job-creation/components/tabs/checklist-tab";
 import { DeclarationTab } from "@/modules/cha/labs/import-job-creation/components/tabs/declaration-tab";
@@ -70,11 +69,11 @@ function ImportJobCreationWorkspace() {
   }
 
   if (!isHydrated) {
-    return <WorkspacePage>Restoring local import lab draft...</WorkspacePage>;
+    return <div className="w-full max-w-none p-6 text-sm text-slate-500 dark:text-slate-400">Restoring local import lab draft...</div>;
   }
 
   return (
-    <WorkspacePage className="space-y-8">
+    <div className="w-full max-w-none space-y-8">
       <ImportJobHeader
         canReset
         hasUnsavedChanges={hasUnsavedChanges}
@@ -86,11 +85,13 @@ function ImportJobCreationWorkspace() {
         onReset={handleReset}
       />
       <ImportJobSummaryCards draft={draft} />
-      <WorkspaceSectionHeading
-        index="01"
-        title="Import test workspace"
-        description="Tabs are independent. Move between them without losing data; the local draft is saved outside production CHA tables."
-      />
+      <div>
+        <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">01</span>
+        <h2 className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">Import test workspace</h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Tabs are independent. Move between them without losing data; the local draft is saved outside production CHA tables.
+        </p>
+      </div>
       <ImportJobTabNavigation
         activeTab={draft.activeTab}
         states={tabStates}
@@ -110,7 +111,7 @@ function ImportJobCreationWorkspace() {
           {tabPanels[tab.id]}
         </section>
       ))}
-    </WorkspacePage>
+    </div>
   );
 }
 

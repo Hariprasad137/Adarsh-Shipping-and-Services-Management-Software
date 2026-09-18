@@ -1,7 +1,5 @@
 "use client";
 
-import { CrmButton } from "@/modules/crm/components/workspace/crm-workspace";
-
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +18,12 @@ interface ContactDetailWrapperProps {
   activities: any[];
   timeline: any[];
 }
+
+const cardClass =
+  "p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4";
+const fieldLabelClass =
+  "text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block";
+const fieldValueClass = "text-slate-800 dark:text-slate-100 font-medium";
 
 export function ContactDetailWrapper({
   contact,
@@ -45,47 +49,55 @@ export function ContactDetailWrapper({
 
   const contactName = `${contact.firstName || ""} ${contact.lastName}`.trim();
 
+  const tabs: { key: typeof activeTab; label: string }[] = [
+    { key: "OVERVIEW", label: "Overview" },
+    { key: "NOTES", label: `Notes (${notes.length})` },
+    { key: "ACTIVITIES", label: `Activities (${activities.length})` },
+    { key: "ATTACHMENTS", label: `Files (${attachments.length})` },
+    { key: "TIMELINE", label: "Audit" },
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       {/* ─── SPLIT VIEW LAYOUT ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
         {/* Left Column: Business Card & Structured Fields */}
-        <div className="lg:col-span-2 space-y-6">
-          
+        <div className="lg:col-span-2 space-y-4">
+
           {/* Contact Details Card */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
+          <div className={cardClass}>
             <div className="flex items-center justify-end gap-2">
               <Link
                 href={`/crm/contacts/${contact.id}/edit`}
-                className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
               >
                 <Edit2 className="size-3.5" />
                 <span>Edit</span>
               </Link>
-              <CrmButton
+              <button
                 onClick={handleDelete}
-                className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-danger-bg)] hover:text-[var(--mnx-danger)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
               >
                 <Trash2 className="size-3.5" />
                 <span>Delete</span>
-              </CrmButton>
+              </button>
             </div>
-            <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-              <Info className="size-4.5 text-[var(--mnx-accent)]" />
-              <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Contact Profile Details</h3>
+            <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <Info className="size-4.5 text-(--frappe-primary)" />
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Contact Profile Details</h3>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Full Name</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contactName}</span>
+                <span className={fieldLabelClass}>Full Name</span>
+                <span className={fieldValueClass}>{contactName}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Linked Company</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
+                <span className={fieldLabelClass}>Linked Company</span>
+                <span className={fieldValueClass}>
                   {contact.account ? (
-                    <Link href={`/crm/customers/${contact.account.id}`} className="hover:underline text-[var(--mnx-accent)] font-bold">
+                    <Link href={`/crm/customers/${contact.account.id}`} className="hover:underline text-(--frappe-primary) font-bold">
                       {contact.account.name}
                     </Link>
                   ) : (
@@ -94,89 +106,89 @@ export function ContactDetailWrapper({
                 </span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Email</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.email || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Email</span>
+                <span className={fieldValueClass}>{contact.email || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Designation</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.designation || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Designation</span>
+                <span className={fieldValueClass}>{contact.designation || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Department</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.department || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Department</span>
+                <span className={fieldValueClass}>{contact.department || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Direct Line</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.phone || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Direct Line</span>
+                <span className={fieldValueClass}>{contact.phone || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Mobile Number</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.mobile || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Mobile Number</span>
+                <span className={fieldValueClass}>{contact.mobile || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Contact Owner</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.owner.name}</span>
+                <span className={fieldLabelClass}>Contact Owner</span>
+                <span className={fieldValueClass}>{contact.owner.name}</span>
               </div>
               <div className="md:col-span-2 space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Office Address</span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">{contact.address || "Not Specified"}</span>
+                <span className={fieldLabelClass}>Office Address</span>
+                <span className={fieldValueClass}>{contact.address || "Not Specified"}</span>
               </div>
             </div>
           </div>
 
           {/* Customer Account Details Card (Combined View) */}
           {contact.account && (
-            <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
+            <div className={cardClass}>
+              <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <Building className="size-4.5 text-[var(--mnx-accent)]" />
-                  <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">Customer Account Details</h3>
+                  <Building className="size-4.5 text-(--frappe-primary)" />
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Customer Account Details</h3>
                 </div>
                 <Link
                   href={`/crm/customers/${contact.account.id}`}
-                  className="text-xs text-[var(--mnx-accent)] hover:underline font-bold"
+                  className="text-xs text-(--frappe-primary) hover:underline font-bold"
                 >
                   View Full Profile
                 </Link>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Company Name</span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">{contact.account.name}</span>
+                  <span className={fieldLabelClass}>Company Name</span>
+                  <span className={fieldValueClass}>{contact.account.name}</span>
                 </div>
                 {contact.account.customerSubType && (
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Customer Sub-Type</span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">{contact.account.customerSubType}</span>
+                    <span className={fieldLabelClass}>Customer Sub-Type</span>
+                    <span className={fieldValueClass}>{contact.account.customerSubType}</span>
                   </div>
                 )}
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Account Email</span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">{contact.account.email || "Not Specified"}</span>
+                  <span className={fieldLabelClass}>Account Email</span>
+                  <span className={fieldValueClass}>{contact.account.email || "Not Specified"}</span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Account Phone</span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">{contact.account.phone || "Not Specified"}</span>
+                  <span className={fieldLabelClass}>Account Phone</span>
+                  <span className={fieldValueClass}>{contact.account.phone || "Not Specified"}</span>
                 </div>
                 {contact.account.website && (
                   <div className="space-y-1 md:col-span-2">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Website</span>
-                    <a href={contact.account.website} target="_blank" rel="noopener noreferrer" className="text-[var(--mnx-accent)] hover:underline font-medium">
+                    <span className={fieldLabelClass}>Website</span>
+                    <a href={contact.account.website} target="_blank" rel="noopener noreferrer" className="text-(--frappe-primary) hover:underline font-medium">
                       {contact.account.website}
                     </a>
                   </div>
                 )}
                 {contact.account.billingAddress && (
                   <div className="space-y-1 md:col-span-2">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Billing Address</span>
-                    <span className="text-[var(--mnx-muted)] font-medium whitespace-pre-line">{contact.account.billingAddress}</span>
+                    <span className={fieldLabelClass}>Billing Address</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-medium whitespace-pre-line">{contact.account.billingAddress}</span>
                   </div>
                 )}
                 {contact.account.shippingAddress && (
                   <div className="space-y-1 md:col-span-2">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">Shipping Address</span>
-                    <span className="text-[var(--mnx-muted)] font-medium whitespace-pre-line">{contact.account.shippingAddress}</span>
+                    <span className={fieldLabelClass}>Shipping Address</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-medium whitespace-pre-line">{contact.account.shippingAddress}</span>
                   </div>
                 )}
               </div>
@@ -185,9 +197,9 @@ export function ContactDetailWrapper({
 
           {/* Description Section */}
           {contact.description && (
-            <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-3">
-              <h3 className="font-bold text-xs text-[var(--mnx-muted)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2">Internal Profile Notes</h3>
-              <p className="text-sm text-[var(--mnx-muted)] whitespace-pre-wrap leading-relaxed">
+            <div className={cardClass}>
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 border-b border-slate-200/90 dark:border-slate-800 pb-3">Internal Profile Notes</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">
                 {contact.description}
               </p>
             </div>
@@ -196,59 +208,32 @@ export function ContactDetailWrapper({
         </div>
 
         {/* Right Column: Related Lists & Timeline Activities */}
-        <div className="space-y-6">
-          
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-6">
-            
-            <div className="flex border-b border-[var(--mnx-border)]/50 pb-1 gap-4 overflow-x-auto select-none">
-              <CrmButton
-                onClick={() => setActiveTab("OVERVIEW")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "OVERVIEW" ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]" : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Overview
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("NOTES")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "NOTES" ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]" : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Notes ({notes.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ACTIVITIES")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "ACTIVITIES" ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]" : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Activities ({activities.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ATTACHMENTS")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "ATTACHMENTS" ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]" : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Files ({attachments.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("TIMELINE")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer shrink-0 ${
-                  activeTab === "TIMELINE" ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]" : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
-                }`}
-              >
-                Audit
-              </CrmButton>
+        <div className="space-y-4">
+
+          <div className={cardClass}>
+
+            <div className="flex border-b border-slate-200/90 dark:border-slate-800 pb-1 gap-4 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors shrink-0 ${
+                    activeTab === tab.key
+                      ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             <div className="space-y-4">
               {activeTab === "OVERVIEW" && (
                 <div className="space-y-4 text-xs">
-                  <div className="p-3 bg-[var(--mnx-surface)]/60 rounded-lg space-y-2 border border-[var(--mnx-border)]/30">
-                    <span className="font-bold text-[var(--mnx-text-strong)] block uppercase tracking-wider">Contact Status</span>
-                    <p className="text-[var(--mnx-muted)] leading-relaxed font-medium">
+                  <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg space-y-2 border border-slate-200/80 dark:border-slate-800">
+                    <span className="font-bold text-slate-800 dark:text-slate-100 block uppercase tracking-wider">Contact Status</span>
+                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
                       This contact represents the {contact.isDecisionMaker ? "primary decision-making" : "liaison"} authority for {contact.account?.name || "their company"}.
                     </p>
                   </div>

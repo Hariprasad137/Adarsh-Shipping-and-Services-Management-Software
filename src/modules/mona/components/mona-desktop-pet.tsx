@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { MonaPetSprite } from "./mona-pet-sprite";
+import styles from "./mona-pet.module.css";
+
+const subscribeMounted = () => () => undefined;
 import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
@@ -18,7 +22,7 @@ import {
   Volume2,
   VolumeOff,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPathLabel } from "@/lib/route-labels";
@@ -245,6 +249,7 @@ function SettingsSection({
 }
 
 export function MonaDesktopPet() {
+  const mounted = useSyncExternalStore(subscribeMounted, () => true, () => false);
   const pathname = usePathname();
   const routeProfile = useMemo(() => getRouteProfile(pathname), [pathname]);
   const label = getPathLabel(pathname) ?? routeProfile.headline;
@@ -270,9 +275,7 @@ export function MonaDesktopPet() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mood, setMood] = useState<PetMood>("idle");
-  const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window === "undefined" ? 1280 : window.innerWidth,
-  );
+  const [viewportWidth, setViewportWidth] = useState(1280);
   const [message, setMessage] = useState<PetMessage>({
     actionLabel: "Assist here",
     prompt: routeProfile.prompt,
@@ -284,7 +287,7 @@ export function MonaDesktopPet() {
     reduceMotion && preferences.animationMode === "full"
       ? "reduced"
       : preferences.animationMode;
-  const motionDisabled = effectiveAnimationMode === "disabled";
+  const motionDisabled = effectiveAnimationMode === "disabled" || !!reduceMotion;
   const motionReduced = effectiveAnimationMode === "reduced";
   const proactiveAssistVisible =
     preferences.personality !== "silent" &&
@@ -292,7 +295,6 @@ export function MonaDesktopPet() {
     mood === "assist";
   const showBubble =
     isExpanded ||
-    isOpen ||
     mood === "alert" ||
     mood === "celebrate" ||
     proactiveAssistVisible;
@@ -301,7 +303,7 @@ export function MonaDesktopPet() {
     !isOpen &&
     !motionDisabled &&
     preferences.behaviorIntensity !== "quiet";
-  const dragEnabled = preferences.dockPosition === "auto" && viewportWidth >= 768;
+  const dragEnabled = !isOpen && !isExpanded && preferences.dockPosition === "auto" && viewportWidth >= 768;
   const dragBounds = useMemo(() => {
     if (viewportWidth < 640) {
       return { left: -156, right: 24, top: -240, bottom: 18 };
@@ -342,11 +344,17 @@ export function MonaDesktopPet() {
       setViewportWidth(window.innerWidth);
     }
 
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
+    if (isOpen || isExpanded) {
+      x.set(0);
+      y.set(0);
+      return;
+    }
     if (preferences.dockPosition !== "auto") {
       const offset = getDockOffset(preferences.dockPosition, viewportWidth);
       x.set(offset.x);
@@ -356,7 +364,7 @@ export function MonaDesktopPet() {
 
     x.set(clamp(x.get(), dragBounds.left, dragBounds.right));
     y.set(clamp(y.get(), dragBounds.top, dragBounds.bottom));
-  }, [dragBounds, preferences.dockPosition, viewportWidth, x, y]);
+  }, [dragBounds, isOpen, isExpanded, preferences.dockPosition, viewportWidth, x, y]);
 
   useEffect(() => {
     if (preferences.personality === "silent" || preferences.proactiveLevel === "silent") {
@@ -474,9 +482,11 @@ export function MonaDesktopPet() {
     );
   }
 
+  if (!mounted) return null;
+
   return (
     <motion.aside
-      className={cn("mnx-mona-pet", isExpanded ? "is-expanded" : "", isOpen ? "is-chat-open" : "")}
+      className={cn("mnx-mona-pet", styles.pet, isExpanded ? "is-expanded" : "", isOpen ? "is-chat-open" : "")}
       data-mona-appearance={preferences.appearance}
       data-mona-type={preferences.petType}
       style={{ x, y }}
@@ -501,8 +511,9 @@ export function MonaDesktopPet() {
       animate={motionDisabled ? undefined : { opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
     >
+      <div id="mona-pet-conversation" className={styles.conversation} />
       <AnimatePresence initial={false}>
-        {showBubble ? (
+        {showBubble && !isOpen ? (
           <motion.div
             key={message.text}
             className="mnx-mona-pet-bubble"
@@ -517,7 +528,7 @@ export function MonaDesktopPet() {
         ) : null}
       </AnimatePresence>
 
-      <div className="mnx-mona-pet-stage">
+      <div className={cn("mnx-mona-pet-stage", styles.stage)}>
         <div className="mnx-mona-pet-runway" aria-hidden="true" />
         <motion.div
           className={cn("mnx-mona-pet-shadow", `is-${mood}`)}
@@ -533,9 +544,10 @@ export function MonaDesktopPet() {
         />
 
         <motion.button
+          data-mona-pet-trigger=""
           type="button"
           className={cn("mnx-mona-pet-core", `is-${mood}`)}
-          onClick={() => setIsExpanded((current) => !current)}
+          onClick={toggleChat}
           animate={
             motionDisabled
               ? undefined
@@ -559,33 +571,19 @@ export function MonaDesktopPet() {
           }}
           whileHover={motionDisabled ? undefined : { scale: 1.04 }}
           whileTap={motionDisabled ? undefined : { scale: 0.98 }}
-          aria-expanded={isExpanded}
-          aria-label={`Open ${preferences.petName} desktop pet controls`}
+          aria-expanded={isOpen}
+          aria-label={`Talk to ${preferences.petName}`}
         >
-          <span className="mnx-mona-pet-halo" aria-hidden="true" />
-          <span className="mnx-mona-pet-shell" aria-hidden="true">
-            <span className="mnx-mona-pet-glass" />
-            <span className="mnx-mona-pet-chat mnx-mona-pet-chat-back" />
-            <span className="mnx-mona-pet-orbit-ring">
-              <span className="mnx-mona-pet-orbit-node" />
-            </span>
-            <span className="mnx-mona-pet-chat mnx-mona-pet-chat-front">
-              <span className="mnx-mona-pet-chat-gloss" />
-              <span className="mnx-mona-pet-chat-dots">
-                <span />
-                <span />
-                <span />
-              </span>
-            </span>
-          </span>
-          <span className="mnx-mona-pet-badge">
-            <Sparkles size={14} />
-          </span>
+          <MonaPetSprite busy={isLoading} scout={preferences.petType === "scout"} aurora={preferences.appearance === "aurora"} />
         </motion.button>
       </div>
 
+      <div className={styles.toolbar}>
+        <Button size="sm" variant="outline" onClick={toggleChat} aria-label="Talk to pet"><MessageSquareText size={16} /></Button>
+        <Button size="sm" variant="outline" onClick={() => setIsExpanded((current) => !current)} aria-expanded={isExpanded} aria-label="Pet controls"><Settings2 size={16} /></Button>
+      </div>
       <AnimatePresence initial={false}>
-        {isExpanded ? (
+        {isExpanded && !isOpen ? (
           <motion.div
             className="mnx-mona-pet-controls"
             initial={motionDisabled ? false : { opacity: 0, y: 8, scale: 0.96 }}

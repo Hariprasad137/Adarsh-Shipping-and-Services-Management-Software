@@ -68,10 +68,10 @@ export function ReportToolbar({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3">
       {reportKey && period ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <label htmlFor="report-period" className="text-[var(--mnx-muted)]">
+          <label htmlFor="report-period" className="text-slate-500 dark:text-slate-400">
             Period
           </label>
           <PeopleControlInput

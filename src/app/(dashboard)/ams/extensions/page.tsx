@@ -12,7 +12,6 @@ import {
   PerformanceSection,
   PerformanceSectionHeader,
 } from "@/modules/performance/components/performance-workspace";
-import { WorkspaceState } from "@/components/layout/workspace";
 
 export const metadata = {
   title: "Deadline Extensions | AMS | Adarsh Shipping",
@@ -25,13 +24,15 @@ export default async function ExtensionsPage() {
   const orgId = session.user.orgId;
   if (!orgId) {
     return (
-      <WorkspaceState
-        variant="danger"
-        eyebrow="Appraisal operations"
-        title="Configuration error"
-        description="Organisation configuration is missing."
-        icon={<Calendar aria-hidden="true" />}
-      />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-1">
+        <Calendar size={22} className="text-rose-500 mb-1" aria-hidden="true" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Configuration error
+        </h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          Organisation configuration is missing.
+        </p>
+      </div>
     );
   }
 

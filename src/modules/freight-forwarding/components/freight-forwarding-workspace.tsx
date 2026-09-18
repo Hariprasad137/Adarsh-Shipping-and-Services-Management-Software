@@ -5,14 +5,14 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import {
-  WorkspaceAction,
-  WorkspaceMetric,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSectionHeading,
-} from "@/components/layout/workspace";
+  FfAction,
+  FfMetric,
+  FfPage,
+  FfPageHeader,
+  FfPanel,
+  FfPanelHeader,
+  FfSectionHeading,
+} from "./freight-forwarding-ui";
 import { WorkspaceEmptyState } from "@/components/feedback/workspace-states";
 
 type FreightForwardingBooking = {
@@ -30,8 +30,8 @@ export function FreightForwardingWorkspace({
   bookings?: FreightForwardingBooking[];
 }) {
   return (
-    <WorkspacePage>
-      <WorkspacePageHeader
+    <FfPage>
+      <FfPageHeader
         eyebrow="Freight forwarding"
         title="Freight Forwarding"
         description="Create bookings and manage forwarding work."
@@ -43,19 +43,19 @@ export function FreightForwardingWorkspace({
       />
 
       <section className="mnx-workspace-metrics" aria-label="Freight forwarding summary">
-        <WorkspaceMetric
+        <FfMetric
           icon={<Route size={17} aria-hidden="true" />}
           label="Active lanes"
           value={bookings.length}
           detail={bookings.length ? "Converted quotation bookings" : "No workflows configured yet"}
         />
-        <WorkspaceMetric
+        <FfMetric
           icon={<PlaneTakeoff size={17} aria-hidden="true" />}
           label="Air shipments"
           value={bookings.length}
           detail="Testing-phase booking placeholders"
         />
-        <WorkspaceMetric
+        <FfMetric
           icon={<ShipWheel size={17} aria-hidden="true" />}
           label="Ocean shipments"
           value={bookings.length}
@@ -63,14 +63,14 @@ export function FreightForwardingWorkspace({
         />
       </section>
 
-      <WorkspaceSectionHeading
+      <FfSectionHeading
         index="01"
         title="Workspace status"
         description="The booking route is now live and the module can create MBL, HBL, or linked MBL and HBL transactions from the dedicated create-booking page."
       />
 
-      <WorkspacePanel>
-        <WorkspacePanelHeader
+      <FfPanel>
+        <FfPanelHeader
           eyebrow="Starter state"
           title="Freight bookings"
           description="Approved quotation conversions appear here immediately during the testing phase, even though the full Freight Forwarding create-booking workflow is still pending."
@@ -85,7 +85,7 @@ export function FreightForwardingWorkspace({
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="border-b border-[var(--mnx-border)] text-left text-[11px] uppercase tracking-[0.12em] text-[var(--mnx-text-muted)]">
+              <thead className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3">Booking</th>
                   <th className="px-4 py-3">Customer</th>
@@ -99,31 +99,31 @@ export function FreightForwardingWorkspace({
                 {bookings.map((booking) => (
                   <tr
                     key={booking.bookingNumber}
-                    className="border-b border-[var(--mnx-border)] last:border-b-0"
+                    className="border-b border-slate-200 dark:border-slate-800 last:border-b-0"
                   >
-                    <td className="px-4 py-3 font-semibold text-[var(--mnx-text-strong)]">
+                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
                       {booking.bookingNumber}
                     </td>
-                    <td className="px-4 py-3 text-[var(--mnx-text-strong)]">
+                    <td className="px-4 py-3 text-slate-900 dark:text-slate-100">
                       {booking.customerName}
                     </td>
-                    <td className="px-4 py-3 text-[var(--mnx-text-muted)]">
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                       {booking.quoteNumber}
                     </td>
-                    <td className="px-4 py-3 text-[var(--mnx-text-muted)]">
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                       {booking.createdAt}
                     </td>
-                    <td className="px-4 py-3 text-[var(--mnx-text-muted)]">
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
                       {booking.status}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <WorkspaceAction
+                      <FfAction
                         disabled
                         aria-disabled="true"
                         title="Process Booking will connect to the future Freight Forwarding booking form in a later phase."
                       >
                         Process Booking
-                      </WorkspaceAction>
+                      </FfAction>
                     </td>
                   </tr>
                 ))}
@@ -131,7 +131,7 @@ export function FreightForwardingWorkspace({
             </table>
           </div>
         )}
-      </WorkspacePanel>
-    </WorkspacePage>
+      </FfPanel>
+    </FfPage>
   );
 }

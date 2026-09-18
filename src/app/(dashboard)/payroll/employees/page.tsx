@@ -7,26 +7,111 @@ import {
   TriangleAlert,
   UserRoundSearch,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { WorkspaceAlert, WorkspaceMetric, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
-import {
-  PeopleControlInput,
-  PeopleSection,
-  PeopleSectionHeader,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
 import {
   formatPayrollDate,
   formatPayrollMoney,
   getPayrollModuleSnapshot,
 } from "@/modules/payroll/service";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        {eyebrow ? (
+          <span className="text-[11px] font-bold uppercase tracking-wide text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+            {eyebrow}
+          </span>
+        ) : null}
+        <h2 className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+function Alert({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+    >
+      {children}
+    </div>
+  );
+}
+
+function Metric({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  detail?: string;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        <span className="text-(--frappe-primary)">{icon}</span>
+        {label}
+      </div>
+      <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">{value}</div>
+      {detail ? <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</div> : null}
+    </div>
+  );
+}
+
+function Table({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[960px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top",
+          "dark:[&_tbody_td]:border-slate-800",
+        )}
+      >
+        {children}
+      </table>
+    </div>
+  );
+}
+
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
 
 type SearchParams = { q?: string; status?: string };
 
@@ -59,27 +144,27 @@ export default async function PayrollEmployeesPage({
 
   return (
     <div className="space-y-6">
-      <section className="mnx-workspace-metrics" aria-label="Payroll employee metrics">
-        <WorkspaceMetric
-          icon={<UserRoundSearch aria-hidden="true" />}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Payroll employee metrics">
+        <Metric
+          icon={<UserRoundSearch className="size-4" aria-hidden="true" />}
           label="Payroll active"
           value={activeEmployees.length}
           detail={`${snapshot.employees.length} employee profiles in payroll view`}
         />
-        <WorkspaceMetric
-          icon={<BadgeIndianRupee aria-hidden="true" />}
+        <Metric
+          icon={<BadgeIndianRupee className="size-4" aria-hidden="true" />}
           label="Configured monthly gross"
           value={activeEmployees.filter((employee) => employee.monthlyGross > 0).length}
           detail={`${snapshot.currentMonth.employeesMissingSalarySetup} active employees still missing salary setup`}
         />
-        <WorkspaceMetric
-          icon={<ShieldCheck aria-hidden="true" />}
+        <Metric
+          icon={<ShieldCheck className="size-4" aria-hidden="true" />}
           label="Payment-ready"
           value={activeEmployees.filter((employee) => employee.paymentMode && employee.bankAccountMasked).length}
           detail={`${snapshot.currentMonth.employeesMissingPaymentSetup} missing payment setup`}
         />
-        <WorkspaceMetric
-          icon={<Building2 aria-hidden="true" />}
+        <Metric
+          icon={<Building2 className="size-4" aria-hidden="true" />}
           label="Review queue"
           value={snapshot.workspace.summary.reviewEmployees}
           detail="Employees currently failing payroll validation in this period"
@@ -87,22 +172,22 @@ export default async function PayrollEmployeesPage({
       </section>
 
       {incompleteEmployees.length > 0 ? (
-        <WorkspaceAlert variant="warning">
+        <Alert>
           <span className="flex items-center gap-2">
             <TriangleAlert className="size-4" aria-hidden="true" />
             You have {incompleteEmployees.length} incomplete employee
             {incompleteEmployees.length === 1 ? "" : "s"}.
           </span>
-        </WorkspaceAlert>
+        </Alert>
       ) : null}
 
-      <PeopleSection>
-        <PeopleSectionHeader
+      <Panel>
+        <SectionHeading
           eyebrow="Payroll employee master"
           title="Payroll-linked employee register"
           description="This module references canonical HRMS employees and extends them with payroll status, payment setup, compensation visibility, and masked tax and bank identity details."
           actions={
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/employees/import">
+            <Link className={secondaryButtonClass} href="/payroll/employees/import">
               Import
             </Link>
           }
@@ -112,12 +197,12 @@ export default async function PayrollEmployeesPage({
           method="get"
           aria-label="Filter payroll employees"
         >
-          <PeopleControlInput
+          <input
             type="search"
             name="q"
             defaultValue={q}
             placeholder="Search by name, number, or department"
-            className="min-w-60 flex-1"
+            className="min-w-60 flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)"
           />
           <NativeSelect name="status" defaultValue={status} className="w-auto">
             <option value="">All eligibility</option>
@@ -130,106 +215,105 @@ export default async function PayrollEmployeesPage({
             Apply
           </Button>
           {(q || status) && (
-            <Link className="mnx-button mnx-button-secondary" href="/payroll/employees">
+            <Link className={secondaryButtonClass} href="/payroll/employees">
               Clear
             </Link>
           )}
         </form>
-        <PeopleTable>
-          <PeopleTableHeader>
-            <PeopleTableRow>
-              <PeopleTableHead>Employee</PeopleTableHead>
-              <PeopleTableHead>Organisation</PeopleTableHead>
-              <PeopleTableHead>Compensation</PeopleTableHead>
-              <PeopleTableHead>Payment setup</PeopleTableHead>
-              <PeopleTableHead>Tax IDs</PeopleTableHead>
-              <PeopleTableHead>Eligibility</PeopleTableHead>
-            </PeopleTableRow>
-          </PeopleTableHeader>
-          <PeopleTableBody>
+        <Table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Organisation</th>
+              <th>Compensation</th>
+              <th>Payment setup</th>
+              <th>Tax IDs</th>
+              <th>Eligibility</th>
+            </tr>
+          </thead>
+          <tbody>
             {visibleEmployees.length === 0 ? (
-              <PeopleTableRow>
-                <PeopleTableCell className="text-sm text-[var(--mnx-muted)]">
+              <tr>
+                <td colSpan={6} className="text-sm text-slate-500 dark:text-slate-400">
                   No employees match this search.
-                </PeopleTableCell>
-              </PeopleTableRow>
+                </td>
+              </tr>
             ) : null}
             {visibleEmployees.map((employee) => (
-              <PeopleTableRow key={employee.id}>
-                <PeopleTableCell>
+              <tr key={employee.id}>
+                <td>
                   <div className="space-y-1">
                     <Link
                       href={`/payroll/employees/${employee.id}`}
-                      className="font-semibold text-[var(--mnx-text)] hover:text-[var(--mnx-accent-strong)] hover:underline"
+                      className="font-semibold text-slate-900 dark:text-slate-100 hover:text-(--frappe-primary-strong) hover:underline"
                     >
                       {employee.employeeName}
                     </Link>
-                    <div className="text-xs text-[var(--mnx-muted)]">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       #{employee.employeeNumber} {employee.designation ? `• ${employee.designation}` : ""}
                     </div>
-                    <div className="text-xs text-[var(--mnx-muted)]">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       Join {formatPayrollDate(employee.joinDate)}
                       {employee.exitDate ? ` • Exit ${formatPayrollDate(employee.exitDate)}` : ""}
                     </div>
                   </div>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  <div className="space-y-1 text-sm text-[var(--mnx-muted)]">
+                </td>
+                <td>
+                  <div className="space-y-1 text-sm text-slate-500 dark:text-slate-400">
                     <div>{employee.departmentName ?? "No department"}</div>
                     <div>{employee.branchName ?? "No branch"}</div>
                     <div>{employee.employmentType ?? "No employment type"}</div>
                   </div>
-                </PeopleTableCell>
-                <PeopleTableCell>
+                </td>
+                <td>
                   <div className="space-y-1 text-sm">
-                    <div className="text-[var(--mnx-text)]">
+                    <div className="text-slate-900 dark:text-slate-100">
                       Monthly {formatPayrollMoney(employee.monthlyGross)}
                     </div>
-                    <div className="text-[var(--mnx-muted)]">
+                    <div className="text-slate-500 dark:text-slate-400">
                       Annual CTC {formatPayrollMoney(employee.annualCtc)}
                     </div>
-                    <div className="text-xs text-[var(--mnx-muted)]">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       Run status {employee.runStatus}
                     </div>
                   </div>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  <div className="space-y-1 text-sm text-[var(--mnx-muted)]">
+                </td>
+                <td>
+                  <div className="space-y-1 text-sm text-slate-500 dark:text-slate-400">
                     <div>{employee.paymentMode ?? "No payment mode"}</div>
                     <div>{employee.bankName ?? "No bank"}</div>
                     <div>{employee.bankAccountMasked ?? "No account"}</div>
                   </div>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  <div className="space-y-1 text-sm text-[var(--mnx-muted)]">
+                </td>
+                <td>
+                  <div className="space-y-1 text-sm text-slate-500 dark:text-slate-400">
                     <div>PAN {employee.panMasked ?? "Missing"}</div>
                     <div>UAN {employee.uanMasked ?? "Missing"}</div>
                     <div>IFSC {employee.ifscMasked ?? "Missing"}</div>
                   </div>
-                </PeopleTableCell>
-                <PeopleTableCell>
+                </td>
+                <td>
                   <div className="space-y-1 text-sm">
-                    <div className="font-medium text-[var(--mnx-text)]">
+                    <div className="font-medium text-slate-900 dark:text-slate-100">
                       {employee.payrollEligibility}
                     </div>
-                    <div className="text-[var(--mnx-muted)]">
+                    <div className="text-slate-500 dark:text-slate-400">
                       {employee.issueCount} payroll issues this period
                     </div>
                   </div>
-                </PeopleTableCell>
-              </PeopleTableRow>
+                </td>
+              </tr>
             ))}
-          </PeopleTableBody>
-        </PeopleTable>
-      </PeopleSection>
+          </tbody>
+        </Table>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel>
+        <SectionHeading
           title="Standalone payroll employee surface"
           description="The reference corpus showed payroll as its own employee-facing subspace with salary details, investments, payslips, and loans. This register is the native Monolith entry point for that split."
         />
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

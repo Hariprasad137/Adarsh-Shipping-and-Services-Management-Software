@@ -26,11 +26,11 @@ export function ItemsPagination({
   const end = Math.min(page * perPage, total);
 
   return (
-    <div className="sticky bottom-0 z-10 bg-mono-card border-t border-[var(--color-outline-variant)] px-4 py-2 flex items-center justify-between text-xs text-mono-muted">
+    <div className="sticky bottom-0 z-10 bg-[var(--frappe-surface)] border-t border-[var(--color-outline-variant)] px-4 py-2 flex items-center justify-between text-xs text-mono-muted">
       <div className="flex items-center gap-2">
         <span>Total Count:</span>
         <span className="font-semibold text-mono-text">{total}</span>
-        <CrmButton className="text-[var(--mnx-accent)] hover:underline ml-2">View</CrmButton>
+        <CrmButton className="text-[var(--frappe-primary)] hover:underline ml-2">View</CrmButton>
       </div>
 
       <div className="flex items-center gap-3">
@@ -45,7 +45,7 @@ export function ItemsPagination({
               onPerPageChange(Number(e.target.value));
               onPageChange(1);
             }}
-            className="border border-[var(--color-outline-variant)] rounded-xl px-2 py-1 text-xs text-mono-text bg-mono-card focus:outline-none focus:border-[var(--mnx-accent)]"
+            className="border border-[var(--color-outline-variant)] rounded-xl px-2 py-1 text-xs text-mono-text bg-[var(--frappe-surface)] focus:outline-none focus:border-[var(--frappe-primary)]"
           >
             {[10, 25, 50, 100].map((n) => (
               <option key={n} value={n}>

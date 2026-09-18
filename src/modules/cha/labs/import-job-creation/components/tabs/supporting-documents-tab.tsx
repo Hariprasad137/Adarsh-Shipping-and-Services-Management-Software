@@ -3,7 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { WorkspaceAction, WorkspaceAlert, WorkspaceInput, WorkspaceSelect } from "@/components/monolith";
+import { LabAction, LabAlert, LabField, LabInput, LabSelect } from "../lab-ui";
 import { importSupportingDocumentRecordSchema } from "../../domain/import-job.schemas";
 import type { ImportSupportingDocumentRecord } from "../../domain/import-job.types";
 import { importMasterData } from "../../fixtures/import-master-data";
@@ -121,36 +121,33 @@ export function SupportingDocumentsTab() {
 
   return (
     <div className="space-y-5">
-      {message ? <WorkspaceAlert variant="info">{message}</WorkspaceAlert> : null}
+      {message ? <LabAlert variant="info">{message}</LabAlert> : null}
       <ImportFormSection
         title="Document Details"
         actions={
           <>
-            <WorkspaceAction disabled={isLocked} size="compact" onClick={save}>Save</WorkspaceAction>
-            <WorkspaceAction disabled={isLocked} size="compact" variant="outline" onClick={() => { setEditingId(null); form.reset(emptyDocument()); }}>Clear Current Editor</WorkspaceAction>
+            <LabAction disabled={isLocked} onClick={save}>Save</LabAction>
+            <LabAction disabled={isLocked} variant="outline" onClick={() => { setEditingId(null); form.reset(emptyDocument()); }}>Clear Current Editor</LabAction>
           </>
         }
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label className="mnx-field">
-            <span>Invoice Serial No *</span>
-            <WorkspaceSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
+          <LabField label="Invoice Serial No" required>
+            <LabSelect disabled={isLocked} value={values.invoiceId} onChange={(event) => selectInvoice(event.currentTarget.value)}>
               <option value="">Select invoice</option>
               {draft.invoiceRecords.map((invoice) => <option key={invoice.id} value={invoice.id}>{invoice.serialNo} - {invoice.invoiceNo}</option>)}
-            </WorkspaceSelect>
-            {errors.invoiceId ? <p className="mnx-text-danger">{errors.invoiceId}</p> : null}
-          </label>
-          <label className="mnx-field">
-            <span>Item Serial No *</span>
-            <WorkspaceSelect disabled={isLocked} value={values.itemId} onChange={(event) => selectItem(event.currentTarget.value)}>
+            </LabSelect>
+            {errors.invoiceId ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.invoiceId}</p> : null}
+          </LabField>
+          <LabField label="Item Serial No" required>
+            <LabSelect disabled={isLocked} value={values.itemId} onChange={(event) => selectItem(event.currentTarget.value)}>
               <option value="">Select item</option>
               {draft.itemRecords.map((item) => <option key={item.id} value={item.id}>{item.serialNo} - {item.ritcNo}</option>)}
-            </WorkspaceSelect>
-            {errors.itemId ? <p className="mnx-text-danger">{errors.itemId}</p> : null}
-          </label>
-          <label className="mnx-field">
-            <span>Test file attachment</span>
-            <WorkspaceInput
+            </LabSelect>
+            {errors.itemId ? <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.itemId}</p> : null}
+          </LabField>
+          <LabField label="Test file attachment">
+            <LabInput
               disabled={isLocked}
               type="file"
               onChange={(event) => {
@@ -162,7 +159,7 @@ export function SupportingDocumentsTab() {
                 setMessage("Attachment metadata stored locally for the lab. No CHA document upload was called.");
               }}
             />
-          </label>
+          </LabField>
         </div>
         <FieldGrid disabled={isLocked} errors={errors} fields={documentFields} values={values as unknown as Record<string, unknown>} onChange={update} />
       </ImportFormSection>

@@ -1,15 +1,53 @@
 "use client";
 
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { ChaNativeSelect as NativeSelect } from "@/modules/cha/components/workspace/cha-workspace";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/modules/notifications/client";
 import {AlertTriangle,CheckCircle2,ChevronDown,ChevronUp,Plus,RefreshCw,Save,Trash2,Workflow,X,PanelLeft,PanelRight,Settings2,ZoomIn,ZoomOut,} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import * as actions from "@/modules/cha/actions";
+
+const cardClass = "rounded-2xl border border-slate-200/90 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900";
+const inputClass = "min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus-visible:border-[var(--frappe-primary)] focus-visible:ring-2 focus-visible:ring-[var(--frappe-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+
+function Input({ className, type, ...props }: ComponentProps<"input">) {
+  // eslint-disable-next-line no-restricted-syntax -- Stitch controls deliberately replace the legacy primitive.
+  return <input type={type} className={cn(type === "checkbox" ? "size-4 shrink-0 rounded border-slate-300 accent-[var(--frappe-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frappe-primary)] disabled:opacity-60" : inputClass, className)} {...props} />;
+}
+
+function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={cn(inputClass, "resize-y", className)} {...props} />;
+}
+
+function NativeSelect({ className, ...props }: ComponentProps<"select">) {
+  // eslint-disable-next-line no-restricted-syntax -- Stitch controls deliberately replace the legacy primitive.
+  return <select className={cn(inputClass, "max-w-full pr-8", className)} {...props} />;
+}
+
+function Button({ className, variant, size, mode, type = "button", ...props }: ComponentProps<"button"> & { variant?: "outline" | "destructive"; size?: "sm"; mode?: "icon" }) {
+  // eslint-disable-next-line no-restricted-syntax -- Stitch controls deliberately replace the legacy primitive.
+  return <button type={type} className={cn("inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--frappe-primary)] disabled:pointer-events-none disabled:opacity-60 [&>svg]:shrink-0", variant === "outline" ? "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" : variant === "destructive" ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700" : "border-[var(--frappe-primary)] bg-[var(--frappe-primary)] text-white hover:bg-[var(--frappe-primary-hover)]", mode === "icon" ? "size-8 p-1.5" : size === "sm" ? "px-2.5 py-1.5" : "px-3 py-2", className)} {...props} />;
+}
+
+function Badge({ className, variant, ...props }: ComponentProps<"span"> & { variant: "success" | "warning" | "secondary" }) {
+  return <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold", variant === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : variant === "warning" ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300" : "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300", className)} {...props} />;
+}
+
+function Card({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn(cardClass, "p-4", className)} {...props} />;
+}
+
+function CardHeader({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("mb-4 border-b border-slate-100 pb-3 dark:border-slate-800", className)} {...props} />;
+}
+
+function CardTitle({ className, ...props }: ComponentProps<"h3">) {
+  return <h3 className={cn("text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100", className)} {...props} />;
+}
+
+function CardContent(props: ComponentProps<"div">) {
+  return <div {...props} />;
+}
 
 interface WorkflowsClientProps {
   initialTemplates: any[];
@@ -163,7 +201,7 @@ const MIN_ZOOM = 0.45;
 const MAX_ZOOM = 2.2;
 const QUERY_PROCESSING_SECTION_KEY = "query_processing";
 const FLAT_TOOLBAR_BUTTON_CLASS =
-  "mnx-plain !text-[10px] !tracking-[0.06em] shadow-none hover:shadow-none active:shadow-none hover:translate-y-0 active:translate-y-0 active:scale-100";
+  " !text-[10px] !tracking-[0.06em] shadow-none hover:shadow-none active:shadow-none hover:translate-y-0 active:translate-y-0 active:scale-100";
 
 function createDefaultNodeActionConfig(): NodeActionConfigDraft {
   return {
@@ -2265,20 +2303,20 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
   };
 
   return (
-    <div className="flex h-[calc(100dvh-8.5rem)] w-full min-h-0 flex-col overflow-hidden rounded-2xl border mnx-border mnx-bg-surface">
-      <div className="flex flex-col gap-4 border-b mnx-border mnx-bg-surface px-4 py-3">
+    <div className="flex h-[calc(100dvh-8.5rem)] w-full max-w-[calc(100vw-3rem)] min-h-0 flex-col md:max-w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
         <div className="min-w-0">
           <div className="max-w-full space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="mnx-label mnx-text-accent">CHA Settings</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-[var(--frappe-primary-strong)]">CHA Settings</p>
               <Badge variant={activeVersion?.isPublished ? "success" : "warning"}>
                 {activeVersion ? `${activeVersion.isPublished ? "PUBLISHED" : "DRAFT"} V${activeVersion.versionNumber}` : "NO VERSION"}
               </Badge>
             </div>
-            <h1 className="mnx-heading-1 mnx-text-primary" style={{ fontFamily: "var(--mn-font-sans)", letterSpacing: "0.08em" }}>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl text-slate-900 dark:text-slate-100">
               FILING WORKFLOW BLUEPRINT
             </h1>
-            <p className="max-w-3xl text-sm mnx-text-muted">
+            <p className="max-w-3xl text-sm text-slate-500 dark:text-slate-400">
               Build configurable filing stages, checklist deadlines, and non-linear routing without hardcoded CHA node types.
             </p>
           </div>
@@ -2360,26 +2398,27 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <aside
+          inert={!paletteOpen}
           data-canvas-ui="true"
-          className={`absolute inset-y-0 left-0 z-40 w-[min(330px,calc(100%-1rem))] shrink-0 overflow-y-auto border-r mnx-border mnx-bg-soft transition-transform duration-200 ${paletteOpen ? "translate-x-0 shadow-2xl" : "pointer-events-none -translate-x-full shadow-none"}`}
+          className={`absolute inset-y-0 left-0 z-40 w-[min(330px,calc(100%-1rem))] shrink-0 overflow-y-auto border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-transform duration-200 ${paletteOpen ? "translate-x-0 shadow-2xl" : "pointer-events-none -translate-x-full shadow-none"}`}
         >
           <div className="space-y-5 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="mnx-label">Tools</p>
-                <h2 className="mnx-heading-3 mnx-text-primary">Workflow Palette</h2>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tools</p>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Workflow Palette</h2>
               </div>
               <Button variant="outline" mode="icon" size="sm" onClick={() => setPaletteOpen(false)} aria-label="Close workflow palette">
                 <X size={15} />
               </Button>
             </div>
-            <Card className="mnx-bg-surface mnx-border mnx-border-accent">
+            <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-[var(--frappe-primary-soft-border)]">
               <CardHeader>
                 <CardTitle>Blueprint Palette</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Workflow Name</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Workflow Name</label>
                   <Input
                     value={templateName}
                     onChange={(event) => setTemplateName(event.target.value)}
@@ -2389,7 +2428,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Workflow Description</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Workflow Description</label>
                   <Textarea
                     value={templateDescription}
                     onChange={(event) => setTemplateDescription(event.target.value)}
@@ -2398,7 +2437,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     disabled={isWorkflowReadOnly}
                   />
                 </div>
-                <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-sm mnx-text-primary">
+                <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
                   <Input
                     type="checkbox"
                     checked={isDefaultWorkflow}
@@ -2407,7 +2446,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                   />
                   <span>{defaultWorkflowScopeLabel}</span>
                 </label>
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-3 text-xs mnx-text-muted">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs text-slate-500 dark:text-slate-400">
                   Start from a preset blueprint or copy an existing workflow into a brand-new draft. After loading, every stage, checklist, deadline, upload slot, and connector can be changed.
                   <span className="mt-2 block">Processor roles are empty by default, so anyone with job access can work the filing node. Available roles: {availableRoles.length || 0}.</span>
                 </div>
@@ -2421,8 +2460,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     Load Export Starter
                   </Button>
                 </div>
-                <div className="space-y-2 rounded-xl border mnx-border mnx-bg-surface p-3">
-                  <label className="mnx-label block">Copy Existing Workflow</label>
+                <div className="space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Copy Existing Workflow</label>
                   <NativeSelect
                     value={copySourceTemplateId}
                     onChange={(event) => setCopySourceTemplateId(event.target.value)}
@@ -2440,18 +2479,18 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     Copy Into New Workflow
                   </Button>
                 </div>
-                <div className="space-y-2 rounded-xl border mnx-border mnx-bg-surface p-3">
-                  <label className="mnx-label block">Workflow Actions</label>
+                <div className="space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Workflow Actions</label>
                   <Button variant="destructive" className="w-full" onClick={() => void deleteWorkflow()} disabled={!selectedTemplateId}>
                     <Trash2 size={16} />
                     Delete Workflow
                   </Button>
-                  <p className="text-xs mnx-text-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Deletion is managed from the tools tab and is blocked once filing instances exist for this workflow.
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Node Name</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Node Name</label>
                   <Input value={newNodeName} onChange={(event) => setNewNodeName(event.target.value)} placeholder="First Check" className="w-full text-sm" />
                 </div>
                 <Button variant="outline" className="w-full" onClick={handleAddNode} disabled={isWorkflowReadOnly}>
@@ -2475,20 +2514,20 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
               </CardHeader>
               <CardContent className="space-y-3">
                 {validation.errors.length === 0 && validation.warnings.length === 0 ? (
-                  <p className="text-sm mnx-text-muted">No blocking validation issues in the current draft.</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">No blocking validation issues in the current draft.</p>
                 ) : null}
                 {validation.errors.map((message) => (
-                  <div key={message} className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl mnx-bg-surface p-3 text-sm mnx-text-primary">
+                  <div key={message} className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-amber-300 dark:border-amber-800 rounded-xl bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-slate-100">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle size={16} className="mt-0.5 mnx-text-warning" />
+                      <AlertTriangle size={16} className="mt-0.5 text-amber-600 dark:text-amber-400" />
                       <span>{message}</span>
                     </div>
                   </div>
                 ))}
                 {validation.warnings.map((message) => (
-                  <div key={message} className="rounded-xl border mnx-border mnx-bg-surface p-3 text-sm mnx-text-muted">
+                  <div key={message} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-sm text-slate-500 dark:text-slate-400">
                     <div className="flex items-start gap-2">
-                      <Workflow size={16} className="mt-0.5 mnx-text-accent" />
+                      <Workflow size={16} className="mt-0.5 text-[var(--frappe-primary-strong)]" />
                       <span>{message}</span>
                     </div>
                   </div>
@@ -2498,10 +2537,10 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 mnx-bg-surface">
-          <div className="flex h-full min-h-0 flex-col overflow-hidden border mnx-border mnx-bg-surface">
-            <div className="border-b mnx-border px-3 py-1">
-              <div className="flex w-full max-w-full flex-nowrap items-center justify-center gap-1.5 overflow-x-auto py-1">
+        <main className="min-w-0 flex-1 bg-white dark:bg-slate-900">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="border-b border-slate-200 dark:border-slate-800 px-3 py-1">
+              <div className="flex w-full max-w-full flex-nowrap items-center justify-start gap-1.5 overflow-x-auto xl:justify-center py-1">
                 <Button variant="outline" size="sm" className={FLAT_TOOLBAR_BUTTON_CLASS} onClick={() => setPaletteOpen(true)}>
                   <PanelLeft size={14} />
                   Tools
@@ -2521,8 +2560,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                   Checks {validation.errors.length > 0 ? `(${validation.errors.length})` : ""}
                 </Button>
                 {selectedEdge ? (
-                  <div className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-2.5 py-1">
-                    <span className="text-xs mnx-text-muted">
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {selectedEdge.sourceKey} → {selectedEdge.targetKey}
                     </span>
                     <Button variant="outline" size="sm" className={FLAT_TOOLBAR_BUTTON_CLASS} onClick={() => void deleteSelectedEdge()} disabled={isWorkflowReadOnly}>
@@ -2531,11 +2570,11 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     </Button>
                   </div>
                 ) : null}
-                <div className="flex items-center gap-1 rounded-xl border mnx-border mnx-bg-surface px-1.5 py-1">
+                <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-1.5 py-1">
                   <Button variant="outline" mode="icon" size="sm" className={FLAT_TOOLBAR_BUTTON_CLASS} onClick={() => setZoom((value) => Math.max(MIN_ZOOM, Number((value - 0.1).toFixed(2))))} aria-label="Zoom out">
                     <ZoomOut size={15} />
                   </Button>
-                  <span className="min-w-14 text-center text-xs mnx-text-muted mnx-numeric">{Math.round(zoom * 100)}%</span>
+                  <span className="min-w-14 text-center text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">{Math.round(zoom * 100)}%</span>
                   <Button variant="outline" mode="icon" size="sm" className={FLAT_TOOLBAR_BUTTON_CLASS} onClick={() => setZoom((value) => Math.min(MAX_ZOOM, Number((value + 0.1).toFixed(2))))} aria-label="Zoom in">
                     <ZoomIn size={15} />
                   </Button>
@@ -2557,9 +2596,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
 
             <div
               ref={canvasRef}
-              className="relative flex-1 overflow-hidden border-t mnx-border mnx-bg-soft select-none cursor-grab active:cursor-grabbing"
+              className="relative flex-1 overflow-hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 select-none cursor-grab active:cursor-grabbing"
               style={{
-                backgroundColor: "var(--color-surface-container-low)",
                 touchAction: "none",
               }}
               onWheel={(event) => {
@@ -2622,7 +2660,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     return (
                       <g
                         key={edge.id}
-                        className={selected ? "mnx-text-warning" : connector.isBackRoute ? "mnx-text-warning" : "mnx-text-accent"}
+                        className={selected ? "text-amber-600 dark:text-amber-400" : connector.isBackRoute ? "text-amber-600 dark:text-amber-400" : "text-[var(--frappe-primary-strong)]"}
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedNodeId(null);
@@ -2648,7 +2686,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         />
                         {edge.label ? (
                           <foreignObject x={connector.labelX - 70} y={connector.labelY - 12} width="140" height="28" className="pointer-events-none overflow-visible">
-                            <div className="truncate rounded-full border mnx-border mnx-bg-surface px-2 py-1 text-center text-[10px] uppercase tracking-[0.1em] mnx-text-muted shadow-sm">
+                            <div className="truncate rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 text-center text-[10px] uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400 shadow-sm">
                               {edge.label}
                             </div>
                           </foreignObject>
@@ -2668,7 +2706,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                       <path
                         d={`M ${startX} ${startY} C ${startX} ${startY + curve}, ${endX} ${endY - curve}, ${endX} ${endY}`}
                         fill="none"
-                        stroke="var(--color-on-surface-variant)"
+                        stroke="currentColor" className="text-slate-400 dark:text-slate-500"
                         strokeDasharray="8 6"
                         strokeWidth="2"
                       />
@@ -2684,7 +2722,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                       role="button"
                       tabIndex={0}
                       aria-pressed={selected}
-                      className={`mnx-plain absolute block overflow-hidden rounded-2xl border mnx-bg-surface p-4 text-left shadow-sm backdrop-blur transition-all outline-none ${selected ? "mnx-border-accent mnx-shadow-panel" : "mnx-border mnx-hover-accent mnx-shadow-panel"
+                      className={` absolute block overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 p-4 text-left shadow-sm backdrop-blur transition-all outline-none ${selected ? "border-[var(--frappe-primary-soft-border)] shadow-xs" : "border-slate-200 dark:border-slate-800 hover:border-[var(--frappe-primary)] shadow-xs"
                         } ${node.isActive ? "" : "opacity-55"}`}
                       style={{ left: node.positionX, top: node.positionY, width: NODE_WIDTH, height: NODE_HEIGHT }}
                       onKeyDown={(event) => {
@@ -2714,20 +2752,20 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         data-handle-role="target"
                         data-node-key={node.key}
                         title="Drop connector here"
-                        className={`absolute left-[126px] -top-2 h-4 w-4 rounded-full border-2 ${hoveredTargetKey === node.key ? "mnx-border-accent mnx-bg-accent-soft" : "mnx-border mnx-bg-surface"
+                        className={`absolute left-[126px] -top-2 h-4 w-4 rounded-full border-2 ${hoveredTargetKey === node.key ? "border-[var(--frappe-primary-soft-border)] bg-[var(--frappe-primary-soft)]" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                           }`}
                       />
                       <div
                         data-handle-role="target"
                         data-node-key={node.key}
                         title="Drop connector here"
-                        className={`absolute -left-2 top-[68px] h-4 w-4 rounded-full border-2 ${hoveredTargetKey === node.key ? "mnx-border-accent mnx-bg-accent-soft" : "mnx-border mnx-bg-surface"
+                        className={`absolute -left-2 top-[68px] h-4 w-4 rounded-full border-2 ${hoveredTargetKey === node.key ? "border-[var(--frappe-primary-soft-border)] bg-[var(--frappe-primary-soft)]" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                           }`}
                       />
                       <div
                         data-node-key={node.key}
                         title="Drag to connect"
-                        className="absolute bottom-[-8px] left-[126px] h-4 w-4 rounded-full border-2 mnx-border-accent mnx-bg-surface mnx-shadow-panel"
+                        className="absolute bottom-[-8px] left-[126px] h-4 w-4 rounded-full border-2 border-[var(--frappe-primary-soft-border)] bg-white dark:bg-slate-900 shadow-xs"
                         onPointerDown={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
@@ -2744,7 +2782,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                       <div
                         data-node-key={node.key}
                         title="Drag to connect"
-                        className="absolute -right-2 top-[68px] h-4 w-4 rounded-full border-2 mnx-border-accent mnx-bg-surface mnx-shadow-panel"
+                        className="absolute -right-2 top-[68px] h-4 w-4 rounded-full border-2 border-[var(--frappe-primary-soft-border)] bg-white dark:bg-slate-900 shadow-xs"
                         onPointerDown={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
@@ -2761,8 +2799,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
 
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold mnx-text-primary">{node.name}</p>
-                          <p className="mt-1 truncate text-xs mnx-text-muted">
+                          <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{node.name}</p>
+                          <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
                             {[node.sectionName || node.category, node.branchName].filter(Boolean).join(" / ")}
                           </p>
                         </div>
@@ -2774,12 +2812,12 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           {!node.isActive ? <Badge variant="secondary">INACTIVE</Badge> : null}
                         </div>
                       </div>
-                      <p className="mt-3 line-clamp-2 text-xs mnx-text-muted">
+                      <p className="mt-3 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
                         {node.description || "No stage description configured."}
                       </p>
-                      <div className="mt-4 flex items-center justify-between border-t mnx-border pt-3 text-xs mnx-text-muted">
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400">
                         <span className="truncate">{describeNodeType(node)}</span>
-                        <span className="mnx-numeric shrink-0">{node.slaDuration} {node.slaUnit === "BUSINESS_DAYS" ? "BD" : "CD"}</span>
+                        <span className="font-mono tabular-nums shrink-0">{node.slaDuration} {node.slaUnit === "BUSINESS_DAYS" ? "BD" : "CD"}</span>
                       </div>
                     </div>
                   );
@@ -2792,12 +2830,12 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
         {validationOpen ? (
           <div
             data-canvas-ui="true"
-            className="mnx-floating-surface mnx-cha-popover absolute bottom-4 left-4 z-30 max-h-[45%] w-[min(420px,calc(100%-2rem))] overflow-y-auto p-4"
+            className="border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 rounded-2xl absolute bottom-4 left-4 z-30 max-h-[45%] w-[min(420px,calc(100%-2rem))] overflow-y-auto p-4"
           >
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <p className="mnx-label">Publish Checks</p>
-                <h3 className="mnx-heading-3 mnx-text-primary">Validation</h3>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Publish Checks</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Validation</h3>
               </div>
               <Button variant="outline" mode="icon" size="sm" onClick={() => setValidationOpen(false)} aria-label="Close validation panel">
                 <X size={15} />
@@ -2805,20 +2843,20 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
             </div>
             <div className="space-y-3">
               {validation.errors.length === 0 && validation.warnings.length === 0 ? (
-                <p className="text-sm mnx-text-muted">No blocking validation issues in the current draft.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">No blocking validation issues in the current draft.</p>
               ) : null}
               {validation.errors.map((message) => (
-                <div key={message} className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl mnx-bg-soft p-3 text-sm mnx-text-primary">
+                <div key={message} className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 border-amber-300 dark:border-amber-800 rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-900 dark:text-slate-100">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle size={16} className="mt-0.5 mnx-text-warning" />
+                    <AlertTriangle size={16} className="mt-0.5 text-amber-600 dark:text-amber-400" />
                     <span>{message}</span>
                   </div>
                 </div>
               ))}
               {validation.warnings.map((message) => (
-                <div key={message} className="rounded-xl border mnx-border mnx-bg-soft p-3 text-sm mnx-text-muted">
+                <div key={message} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-500 dark:text-slate-400">
                   <div className="flex items-start gap-2">
-                    <Workflow size={16} className="mt-0.5 mnx-text-accent" />
+                    <Workflow size={16} className="mt-0.5 text-[var(--frappe-primary-strong)]" />
                     <span>{message}</span>
                   </div>
                 </div>
@@ -2828,13 +2866,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
         ) : null}
 
         <aside
+          inert={!(propertiesOpen && (selectedNode || selectedEdge))}
           data-canvas-ui="true"
-          className={`absolute inset-y-0 right-0 z-40 w-[min(430px,calc(100%-1rem))] shrink-0 overflow-y-auto border-l mnx-border mnx-bg-surface transition-transform duration-200 ${propertiesOpen && (selectedNode || selectedEdge) ? "translate-x-0 shadow-2xl" : "pointer-events-none translate-x-full shadow-none"}`}
+          className={`absolute inset-y-0 right-0 z-40 w-[min(430px,calc(100%-1rem))] shrink-0 overflow-y-auto border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform duration-200 ${propertiesOpen && (selectedNode || selectedEdge) ? "translate-x-0 shadow-2xl" : "pointer-events-none translate-x-full shadow-none"}`}
         >
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b mnx-border mnx-bg-surface px-4 py-3 backdrop-blur">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 backdrop-blur">
             <div>
-              <p className="mnx-label">Properties</p>
-              <p className="text-sm font-semibold mnx-text-primary">{selectedNode?.name || (selectedEdge ? "Connector" : "Nothing selected")}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Properties</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{selectedNode?.name || (selectedEdge ? "Connector" : "Nothing selected")}</p>
             </div>
             <Button variant="outline" mode="icon" size="sm" onClick={() => setPropertiesOpen(false)} aria-label="Close properties">
               <X size={15} />
@@ -2844,8 +2883,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
             <div className="space-y-5 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="mnx-label">Selected Node</p>
-                  <h2 className="mnx-heading-2 mnx-text-primary">{selectedNode.name}</h2>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Selected Node</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{selectedNode.name}</h2>
                 </div>
                 <Button
                   variant="outline"
@@ -2874,29 +2913,29 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                   .join(" ")}
                 aria-disabled={isWorkflowReadOnly}
               >
-              <div className="mnx-form-section space-y-4">
-                <h3 className="mnx-heading-3 mnx-text-primary">Node Settings</h3>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Node Settings</h3>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Node Name</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Node Name</label>
                   <Input value={selectedNode.name} onChange={(event) => updateSelectedNode((node) => ({ ...node, name: event.target.value }))} className="w-full text-sm" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Description</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Description</label>
                   <Textarea value={selectedNode.description} onChange={(event) => updateSelectedNode((node) => ({ ...node, description: event.target.value }))} rows={3} className="w-full text-sm" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="mnx-label block">Stage SLA</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Stage SLA</label>
                     <Input
                       type="number"
                       min={1}
                       value={selectedNode.slaDuration}
                       onChange={(event) => updateSelectedNode((node) => ({ ...node, slaDuration: Math.max(1, Number(event.target.value || 1)) }))}
-                      className="w-full text-sm mnx-numeric"
+                      className="w-full text-sm font-mono tabular-nums"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="mnx-label block">SLA Unit</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">SLA Unit</label>
                     <NativeSelect
                       value={selectedNode.slaUnit}
                       onChange={(event) => updateSelectedNode((node) => ({ ...node, slaUnit: event.target.value as NodeDraft["slaUnit"] }))}
@@ -2907,7 +2946,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     </NativeSelect>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 text-sm mnx-text-primary">
+                <div className="grid grid-cols-2 gap-3 text-sm text-slate-900 dark:text-slate-100">
                   {([
                     { label: "Active", checked: selectedNode.isActive, buildUpdate: (checked: boolean) => ({ isActive: checked }) },
                     { label: "Start Node", checked: selectedNode.isStart, buildUpdate: (checked: boolean) => ({ isStart: checked }) },
@@ -2917,7 +2956,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     { label: "Approval Required", checked: selectedNode.approvalRequired, buildUpdate: (checked: boolean) => ({ approvalRequired: checked }) },
                     { label: "Checklist Gate", checked: selectedNode.requireAllMandatoryChecklistItems, buildUpdate: (checked: boolean) => ({ requireAllMandatoryChecklistItems: checked }) },
                   ] as const).map(({ label, checked, buildUpdate }) => (
-                    <label key={label} className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
+                    <label key={label} className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2">
                       <Input
                         type="checkbox"
                         checked={checked as boolean}
@@ -2933,8 +2972,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     </label>
                   ))}
                 </div>
-                <div className="rounded-xl border mnx-border mnx-bg-soft p-3">
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+                  <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                     <Input
                       type="checkbox"
                       checked={selectedNode.photoRequirements.length > 0}
@@ -2942,12 +2981,12 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     />
                     <span>Enable Stage Document Uploads</span>
                   </label>
-                  <p className="mt-2 text-xs mnx-text-muted">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     Add a separate upload area for this stage instead of attaching document rules to checklist items.
                   </p>
                 </div>
-                <div className="rounded-xl border mnx-border mnx-bg-soft p-3">
-                  <label className="flex items-center gap-2 text-sm mnx-text-primary">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+                  <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                     <Input
                       type="checkbox"
                       checked={selectedNode.conditionalSections.some((section) => section.key === QUERY_PROCESSING_SECTION_KEY)}
@@ -2964,14 +3003,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     />
                     <span>Enable Query Processing Module</span>
                   </label>
-                  <p className="mt-2 text-xs mnx-text-muted">
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     Adds the reusable post-filing customs query workflow to this node. Operators can record whether no query was raised, open a query thread, post offline response updates, and clear the query before moving ahead.
                   </p>
                 </div>
                 {selectedNode.nodeType !== "START" && selectedNode.nodeType !== "END" && selectedNode.nodeType !== "NOTIFICATION" ? (
-                  <div className="rounded-xl border mnx-border mnx-bg-soft p-3 space-y-3">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-3">
                     <div>
-                      <label className="flex items-center gap-2 text-sm mnx-text-primary">
+                      <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                         <Input
                           type="checkbox"
                           checked={selectedNode.actionConfig.prerequisiteGate.enabled}
@@ -2990,14 +3029,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         />
                         <span>Enable Stage Prerequisites</span>
                       </label>
-                      <p className="mt-2 text-xs mnx-text-muted">
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                         Block this stage at runtime until the required earlier stage nodes have been completed.
                       </p>
                     </div>
                     {selectedNode.actionConfig.prerequisiteGate.enabled ? (
                       <>
                         <div className="space-y-1.5">
-                          <label className="mnx-label block">Prerequisite Mode</label>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Prerequisite Mode</label>
                           <NativeSelect
                             value={selectedNode.actionConfig.prerequisiteGate.mode}
                             onChange={(event) =>
@@ -3019,14 +3058,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           </NativeSelect>
                         </div>
                         <div className="space-y-2">
-                          <label className="mnx-label block">Required Stages</label>
-                          <div className="max-h-44 space-y-2 overflow-y-auto rounded-xl border mnx-border mnx-bg-surface p-3">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Required Stages</label>
+                          <div className="max-h-44 space-y-2 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                             {nodes
                               .filter((node) => node.isActive && node.key !== selectedNode.key)
                               .map((node) => {
                                 const checked = selectedNode.actionConfig.prerequisiteGate.requiredNodeKeys.includes(node.key);
                                 return (
-                                  <label key={node.key} className="flex items-center gap-2 text-sm mnx-text-primary">
+                                  <label key={node.key} className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                                     <Input
                                       type="checkbox"
                                       checked={checked}
@@ -3046,7 +3085,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                                       }
                                     />
                                     <span>{node.name}</span>
-                                    <span className="mnx-label">{node.key}</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{node.key}</span>
                                   </label>
                                 );
                               })}
@@ -3056,11 +3095,11 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     ) : null}
                   </div>
                 ) : null}
-                <details className="rounded-xl border mnx-border mnx-bg-surface p-3">
-                  <summary className="cursor-pointer text-sm font-medium mnx-text-primary">Advanced Routing And Metadata</summary>
+                <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-slate-900 dark:text-slate-100">Advanced Routing And Metadata</summary>
                   <div className="mt-4 space-y-4">
                     <div className="space-y-1.5">
-                      <label className="mnx-label block">Key</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Key</label>
                       <Input
                         value={selectedNode.key}
                         onChange={(event) => {
@@ -3075,12 +3114,12 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             })));
                           }
                         }}
-                        className="w-full text-sm mnx-numeric"
+                        className="w-full text-sm font-mono tabular-nums"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Node Type</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Node Type</label>
                         <NativeSelect
                           value={selectedNode.nodeType}
                           onChange={(event) => updateSelectedNode((node) => ({ ...node, nodeType: event.target.value as NodeDraft["nodeType"] }))}
@@ -3095,43 +3134,43 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         </NativeSelect>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Sort Order</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Sort Order</label>
                         <Input
                           type="number"
                           min={1}
                           value={selectedNode.sortOrder}
                           onChange={(event) => updateSelectedNode((node) => ({ ...node, sortOrder: Math.max(1, Number(event.target.value || 1)) }))}
-                          className="w-full text-sm mnx-numeric"
+                          className="w-full text-sm font-mono tabular-nums"
                         />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="mnx-label block">Category</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Category</label>
                       <Input value={selectedNode.category} onChange={(event) => updateSelectedNode((node) => ({ ...node, category: event.target.value }))} className="w-full text-sm" />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Section Key</label>
-                        <Input value={selectedNode.sectionKey} onChange={(event) => updateSelectedNode((node) => ({ ...node, sectionKey: slugify(event.target.value) }))} className="w-full text-sm mnx-numeric" />
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Section Key</label>
+                        <Input value={selectedNode.sectionKey} onChange={(event) => updateSelectedNode((node) => ({ ...node, sectionKey: slugify(event.target.value) }))} className="w-full text-sm font-mono tabular-nums" />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Section Label</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Section Label</label>
                         <Input value={selectedNode.sectionName} onChange={(event) => updateSelectedNode((node) => ({ ...node, sectionName: event.target.value }))} className="w-full text-sm" />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Branch Key</label>
-                        <Input value={selectedNode.branchKey} onChange={(event) => updateSelectedNode((node) => ({ ...node, branchKey: slugify(event.target.value) }))} className="w-full text-sm mnx-numeric" />
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Branch Key</label>
+                        <Input value={selectedNode.branchKey} onChange={(event) => updateSelectedNode((node) => ({ ...node, branchKey: slugify(event.target.value) }))} className="w-full text-sm font-mono tabular-nums" />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Branch Label</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Branch Label</label>
                         <Input value={selectedNode.branchName} onChange={(event) => updateSelectedNode((node) => ({ ...node, branchName: event.target.value }))} className="w-full text-sm" />
                       </div>
                     </div>
                     {selectedNode.approvalRequired ? (
                       <div className="space-y-1.5">
-                        <label className="mnx-label block">Approval Roles</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Approval Roles</label>
                         <Input
                           value={selectedNode.approvalRoles.join(", ")}
                           onChange={(event) => updateSelectedNode((node) => ({
@@ -3144,7 +3183,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                       </div>
                     ) : null}
                     <div className="space-y-1.5">
-                      <label className="mnx-label block">Allowed Processor Roles</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Allowed Processor Roles</label>
                       <Input
                         value={selectedNode.allowedRoles.join(", ")}
                         onChange={(event) => updateSelectedNode((node) => ({
@@ -3154,22 +3193,22 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         className="w-full text-sm"
                         placeholder="Leave empty so anyone concerned with the job can process it"
                       />
-                      <p className="text-xs mnx-text-muted">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Empty means anyone who can access the job can complete this node.
                       </p>
                     </div>
                   </div>
                 </details>
                 {selectedNode.nodeType === "NOTIFICATION" ? (
-                  <div className="rounded-xl border mnx-border mnx-bg-soft px-4 py-3 text-sm mnx-text-muted">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                     This node runs automatically. When the workflow enters it, the job owner, assigned manager, and all assigned users receive a notification, then the workflow advances through its single connected path.
                   </div>
                 ) : null}
               </div>
 
-              <div className="mnx-form-section space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="mnx-heading-3 mnx-text-primary">Stage Fields</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Stage Fields</h3>
                   <Button variant="outline" size="sm" onClick={addFieldDefinition}>
                     <Plus size={14} />
                     Add Field
@@ -3177,9 +3216,9 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                 </div>
                 <div className="space-y-3">
                   {selectedNode.fieldDefinitions.map((field) => (
-                    <div key={field.id} className="rounded-xl border mnx-border mnx-bg-soft p-4">
+                    <div key={field.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
                       <div className="mb-3 flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold mnx-text-primary">{field.label || "Untitled Field"}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{field.label || "Untitled Field"}</p>
                         <Button
                           variant="outline"
                           mode="icon"
@@ -3201,7 +3240,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           <Input
                             value={field.key}
                             onChange={(event) => updateFieldDefinition(field.id, (current) => ({ ...current, key: slugify(event.target.value) }))}
-                            className="w-full text-sm mnx-numeric"
+                            className="w-full text-sm font-mono tabular-nums"
                             placeholder="field_key"
                           />
                         </div>
@@ -3215,7 +3254,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             <option value="TEXTAREA">Textarea</option>
                             <option value="DATE">Date</option>
                           </NativeSelect>
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-sm mnx-text-primary">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
                             <Input
                               type="checkbox"
                               checked={field.required}
@@ -3241,16 +3280,16 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     </div>
                   ))}
                   {selectedNode.fieldDefinitions.length === 0 ? (
-                    <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-6 text-sm mnx-text-muted">
+                    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
                       No node-level fields configured for this stage.
                     </div>
                   ) : null}
                 </div>
               </div>
 
-              <div className="mnx-form-section space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="mnx-heading-3 mnx-text-primary">Required Documents</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Required Documents</h3>
                   <Button variant="outline" size="sm" onClick={addDocumentRequirement}>
                     <Plus size={14} />
                     Add Document
@@ -3258,9 +3297,9 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                 </div>
                 <div className="space-y-3">
                   {selectedNode.documentRequirements.map((requirement) => (
-                    <div key={requirement.id} className="rounded-xl border mnx-border mnx-bg-soft p-4">
+                    <div key={requirement.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
                       <div className="mb-3 flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold mnx-text-primary">{requirement.label || "Untitled Document"}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{requirement.label || "Untitled Document"}</p>
                         <Button
                           variant="outline"
                           mode="icon"
@@ -3282,7 +3321,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           <Input
                             value={requirement.key}
                             onChange={(event) => updateDocumentRequirement(requirement.id, (current) => ({ ...current, key: slugify(event.target.value) }))}
-                            className="w-full text-sm mnx-numeric"
+                            className="w-full text-sm font-mono tabular-nums"
                             placeholder="document_key"
                           />
                         </div>
@@ -3297,8 +3336,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           className="w-full text-sm"
                           placeholder="application/pdf, image/jpeg"
                         />
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-sm mnx-text-primary">
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-sm text-slate-900 dark:text-slate-100">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                             <Input
                               type="checkbox"
                               checked={requirement.required}
@@ -3306,7 +3345,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             />
                             <span>Required</span>
                           </label>
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                             <Input
                               type="checkbox"
                               checked={requirement.allowReplacement}
@@ -3314,7 +3353,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             />
                             <span>Replaceable</span>
                           </label>
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                             <Input
                               type="checkbox"
                               checked={requirement.allowPreview}
@@ -3327,16 +3366,16 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     </div>
                   ))}
                   {selectedNode.documentRequirements.length === 0 ? (
-                    <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-6 text-sm mnx-text-muted">
+                    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
                       No node-level document requirements configured for this stage.
                     </div>
                   ) : null}
                 </div>
               </div>
 
-              <div className="mnx-form-section space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="mnx-heading-3 mnx-text-primary">Checklist Items</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Checklist Items</h3>
                   {selectedNode.nodeType === "CHECKLIST_NODE" ? (
                     selectedNode.checklistItems.length === 0 ? (
                       <Button variant="outline" size="sm" onClick={addChecklistItem}>
@@ -3355,30 +3394,30 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                 </div>
 
                 {selectedNode.nodeType === "NOTIFICATION" ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-3 text-sm mnx-text-muted">
+                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                     Notification nodes do not use checklist items. Use the node name as the notification title and the description as the message body.
                   </div>
                 ) : null}
 
                 {selectedNode.nodeType !== "CHECKLIST_NODE" && selectedNode.nodeType !== "NOTIFICATION" ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-3 text-sm mnx-text-muted">
-                    Checklist items should be modeled as separate nodes. Use <span className="font-medium mnx-text-primary">Add Checklist Node</span> for new workflow checks.
+                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+                    Checklist items should be modeled as separate nodes. Use <span className="font-medium text-slate-900 dark:text-slate-100">Add Checklist Node</span> for new workflow checks.
                   </div>
                 ) : null}
 
                 {selectedNode.checklistItems.length === 0 ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-6 text-sm mnx-text-muted">
+                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
                     No checklist items configured for this node yet.
                   </div>
                 ) : null}
 
                 <div className="space-y-4">
                   {selectedNode.checklistItems.map((item, index) => (
-                    <div key={item.id} className="rounded-xl border mnx-border mnx-bg-soft p-4">
+                    <div key={item.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
                       <div className="mb-3 flex items-start justify-between gap-2">
                         <div>
-                          <p className="mnx-label">Item {index + 1}</p>
-                          <p className="text-sm font-semibold mnx-text-primary">{item.label || "Untitled Checklist Item"}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Item {index + 1}</p>
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.label || "Untitled Checklist Item"}</p>
                         </div>
                         <div className="flex items-center gap-1">
                           <Button variant="outline" mode="icon" size="sm" onClick={() => reorderChecklistItem(item.id, -1)} aria-label="Move checklist item up">
@@ -3404,17 +3443,17 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         <Textarea value={item.description} onChange={(event) => updateChecklistItem(item.id, (current) => ({ ...current, description: event.target.value }))} rows={2} className="w-full text-sm" placeholder="Help text or operator guidance" />
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
-                            <label className="mnx-label block">Deadline</label>
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Deadline</label>
                             <Input
                               type="number"
                               min={1}
                               value={item.deadlineDuration}
                               onChange={(event) => updateChecklistItem(item.id, (current) => ({ ...current, deadlineDuration: Math.max(1, Number(event.target.value || 1)) }))}
-                              className="w-full text-sm mnx-numeric"
+                              className="w-full text-sm font-mono tabular-nums"
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <label className="mnx-label block">Deadline Unit</label>
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Deadline Unit</label>
                             <NativeSelect
                               value={item.deadlineUnit}
                               onChange={(event) => updateChecklistItem(item.id, (current) => ({ ...current, deadlineUnit: event.target.value as ChecklistItemDraft["deadlineUnit"] }))}
@@ -3426,14 +3465,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 text-sm mnx-text-primary">
+                        <div className="grid grid-cols-2 gap-3 text-sm text-slate-900 dark:text-slate-100">
                           {([
                             { label: "Mandatory", checked: item.isMandatory, field: "isMandatory" },
                             { label: "Completion Remarks", checked: item.requiresRemarks, field: "requiresRemarks" },
                             { label: "Delay Remarks Required", checked: item.delayRemarksRequired, field: "delayRemarksRequired" },
                             { label: "Active", checked: item.isActive, field: "isActive" },
                           ] as const).map(({ label, checked, field }) => (
-                            <label key={label} className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                            <label key={label} className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                               <Input
                                 type="checkbox"
                                 checked={checked as boolean}
@@ -3449,8 +3488,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           ))}
                         </div>
                         {item.allowsUpload || item.documentType || item.requiresValidity || item.notifyBeforeExpiry ? (
-                          <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface px-4 py-3 text-sm mnx-text-muted">
-                            Legacy checklist-item document settings are preserved for existing workflows, but new upload rules should be configured at the node level using <span className="font-medium mnx-text-primary">Enable Stage Document Uploads</span>.
+                          <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+                            Legacy checklist-item document settings are preserved for existing workflows, but new upload rules should be configured at the node level using <span className="font-medium text-slate-900 dark:text-slate-100">Enable Stage Document Uploads</span>.
                           </div>
                         ) : null}
                       </div>
@@ -3459,9 +3498,9 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                 </div>
               </div>
 
-              <div className="mnx-form-section space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="mnx-heading-3 mnx-text-primary">Stage Document Uploads</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Stage Document Uploads</h3>
                   {selectedNode.photoRequirements.length > 0 ? (
                     <Button variant="outline" size="sm" onClick={addPhotoRequirement}>
                       <Plus size={14} />
@@ -3471,14 +3510,14 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                 </div>
                 <div className="space-y-3">
                   {selectedNode.photoRequirements.length === 0 ? (
-                    <div className="rounded-xl border border-dashed mnx-border mnx-bg-soft px-4 py-6 text-sm mnx-text-muted">
-                      Stage document uploads are disabled for this node. Turn on <span className="font-medium mnx-text-primary">Enable Stage Document Uploads</span> in Node Settings to add a dedicated upload area.
+                    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
+                      Stage document uploads are disabled for this node. Turn on <span className="font-medium text-slate-900 dark:text-slate-100">Enable Stage Document Uploads</span> in Node Settings to add a dedicated upload area.
                     </div>
                   ) : null}
                   {selectedNode.photoRequirements.map((photo) => (
-                    <div key={photo.id} className="rounded-xl border mnx-border mnx-bg-soft p-4">
+                    <div key={photo.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4">
                       <div className="mb-3 flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold mnx-text-primary">{photo.label || "Untitled Upload Slot"}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{photo.label || "Untitled Upload Slot"}</p>
                         <Button
                           variant="outline"
                           mode="icon"
@@ -3493,11 +3532,11 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                         <Input value={photo.label} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, label: event.target.value }))} className="w-full text-sm" placeholder="Upload slot label" />
                         <Textarea value={photo.description} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, description: event.target.value }))} rows={2} className="w-full text-sm" placeholder="What should operators upload here?" />
                         <div className="grid grid-cols-2 gap-3">
-                          <Input type="number" min={0} value={photo.minPhotos} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, minPhotos: Math.max(0, Number(event.target.value || 0)) }))} className="w-full text-sm mnx-numeric" placeholder="Min uploads" />
-                          <Input type="number" min={photo.minPhotos} value={photo.maxPhotos ?? ""} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, maxPhotos: event.target.value ? Math.max(current.minPhotos, Number(event.target.value)) : null }))} className="w-full text-sm mnx-numeric" placeholder="Max uploads" />
+                          <Input type="number" min={0} value={photo.minPhotos} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, minPhotos: Math.max(0, Number(event.target.value || 0)) }))} className="w-full text-sm font-mono tabular-nums" placeholder="Min uploads" />
+                          <Input type="number" min={photo.minPhotos} value={photo.maxPhotos ?? ""} onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, maxPhotos: event.target.value ? Math.max(current.minPhotos, Number(event.target.value)) : null }))} className="w-full text-sm font-mono tabular-nums" placeholder="Max uploads" />
                         </div>
-                        <div className="grid grid-cols-2 gap-3 text-sm mnx-text-primary">
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                        <div className="grid grid-cols-2 gap-3 text-sm text-slate-900 dark:text-slate-100">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                             <Input
                               type="checkbox"
                               checked={photo.isMandatory}
@@ -3505,7 +3544,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             />
                             <span>Mandatory</span>
                           </label>
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
+                          <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
                             <Input
                               type="checkbox"
                               checked={photo.isVisibleInTimeline}
@@ -3515,7 +3554,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           </label>
                         </div>
                         <div className="space-y-1.5">
-                          <label className="mnx-label block">Accepted File Types</label>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Accepted File Types</label>
                           <Input
                             value={photo.acceptedFileTypes.join(", ")}
                             onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({
@@ -3526,9 +3565,9 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                             placeholder="image/jpeg, image/png, application/pdf"
                           />
                         </div>
-                        <div className="rounded-xl border mnx-border mnx-bg-surface p-3">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                           <div className="space-y-1.5">
-                            <label className="mnx-label block">Document Type</label>
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Document Type</label>
                             <Input
                               value={photo.documentType}
                               onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, documentType: event.target.value }))}
@@ -3536,8 +3575,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                               placeholder="Example: E-Way Bill, OOC Document, CE/Lab Report"
                             />
                           </div>
-                          <div className="mt-3 grid grid-cols-2 gap-3 text-sm mnx-text-primary">
-                            <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
+                          <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-slate-900 dark:text-slate-100">
+                            <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2">
                               <Input
                                 type="checkbox"
                                 checked={photo.requiresValidity}
@@ -3545,7 +3584,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                               />
                               <span>Validity Required</span>
                             </label>
-                            <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-soft px-3 py-2">
+                            <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2">
                               <Input
                                 type="checkbox"
                                 checked={photo.notifyBeforeExpiry}
@@ -3557,18 +3596,18 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                           {photo.requiresValidity ? (
                             <div className="mt-3 grid grid-cols-2 gap-3">
                               <div className="space-y-1.5">
-                                <label className="mnx-label block">Validity Duration</label>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Validity Duration</label>
                                 <Input
                                   type="number"
                                   min={1}
                                   value={photo.validityDuration ?? ""}
                                   onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, validityDuration: event.target.value ? Math.max(1, Number(event.target.value)) : null }))}
-                                  className="w-full text-sm mnx-numeric"
+                                  className="w-full text-sm font-mono tabular-nums"
                                   placeholder="Set during filing"
                                 />
                               </div>
                               <div className="space-y-1.5">
-                                <label className="mnx-label block">Validity Unit</label>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Validity Unit</label>
                                 <NativeSelect
                                   value={photo.validityUnit}
                                   onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, validityUnit: event.target.value as ValidityUnit }))}
@@ -3579,18 +3618,18 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                                 </NativeSelect>
                               </div>
                               <div className="space-y-1.5">
-                                <label className="mnx-label block">Warn Before</label>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Warn Before</label>
                                 <Input
                                   type="number"
                                   min={1}
                                   value={photo.warningBeforeDuration ?? ""}
                                   onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, warningBeforeDuration: event.target.value ? Math.max(1, Number(event.target.value)) : null }))}
-                                  className="w-full text-sm mnx-numeric"
+                                  className="w-full text-sm font-mono tabular-nums"
                                   placeholder="1"
                                 />
                               </div>
                               <div className="space-y-1.5">
-                                <label className="mnx-label block">Warning Unit</label>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Warning Unit</label>
                                 <NativeSelect
                                   value={photo.warningBeforeUnit}
                                   onChange={(event) => updatePhotoRequirement(photo.id, (current) => ({ ...current, warningBeforeUnit: event.target.value as ValidityUnit }))}
@@ -3610,7 +3649,7 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
               </div>
               </div>
               {isWorkflowReadOnly ? (
-                <div className="rounded-xl border mnx-border mnx-bg-soft px-4 py-3 text-sm mnx-text-muted">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                   This published workflow is read-only. Fork a draft to edit node properties, checklist items, documents, or routing.
                 </div>
               ) : null}
@@ -3619,8 +3658,8 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
             <div className="space-y-6 p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="mnx-label">Selected Connector</p>
-                  <h2 className="mnx-heading-2 mnx-text-primary">Route Settings</h2>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Selected Connector</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Route Settings</h2>
                 </div>
                 <Button
                   variant="outline"
@@ -3643,16 +3682,16 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                   .join(" ")}
                 aria-disabled={isWorkflowReadOnly}
               >
-              <div className="mnx-form-section space-y-4">
-                <h3 className="mnx-heading-3 mnx-text-primary">Connector</h3>
-                <div className="rounded-xl border mnx-border mnx-bg-soft p-3 text-sm mnx-text-primary">
-                  <div className="mnx-label mnx-text-muted">From</div>
-                  <div className="mt-1 break-all mnx-numeric">{selectedEdge.sourceKey}</div>
-                  <div className="mt-3 mnx-label mnx-text-muted">To</div>
-                  <div className="mt-1 break-all mnx-numeric">{selectedEdge.targetKey}</div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Connector</h3>
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-900 dark:text-slate-100">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">From</div>
+                  <div className="mt-1 break-all font-mono tabular-nums">{selectedEdge.sourceKey}</div>
+                  <div className="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">To</div>
+                  <div className="mt-1 break-all font-mono tabular-nums">{selectedEdge.targetKey}</div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="mnx-label block">Connector Label</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Connector Label</label>
                   <Input
                     value={selectedEdge.label || ""}
                     onChange={(event) => updateSelectedEdge((edge) => ({ ...edge, label: event.target.value || null }))}
@@ -3660,13 +3699,13 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
                     placeholder="Example: RMS Path, Recheck BE, Next"
                   />
                 </div>
-                <div className="rounded-xl border mnx-border mnx-bg-soft p-3 text-xs mnx-text-muted">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs text-slate-500 dark:text-slate-400">
                   Backward connectors are allowed. Use them for cases like Examination returning to Bill of Entry upload, then routing forward again.
                 </div>
               </div>
               </div>
               {isWorkflowReadOnly ? (
-                <div className="rounded-xl border mnx-border mnx-bg-soft px-4 py-3 text-sm mnx-text-muted">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                   This published workflow is read-only. Fork a draft to edit connector labels or routing.
                 </div>
               ) : null}
@@ -3674,11 +3713,11 @@ export function WorkflowsClient({ initialTemplates, availableRoles, availableJob
           ) : (
             <div className="flex h-full items-center justify-center p-6 text-center">
               <div className="space-y-3">
-                <span className="mnx-icon-badge mx-auto">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--frappe-primary-soft)] text-[var(--frappe-primary-strong)] mx-auto">
                   <Workflow size={18} />
                 </span>
-                <h2 className="mnx-heading-3 mnx-text-primary">SELECT A NODE</h2>
-                <p className="max-w-xs text-sm mnx-text-muted">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">SELECT A NODE</h2>
+                <p className="max-w-xs text-sm text-slate-500 dark:text-slate-400">
                   Choose a node on the canvas to edit checklist deadlines, upload rules, and route behavior.
                 </p>
               </div>

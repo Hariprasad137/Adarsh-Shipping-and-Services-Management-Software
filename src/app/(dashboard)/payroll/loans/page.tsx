@@ -1,9 +1,29 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
 import { listPayrollLoans } from "@/modules/payroll/loan-actions";
 import { LoansClient } from "@/modules/payroll/components/loans-client";
 import { db } from "@/lib/db";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({ title }: { title: React.ReactNode }) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+    </header>
+  );
+}
 
 // Phase 22: reference loans (docs/payroll/ZOHO_PAYROLL_REFERENCE_MANIFEST.md,
 // page 00008). v1 scope: full loan CRUD + repayment tracking. Automatic EMI
@@ -31,10 +51,10 @@ export default async function PayrollLoansPage() {
 
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="01" title="All Loans" />
+      <Panel>
+        <SectionHeading title="All Loans" />
         <LoansClient loans={loans} employees={employeeOptions} />
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

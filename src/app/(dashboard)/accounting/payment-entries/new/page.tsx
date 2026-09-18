@@ -2,7 +2,6 @@ import React from "react";
 import { db } from "@/lib/db";
 import { listAccounts } from "@/modules/accounting/service";
 import { NewPaymentClient } from "./new-payment-client";
-import { AccountingRoutePageHeader } from "@/modules/accounting/components/accounting-workspace";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 
 export default async function NewPaymentEntryPage({
@@ -197,9 +196,7 @@ export default async function NewPaymentEntryPage({
     : {};
 
   return (
-    <>
-      <AccountingRoutePageHeader />
-      <NewPaymentClient
+    <NewPaymentClient
         bankAccounts={bankAccounts}
         otherAccounts={otherAccounts}
         customers={customerList}
@@ -210,8 +207,7 @@ export default async function NewPaymentEntryPage({
         initialPaymentType={initialPaymentType}
         initialPartyId={initialScopedPartyId}
         initialAmount={initialAmount}
-        initialAllocations={initialAllocations}
-      />
-    </>
+      initialAllocations={initialAllocations}
+    />
   );
 }

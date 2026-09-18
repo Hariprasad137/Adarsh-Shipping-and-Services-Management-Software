@@ -20,10 +20,7 @@ import {
   PerformanceTableHeader,
   PerformanceTableRow,
 } from "@/modules/performance/components/performance-workspace";
-import {
-  WorkspaceBadge,
-  WorkspaceState,
-} from "@/components/layout/workspace";
+import { Badge } from "@/components/ui/badge";
 
 interface AssetDetailPageProps {
   params: Promise<{ id: string }>;
@@ -38,13 +35,15 @@ export default async function AssetDetailPage({
   const orgId = session.user.orgId;
   if (!orgId) {
     return (
-      <WorkspaceState
-        variant="danger"
-        eyebrow="Asset operations"
-        title="Configuration error"
-        description="Missing organisation context."
-        icon={<ShieldAlert aria-hidden="true" />}
-      />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center gap-1">
+        <ShieldAlert size={22} className="text-rose-500 mb-1" aria-hidden="true" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Configuration error
+        </h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          Missing organisation context.
+        </p>
+      </div>
     );
   }
 
@@ -66,11 +65,15 @@ export default async function AssetDetailPage({
           description={`Asset code ${asset.assetCode} with assignment, value, and depreciation history.`}
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <WorkspaceBadge
-                variant={asset.status === "ACTIVE" ? "success" : "warning"}
+              <Badge
+                className={
+                  asset.status === "ACTIVE"
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                    : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
+                }
               >
                 {asset.status.replace("_", " ")}
-              </WorkspaceBadge>
+              </Badge>
               <PerformanceActionLink href="/ams/assets">
                 <ArrowLeft size={14} aria-hidden="true" />
                 Back to register
@@ -81,28 +84,28 @@ export default async function AssetDetailPage({
 
         <div className="px-5 pb-5">
           <PerformanceGrid className="grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <article className="mnx-performance-card">
-              <div className="flex items-center gap-3 border-b border-[var(--mnx-border)] pb-3">
-                <span className="mnx-icon-badge">
+            <article className="">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <span className="">
                   <Settings aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="mnx-title-3">Asset profile</h2>
-                  <p className="mnx-text-muted text-sm">
+                  <p className="text-slate-500 dark:text-slate-400 text-sm">
                     Key ownership, acquisition, and value details.
                   </p>
                 </div>
               </div>
 
               <dl className="mt-5 space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-4 border-b border-[var(--mnx-border)] pb-3">
-                  <dt className="mnx-text-muted">Acquisition date</dt>
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <dt className="text-slate-500 dark:text-slate-400">Acquisition date</dt>
                   <dd className="font-medium">
                     {asset.purchaseDate.toLocaleDateString("en-IN")}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4 border-b border-[var(--mnx-border)] pb-3">
-                  <dt className="mnx-text-muted">Original cost</dt>
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <dt className="text-slate-500 dark:text-slate-400">Original cost</dt>
                   <dd className="mnx-numeric font-semibold">
                     Rs.{" "}
                     {purchaseValue.toLocaleString("en-IN", {
@@ -110,12 +113,12 @@ export default async function AssetDetailPage({
                     })}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4 border-b border-[var(--mnx-border)] pb-3">
-                  <dt className="mnx-text-muted">Depreciation rate</dt>
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <dt className="text-slate-500 dark:text-slate-400">Depreciation rate</dt>
                   <dd className="font-medium">{asset.depreciationRate}% p.a.</dd>
                 </div>
-                <div className="flex items-center justify-between gap-4 border-b border-[var(--mnx-border)] pb-3">
-                  <dt className="mnx-text-muted">Accumulated depreciation</dt>
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <dt className="text-slate-500 dark:text-slate-400">Accumulated depreciation</dt>
                   <dd className="mnx-numeric font-semibold">
                     Rs.{" "}
                     {accumulatedDepreciation.toLocaleString("en-IN", {
@@ -124,10 +127,10 @@ export default async function AssetDetailPage({
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="font-semibold text-[var(--mnx-accent-text)]">
+                  <dt className="font-semibold text-(--frappe-primary-strong)">
                     Net book value
                   </dt>
-                  <dd className="mnx-numeric font-semibold text-[var(--mnx-accent-text)]">
+                  <dd className="mnx-numeric font-semibold text-(--frappe-primary-strong)">
                     Rs.{" "}
                     {bookValue.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
@@ -137,21 +140,21 @@ export default async function AssetDetailPage({
               </dl>
             </article>
 
-            <article className="mnx-performance-card">
-              <div className="flex items-center gap-3 border-b border-[var(--mnx-border)] pb-3">
-                <span className="mnx-icon-badge">
+            <article className="">
+              <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <span className="">
                   <Calendar aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="mnx-title-3">Depreciation journal history</h2>
-                  <p className="mnx-text-muted text-sm">
+                  <p className="text-slate-500 dark:text-slate-400 text-sm">
                     Monthly straight-line depreciation postings linked to this asset.
                   </p>
                 </div>
               </div>
 
               {asset.depreciationEntries.length === 0 ? (
-                <div className="mnx-empty-state mt-5">
+                <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
                   No depreciation postings are registered yet. Apply monthly runs
                   from the asset register.
                 </div>
@@ -195,12 +198,12 @@ export default async function AssetDetailPage({
                               {entry.journalEntry ? (
                                 <NextLink
                                   href={`/accounting/journal-entries/${entry.journalEntry.id}`}
-                                  className="mnx-performance-record-link"
+                                  className=""
                                 >
                                   {entry.journalEntry.voucherNo}
                                 </NextLink>
                               ) : (
-                                <span className="mnx-text-muted">Not linked</span>
+                                <span className="text-slate-500 dark:text-slate-400">Not linked</span>
                               )}
                             </PerformanceTableCell>
                           </PerformanceTableRow>

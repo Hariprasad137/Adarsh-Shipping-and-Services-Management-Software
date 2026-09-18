@@ -3,16 +3,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { Download, Loader2, Play } from "lucide-react";
-import { useState } from "react";
-import { DateInput } from "@/components/ui/date-input";
 import {
-  AccountingAction,
-  AccountingAlert,
-  AccountingEmptyTableRow,
-  AccountingField,
-  AccountingSection,
-  AccountingTable,
-} from "@/modules/accounting/components/accounting-workspace";
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type TableHTMLAttributes,
+  useState,
+} from "react";
+import { cn } from "@/lib/utils";
 import {
   getAPAgeingAction,
   getARAgeingAction,
@@ -29,6 +26,162 @@ import {
   getSalesRegisterAction,
   getTrialBalanceAction,
 } from "@/modules/accounting/actions";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const fieldClass =
+  "w-full rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 disabled:cursor-not-allowed";
+
+function AccountingSection({
+  actions,
+  children,
+  description,
+  eyebrow,
+  title,
+}: {
+  actions?: ReactNode;
+  children: ReactNode;
+  description?: ReactNode;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
+  return (
+    <section className={cn(cardClass, "p-5 space-y-4")}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-1">
+          {eyebrow ? (
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--frappe-primary)">
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountingField({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+}) {
+  return (
+    <div className="space-y-1">
+      {label ? (
+        <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          {label}
+        </label>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function AccountingAction({
+  className,
+  variant = "secondary",
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "destructive";
+}) {
+  const tone =
+    variant === "primary"
+      ? "bg-(--frappe-primary) text-white hover:bg-(--frappe-primary-hover)"
+      : variant === "destructive"
+        ? "bg-red-600 text-white hover:bg-red-700"
+        : "border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed",
+        tone,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AccountingAlert({
+  children,
+  variant = "info",
+}: {
+  children: ReactNode;
+  variant?: "danger" | "info" | "success" | "warning";
+}) {
+  const tone: Record<string, string> = {
+    danger:
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400",
+    info: "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+    success:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-emerald-400",
+    warning:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+  return (
+    <div
+      role="alert"
+      className={cn("rounded-xl border px-4 py-3 text-sm", tone[variant] ?? tone.info)}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AccountingTable({
+  className,
+  ...props
+}: TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+      <table
+        className={cn(
+          "w-full min-w-[640px] border-collapse text-sm",
+          "[&_thead_th]:bg-slate-50 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500",
+          "dark:[&_thead_th]:bg-slate-800/40 dark:[&_thead_th]:text-slate-400",
+          "[&_tbody_td]:border-t [&_tbody_td]:border-slate-200/90 [&_tbody_td]:px-3 [&_tbody_td]:py-2.5 [&_tbody_td]:align-top [&_tbody_td]:text-slate-700",
+          "dark:[&_tbody_td]:border-slate-800 dark:[&_tbody_td]:text-slate-300",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
+function AccountingEmptyTableRow({
+  children,
+  colSpan,
+}: {
+  children: ReactNode;
+  colSpan: number;
+}) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="!border-t-0">
+        <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          {children}
+        </div>
+      </td>
+    </tr>
+  );
+}
 
 const REPORT_LIST = [
   { id: "pnl", name: "Profit & Loss Statement", category: "Financial Statements", dateType: "range" },
@@ -88,13 +241,13 @@ function ObjectSummary({
   );
 
   return (
-    <div className="mnx-accounting-form">
+    <div className="space-y-4">
       {scalarEntries.length > 0 ? (
-        <div className="mnx-accounting-detail-list">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {scalarEntries.map(([key, value]) => (
-            <div key={key}>
-              <dt>{humanize(key)}</dt>
-              <dd>{displayValue(value)}</dd>
+            <div key={key} className="rounded-lg border border-slate-200/90 dark:border-slate-800 px-3 py-2">
+              <dt className="text-xs text-slate-500 dark:text-slate-400">{humanize(key)}</dt>
+              <dd className="text-sm font-medium text-slate-900 dark:text-slate-100">{displayValue(value)}</dd>
             </div>
           ))}
         </div>
@@ -284,10 +437,10 @@ export function ReportsClient({ partners }: { partners: any[] }) {
   );
 
   return (
-    <div className="mnx-accounting-report-grid">
-      <nav className="mnx-accounting-report-nav" aria-label="Accounting reports">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] gap-5 items-start">
+      <nav className="grid gap-1 p-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 h-fit" aria-label="Accounting reports">
         {categories.flatMap((category) => [
-          <span className="mnx-label" key={`${category}-label`}>
+          <span className="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 first:pt-1" key={`${category}-label`}>
             {category}
           </span>,
           ...REPORT_LIST.filter((report) => report.category === category).map(
@@ -312,7 +465,7 @@ export function ReportsClient({ partners }: { partners: any[] }) {
         ])}
       </nav>
 
-      <div className="mnx-accounting-form">
+      <div className="space-y-4">
         <AccountingSection
           eyebrow={selectedReport.category}
           title={selectedReport.name}
@@ -326,17 +479,21 @@ export function ReportsClient({ partners }: { partners: any[] }) {
             ) : null
           }
         >
-          <div className="mnx-accounting-form-grid">
+          <div className="flex flex-wrap items-end gap-3">
             {selectedReport.dateType === "range" ? (
               <>
                 <AccountingField label="From date">
-                  <DateInput
+                  <input
+                    type="date"
+                    className={fieldClass}
                     value={fromDate}
                     onChange={(event) => setFromDate(event.target.value)}
                   />
                 </AccountingField>
                 <AccountingField label="To date">
-                  <DateInput
+                  <input
+                    type="date"
+                    className={fieldClass}
                     value={toDate}
                     onChange={(event) => setToDate(event.target.value)}
                   />
@@ -345,7 +502,9 @@ export function ReportsClient({ partners }: { partners: any[] }) {
             ) : null}
             {selectedReport.dateType === "asOf" ? (
               <AccountingField label="As of date">
-                <DateInput
+                <input
+                  type="date"
+                  className={fieldClass}
                   value={asOfDate}
                   onChange={(event) => setAsOfDate(event.target.value)}
                 />
@@ -353,7 +512,9 @@ export function ReportsClient({ partners }: { partners: any[] }) {
             ) : null}
             {selectedReport.dateType === "single" ? (
               <AccountingField label="Report date">
-                <DateInput
+                <input
+                  type="date"
+                  className={fieldClass}
                   value={singleDate}
                   onChange={(event) => setSingleDate(event.target.value)}
                 />

@@ -1,6 +1,4 @@
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
-import { WorkspacePage, WorkspacePageHeader } from "@/components/layout/workspace";
 import { getSession } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { getOrgSecurityPolicy } from "./actions";
@@ -16,15 +14,5 @@ export default async function OrgSecurityPolicyPage() {
 
   const policy = await getOrgSecurityPolicy();
 
-  return (
-    <WorkspacePage>
-      <WorkspacePageHeader
-        eyebrow="Administration"
-        title="Organisation security policy"
-        icon={<ShieldCheck size={21} aria-hidden="true" />}
-        description="Authentication rules that apply to every member of this organisation. You cannot set these below the platform's hard minimums."
-      />
-      <SecurityPolicyClient requireMfa={policy.requireMfa} />
-    </WorkspacePage>
-  );
+  return <SecurityPolicyClient requireMfa={policy.requireMfa} />;
 }

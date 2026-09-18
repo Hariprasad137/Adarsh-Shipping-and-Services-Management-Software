@@ -1,6 +1,8 @@
 # Monolith UI Design System — Mandatory Agent Guide
 
-> **Status:** Mandatory for every UI creation, redesign, migration, or visual bug fix.
+> **⚠️ Superseded route by route.** As of 2026-09-11, new UI direction is Stitch-driven plain Tailwind (no `mnx-*`/`ds-*` classes) — see `docs/STITCH_UI_DESIGN_SYSTEM.md`. Check that document's route migration inventory first: a route already migrated follows the new system exclusively, not this one. Routes not yet listed there still follow this document.
+>
+> **Status:** Mandatory for every UI creation, redesign, migration, or visual bug fix on a route not yet migrated to the new system.
 >
 > **Scope:** All user-facing routes, layouts, loading states, empty states, error states, permission states, dialogs, forms, tables, dashboards, portals, and module-specific workspaces in Monolith.
 >

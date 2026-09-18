@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
 import { Trash2 } from "lucide-react";
-import { WorkspaceAction } from "@/components/layout/workspace";
+import { Button } from "@/components/ui/button";
 import { deleteAllFreightForwardingDataAction } from "@/modules/freight-forwarding/actions";
 
 export function DeleteFreightForwardingDataAction({
@@ -48,7 +48,7 @@ export function DeleteFreightForwardingDataAction({
   };
 
   return (
-    <WorkspaceAction
+    <Button
       type="button"
       variant="destructive"
       onClick={handleDeleteAllData}
@@ -56,6 +56,6 @@ export function DeleteFreightForwardingDataAction({
     >
       <Trash2 aria-hidden="true" />
       {isDeleting ? "Deleting data" : "Delete all Freight Forwarding data"}
-    </WorkspaceAction>
+    </Button>
   );
 }

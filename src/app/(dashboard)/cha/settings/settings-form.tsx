@@ -1,19 +1,25 @@
 "use client";
 
-import {
-  ChaNativeSelect as NativeSelect,
-  ChaTable,
-} from "@/modules/cha/components/workspace/cha-workspace";
-import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
-import {ChevronRight,Edit,Plus,Save,Search,ShieldCheck,Trash2,Truck,Users,Workflow,X,} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ChevronRight, Edit, Plus, Save, Search, ShieldCheck, Trash2, Truck, Users, Workflow, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChaPageHeader } from "@/modules/cha/components/workspace/cha-operations-shared";
-import {updateSettingsAction,createJobTypeAction,updateJobTypeManifestConfigAction,deleteJobTypeAction,createShipmentTypeAction,deleteShipmentTypeAction,createTeamGroupAction,deleteTeamGroupAction,upsertDocumentCategoryAction,deleteDocumentCategoryAction,upsertDocumentItemAction,deleteDocumentItemAction} from "@/modules/cha/actions";
+import {
+  updateSettingsAction,
+  createJobTypeAction,
+  updateJobTypeManifestConfigAction,
+  deleteJobTypeAction,
+  createShipmentTypeAction,
+  deleteShipmentTypeAction,
+  createTeamGroupAction,
+  deleteTeamGroupAction,
+  upsertDocumentCategoryAction,
+  deleteDocumentCategoryAction,
+  upsertDocumentItemAction,
+  deleteDocumentItemAction,
+} from "@/modules/cha/actions";
 import { setPortalFeatureFlagAction } from "@/modules/customer-portal/actions";
 
 interface SettingsFormProps {
@@ -78,8 +84,8 @@ interface SettingsFormProps {
   }[];
 }
 
-
 type SettingsTab = "overview" | "numbering" | "access" | "operations" | "taxonomy" | "teams" | "documents";
+type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
 
 const SETTINGS_TABS: { key: SettingsTab; label: string; description: string }[] = [
   { key: "overview", label: "Overview", description: "Health, counts, and quick links" },
@@ -90,6 +96,63 @@ const SETTINGS_TABS: { key: SettingsTab; label: string; description: string }[] 
   { key: "teams", label: "Teams", description: "Reusable work groups" },
   { key: "documents", label: "Documents", description: "Required document matrix" },
 ];
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-60";
+
+const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
+  success:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800",
+  danger:
+    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800",
+  warning:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800",
+  accent:
+    "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+  neutral:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+};
+
+function Badge({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${BADGE_TONE_CLASS[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </span>
+  );
+}
+
+function Section({
+  title,
+  children,
+  className = "",
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`p-5 ${cardClass} ${className}`}>
+      <h2 className="mb-4 text-sm font-bold text-slate-800 dark:text-slate-100">{title}</h2>
+      {children}
+    </div>
+  );
+}
 
 export function SettingsForm({
   initialSettings,
@@ -652,346 +715,314 @@ export function SettingsForm({
     .map((userId) => availableEmployees.find((employee) => employee.id === userId)?.name)
     .filter(Boolean) as string[];
 
-  const getTabButtonClass = (tabKey: SettingsTab) =>
-    `group relative flex min-h-[50px] min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all duration-300 ease-out motion-reduce:transition-none ${
-      activeTab === tabKey
-        ? "mnx-border-accent mnx-bg-accent-soft mnx-text-accent mnx-shadow-panel"
-        : "mnx-border mnx-bg-surface mnx-text-muted shadow-sm hover:-translate-y-0.5 mnx-hover-accent mnx-shadow-panel active:scale-[0.99]"
-    }`;
-
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-none space-y-5">
-      <ChaPageHeader
-        eyebrow="CHA settings"
-        title="Configuration"
-        description="Control job numbering, access, expense workflows, clearance data, team groups and required-document rules for the CHA module."
-        actions={
-          <Button type="submit" disabled={loading} className="w-full sm:w-auto transition-all duration-200 hover:-translate-y-0.5 mnx-shadow-panel active:translate-y-0 motion-reduce:transition-none">
-            <Save size={16} />
-            {loading ? "Saving..." : "Save Configuration"}
-          </Button>
-        }
-      />
-      <section className="w-full space-y-4">
-
-        <div className="sticky top-0 z-20 grid w-full grid-cols-2 gap-2 py-1 backdrop-blur sm:grid-cols-3 lg:grid-cols-7">
-          {SETTINGS_TABS.map((tab) => (
-            <Button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={getTabButtonClass(tab.key)}
-              title={`${tab.label} — ${tab.description}`}
-            >
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full transition-all duration-200 ${activeTab === tab.key ? "mnx-bg-soft mnx-shadow-panel" : "mnx-bg-accent-soft mnx-bg-accent-soft"}`}
-              />
-              <span className="min-w-0 flex-1 overflow-hidden">
-                <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.1em] xl:text-xs xl:tracking-[0.12em]">{tab.label}</span>
-              </span>
-            </Button>
-          ))}
+      <div className={`flex flex-wrap items-center justify-between gap-3 p-5 ${cardClass}`}>
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            CHA settings
+          </span>
+          <h1 className="mt-0.5 text-lg font-bold text-slate-800 dark:text-slate-100">Configuration</h1>
+          <p className="mt-1 max-w-2xl text-xs text-slate-500 dark:text-slate-400">
+            Control job numbering, access, expense workflows, clearance data, team groups and required-document rules for the CHA module.
+          </p>
         </div>
-      </section>
+        <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+          <Save size={16} />
+          {loading ? "Saving..." : "Save Configuration"}
+        </Button>
+      </div>
+
+      <div className="sticky top-0 z-20 grid w-full grid-cols-2 gap-2 py-1 backdrop-blur sm:grid-cols-3 lg:grid-cols-7">
+        {SETTINGS_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key)}
+            title={`${tab.label} — ${tab.description}`}
+            className={`flex min-h-12.5 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
+              activeTab === tab.key
+                ? "border-(--frappe-primary) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) shadow-xs"
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 shadow-xs hover:border-(--frappe-primary)"
+            }`}
+          >
+            <span className={`size-2 shrink-0 rounded-full ${activeTab === tab.key ? "bg-(--frappe-primary)" : "bg-slate-300 dark:bg-slate-600"}`} />
+            <span className="block min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-wide">{tab.label}</span>
+          </button>
+        ))}
+      </div>
 
       {activeTab === "overview" ? (
         <section className="grid grid-cols-1 gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Configuration Health</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <p className="mnx-label mnx-text-muted">Job Creation</p>
-                  <p className="mt-1 text-sm mnx-text-primary">
-                    {jobCreatorRoles.length} role(s) and {jobCreatorUsers.length} user(s) can create CHA jobs.
+          <Section title="Configuration Health">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className={`p-4 ${cardClass}`}>
+                <FieldLabel>Job Creation</FieldLabel>
+                <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">
+                  {jobCreatorRoles.length} role(s) and {jobCreatorUsers.length} user(s) can create CHA jobs.
+                </p>
+              </div>
+              <div className={`p-4 ${cardClass}`}>
+                <FieldLabel>Checklist Approval</FieldLabel>
+                <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">
+                  {managerApprovalPolicy === "ANY" ? "Any assigned manager can approve." : "All assigned managers must approve."}
+                </p>
+              </div>
+              <div className={`p-4 ${cardClass}`}>
+                <FieldLabel>Expense Categories</FieldLabel>
+                <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">{expenseCategories.length} category option(s) available.</p>
+              </div>
+              <div className={`p-4 ${cardClass}`}>
+                <FieldLabel>Shipment Types</FieldLabel>
+                <p className="mt-1 text-sm text-slate-800 dark:text-slate-100">{activeShipmentTypesCount} active shipment type(s).</p>
+              </div>
+            </div>
+
+            <div className={`mt-3 p-4 ${cardClass}`}>
+              <div className="flex items-start gap-3">
+                <ShieldCheck size={18} className="mt-0.5 text-(--frappe-primary)" />
+                <div>
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Recommended setup order</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Finish numbering, then clearance data, then document requirements. Access and team groups can be updated anytime.
                   </p>
                 </div>
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <p className="mnx-label mnx-text-muted">Checklist Approval</p>
-                  <p className="mt-1 text-sm mnx-text-primary">
-                    {managerApprovalPolicy === "ANY" ? "Any assigned manager can approve." : "All assigned managers must approve."}
-                  </p>
-                </div>
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <p className="mnx-label mnx-text-muted">Expense Categories</p>
-                  <p className="mt-1 text-sm mnx-text-primary">{expenseCategories.length} category option(s) available.</p>
-                </div>
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <p className="mnx-label mnx-text-muted">Shipment Types</p>
-                  <p className="mt-1 text-sm mnx-text-primary">{activeShipmentTypesCount} active shipment type(s).</p>
-                </div>
               </div>
+            </div>
+          </Section>
 
-              <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                <div className="flex items-start gap-3">
-                  <ShieldCheck size={18} className="mt-0.5 mnx-text-accent" />
-                  <div>
-                    <p className="text-sm font-medium mnx-text-primary">Recommended setup order</p>
-                    <p className="mt-1 text-xs mnx-text-muted">
-                      Finish numbering, then clearance data, then document requirements. Access and team groups can be updated anytime.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Related</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <a
-                href="/customer-portal"
-                target="_blank"
-                rel="noreferrer"
-                className="mnx-plain mnx-bg-surface mnx-border mnx-shadow-panel flex w-full items-center justify-between rounded-xl border mnx-border mnx-bg-surface px-4 py-3 text-left shadow-sm transition-all"
-              >
-                <span>
-                  <span className="block text-sm font-medium mnx-text-primary">Customer Portal</span>
-                  <span className="block text-xs mnx-text-muted">Open the customer portal login &amp; shipment tracking dashboard</span>
-                </span>
-                <ChevronRight size={16} className="mnx-text-muted" />
-              </a>
-            </CardContent>
-          </Card>
+          <Section title="Related">
+            <a
+              href="/customer-portal"
+              target="_blank"
+              rel="noreferrer"
+              className={`flex w-full items-center justify-between px-4 py-3 text-left transition-all hover:border-(--frappe-primary) ${cardClass}`}
+            >
+              <span>
+                <span className="block text-sm font-bold text-slate-800 dark:text-slate-100">Customer Portal</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400">Open the customer portal login &amp; shipment tracking dashboard</span>
+              </span>
+              <ChevronRight size={16} className="text-slate-400" />
+            </a>
+          </Section>
         </section>
       ) : null}
 
       {activeTab === "numbering" ? (
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Legacy Default</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <Section title="Legacy Default">
+            <div className="space-y-4">
               <label className="space-y-1.5">
-                <span className="mnx-label">Default Prefix</span>
-                <Input
+                <FieldLabel>Default Prefix</FieldLabel>
+                <input
                   type="text"
                   value={jobNumberPrefix}
                   onChange={(event) => setJobNumberPrefix(event.target.value)}
-                  className="w-full text-sm"
+                  className={inputClass}
                   placeholder="CHA"
                 />
               </label>
               <label className="space-y-1.5">
-                <span className="mnx-label">Default Next Number</span>
-                <Input
+                <FieldLabel>Default Next Number</FieldLabel>
+                <input
                   type="number"
                   min={1}
                   value={jobNumberNextNum}
                   onChange={(event) => setJobNumberNextNum(parseInt(event.target.value, 10) || 1)}
-                  className="w-full text-sm mnx-numeric"
+                  className={`${inputClass} font-mono`}
                 />
               </label>
-              <div className="rounded-xl border mnx-border mnx-bg-surface p-3 text-xs mnx-text-muted">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3 text-xs text-slate-500 dark:text-slate-400">
                 Branch rules below are the primary numbering source. Legacy defaults are kept only for compatibility.
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Branch Numbering Rules</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
-                {branchRules.map((rule) => (
-                  <div key={rule.branchId} className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold mnx-text-primary">{rule.branchName}</p>
-                        <p className="text-xs mnx-text-muted">Code: {rule.branchCode}</p>
-                      </div>
-                      <label className="flex items-center gap-2 text-xs mnx-text-primary">
-                        <Input
-                          type="checkbox"
-                          checked={rule.isActive}
-                          onChange={(event) => updateBranchRule(rule.branchId, { isActive: event.target.checked })}
-                        />
-                        Active
-                      </label>
+          <Section title="Branch Numbering Rules">
+            <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
+              {branchRules.map((rule) => (
+                <div key={rule.branchId} className={`p-4 ${cardClass}`}>
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{rule.branchName}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Code: {rule.branchCode}</p>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Prefix</span>
-                        <Input type="text" value={rule.prefix} onChange={(event) => updateBranchRule(rule.branchId, { prefix: event.target.value })} className="w-full text-sm" />
-                      </label>
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Suffix</span>
-                        <Input type="text" value={rule.suffix} onChange={(event) => updateBranchRule(rule.branchId, { suffix: event.target.value })} className="w-full text-sm" placeholder="Optional" />
-                      </label>
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Padding</span>
-                        <Input type="number" min={1} value={rule.numberPadding} onChange={(event) => updateBranchRule(rule.branchId, { numberPadding: parseInt(event.target.value, 10) || 1 })} className="w-full text-sm mnx-numeric" />
-                      </label>
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Start</span>
-                        <Input type="number" min={1} value={rule.startingSequence} onChange={(event) => updateBranchRule(rule.branchId, { startingSequence: parseInt(event.target.value, 10) || 1 })} className="w-full text-sm mnx-numeric" />
-                      </label>
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Current</span>
-                        <Input type="number" min={0} value={rule.currentSequence} onChange={(event) => updateBranchRule(rule.branchId, { currentSequence: parseInt(event.target.value, 10) || 0 })} className="w-full text-sm mnx-numeric" />
-                      </label>
-                      <div className="rounded-xl border mnx-border mnx-bg-surface p-3">
-                        <span className="mnx-label">Next Preview</span>
-                        <p className="mt-1 break-all text-sm mnx-text-primary mnx-numeric">{getBranchRulePreview(rule)}</p>
-                      </div>
-                    </div>
-                    <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-xs mnx-text-primary">
-                        <Input
-                          type="checkbox"
-                          checked={rule.useFinancialYear}
-                          onChange={(event) => updateBranchRule(rule.branchId, { useFinancialYear: event.target.checked })}
-                        />
-                        Include Financial Year
-                      </label>
-                      <label className="space-y-1.5">
-                        <span className="mnx-label">Financial Year Format</span>
-                        <NativeSelect
-                          value={rule.financialYearFormat}
-                          onChange={(event) => updateBranchRule(rule.branchId, { financialYearFormat: event.target.value })}
-                          className="w-full text-sm"
-                          disabled={!rule.useFinancialYear}
-                        >
-                          <option value="YYYY-YY">YYYY-YY</option>
-                          <option value="YYYY-YYYY">YYYY-YYYY</option>
-                          <option value="YY-YY">YY-YY</option>
-                          <option value="YYYYYY">YYYYYY</option>
-                        </NativeSelect>
-                      </label>
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={rule.isActive}
+                        onChange={(event) => updateBranchRule(rule.branchId, { isActive: event.target.checked })}
+                        className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                      />
+                      Active
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <label className="space-y-1.5">
+                      <FieldLabel>Prefix</FieldLabel>
+                      <input type="text" value={rule.prefix} onChange={(event) => updateBranchRule(rule.branchId, { prefix: event.target.value })} className={inputClass} />
+                    </label>
+                    <label className="space-y-1.5">
+                      <FieldLabel>Suffix</FieldLabel>
+                      <input type="text" value={rule.suffix} onChange={(event) => updateBranchRule(rule.branchId, { suffix: event.target.value })} className={inputClass} placeholder="Optional" />
+                    </label>
+                    <label className="space-y-1.5">
+                      <FieldLabel>Padding</FieldLabel>
+                      <input type="number" min={1} value={rule.numberPadding} onChange={(event) => updateBranchRule(rule.branchId, { numberPadding: parseInt(event.target.value, 10) || 1 })} className={`${inputClass} font-mono`} />
+                    </label>
+                    <label className="space-y-1.5">
+                      <FieldLabel>Start</FieldLabel>
+                      <input type="number" min={1} value={rule.startingSequence} onChange={(event) => updateBranchRule(rule.branchId, { startingSequence: parseInt(event.target.value, 10) || 1 })} className={`${inputClass} font-mono`} />
+                    </label>
+                    <label className="space-y-1.5">
+                      <FieldLabel>Current</FieldLabel>
+                      <input type="number" min={0} value={rule.currentSequence} onChange={(event) => updateBranchRule(rule.branchId, { currentSequence: parseInt(event.target.value, 10) || 0 })} className={`${inputClass} font-mono`} />
+                    </label>
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3">
+                      <FieldLabel>Next Preview</FieldLabel>
+                      <p className="mt-1 break-all font-mono text-sm text-slate-800 dark:text-slate-100">{getBranchRulePreview(rule)}</p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={rule.useFinancialYear}
+                        onChange={(event) => updateBranchRule(rule.branchId, { useFinancialYear: event.target.checked })}
+                        className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                      />
+                      Include Financial Year
+                    </label>
+                    <label className="space-y-1.5">
+                      <FieldLabel>Financial Year Format</FieldLabel>
+                      <NativeSelect
+                        value={rule.financialYearFormat}
+                        onChange={(event) => updateBranchRule(rule.branchId, { financialYearFormat: event.target.value })}
+                        className={selectClass}
+                        disabled={!rule.useFinancialYear}
+                      >
+                        <option value="YYYY-YY">YYYY-YY</option>
+                        <option value="YYYY-YYYY">YYYY-YYYY</option>
+                        <option value="YY-YY">YY-YY</option>
+                        <option value="YYYYYY">YYYYYY</option>
+                      </NativeSelect>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
         </section>
       ) : null}
 
       {activeTab === "access" ? (
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.75fr)]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Job Creator Access</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="mnx-form-section space-y-3">
-                <h3>Authorized Roles</h3>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {availableRoles.map((role) => {
-                    const checked = jobCreatorRoles.includes(role);
+          <Section title="Job Creator Access">
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Authorized Roles</h3>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {availableRoles.map((role) => {
+                  const checked = jobCreatorRoles.includes(role);
+                  return (
+                    <label key={role} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition ${checked ? "border-(--frappe-primary) bg-(--frappe-primary-soft) text-slate-800 dark:text-slate-100" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary)"}`}>
+                      <input type="checkbox" checked={checked} onChange={() => handleRoleToggle(role)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                      <span className="text-sm font-medium">{role}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Specific Employees</h3>
+              <div className="relative">
+                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search employees by name..."
+                  value={employeeSearch}
+                  onChange={(event) => setEmployeeSearch(event.target.value)}
+                  className={`${inputClass} pl-9`}
+                />
+              </div>
+              {selectedEmployeeNames.length > 0 ? (
+                <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-2">
+                  {selectedEmployeeNames.map((name) => (
+                    <span key={name} className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-slate-700 dark:text-slate-200">
+                      {name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-2 md:grid-cols-2">
+                {filteredEmployees.length === 0 ? (
+                  <p className="p-3 text-xs text-slate-500 dark:text-slate-400">No matching employees found.</p>
+                ) : (
+                  filteredEmployees.map((employee) => {
+                    const checked = jobCreatorUsers.includes(employee.id);
                     return (
-                      <label key={role} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition ${checked ? "mnx-border-accent mnx-bg-surface mnx-text-primary mnx-shadow-panel" : "mnx-border mnx-bg-surface mnx-text-muted mnx-hover-accent mnx-shadow-panel"}`}>
-                        <Input type="checkbox" checked={checked} onChange={() => handleRoleToggle(role)} />
-                        <span className="text-sm font-medium">{role}</span>
+                      <label key={employee.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition ${checked ? "border-(--frappe-primary) bg-(--frappe-primary-soft) text-slate-800 dark:text-slate-100" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary)"}`}>
+                        <input type="checkbox" checked={checked} onChange={() => handleUserToggle(employee.id)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                        <span className="text-sm">{employee.name}</span>
                       </label>
                     );
-                  })}
-                </div>
+                  })
+                )}
               </div>
+            </div>
+          </Section>
 
-              <div className="mnx-form-section space-y-3">
-                <h3>Specific Employees</h3>
-                <div className="relative">
-                  <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 mnx-text-muted" />
-                  <Input
-                    type="text"
-                    placeholder="Search employees by name..."
-                    value={employeeSearch}
-                    onChange={(event) => setEmployeeSearch(event.target.value)}
-                    className="w-full pl-9 text-sm"
-                  />
-                </div>
-                {selectedEmployeeNames.length > 0 ? (
-                  <div className="flex flex-wrap gap-2 rounded-xl border mnx-border mnx-bg-surface p-2">
-                    {selectedEmployeeNames.map((name) => (
-                      <span key={name} className="inline-flex items-center gap-1 rounded-full border mnx-border mnx-bg-surface px-2.5 py-1 text-xs mnx-text-primary">
-                        {name}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto rounded-xl border mnx-border mnx-bg-surface p-2 md:grid-cols-2">
-                  {filteredEmployees.length === 0 ? (
-                    <p className="p-3 text-xs mnx-text-muted">No matching employees found.</p>
-                  ) : (
-                    filteredEmployees.map((employee) => {
-                      const checked = jobCreatorUsers.includes(employee.id);
-                      return (
-                        <label key={employee.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition ${checked ? "mnx-border-accent mnx-bg-surface mnx-text-primary mnx-shadow-panel" : "mnx-border mnx-bg-surface mnx-text-muted mnx-hover-accent mnx-shadow-panel"}`}>
-                          <Input type="checkbox" checked={checked} onChange={() => handleUserToggle(employee.id)} />
-                          <span className="text-sm">{employee.name}</span>
-                        </label>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Checklist Approval</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                <Input
+          <Section title="Checklist Approval">
+            <div className="space-y-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+                <input
                   type="checkbox"
                   checked={selfApprovalAllowed}
                   onChange={(event) => setSelfApprovalAllowed(event.target.checked)}
-                  className="mt-1"
+                  className="mt-1 size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                 />
                 <span>
-                  <span className="block text-sm font-semibold mnx-text-primary">Allow Self-Approval</span>
-                  <span className="mt-1 block text-xs mnx-text-muted">Job owners with permission can approve without routing.</span>
+                  <span className="block text-sm font-bold text-slate-800 dark:text-slate-100">Allow Self-Approval</span>
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Job owners with permission can approve without routing.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                <Input
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+                <input
                   type="checkbox"
                   checked={portalUploadsEnabled}
                   onChange={(event) => setPortalUploadsEnabled(event.target.checked)}
-                  className="mt-1"
+                  className="mt-1 size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
                 />
                 <span>
-                  <span className="block text-sm font-semibold mnx-text-accent">Enable Customer Portal Document Uploads</span>
-                  <span className="mt-1 block text-xs mnx-text-muted">Allow authorized customer portal contacts to upload KYC and shipment documents.</span>
+                  <span className="block text-sm font-bold text-(--frappe-primary)">Enable Customer Portal Document Uploads</span>
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Allow authorized customer portal contacts to upload KYC and shipment documents.</span>
                 </span>
               </label>
-              <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                <p className="text-sm font-semibold mnx-text-primary">Manager Approval Policy</p>
+              <div className={`p-4 ${cardClass}`}>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Manager Approval Policy</p>
                 <div className="mt-3 space-y-2">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm mnx-text-primary">
-                    <Input type="radio" name="approvalPolicy" value="ANY" checked={managerApprovalPolicy === "ANY"} onChange={() => setManagerApprovalPolicy("ANY")} />
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="approvalPolicy" value="ANY" checked={managerApprovalPolicy === "ANY"} onChange={() => setManagerApprovalPolicy("ANY")} className="accent-(--frappe-primary)" />
                     ANY manager can approve
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm mnx-text-primary">
-                    <Input type="radio" name="approvalPolicy" value="ALL" checked={managerApprovalPolicy === "ALL"} onChange={() => setManagerApprovalPolicy("ALL")} />
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                    <input type="radio" name="approvalPolicy" value="ALL" checked={managerApprovalPolicy === "ALL"} onChange={() => setManagerApprovalPolicy("ALL")} className="accent-(--frappe-primary)" />
                     ALL managers must approve
                   </label>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Section>
         </section>
       ) : null}
 
       {activeTab === "operations" ? (
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.65fr)]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Expense Categories</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <Section title="Expense Categories">
+            <div className="space-y-3">
               <div className="flex gap-2">
-                <Input
+                <input
                   type="text"
                   placeholder="Type category and press Enter"
                   value={categoryInput}
@@ -1006,7 +1037,7 @@ export function SettingsForm({
                       }
                     }
                   }}
-                  className="w-full text-sm"
+                  className={inputClass}
                 />
                 <Button
                   type="button"
@@ -1022,288 +1053,264 @@ export function SettingsForm({
                   Add
                 </Button>
               </div>
-              <div className="flex min-h-24 flex-wrap content-start gap-2 rounded-xl border mnx-border mnx-bg-surface p-3">
+              <div className="flex min-h-24 flex-wrap content-start gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3">
                 {expenseCategories.length === 0 ? (
-                  <p className="self-center text-xs mnx-text-muted">No categories added yet.</p>
+                  <p className="self-center text-xs text-slate-500 dark:text-slate-400">No categories added yet.</p>
                 ) : (
                   expenseCategories.map((category) => (
-                    <span key={category} className="inline-flex items-center gap-2 rounded-full border mnx-border mnx-bg-surface px-3 py-1.5 text-xs font-medium mnx-text-primary">
+                    <span key={category} className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
                       {category}
-                      <Button type="button" onClick={() => setExpenseCategories((prev) => prev.filter((entry) => entry !== category))} className="mnx-text-muted hover:text-destructive" aria-label={`Remove ${category}`}>
+                      <button type="button" onClick={() => setExpenseCategories((prev) => prev.filter((entry) => entry !== category))} className="text-slate-400 hover:text-rose-600" aria-label={`Remove ${category}`}>
                         <X size={12} />
-                      </Button>
+                      </button>
                     </span>
                   ))
                 )}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Section>
 
           <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Filing Workflows</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <div className="flex items-start gap-3">
-                    <Workflow size={20} className="mt-0.5 mnx-text-accent" />
-                    <div>
-                      <p className="text-sm font-semibold mnx-text-primary">Node-based filing blueprint</p>
-                      <p className="mt-1 text-xs mnx-text-muted">Manage Import BE, Export SB, RMS, Open Bill, and custom routes in the workflow builder.</p>
-                    </div>
+            <Section title="Filing Workflows">
+              <div className={`p-4 ${cardClass}`}>
+                <div className="flex items-start gap-3">
+                  <Workflow size={20} className="mt-0.5 text-(--frappe-primary)" />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Node-based filing blueprint</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Manage Import BE, Export SB, RMS, Open Bill, and custom routes in the workflow builder.</p>
                   </div>
                 </div>
-                <Button type="button" variant="outline" className="w-full justify-between" onClick={() => router.push("/cha/settings/filing-workflows")}>
-                  Manage Filing Workflows
-                  <ChevronRight size={16} />
-                </Button>
-              </CardContent>
-            </Card>
+              </div>
+              <Button type="button" variant="outline" className="mt-4 w-full justify-between" onClick={() => router.push("/cha/settings/filing-workflows")}>
+                Manage Filing Workflows
+                <ChevronRight size={16} />
+              </Button>
+            </Section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Shipment Intelligence</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold mnx-text-primary">Live shipment tracking</p>
-                        <Badge variant="warning" className="mnx-border-warning mnx-bg-warning mnx-text-warning mnx-text-accent">
-                          Future Work
-                        </Badge>
-                      </div>
-                      <p className="text-xs mnx-text-muted">
-                        This overview widget is currently disabled. Enablement, external tracking integration, and map intelligence are planned for a later release.
-                      </p>
+            <Section title="Shipment Intelligence">
+              <div className={`border-dashed p-4 ${cardClass}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Live shipment tracking</p>
+                      <Badge tone="warning">Future Work</Badge>
                     </div>
-                    <label className="flex items-center gap-2 rounded-full border mnx-border mnx-bg-soft px-3 py-1.5 text-xs mnx-text-muted">
-                      <Input
-                        type="checkbox"
-                        checked={false}
-                        disabled
-                        aria-label="Enable live shipment tracking"
-                      />
-                      Coming soon
-                    </label>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      This overview widget is currently disabled. Enablement, external tracking integration, and map intelligence are planned for a later release.
+                    </p>
                   </div>
+                  <label className="flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={false}
+                      disabled
+                      aria-label="Enable live shipment tracking"
+                      className="size-4 rounded border-slate-300 dark:border-slate-600"
+                    />
+                    Coming soon
+                  </label>
                 </div>
-                <div className="rounded-xl border mnx-border mnx-bg-soft p-3 text-xs mnx-text-muted">
-                  Keep this off for now. The setting is shown only as a placeholder so future rollout can be controlled from CHA settings once the backend configuration is ready.
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3 text-xs text-slate-500 dark:text-slate-400">
+                Keep this off for now. The setting is shown only as a placeholder so future rollout can be controlled from CHA settings once the backend configuration is ready.
+              </div>
+            </Section>
           </div>
         </section>
       ) : null}
 
       {activeTab === "taxonomy" ? (
         <section className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Clearance Job Types</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
-                  <label className="space-y-1.5 lg:col-span-2">
-                    <span className="mnx-label">Type Name</span>
-                    <Input type="text" placeholder="Import Clearance" value={newJobTypeName} onChange={(event) => setNewJobTypeName(event.target.value)} className="w-full text-sm" />
-                  </label>
-                  <label className="space-y-1.5">
-                    <span className="mnx-label">Direction</span>
-                    <NativeSelect value={newJobTypeMovementDirection} onChange={(event) => setNewJobTypeMovementDirection(event.target.value as "IMPORT" | "EXPORT" | "BOTH" | "OTHER")} className="w-full text-sm">
-                      <option value="IMPORT">Import</option>
-                      <option value="EXPORT">Export</option>
-                      <option value="BOTH">Both</option>
-                      <option value="OTHER">Other</option>
-                    </NativeSelect>
-                  </label>
-                  <label className="space-y-1.5">
-                    <span className="mnx-label">Manifest</span>
-                    <NativeSelect value={newJobTypeManifestRequirement} onChange={(event) => setNewJobTypeManifestRequirement(event.target.value as "IGM" | "EGM" | "BOTH" | "NONE" | "CUSTOM")} className="w-full text-sm">
-                      <option value="IGM">IGM</option>
-                      <option value="EGM">EGM</option>
-                      <option value="BOTH">Both</option>
-                      <option value="NONE">None</option>
-                      <option value="CUSTOM">Custom</option>
-                    </NativeSelect>
-                  </label>
-                  <div className="flex items-end">
-                    <Button type="button" disabled={addingJobType || !newJobTypeName.trim()} onClick={handleAddJobType} className="w-full">
-                      <Plus size={14} />
-                      Add Type
-                    </Button>
-                  </div>
-                  {newJobTypeManifestRequirement === "CUSTOM" ? (
-                    <label className="space-y-1.5 lg:col-span-2">
-                      <span className="mnx-label">Custom Manifest Label</span>
-                      <Input type="text" value={newJobTypeCustomManifestLabel} onChange={(event) => setNewJobTypeCustomManifestLabel(event.target.value)} className="w-full text-sm" />
-                    </label>
-                  ) : null}
-                  <label className="space-y-1.5 lg:col-span-2">
-                    <span className="mnx-label">Help Text</span>
-                    <Input type="text" value={newJobTypeManifestHelpText} onChange={(event) => setNewJobTypeManifestHelpText(event.target.value)} className="w-full text-sm" />
-                  </label>
-                  <label className="flex items-center gap-2 self-end rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-xs mnx-text-primary">
-                    <Input type="checkbox" checked={newJobTypeManifestMandatory} onChange={(event) => setNewJobTypeManifestMandatory(event.target.checked)} />
-                    Mandatory
-                  </label>
+          <Section title="Clearance Job Types">
+            <div className={`p-4 ${cardClass}`}>
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+                <label className="space-y-1.5 lg:col-span-2">
+                  <FieldLabel>Type Name</FieldLabel>
+                  <input type="text" placeholder="Import Clearance" value={newJobTypeName} onChange={(event) => setNewJobTypeName(event.target.value)} className={inputClass} />
+                </label>
+                <label className="space-y-1.5">
+                  <FieldLabel>Direction</FieldLabel>
+                  <NativeSelect value={newJobTypeMovementDirection} onChange={(event) => setNewJobTypeMovementDirection(event.target.value as "IMPORT" | "EXPORT" | "BOTH" | "OTHER")} className={selectClass}>
+                    <option value="IMPORT">Import</option>
+                    <option value="EXPORT">Export</option>
+                    <option value="BOTH">Both</option>
+                    <option value="OTHER">Other</option>
+                  </NativeSelect>
+                </label>
+                <label className="space-y-1.5">
+                  <FieldLabel>Manifest</FieldLabel>
+                  <NativeSelect value={newJobTypeManifestRequirement} onChange={(event) => setNewJobTypeManifestRequirement(event.target.value as "IGM" | "EGM" | "BOTH" | "NONE" | "CUSTOM")} className={selectClass}>
+                    <option value="IGM">IGM</option>
+                    <option value="EGM">EGM</option>
+                    <option value="BOTH">Both</option>
+                    <option value="NONE">None</option>
+                    <option value="CUSTOM">Custom</option>
+                  </NativeSelect>
+                </label>
+                <div className="flex items-end">
+                  <Button type="button" disabled={addingJobType || !newJobTypeName.trim()} onClick={handleAddJobType} className="w-full">
+                    <Plus size={14} />
+                    Add Type
+                  </Button>
                 </div>
+                {newJobTypeManifestRequirement === "CUSTOM" ? (
+                  <label className="space-y-1.5 lg:col-span-2">
+                    <FieldLabel>Custom Manifest Label</FieldLabel>
+                    <input type="text" value={newJobTypeCustomManifestLabel} onChange={(event) => setNewJobTypeCustomManifestLabel(event.target.value)} className={inputClass} />
+                  </label>
+                ) : null}
+                <label className="space-y-1.5 lg:col-span-2">
+                  <FieldLabel>Help Text</FieldLabel>
+                  <input type="text" value={newJobTypeManifestHelpText} onChange={(event) => setNewJobTypeManifestHelpText(event.target.value)} className={inputClass} />
+                </label>
+                <label className="flex items-center gap-2 self-end rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
+                  <input type="checkbox" checked={newJobTypeManifestMandatory} onChange={(event) => setNewJobTypeManifestMandatory(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                  Mandatory
+                </label>
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {jobTypesList.length === 0 ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface p-6 text-center text-sm mnx-text-muted">No clearance job types added yet.</div>
-                ) : (
-                  jobTypesList.map((jobType) => (
-                    <div key={jobType.id} className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm shadow-sm">
-                      <div className="mb-3 flex items-start justify-between gap-3">
-                        <div>
-                          <p className="mnx-label mnx-text-muted">Clearance Type</p>
-                          <Input type="text" value={jobType.name} onChange={(event) => handleJobTypeFieldChange(jobType.id, "name", event.target.value)} className="mt-1 w-full text-sm" />
-                        </div>
-                        <Button type="button" onClick={() => handleDeleteJobType(jobType.id, jobType.name)} className="rounded-lg p-2 mnx-text-muted mnx-hover-accent hover:text-destructive" aria-label="Delete job type">
-                          <Trash2 size={15} />
-                        </Button>
+            <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-2">
+              {jobTypesList.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center text-sm text-slate-500 dark:text-slate-400">No clearance job types added yet.</div>
+              ) : (
+                jobTypesList.map((jobType) => (
+                  <div key={jobType.id} className={`p-4 ${cardClass}`}>
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <FieldLabel>Clearance Type</FieldLabel>
+                        <input type="text" value={jobType.name} onChange={(event) => handleJobTypeFieldChange(jobType.id, "name", event.target.value)} className={`mt-1 ${inputClass}`} />
                       </div>
-                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <label className="space-y-1.5">
-                          <span className="mnx-label">Direction</span>
-                          <NativeSelect value={jobType.movementDirection || "OTHER"} onChange={(event) => handleJobTypeFieldChange(jobType.id, "movementDirection", event.target.value)} className="w-full text-sm">
-                            <option value="IMPORT">Import</option>
-                            <option value="EXPORT">Export</option>
-                            <option value="BOTH">Both</option>
-                            <option value="OTHER">Other</option>
-                          </NativeSelect>
-                        </label>
-                        <label className="space-y-1.5">
-                          <span className="mnx-label">Manifest</span>
-                          <NativeSelect value={jobType.manifestRequirement || "NONE"} onChange={(event) => handleJobTypeFieldChange(jobType.id, "manifestRequirement", event.target.value)} className="w-full text-sm">
-                            <option value="IGM">IGM</option>
-                            <option value="EGM">EGM</option>
-                            <option value="BOTH">Both</option>
-                            <option value="NONE">None</option>
-                            <option value="CUSTOM">Custom</option>
-                          </NativeSelect>
-                        </label>
-                        {jobType.manifestRequirement === "CUSTOM" ? (
-                          <label className="space-y-1.5 md:col-span-2">
-                            <span className="mnx-label">Custom Manifest Label</span>
-                            <Input type="text" value={jobType.customManifestLabel || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "customManifestLabel", event.target.value)} className="w-full text-sm" />
-                          </label>
-                        ) : null}
+                      <button type="button" onClick={() => handleDeleteJobType(jobType.id, jobType.name)} className="rounded-lg p-2 text-slate-400 hover:text-rose-600" aria-label="Delete job type">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      <label className="space-y-1.5">
+                        <FieldLabel>Direction</FieldLabel>
+                        <NativeSelect value={jobType.movementDirection || "OTHER"} onChange={(event) => handleJobTypeFieldChange(jobType.id, "movementDirection", event.target.value)} className={selectClass}>
+                          <option value="IMPORT">Import</option>
+                          <option value="EXPORT">Export</option>
+                          <option value="BOTH">Both</option>
+                          <option value="OTHER">Other</option>
+                        </NativeSelect>
+                      </label>
+                      <label className="space-y-1.5">
+                        <FieldLabel>Manifest</FieldLabel>
+                        <NativeSelect value={jobType.manifestRequirement || "NONE"} onChange={(event) => handleJobTypeFieldChange(jobType.id, "manifestRequirement", event.target.value)} className={selectClass}>
+                          <option value="IGM">IGM</option>
+                          <option value="EGM">EGM</option>
+                          <option value="BOTH">Both</option>
+                          <option value="NONE">None</option>
+                          <option value="CUSTOM">Custom</option>
+                        </NativeSelect>
+                      </label>
+                      {jobType.manifestRequirement === "CUSTOM" ? (
                         <label className="space-y-1.5 md:col-span-2">
-                          <span className="mnx-label">Help Text</span>
-                          <Input type="text" value={jobType.manifestHelpText || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "manifestHelpText", event.target.value)} className="w-full text-sm" />
+                          <FieldLabel>Custom Manifest Label</FieldLabel>
+                          <input type="text" value={jobType.customManifestLabel || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "customManifestLabel", event.target.value)} className={inputClass} />
                         </label>
-                        <label className="space-y-1.5">
-                          <span className="mnx-label">Filing Flow</span>
-                          <NativeSelect value={jobType.filingFlowCategory || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "filingFlowCategory", event.target.value || null)} className="w-full text-sm">
-                            <option value="">Catch-all Template</option>
-                            <option value="IMPORT_BE">Import / Bill of Entry</option>
-                            <option value="EXPORT_SB">Export / Shipping Bill</option>
-                            <option value="CUSTOM">Custom Flow</option>
-                          </NativeSelect>
+                      ) : null}
+                      <label className="space-y-1.5 md:col-span-2">
+                        <FieldLabel>Help Text</FieldLabel>
+                        <input type="text" value={jobType.manifestHelpText || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "manifestHelpText", event.target.value)} className={inputClass} />
+                      </label>
+                      <label className="space-y-1.5">
+                        <FieldLabel>Filing Flow</FieldLabel>
+                        <NativeSelect value={jobType.filingFlowCategory || ""} onChange={(event) => handleJobTypeFieldChange(jobType.id, "filingFlowCategory", event.target.value || null)} className={selectClass}>
+                          <option value="">Catch-all Template</option>
+                          <option value="IMPORT_BE">Import / Bill of Entry</option>
+                          <option value="EXPORT_SB">Export / Shipping Bill</option>
+                          <option value="CUSTOM">Custom Flow</option>
+                        </NativeSelect>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2 self-end">
+                        <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
+                          <input type="checkbox" checked={jobType.isManifestMandatory} onChange={(event) => handleJobTypeFieldChange(jobType.id, "isManifestMandatory", event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                          Mandatory
                         </label>
-                        <div className="grid grid-cols-2 gap-2 self-end">
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-xs mnx-text-primary">
-                            <Input type="checkbox" checked={jobType.isManifestMandatory} onChange={(event) => handleJobTypeFieldChange(jobType.id, "isManifestMandatory", event.target.checked)} />
-                            Mandatory
-                          </label>
-                          <label className="flex items-center gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2 text-xs mnx-text-primary">
-                            <Input type="checkbox" checked={jobType.isActive} onChange={(event) => handleJobTypeFieldChange(jobType.id, "isActive", event.target.checked)} />
-                            Active
-                          </label>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border mnx-border mnx-bg-surface px-3 py-2">
-                        <span className="text-xs mnx-text-muted">
-                          Required manifest: <span className="font-medium mnx-text-primary">{jobType.manifestRequirement === "CUSTOM" ? jobType.customManifestLabel || "Custom" : jobType.manifestRequirement || "None"}</span>
-                        </span>
-                        <Button type="button" size="sm" onClick={() => handleSaveJobType(jobType)} disabled={savingJobTypeId === jobType.id}>
-                          {savingJobTypeId === jobType.id ? "Saving..." : "Save"}
-                        </Button>
+                        <label className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
+                          <input type="checkbox" checked={jobType.isActive} onChange={(event) => handleJobTypeFieldChange(jobType.id, "isActive", event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                          Active
+                        </label>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Shipment Types</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex gap-2">
-                <Input
-                  type="text"
-                  placeholder="Rail, Sea, Air..."
-                  value={newShipmentTypeName}
-                  onChange={(event) => setNewShipmentTypeName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      handleAddShipmentType();
-                    }
-                  }}
-                  className="w-full text-sm"
-                />
-                <Button type="button" disabled={addingShipmentType || !newShipmentTypeName.trim()} onClick={handleAddShipmentType}>
-                  <Plus size={14} />
-                  Add
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-                {shipmentTypesList.length === 0 ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface p-5 text-center text-sm mnx-text-muted md:col-span-2 xl:col-span-3">No shipment types added yet.</div>
-                ) : (
-                  shipmentTypesList.map((shipmentType) => (
-                    <div key={shipmentType.id} className="flex items-center justify-between rounded-xl border mnx-border mnx-bg-surface px-3 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <Truck size={15} className="mnx-text-muted" />
-                        <span className="text-sm font-medium mnx-text-primary">{shipmentType.name}</span>
-                      </div>
-                      <Button type="button" onClick={() => handleDeleteShipmentType(shipmentType.id, shipmentType.name)} className="rounded-lg p-1.5 mnx-text-muted mnx-hover-accent hover:text-destructive" aria-label="Delete shipment type">
-                        <Trash2 size={14} />
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 px-3 py-2">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        Required manifest: <span className="font-medium text-slate-800 dark:text-slate-100">{jobType.manifestRequirement === "CUSTOM" ? jobType.customManifestLabel || "Custom" : jobType.manifestRequirement || "None"}</span>
+                      </span>
+                      <Button type="button" size="sm" onClick={() => handleSaveJobType(jobType)} disabled={savingJobTypeId === jobType.id}>
+                        {savingJobTypeId === jobType.id ? "Saving..." : "Save"}
                       </Button>
                     </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  </div>
+                ))
+              )}
+            </div>
+          </Section>
+
+          <Section title="Shipment Types">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Rail, Sea, Air..."
+                value={newShipmentTypeName}
+                onChange={(event) => setNewShipmentTypeName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handleAddShipmentType();
+                  }
+                }}
+                className={inputClass}
+              />
+              <Button type="button" disabled={addingShipmentType || !newShipmentTypeName.trim()} onClick={handleAddShipmentType}>
+                <Plus size={14} />
+                Add
+              </Button>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+              {shipmentTypesList.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-center text-sm text-slate-500 dark:text-slate-400 md:col-span-2 xl:col-span-3">No shipment types added yet.</div>
+              ) : (
+                shipmentTypesList.map((shipmentType) => (
+                  <div key={shipmentType.id} className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <Truck size={15} className="text-slate-400" />
+                      <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{shipmentType.name}</span>
+                    </div>
+                    <button type="button" onClick={() => handleDeleteShipmentType(shipmentType.id, shipmentType.name)} className="rounded-lg p-1.5 text-slate-400 hover:text-rose-600" aria-label="Delete shipment type">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </Section>
         </section>
       ) : null}
 
       {activeTab === "teams" ? (
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Create Team Group</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <Section title="Create Team Group">
+            <div className="space-y-4">
               <label className="space-y-1.5">
-                <span className="mnx-label">Group Name</span>
-                <Input type="text" placeholder="Documentation Team" value={newGroupName} onChange={(event) => setNewGroupName(event.target.value)} className="w-full text-sm" />
+                <FieldLabel>Group Name</FieldLabel>
+                <input type="text" placeholder="Documentation Team" value={newGroupName} onChange={(event) => setNewGroupName(event.target.value)} className={inputClass} />
               </label>
               <label className="space-y-1.5">
-                <span className="mnx-label">Search Members</span>
-                <Input type="text" placeholder="Search employees..." value={groupMemberSearch} onChange={(event) => setGroupMemberSearch(event.target.value)} className="w-full text-sm" />
+                <FieldLabel>Search Members</FieldLabel>
+                <input type="text" placeholder="Search employees..." value={groupMemberSearch} onChange={(event) => setGroupMemberSearch(event.target.value)} className={inputClass} />
               </label>
-              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border mnx-border mnx-bg-surface p-2">
+              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-2">
                 {availableEmployees
                   .filter((employee) => employee.name.toLowerCase().includes(groupMemberSearch.toLowerCase()))
                   .map((employee) => {
                     const checked = groupMembers.includes(employee.id);
                     return (
-                      <label key={employee.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 ${checked ? "border-primary mnx-bg-surface" : "mnx-border mnx-bg-surface mnx-hover-accent"}`}>
-                        <Input type="checkbox" checked={checked} onChange={() => handleGroupMemberToggle(employee.id)} />
-                        <span className="text-sm mnx-text-primary">{employee.name}</span>
+                      <label key={employee.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 ${checked ? "border-(--frappe-primary) bg-(--frappe-primary-soft)" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-(--frappe-primary)"}`}>
+                        <input type="checkbox" checked={checked} onChange={() => handleGroupMemberToggle(employee.id)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                        <span className="text-sm text-slate-800 dark:text-slate-100">{employee.name}</span>
                       </label>
                     );
                   })}
@@ -1312,340 +1319,328 @@ export function SettingsForm({
                 <Users size={16} />
                 {addingGroup ? "Creating..." : "Create Team Group"}
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </Section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Configured Team Groups</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {teamGroupsList.length === 0 ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface p-8 text-center text-sm mnx-text-muted lg:col-span-2">No team groups configured yet.</div>
-                ) : (
-                  teamGroupsList.map((group) => {
-                    const memberIds = parseJsonArray(group.memberIds);
-                    const memberNames = memberIds.map((id) => availableEmployees.find((employee) => employee.id === id)?.name).filter(Boolean);
-                    return (
-                      <div key={group.id} className="mnx-bg-surface mnx-border mnx-border-accent rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm shadow-sm">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-sm font-semibold mnx-text-primary">{group.name}</p>
-                            <p className="mt-1 text-xs mnx-text-muted">{memberNames.length} member(s)</p>
-                          </div>
-                          <Button type="button" onClick={() => handleDeleteTeamGroup(group.id, group.name)} className="rounded-lg p-1.5 mnx-text-muted mnx-hover-accent hover:text-destructive" aria-label="Delete team group">
-                            <Trash2 size={14} />
-                          </Button>
+          <Section title="Configured Team Groups">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {teamGroupsList.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400 lg:col-span-2">No team groups configured yet.</div>
+              ) : (
+                teamGroupsList.map((group) => {
+                  const memberIds = parseJsonArray(group.memberIds);
+                  const memberNames = memberIds.map((id) => availableEmployees.find((employee) => employee.id === id)?.name).filter(Boolean);
+                  return (
+                    <div key={group.id} className={`p-4 ${cardClass}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{group.name}</p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{memberNames.length} member(s)</p>
                         </div>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {memberNames.map((name) => (
-                            <span key={name} className="rounded-full border mnx-border mnx-bg-surface px-2 py-0.5 text-[11px] mnx-text-muted">{name}</span>
-                          ))}
-                        </div>
+                        <button type="button" onClick={() => handleDeleteTeamGroup(group.id, group.name)} className="rounded-lg p-1.5 text-slate-400 hover:text-rose-600" aria-label="Delete team group">
+                          <Trash2 size={14} />
+                        </button>
                       </div>
-                    );
-                  })
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {memberNames.map((name) => (
+                          <span key={name} className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-2 py-0.5 text-[11px] text-slate-500 dark:text-slate-400">{name}</span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </Section>
         </section>
       ) : null}
 
       {activeTab === "documents" ? (
         <section className="space-y-4">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <CardTitle>Document Requirements</CardTitle>
-                  <p className="mt-1 text-xs mnx-text-muted">Manage category headings and required document items without making the page endlessly long.</p>
-                </div>
-                {!isAddingCategory ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setNewCategoryName("");
-                      setNewCategoryDesc("");
-                      setNewCategorySort(docCategories.length + 1);
-                      setNewCategoryActive(true);
-                      setIsAddingCategory(true);
-                    }}
-                  >
-                    <Plus size={14} />
-                    Add Category
-                  </Button>
-                ) : null}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {isAddingCategory ? (
-                <div className="rounded-xl border mnx-border mnx-bg-surface p-4 shadow-sm">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold mnx-text-primary">New Document Category</p>
-                    <Button type="button" onClick={() => setIsAddingCategory(false)} className="rounded-lg p-1.5 mnx-text-muted mnx-hover-accent hover:text-destructive" aria-label="Cancel category">
-                      <X size={14} />
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
-                    <label className="space-y-1.5 lg:col-span-2">
-                      <span className="mnx-label">Category Name</span>
-                      <Input type="text" value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} className="w-full text-sm" />
-                    </label>
-                    <label className="space-y-1.5 lg:col-span-2">
-                      <span className="mnx-label">Description</span>
-                      <Input type="text" value={newCategoryDesc} onChange={(event) => setNewCategoryDesc(event.target.value)} className="w-full text-sm" />
-                    </label>
-                    <label className="space-y-1.5">
-                      <span className="mnx-label">Sort</span>
-                      <Input type="number" value={newCategorySort} onChange={(event) => setNewCategorySort(parseInt(event.target.value, 10) || 1)} className="w-full text-sm mnx-numeric" />
-                    </label>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-xs mnx-text-primary">
-                      <Input type="checkbox" checked={newCategoryActive} onChange={(event) => setNewCategoryActive(event.target.checked)} />
-                      Active
-                    </label>
-                    <div className="flex gap-2">
-                      <Button type="button" variant="outline" onClick={() => setIsAddingCategory(false)}>Cancel</Button>
-                      <Button type="button" onClick={() => handleSaveCategory()} disabled={!newCategoryName.trim()}>Save Category</Button>
-                    </div>
-                  </div>
-                </div>
+          <Section title="Document Requirements">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Manage category headings and required document items without making the page endlessly long.</p>
+              {!isAddingCategory ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setNewCategoryName("");
+                    setNewCategoryDesc("");
+                    setNewCategorySort(docCategories.length + 1);
+                    setNewCategoryActive(true);
+                    setIsAddingCategory(true);
+                  }}
+                >
+                  <Plus size={14} />
+                  Add Category
+                </Button>
               ) : null}
+            </div>
 
-              <div className="space-y-3">
-                {docCategories.length === 0 ? (
-                  <div className="rounded-xl border border-dashed mnx-border mnx-bg-surface p-8 text-center text-sm mnx-text-muted">No document requirement categories configured yet.</div>
-                ) : (
-                  [...docCategories]
-                    .sort((left, right) => left.sortOrder - right.sortOrder)
-                    .map((category) => (
-                      <div key={category.id} className="rounded-xl border mnx-border mnx-bg-surface shadow-sm">
-                        {editingCategoryId === category.id ? (
-                          <div className="border-b mnx-border mnx-bg-surface p-4">
-                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
-                              <label className="space-y-1.5 lg:col-span-2">
-                                <span className="mnx-label">Category Name</span>
-                                <Input type="text" value={editingCategoryName} onChange={(event) => setEditingCategoryName(event.target.value)} className="w-full text-sm" />
-                              </label>
-                              <label className="space-y-1.5 lg:col-span-2">
-                                <span className="mnx-label">Description</span>
-                                <Input type="text" value={editingCategoryDesc} onChange={(event) => setEditingCategoryDesc(event.target.value)} className="w-full text-sm" />
-                              </label>
-                              <label className="space-y-1.5">
-                                <span className="mnx-label">Sort</span>
-                                <Input type="number" value={editingCategorySort} onChange={(event) => setEditingCategorySort(parseInt(event.target.value, 10) || 1)} className="w-full text-sm mnx-numeric" />
-                              </label>
-                            </div>
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                              <label className="flex items-center gap-2 text-xs mnx-text-primary">
-                                <Input type="checkbox" checked={editingCategoryActive} onChange={(event) => setEditingCategoryActive(event.target.checked)} />
-                                Active
-                              </label>
-                              <div className="flex gap-2">
-                                <Button type="button" variant="outline" onClick={() => setEditingCategoryId(null)}>Cancel</Button>
-                                <Button type="button" onClick={() => handleSaveCategory(category.id)}>Save</Button>
-                              </div>
+            {isAddingCategory ? (
+              <div className={`mb-4 p-4 ${cardClass}`}>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-100">New Document Category</p>
+                  <button type="button" onClick={() => setIsAddingCategory(false)} className="rounded-lg p-1.5 text-slate-400 hover:text-rose-600" aria-label="Cancel category">
+                    <X size={14} />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+                  <label className="space-y-1.5 lg:col-span-2">
+                    <FieldLabel>Category Name</FieldLabel>
+                    <input type="text" value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} className={inputClass} />
+                  </label>
+                  <label className="space-y-1.5 lg:col-span-2">
+                    <FieldLabel>Description</FieldLabel>
+                    <input type="text" value={newCategoryDesc} onChange={(event) => setNewCategoryDesc(event.target.value)} className={inputClass} />
+                  </label>
+                  <label className="space-y-1.5">
+                    <FieldLabel>Sort</FieldLabel>
+                    <input type="number" value={newCategorySort} onChange={(event) => setNewCategorySort(parseInt(event.target.value, 10) || 1)} className={`${inputClass} font-mono`} />
+                  </label>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                    <input type="checkbox" checked={newCategoryActive} onChange={(event) => setNewCategoryActive(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                    Active
+                  </label>
+                  <div className="flex gap-2">
+                    <Button type="button" variant="outline" onClick={() => setIsAddingCategory(false)}>Cancel</Button>
+                    <Button type="button" onClick={() => handleSaveCategory()} disabled={!newCategoryName.trim()}>Save Category</Button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="space-y-3">
+              {docCategories.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">No document requirement categories configured yet.</div>
+              ) : (
+                [...docCategories]
+                  .sort((left, right) => left.sortOrder - right.sortOrder)
+                  .map((category) => (
+                    <div key={category.id} className={`overflow-hidden ${cardClass}`}>
+                      {editingCategoryId === category.id ? (
+                        <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4">
+                          <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+                            <label className="space-y-1.5 lg:col-span-2">
+                              <FieldLabel>Category Name</FieldLabel>
+                              <input type="text" value={editingCategoryName} onChange={(event) => setEditingCategoryName(event.target.value)} className={inputClass} />
+                            </label>
+                            <label className="space-y-1.5 lg:col-span-2">
+                              <FieldLabel>Description</FieldLabel>
+                              <input type="text" value={editingCategoryDesc} onChange={(event) => setEditingCategoryDesc(event.target.value)} className={inputClass} />
+                            </label>
+                            <label className="space-y-1.5">
+                              <FieldLabel>Sort</FieldLabel>
+                              <input type="number" value={editingCategorySort} onChange={(event) => setEditingCategorySort(parseInt(event.target.value, 10) || 1)} className={`${inputClass} font-mono`} />
+                            </label>
+                          </div>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                              <input type="checkbox" checked={editingCategoryActive} onChange={(event) => setEditingCategoryActive(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                              Active
+                            </label>
+                            <div className="flex gap-2">
+                              <Button type="button" variant="outline" onClick={() => setEditingCategoryId(null)}>Cancel</Button>
+                              <Button type="button" onClick={() => handleSaveCategory(category.id)}>Save</Button>
                             </div>
                           </div>
-                        ) : (
-                          <div className="flex flex-col gap-3 border-b mnx-border p-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-sm font-semibold mnx-text-primary">{category.name}</p>
-                                <Badge variant={category.isActive ? "success" : "warning"}>{category.isActive ? "Active" : "Inactive"}</Badge>
-                                <Badge variant="secondary">Order {category.sortOrder}</Badge>
-                                <Badge variant="secondary">{category.items.length} items</Badge>
-                              </div>
-                              {category.description ? <p className="mt-1 text-xs mnx-text-muted">{category.description}</p> : null}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-3 border-b border-slate-200 dark:border-slate-800 p-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{category.name}</p>
+                              <Badge tone={category.isActive ? "success" : "warning"}>{category.isActive ? "Active" : "Inactive"}</Badge>
+                              <Badge tone="neutral">Order {category.sortOrder}</Badge>
+                              <Badge tone="neutral">{category.items.length} items</Badge>
                             </div>
-                            <div className="flex items-center gap-2">
+                            {category.description ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{category.description}</p> : null}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditingCategoryId(category.id);
+                                setEditingCategoryName(category.name);
+                                setEditingCategoryDesc(category.description || "");
+                                setEditingCategorySort(category.sortOrder);
+                                setEditingCategoryActive(category.isActive);
+                              }}
+                            >
+                              <Edit size={14} />
+                              Edit
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => handleDeleteCategory(category.id)}>
+                              <Trash2 size={14} />
+                              Delete
+                            </Button>
+                            {addingItemCategoryId !== category.id ? (
                               <Button
                                 type="button"
-                                variant="outline"
                                 size="sm"
                                 onClick={() => {
-                                  setEditingCategoryId(category.id);
-                                  setEditingCategoryName(category.name);
-                                  setEditingCategoryDesc(category.description || "");
-                                  setEditingCategorySort(category.sortOrder);
-                                  setEditingCategoryActive(category.isActive);
+                                  setAddingItemCategoryId(category.id);
+                                  setNewItemName("");
+                                  setNewItemDesc("");
+                                  setNewItemSort(category.items.length + 1);
+                                  setNewItemRequired(false);
+                                  setNewItemActive(true);
                                 }}
                               >
-                                <Edit size={14} />
-                                Edit
+                                <Plus size={14} />
+                                Add Item
                               </Button>
-                              <Button type="button" variant="outline" size="sm" onClick={() => handleDeleteCategory(category.id)}>
-                                <Trash2 size={14} />
-                                Delete
-                              </Button>
-                              {addingItemCategoryId !== category.id ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  onClick={() => {
-                                    setAddingItemCategoryId(category.id);
-                                    setNewItemName("");
-                                    setNewItemDesc("");
-                                    setNewItemSort(category.items.length + 1);
-                                    setNewItemRequired(false);
-                                    setNewItemActive(true);
-                                  }}
-                                >
-                                  <Plus size={14} />
-                                  Add Item
-                                </Button>
-                              ) : null}
-                            </div>
+                            ) : null}
                           </div>
-                        )}
-
-                        {addingItemCategoryId === category.id ? (
-                          <div className="border-b mnx-border mnx-bg-surface p-4">
-                            <div className="mb-3 flex items-center justify-between">
-                              <p className="text-sm font-semibold mnx-text-primary">Add Requirement Item</p>
-                              <Button type="button" onClick={() => setAddingItemCategoryId(null)} className="rounded-lg p-1.5 mnx-text-muted mnx-hover-accent hover:text-destructive" aria-label="Cancel item">
-                                <X size={14} />
-                              </Button>
-                            </div>
-                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
-                              <label className="space-y-1.5 lg:col-span-2">
-                                <span className="mnx-label">Item Name</span>
-                                <Input type="text" value={newItemName} onChange={(event) => setNewItemName(event.target.value)} className="w-full text-sm" />
-                              </label>
-                              <label className="space-y-1.5 lg:col-span-2">
-                                <span className="mnx-label">Description</span>
-                                <Input type="text" value={newItemDesc} onChange={(event) => setNewItemDesc(event.target.value)} className="w-full text-sm" />
-                              </label>
-                              <label className="space-y-1.5">
-                                <span className="mnx-label">Sort</span>
-                                <Input type="number" value={newItemSort} onChange={(event) => setNewItemSort(parseInt(event.target.value, 10) || 1)} className="w-full text-sm mnx-numeric" />
-                              </label>
-                            </div>
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap gap-3 text-xs mnx-text-primary">
-                                <label className="flex items-center gap-2"><Input type="checkbox" checked={newItemRequired} onChange={(event) => setNewItemRequired(event.target.checked)} /> Required by default</label>
-                                <label className="flex items-center gap-2"><Input type="checkbox" checked={newItemActive} onChange={(event) => setNewItemActive(event.target.checked)} /> Active</label>
-                              </div>
-                              <div className="flex gap-2">
-                                <Button type="button" variant="outline" onClick={() => setAddingItemCategoryId(null)}>Cancel</Button>
-                                <Button type="button" onClick={() => handleSaveItem(category.id)} disabled={!newItemName.trim()}>Add Item</Button>
-                              </div>
-                            </div>
-                          </div>
-                        ) : null}
-
-                        <div className="overflow-x-auto">
-                          <ChaTable className="mnx-cha-table">
-                            <thead>
-                              <tr>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Sort</th>
-                                <th>Required</th>
-                                <th>Status</th>
-                                <th className="text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {category.items.length === 0 ? (
-                                <tr>
-                                  <td colSpan={6} className="text-center text-sm mnx-text-muted">No requirement items added for this category yet.</td>
-                                </tr>
-                              ) : (
-                                [...category.items]
-                                  .sort((left, right) => left.sortOrder - right.sortOrder)
-                                  .map((item) => {
-                                    const isEditingItem = editingItemId === item.id;
-                                    return (
-                                      <tr key={item.id}>
-                                        <td>
-                                          {isEditingItem ? (
-                                            <Input type="text" value={editingItemName} onChange={(event) => setEditingItemName(event.target.value)} className="w-full text-xs" />
-                                          ) : (
-                                            <span className="text-sm font-medium mnx-text-primary">{item.name}</span>
-                                          )}
-                                        </td>
-                                        <td>
-                                          {isEditingItem ? (
-                                            <Input type="text" value={editingItemDesc} onChange={(event) => setEditingItemDesc(event.target.value)} className="w-full text-xs" />
-                                          ) : (
-                                            <span className="text-xs mnx-text-muted">{item.description || "—"}</span>
-                                          )}
-                                        </td>
-                                        <td className="mnx-numeric">
-                                          {isEditingItem ? (
-                                            <Input type="number" value={editingItemSort} onChange={(event) => setEditingItemSort(parseInt(event.target.value, 10) || 1)} className="w-20 text-xs mnx-numeric" />
-                                          ) : (
-                                            item.sortOrder
-                                          )}
-                                        </td>
-                                        <td>
-                                          {isEditingItem ? (
-                                            <Input type="checkbox" checked={editingItemRequired} onChange={(event) => setEditingItemRequired(event.target.checked)} />
-                                          ) : (
-                                            <Badge variant={item.isRequiredDefault ? "destructive" : "secondary"}>{item.isRequiredDefault ? "Mandatory" : "Optional"}</Badge>
-                                          )}
-                                        </td>
-                                        <td>
-                                          {isEditingItem ? (
-                                            <Input type="checkbox" checked={editingItemActive} onChange={(event) => setEditingItemActive(event.target.checked)} />
-                                          ) : (
-                                            <Badge variant={item.isActive ? "success" : "warning"}>{item.isActive ? "Active" : "Inactive"}</Badge>
-                                          )}
-                                        </td>
-                                        <td className="text-right">
-                                          <div className="flex justify-end gap-1">
-                                            {isEditingItem ? (
-                                              <>
-                                                <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => handleSaveItem(category.id, item.id)} aria-label="Save item"><Save size={13} /></Button>
-                                                <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => setEditingItemId(null)} aria-label="Cancel item"><X size={13} /></Button>
-                                              </>
-                                            ) : (
-                                              <>
-                                                <Button
-                                                  type="button"
-                                                  variant="outline"
-                                                  mode="icon"
-                                                  size="sm"
-                                                  onClick={() => {
-                                                    setEditingItemId(item.id);
-                                                    setEditingItemName(item.name);
-                                                    setEditingItemDesc(item.description || "");
-                                                    setEditingItemSort(item.sortOrder);
-                                                    setEditingItemRequired(item.isRequiredDefault);
-                                                    setEditingItemActive(item.isActive);
-                                                  }}
-                                                  aria-label="Edit item"
-                                                >
-                                                  <Edit size={13} />
-                                                </Button>
-                                                <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => handleDeleteItem(category.id, item.id)} aria-label="Delete item">
-                                                  <Trash2 size={13} />
-                                                </Button>
-                                              </>
-                                            )}
-                                          </div>
-                                        </td>
-                                      </tr>
-                                    );
-                                  })
-                              )}
-                            </tbody>
-                          </ChaTable>
                         </div>
+                      )}
+
+                      {addingItemCategoryId === category.id ? (
+                        <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4">
+                          <div className="mb-3 flex items-center justify-between">
+                            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Add Requirement Item</p>
+                            <button type="button" onClick={() => setAddingItemCategoryId(null)} className="rounded-lg p-1.5 text-slate-400 hover:text-rose-600" aria-label="Cancel item">
+                              <X size={14} />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+                            <label className="space-y-1.5 lg:col-span-2">
+                              <FieldLabel>Item Name</FieldLabel>
+                              <input type="text" value={newItemName} onChange={(event) => setNewItemName(event.target.value)} className={inputClass} />
+                            </label>
+                            <label className="space-y-1.5 lg:col-span-2">
+                              <FieldLabel>Description</FieldLabel>
+                              <input type="text" value={newItemDesc} onChange={(event) => setNewItemDesc(event.target.value)} className={inputClass} />
+                            </label>
+                            <label className="space-y-1.5">
+                              <FieldLabel>Sort</FieldLabel>
+                              <input type="number" value={newItemSort} onChange={(event) => setNewItemSort(parseInt(event.target.value, 10) || 1)} className={`${inputClass} font-mono`} />
+                            </label>
+                          </div>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap gap-3 text-xs text-slate-700 dark:text-slate-200">
+                              <label className="flex items-center gap-2"><input type="checkbox" checked={newItemRequired} onChange={(event) => setNewItemRequired(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" /> Required by default</label>
+                              <label className="flex items-center gap-2"><input type="checkbox" checked={newItemActive} onChange={(event) => setNewItemActive(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" /> Active</label>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button type="button" variant="outline" onClick={() => setAddingItemCategoryId(null)}>Cancel</Button>
+                              <Button type="button" onClick={() => handleSaveItem(category.id)} disabled={!newItemName.trim()}>Add Item</Button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                              <th className="px-4 py-2.5">Name</th>
+                              <th className="px-4 py-2.5">Description</th>
+                              <th className="px-4 py-2.5">Sort</th>
+                              <th className="px-4 py-2.5">Required</th>
+                              <th className="px-4 py-2.5">Status</th>
+                              <th className="px-4 py-2.5 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {category.items.length === 0 ? (
+                              <tr>
+                                <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">No requirement items added for this category yet.</td>
+                              </tr>
+                            ) : (
+                              [...category.items]
+                                .sort((left, right) => left.sortOrder - right.sortOrder)
+                                .map((item) => {
+                                  const isEditingItem = editingItemId === item.id;
+                                  return (
+                                    <tr key={item.id}>
+                                      <td className="px-4 py-2.5">
+                                        {isEditingItem ? (
+                                          <input type="text" value={editingItemName} onChange={(event) => setEditingItemName(event.target.value)} className={`${inputClass} h-8`} />
+                                        ) : (
+                                          <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{item.name}</span>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2.5">
+                                        {isEditingItem ? (
+                                          <input type="text" value={editingItemDesc} onChange={(event) => setEditingItemDesc(event.target.value)} className={`${inputClass} h-8`} />
+                                        ) : (
+                                          <span className="text-xs text-slate-500 dark:text-slate-400">{item.description || "—"}</span>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2.5 font-mono">
+                                        {isEditingItem ? (
+                                          <input type="number" value={editingItemSort} onChange={(event) => setEditingItemSort(parseInt(event.target.value, 10) || 1)} className={`${inputClass} h-8 w-20`} />
+                                        ) : (
+                                          item.sortOrder
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2.5">
+                                        {isEditingItem ? (
+                                          <input type="checkbox" checked={editingItemRequired} onChange={(event) => setEditingItemRequired(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                                        ) : (
+                                          <Badge tone={item.isRequiredDefault ? "danger" : "neutral"}>{item.isRequiredDefault ? "Mandatory" : "Optional"}</Badge>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2.5">
+                                        {isEditingItem ? (
+                                          <input type="checkbox" checked={editingItemActive} onChange={(event) => setEditingItemActive(event.target.checked)} className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)" />
+                                        ) : (
+                                          <Badge tone={item.isActive ? "success" : "warning"}>{item.isActive ? "Active" : "Inactive"}</Badge>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2.5 text-right">
+                                        <div className="flex justify-end gap-1">
+                                          {isEditingItem ? (
+                                            <>
+                                              <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => handleSaveItem(category.id, item.id)} aria-label="Save item"><Save size={13} /></Button>
+                                              <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => setEditingItemId(null)} aria-label="Cancel item"><X size={13} /></Button>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Button
+                                                type="button"
+                                                variant="outline"
+                                                mode="icon"
+                                                size="sm"
+                                                onClick={() => {
+                                                  setEditingItemId(item.id);
+                                                  setEditingItemName(item.name);
+                                                  setEditingItemDesc(item.description || "");
+                                                  setEditingItemSort(item.sortOrder);
+                                                  setEditingItemRequired(item.isRequiredDefault);
+                                                  setEditingItemActive(item.isActive);
+                                                }}
+                                                aria-label="Edit item"
+                                              >
+                                                <Edit size={13} />
+                                              </Button>
+                                              <Button type="button" variant="outline" mode="icon" size="sm" onClick={() => handleDeleteItem(category.id, item.id)} aria-label="Delete item">
+                                                <Trash2 size={13} />
+                                              </Button>
+                                            </>
+                                          )}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  );
+                                })
+                            )}
+                          </tbody>
+                        </table>
                       </div>
-                    ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                    </div>
+                  ))
+              )}
+            </div>
+          </Section>
         </section>
       ) : null}
-
     </form>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { AdminButton, AdminEmptyTableRow, AdminPanel, AdminTable } from "@/modules/admin/components/admin-workspace";
 import { useNotifications } from "@/modules/notifications/components/notification-provider";
 
 type AdminNotificationRow = {
@@ -24,6 +23,9 @@ type AdminNotificationRow = {
   }>;
 };
 
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+
 export function AdminNotificationsClient({
   notifications,
 }: {
@@ -33,10 +35,10 @@ export function AdminNotificationsClient({
   const { success, error } = useNotifications();
 
   return (
-    <AdminPanel>
-      <AdminTable>
+    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+      <table className="w-full text-sm">
         <thead>
-          <tr>
+          <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
             {[
               "Notification",
               "Recipient",
@@ -45,30 +47,32 @@ export function AdminNotificationsClient({
               "History",
               "Actions",
             ].map((header) => (
-              <th key={header}>{header}</th>
+              <th key={header} className="px-4 py-3">{header}</th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
           {notifications.length === 0 ? (
-            <AdminEmptyTableRow colSpan={6}>
-              No notifications matched the current filters.
-            </AdminEmptyTableRow>
+            <tr>
+              <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                No notifications matched the current filters.
+              </td>
+            </tr>
           ) : (
             notifications.map((notification) => (
               <tr key={notification.id}>
-                <td>
-                  <strong>{notification.title}</strong>
-                  <small>
+                <td className="px-4 py-3 align-top">
+                  <strong className="block text-slate-900 dark:text-slate-100">{notification.title}</strong>
+                  <small className="block text-xs text-slate-500 dark:text-slate-400">
                     {notification.kind} · {notification.source ?? "System"}
                   </small>
                 </td>
-                <td>
-                  <strong>{notification.user.name}</strong>
-                  <small>{notification.user.email}</small>
+                <td className="px-4 py-3 align-top">
+                  <strong className="block text-slate-900 dark:text-slate-100">{notification.user.name}</strong>
+                  <small className="block text-xs text-slate-500 dark:text-slate-400">{notification.user.email}</small>
                 </td>
-                <td>
-                  <small>
+                <td className="px-4 py-3 align-top">
+                  <small className="block text-xs text-slate-500 dark:text-slate-400">
                     Read: {notification.readAt ? "Yes" : "No"}
                     <br />
                     Acknowledged:{" "}
@@ -79,22 +83,23 @@ export function AdminNotificationsClient({
                     Resent: {notification.resentCount}
                   </small>
                 </td>
-                <td>
+                <td className="px-4 py-3 align-top text-slate-500 dark:text-slate-400">
                   {new Date(notification.createdAt).toLocaleString("en-IN")}
                 </td>
-                <td>
-                  <div className="mnx-admin-activity-list">
+                <td className="px-4 py-3 align-top">
+                  <div className="flex flex-col gap-1">
                     {notification.activities.slice(0, 6).map((activity) => (
-                      <small key={activity.id}>
+                      <small key={activity.id} className="text-xs text-slate-500 dark:text-slate-400">
                         {activity.event} · {activity.actor?.name ?? "System"} ·{" "}
                         {new Date(activity.createdAt).toLocaleString("en-IN")}
                       </small>
                     ))}
                   </div>
                 </td>
-                <td>
-                  <AdminButton
-                    size="compact"
+                <td className="px-4 py-3 align-top">
+                  <button
+                    type="button"
+                    className={secondaryButtonClass}
                     onClick={async () => {
                       const response = await fetch(
                         `/api/admin/notifications/${notification.id}/resend`,
@@ -109,13 +114,13 @@ export function AdminNotificationsClient({
                     }}
                   >
                     Resend
-                  </AdminButton>
+                  </button>
                 </td>
               </tr>
             ))
           )}
         </tbody>
-      </AdminTable>
-    </AdminPanel>
+      </table>
+    </section>
   );
 }

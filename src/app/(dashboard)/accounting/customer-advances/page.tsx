@@ -1,8 +1,4 @@
-import {
-  AccountingActionLink,
-  AccountingRoutePageHeader,
-  AccountingSection,
-} from "@/components/monolith";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { listAccounts } from "@/modules/accounting/service";
 import { listCustomerAdvanceRequests } from "@/modules/accounting/customer-advances";
@@ -44,37 +40,38 @@ export default async function CustomerAdvancesPage() {
     }));
 
   return (
-    <>
-      <AccountingRoutePageHeader
-        actions={
-          <div className="mnx-accounting-inline-actions">
-            <AccountingActionLink href="/accounting/customer-receipts">
-              Customer receipts
-            </AccountingActionLink>
-            <AccountingActionLink href="/accounting/sales-receipts">
-              Sales receipts
-            </AccountingActionLink>
-          </div>
-        }
+    <div className="space-y-4">
+      <div className="flex justify-end gap-2">
+        <Link
+          href="/accounting/customer-receipts"
+          className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+        >
+          Customer receipts
+        </Link>
+        <Link
+          href="/accounting/sales-receipts"
+          className="inline-flex items-center rounded-lg border border-slate-200/90 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+        >
+          Sales receipts
+        </Link>
+      </div>
+      <p className="text-sm text-slate-500 dark:text-slate-400">
+        Track advance requests, retainer billing asks, draft receipt
+        preparation, and canonical receipt coverage before independent
+        approval.
+      </p>
+      <CustomerAdvancesClient
+        customers={customers.map((customer) => ({
+          id: customer.id,
+          name: customer.name,
+          email: customer.email,
+        }))}
+        branches={branches}
+        bankAccounts={bankAccounts}
+        requests={advanceData.requests}
+        summary={advanceData.summary}
+        canManage={Boolean(caps["accounting.payment.create"])}
       />
-      <AccountingSection
-        eyebrow="Accounts receivable"
-        title="Retainers and customer advances"
-        description="Track advance requests, retainer billing asks, draft receipt preparation, and canonical receipt coverage before independent approval."
-      >
-        <CustomerAdvancesClient
-          customers={customers.map((customer) => ({
-            id: customer.id,
-            name: customer.name,
-            email: customer.email,
-          }))}
-          branches={branches}
-          bankAccounts={bankAccounts}
-          requests={advanceData.requests}
-          summary={advanceData.summary}
-          canManage={Boolean(caps["accounting.payment.create"])}
-        />
-      </AccountingSection>
-    </>
+    </div>
   );
 }

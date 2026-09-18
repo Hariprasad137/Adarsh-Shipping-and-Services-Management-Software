@@ -59,21 +59,21 @@ export function InvestmentDeclarationClient({
   if (declaration && declaration.lines.length > 0) {
     return (
       <div className="space-y-2">
-        <div className="text-sm text-[var(--mnx-muted)]">
+        <div className="text-sm text-slate-500 dark:text-slate-400">
           Fiscal Year {fiscalYear} · {declaration.status === "SUBMITTED" ? "Submitted" : "Draft"}
         </div>
         <ul className="space-y-2">
           {declaration.lines.map((line) => (
             <li
               key={line.id}
-              className="flex items-center justify-between rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm"
+              className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm"
             >
-              <span className="text-[var(--mnx-text)]">{line.category}</span>
-              <span className="text-[var(--mnx-muted)]">
+              <span className="text-slate-900 dark:text-slate-100">{line.category}</span>
+              <span className="text-slate-500 dark:text-slate-400">
                 Declared {formatMoney(line.declaredAmount)}
                 {line.approvedAmount != null ? ` · Approved ${formatMoney(line.approvedAmount)}` : ""}
               </span>
-              <span className="text-xs text-[var(--mnx-muted)]">{line.status}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{line.status}</span>
             </li>
           ))}
         </ul>
@@ -83,7 +83,7 @@ export function InvestmentDeclarationClient({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[var(--mnx-muted)]">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         No investment declaration on file for {fiscalYear}. Submit on the employee&apos;s behalf below.
       </p>
       {rows.map((row, index) => (

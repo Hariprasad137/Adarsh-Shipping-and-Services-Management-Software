@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/modules/notifications/client";
 import { useCan } from "@/lib/caps-context";
-import { PeopleToggleButton } from "@/modules/people/components/people-controls";
 
 export function EmployeeAccountActions({
   active,
@@ -62,20 +61,31 @@ export function EmployeeAccountActions({
   }
 
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex items-center justify-end gap-3">
       {canManageLogin ? (
-        <PeopleToggleButton
+        <button
+          type="button"
+          role="switch"
+          aria-checked={active}
           aria-label={`${active ? "Disable" : "Enable"} login for ${employeeName}`}
-          active={active}
+          title={`${active ? "Disable" : "Enable"} login`}
           disabled={updating}
           onClick={toggleLogin}
-          title={`${active ? "Disable" : "Enable"} login`}
-        />
+          className={`relative inline-flex h-4 w-8 items-center rounded-full transition-colors disabled:opacity-60 ${
+            active ? "bg-(--frappe-primary)" : "bg-slate-200 dark:bg-slate-700"
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 left-0.5 h-3 w-3 rounded-full bg-white border border-slate-300 dark:border-slate-500 transition-transform ${
+              active ? "translate-x-full border-white" : ""
+            }`}
+          />
+        </button>
       ) : null}
 
       <Link
         aria-label={`Open ${employeeName} profile`}
-        className="inline-flex size-8 items-center justify-center rounded-lg text-mono-muted transition hover:bg-mono-soft hover:text-mono-text"
+        className="inline-flex size-7 items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
         href={`/hrms/employees/${employeeId}`}
         title="Open employee profile"
       >

@@ -40,13 +40,37 @@ import {
 } from "lucide-react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
-import { WorkspaceState } from "@/components/layout/workspace";
 import { ButtonLink } from "@/components/ui/button";
 import {
   CommunicationButton,
   CommunicationInput,
   CommunicationTextarea,
 } from "@/modules/communication/components/workspace/communication-workspace";
+
+function CommGuardState({
+  eyebrow,
+  title,
+  description,
+  icon,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  description: ReactNode;
+  icon: ReactNode;
+}) {
+  return (
+    <section className="flex h-full min-h-[30vh] flex-col items-center justify-center gap-3 p-8 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) text-(--frappe-primary)">
+        {icon}
+      </span>
+      <p className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong)">
+        {eyebrow}
+      </p>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{title}</h2>
+      <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">{description}</p>
+    </section>
+  );
+}
 
 type MailLabel = {
   id: string;
@@ -2556,8 +2580,7 @@ ${message.bodyText || message.snippet}
               ) : loadingThread ? (
                 <div className="mnx-gmail-detail-empty">Loading conversation…</div>
               ) : (
-                <WorkspaceState
-                  variant="empty"
+                <CommGuardState
                   eyebrow="Mail"
                   title="Open a conversation"
                   description="Select a thread from the list to read, reply, label, or link it into operational job workspaces."

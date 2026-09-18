@@ -5,10 +5,14 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/rbac";
 import { AccountingCommercialDocumentForm } from "@/modules/accounting/components/accounting-commercial-document-form";
-import {
-  AccountingAlert,
-  AccountingRoutePageHeader,
-} from "@/modules/accounting/components/accounting-workspace";
+
+function ErrorAlert({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-500/10 dark:text-red-400 px-4 py-3 text-sm">
+      {children}
+    </div>
+  );
+}
 
 interface CommercialDocumentFormPageProps {
   title: string;
@@ -30,13 +34,22 @@ export async function CommercialDocumentFormPage({
 
   const orgId = session.user.orgId;
   if (!orgId) {
-    return <AccountingAlert variant="danger">Missing organisation context. Contact an administrator before creating documents.</AccountingAlert>;
+    return (
+      <ErrorAlert>
+        Missing organisation context. Contact an administrator before
+        creating documents.
+      </ErrorAlert>
+    );
   }
 
   try {
     await requirePermission(session.user.id, "crm.invoice.manage");
   } catch {
-    return <AccountingAlert variant="danger">You do not have permission to manage commercial documents.</AccountingAlert>;
+    return (
+      <ErrorAlert>
+        You do not have permission to manage commercial documents.
+      </ErrorAlert>
+    );
   }
 
   const [
@@ -123,8 +136,15 @@ export async function CommercialDocumentFormPage({
   };
 
   return (
-    <>
-      <AccountingRoutePageHeader title={title} description={description} />
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {title}
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {description}
+        </p>
+      </div>
       <AccountingCommercialDocumentForm
         accounts={accounts}
         contacts={formattedContacts}
@@ -149,6 +169,6 @@ export async function CommercialDocumentFormPage({
         redirectPath={redirectPath}
         allowedTypes={allowedTypes}
       />
-    </>
+    </div>
   );
 }

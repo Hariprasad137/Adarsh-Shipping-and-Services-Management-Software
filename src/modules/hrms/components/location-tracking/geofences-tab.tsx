@@ -3,24 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleErrorState,
-  PeopleLoadingState,
-  PeopleSection,
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableEmpty,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
-import { WorkspaceAction, WorkspaceBadge, WorkspaceField, WorkspaceInput, WorkspaceSectionHeading, WorkspaceSelect } from "@/components/layout/workspace";
-import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
+import { LocationBadge } from "./location-badge";
 import { fetchJson } from "./shared";
 import type { DraftCircle } from "./geofence-map";
 
 const GeofenceMap = dynamic(() => import("./geofence-map").then((m) => m.GeofenceMap), { ssr: false });
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 type Geofence = {
   id: string;
@@ -39,6 +34,19 @@ type Geofence = {
 type CrmAccountOption = { id: string; name: string; geoLatitude: number | null; geoLongitude: number | null; geoVisitRadiusMeters: number | null };
 
 const GEOFENCE_TYPES = ["OFFICE", "BRANCH", "WAREHOUSE", "PORT", "CFS", "CUSTOMER", "TEMP_WORKSITE", "SALES_TERRITORY", "RESTRICTED_ZONE"];
+
+function Field({ label, htmlFor, hint, required, children }: { label: string; htmlFor: string; hint?: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        {label}
+        {required ? <span className="text-rose-500"> *</span> : null}
+      </label>
+      {children}
+      {hint ? <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p> : null}
+    </div>
+  );
+}
 
 export function GeofencesTab() {
   const [geofences, setGeofences] = useState<Geofence[] | null>(null);
@@ -146,91 +154,116 @@ export function GeofencesTab() {
     }
   }
 
-  if (error && !geofences) return <PeopleErrorState description={error} onRetry={load} />;
-  if (!geofences) return <PeopleLoadingState description="Loading geofences." />;
+  if (error && !geofences) {
+    return (
+      <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        <Button variant="outline" onClick={load}>Try again</Button>
+      </div>
+    );
+  }
+  if (!geofences) {
+    return (
+      <div className={`${cardClass} p-10 text-center text-sm text-slate-500 dark:text-slate-400`}>
+        Loading geofences.
+      </div>
+    );
+  }
 
   return (
-    <PeopleSection>
-      <WorkspaceSectionHeading
-        index="01"
-        title="Geofences"
-        description="Circular geofences for offices, branches, warehouses, ports, CFS, customers, worksites, sales territories and restricted zones. The data model also supports polygon shapes; the draw tool currently creates circles only."
-        actions={
-          <WorkspaceAction size="compact" onClick={() => setModalOpen(true)}>
-            New geofence
-          </WorkspaceAction>
-        }
-      />
+    <div className={cardClass}>
+      <div className="border-b border-slate-200/90 dark:border-slate-800 px-6 py-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Geofences</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+            Circular geofences for offices, branches, warehouses, ports, CFS, customers, worksites, sales territories and restricted zones. The data model also supports polygon shapes; the draw tool currently creates circles only.
+          </p>
+        </div>
+        <Button size="sm" onClick={() => setModalOpen(true)}>
+          New geofence
+        </Button>
+      </div>
 
-      <div className="mb-4">
+      <div className="p-6 pb-0">
         <GeofenceMap existing={geofences} drawing={false} draft={null} onDraftChange={() => {}} />
       </div>
 
-      <PeopleTable>
-        <PeopleTableHeader>
-          <PeopleTableRow>
-            <PeopleTableHead>Name</PeopleTableHead>
-            <PeopleTableHead>Type</PeopleTableHead>
-            <PeopleTableHead>Radius</PeopleTableHead>
-            <PeopleTableHead>Address</PeopleTableHead>
-            <PeopleTableHead>Status</PeopleTableHead>
-            <PeopleTableHead>Actions</PeopleTableHead>
-          </PeopleTableRow>
-        </PeopleTableHeader>
-        <PeopleTableBody>
-          {geofences.length === 0 ? (
-            <PeopleTableEmpty colSpan={6} message="No geofences configured yet. Create one to start detecting arrivals/departures for attendance, customer visits, or restricted zones." />
-          ) : (
-            geofences.map((gf) => (
-              <PeopleTableRow key={gf.id}>
-                <PeopleTableCell>{gf.name}</PeopleTableCell>
-                <PeopleTableCell>{gf.type}</PeopleTableCell>
-                <PeopleTableCell>{gf.radiusMeters ? `${gf.radiusMeters} m` : "—"}</PeopleTableCell>
-                <PeopleTableCell>{gf.address ?? "—"}</PeopleTableCell>
-                <PeopleTableCell>
-                  <WorkspaceBadge variant={gf.isActive ? "success" : "neutral"}>{gf.isActive ? "Active" : "Inactive"}</WorkspaceBadge>
-                </PeopleTableCell>
-                <PeopleTableCell>
-                  {gf.isActive ? (
-                    <WorkspaceAction variant="outline" size="compact" onClick={() => deactivate(gf.id)}>
-                      Deactivate
-                    </WorkspaceAction>
-                  ) : (
-                    "—"
-                  )}
-                </PeopleTableCell>
-              </PeopleTableRow>
-            ))
-          )}
-        </PeopleTableBody>
-      </PeopleTable>
+      <div className="overflow-x-auto p-6">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200/90 dark:border-slate-800">
+              <th className="px-4 py-2.5">Name</th>
+              <th className="px-4 py-2.5">Type</th>
+              <th className="px-4 py-2.5">Radius</th>
+              <th className="px-4 py-2.5">Address</th>
+              <th className="px-4 py-2.5">Status</th>
+              <th className="px-4 py-2.5">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {geofences.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-8 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                  No geofences configured yet. Create one to start detecting arrivals/departures for attendance, customer visits, or restricted zones.
+                </td>
+              </tr>
+            ) : (
+              geofences.map((gf) => (
+                <tr key={gf.id}>
+                  <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100 font-medium">{gf.name}</td>
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{gf.type}</td>
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{gf.radiusMeters ? `${gf.radiusMeters} m` : "—"}</td>
+                  <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{gf.address ?? "—"}</td>
+                  <td className="px-4 py-2.5">
+                    <LocationBadge tone={gf.isActive ? "success" : "neutral"}>{gf.isActive ? "Active" : "Inactive"}</LocationBadge>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {gf.isActive ? (
+                      <Button variant="outline" size="sm" onClick={() => deactivate(gf.id)}>
+                        Deactivate
+                      </Button>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New geofence" eyebrow="Location & Field Tracking" size="wide">
-        <div className="flex flex-col gap-4">
-          <WorkspaceField label="Name" htmlFor="gf-name" required>
-            <WorkspaceInput id="gf-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-          </WorkspaceField>
-          <WorkspaceField label="Type" htmlFor="gf-type" required>
-            <WorkspaceSelect id="gf-type" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
+      <WorkspaceDialogLayer open={modalOpen} onClose={() => setModalOpen(false)} size="wide">
+        <div className="p-6 space-y-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Location & Field Tracking</p>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mt-0.5">New geofence</h2>
+          </div>
+
+          <Field label="Name" htmlFor="gf-name" required>
+            <Input id="gf-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+          </Field>
+          <Field label="Type" htmlFor="gf-type" required>
+            <select id="gf-type" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))} className={selectClass}>
               {GEOFENCE_TYPES.map((t) => (
                 <option key={t} value={t}>
                   {t.replace(/_/g, " ")}
                 </option>
               ))}
-            </WorkspaceSelect>
-          </WorkspaceField>
+            </select>
+          </Field>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-medium">Draw on map</p>
-              <WorkspaceAction
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Draw on map</p>
+              <Button
                 type="button"
-                variant={drawing ? "primary" : "outline"}
-                size="compact"
+                variant={drawing ? "default" : "outline"}
+                size="sm"
                 onClick={() => setDrawing((d) => !d)}
               >
                 {drawing ? "Drawing… click map" : "Draw circle"}
-              </WorkspaceAction>
+              </Button>
             </div>
             <GeofenceMap
               existing={geofences ?? []}
@@ -239,54 +272,54 @@ export function GeofencesTab() {
               onDraftChange={handleDraft}
               center={form.centerLat && form.centerLng ? [Number(form.centerLat), Number(form.centerLng)] : undefined}
             />
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {drawing ? "Click the map to set the center, then drag to set the radius." : "Click \"Draw circle\" and click-drag on the map, or enter coordinates manually below."}
             </p>
           </div>
 
           {form.type === "CUSTOMER" ? (
-            <WorkspaceField label="Link to customer" htmlFor="gf-account" hint="Selecting a customer auto-fills coordinates if the account has them saved.">
-              <WorkspaceSelect id="gf-account" value={form.crmAccountId} onChange={(e) => applyAccountGeo(e.target.value)}>
+            <Field label="Link to customer" htmlFor="gf-account" hint="Selecting a customer auto-fills coordinates if the account has them saved.">
+              <select id="gf-account" value={form.crmAccountId} onChange={(e) => applyAccountGeo(e.target.value)} className={selectClass}>
                 <option value="">— none —</option>
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
                 ))}
-              </WorkspaceSelect>
-            </WorkspaceField>
+              </select>
+            </Field>
           ) : null}
           <div className="grid grid-cols-2 gap-4">
-            <WorkspaceField label="Latitude" htmlFor="gf-lat" required>
-              <WorkspaceInput id="gf-lat" type="number" step="any" value={form.centerLat} onChange={(e) => setForm((f) => ({ ...f, centerLat: e.target.value }))} />
-            </WorkspaceField>
-            <WorkspaceField label="Longitude" htmlFor="gf-lng" required>
-              <WorkspaceInput id="gf-lng" type="number" step="any" value={form.centerLng} onChange={(e) => setForm((f) => ({ ...f, centerLng: e.target.value }))} />
-            </WorkspaceField>
+            <Field label="Latitude" htmlFor="gf-lat" required>
+              <Input id="gf-lat" type="number" step="any" value={form.centerLat} onChange={(e) => setForm((f) => ({ ...f, centerLat: e.target.value }))} />
+            </Field>
+            <Field label="Longitude" htmlFor="gf-lng" required>
+              <Input id="gf-lng" type="number" step="any" value={form.centerLng} onChange={(e) => setForm((f) => ({ ...f, centerLng: e.target.value }))} />
+            </Field>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <WorkspaceField label="Radius (meters)" htmlFor="gf-radius" required>
-              <WorkspaceInput id="gf-radius" type="number" min={10} value={form.radiusMeters} onChange={(e) => setForm((f) => ({ ...f, radiusMeters: e.target.value }))} />
-            </WorkspaceField>
+            <Field label="Radius (meters)" htmlFor="gf-radius" required>
+              <Input id="gf-radius" type="number" min={10} value={form.radiusMeters} onChange={(e) => setForm((f) => ({ ...f, radiusMeters: e.target.value }))} />
+            </Field>
             {form.type === "CUSTOMER" ? (
-              <WorkspaceField label="Visit dwell (minutes)" htmlFor="gf-dwell" hint="Time inside before a visit is proposed for confirmation.">
-                <WorkspaceInput id="gf-dwell" type="number" min={1} value={form.dwellMinutesForVisit} onChange={(e) => setForm((f) => ({ ...f, dwellMinutesForVisit: e.target.value }))} />
-              </WorkspaceField>
+              <Field label="Visit dwell (minutes)" htmlFor="gf-dwell" hint="Time inside before a visit is proposed for confirmation.">
+                <Input id="gf-dwell" type="number" min={1} value={form.dwellMinutesForVisit} onChange={(e) => setForm((f) => ({ ...f, dwellMinutesForVisit: e.target.value }))} />
+              </Field>
             ) : null}
           </div>
-          <WorkspaceField label="Address (optional)" htmlFor="gf-address">
-            <WorkspaceInput id="gf-address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />
-          </WorkspaceField>
-          <div className="flex justify-end gap-2">
-            <WorkspaceAction variant="outline" onClick={() => setModalOpen(false)} disabled={saving}>
+          <Field label="Address (optional)" htmlFor="gf-address">
+            <Input id="gf-address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />
+          </Field>
+          <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
+            <Button variant="outline" onClick={() => setModalOpen(false)} disabled={saving}>
               Cancel
-            </WorkspaceAction>
-            <WorkspaceAction onClick={submit} disabled={saving}>
+            </Button>
+            <Button onClick={submit} disabled={saving}>
               {saving ? "Creating…" : "Create geofence"}
-            </WorkspaceAction>
+            </Button>
           </div>
         </div>
-      </Modal>
-    </PeopleSection>
+      </WorkspaceDialogLayer>
+    </div>
   );
 }

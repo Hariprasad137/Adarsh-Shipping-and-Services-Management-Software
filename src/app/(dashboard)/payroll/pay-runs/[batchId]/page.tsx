@@ -4,13 +4,88 @@ import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import { WorkspaceAlert, WorkspaceBadge, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatPayrollMoney, formatPayrollDate } from "@/modules/payroll/service";
 import { MarkPaidControl } from "@/modules/payroll/components/mark-paid-control";
 import { SummaryCardGrid, PeriodCostCard, PayDayCard, TaxesDeductionsCard } from "@/modules/payroll/components/pay-run-summary-header";
 import type { OffCycleBatchMetadata } from "@/modules/hrms/off-cycle-payroll";
 import type { TerminationBatchMetadata } from "@/modules/hrms/termination-payroll";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+  actions,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+function Badge({
+  variant = "neutral",
+  children,
+}: {
+  variant?: "neutral" | "success" | "warning";
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
+        variant === "success"
+          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+          : variant === "warning"
+            ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Alert({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-2xl border border-sky-200 dark:border-sky-900 bg-sky-50 dark:bg-sky-950/40 p-4 text-sm text-sky-900 dark:text-sky-200"
+    >
+      {children}
+    </div>
+  );
+}
+
+const tableHeadClass =
+  "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
+const tableCellClass =
+  "px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-200/90 dark:border-slate-800 align-top";
 
 const TYPE_LABELS: Record<string, string> = {
   OFF_CYCLE: "Off-Cycle Payroll",
@@ -97,7 +172,7 @@ export default async function PayrollBatchDetailPage({
     <div className="space-y-6">
       <Link
         href="/payroll/pay-runs"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Pay Runs
@@ -105,17 +180,17 @@ export default async function PayrollBatchDetailPage({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold text-[var(--mnx-text)]">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
             {TYPE_LABELS[batch.type] ?? batch.type} — {formatPayrollDate(batch.month.toISOString())}
           </h1>
-          <WorkspaceBadge variant={batch.status === "PAID" ? "success" : "warning"}>
+          <Badge variant={batch.status === "PAID" ? "success" : "warning"}>
             {batch.status === "PAID" ? "Paid" : "Payment Due"}
-          </WorkspaceBadge>
+          </Badge>
         </div>
         {batch.status !== "PAID" && canPost ? (
           <MarkPaidControl batchId={batch.id} label="Initiate Payment" pendingLabel="Initiating…" />
         ) : batch.status === "PAID" && canPost ? (
-          <span className="text-sm text-[var(--mnx-muted)]">Payment recorded — see Payment Status below.</span>
+          <span className="text-sm text-slate-500 dark:text-slate-400">Payment recorded — see Payment Status below.</span>
         ) : null}
       </div>
 
@@ -130,57 +205,57 @@ export default async function PayrollBatchDetailPage({
         <TaxesDeductionsCard taxesTotal={0} benefitsTotal={0} otherDeductionsTotal={totalDeductions} />
       </SummaryCardGrid>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="02" title="Employees" />
+      <Panel>
+        <SectionHeading index="02" title="Employees" />
         {notesFromMetadata ? (
-          <p className="text-sm text-[var(--mnx-muted)]">
-            <span className="font-medium text-[var(--mnx-text)]">Notes: </span>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            <span className="font-medium text-slate-900 dark:text-slate-100">Notes: </span>
             {notesFromMetadata}
           </p>
         ) : null}
         {rows.length === 0 ? (
-          <WorkspaceAlert variant="info">
+          <Alert>
             No per-employee breakdown is stored for this pay run — it was processed before the
             per-employee snapshot (Phase 34) existed, so only the aggregate total below is
             available.
-          </WorkspaceAlert>
+          </Alert>
         ) : (
-          <div className="mnx-table-wrap overflow-x-auto rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)]">
-            <table className="w-full min-w-[860px] text-sm">
+          <div className="overflow-x-auto rounded-xl border border-slate-200/90 dark:border-slate-800">
+            <table className="w-full min-w-[860px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[var(--mnx-border)] text-left text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)]">
-                  <th className="px-3 py-2">Employee Name</th>
-                  <th className="px-3 py-2">{isOffCycle ? "Component" : "Paid Days"}</th>
-                  <th className="px-3 py-2">Net Pay</th>
-                  <th className="px-3 py-2">Payslip</th>
-                  <th className="px-3 py-2">TDS Sheet</th>
-                  <th className="px-3 py-2">Payment Mode</th>
-                  <th className="px-3 py-2">Payment Status</th>
+                <tr>
+                  <th className={tableHeadClass}>Employee Name</th>
+                  <th className={tableHeadClass}>{isOffCycle ? "Component" : "Paid Days"}</th>
+                  <th className={tableHeadClass}>Net Pay</th>
+                  <th className={tableHeadClass}>Payslip</th>
+                  <th className={tableHeadClass}>TDS Sheet</th>
+                  <th className={tableHeadClass}>Payment Mode</th>
+                  <th className={tableHeadClass}>Payment Status</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.employeeId} className="border-b border-[var(--mnx-border)] last:border-b-0">
-                    <td className="px-3 py-2">
-                      <div className="font-medium text-[var(--mnx-accent-strong)]">
-                        {row.employeeName} <span className="text-xs font-normal text-[var(--mnx-muted)]">({row.employeeNumber})</span>
+                  <tr key={row.employeeId}>
+                    <td className={tableCellClass}>
+                      <div className="font-medium text-(--frappe-primary-strong)">
+                        {row.employeeName} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({row.employeeNumber})</span>
                       </div>
-                      {row.subLabel ? <div className="text-xs text-[var(--mnx-muted)]">{row.subLabel}</div> : null}
+                      {row.subLabel ? <div className="text-xs text-slate-500 dark:text-slate-400">{row.subLabel}</div> : null}
                     </td>
-                    <td className="px-3 py-2 text-[var(--mnx-text)]">{row.paidDays}</td>
-                    <td className="px-3 py-2 font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(row.netPay)}</td>
+                    <td className={tableCellClass}>{row.paidDays}</td>
+                    <td className={cn(tableCellClass, "font-semibold text-slate-900 dark:text-slate-100")}>{formatPayrollMoney(row.netPay)}</td>
                     {/* No batch-specific payslip/TDS-sheet document generator exists for
                         off-cycle/termination settlements yet — the regular monthly payslip
                         generator (src/modules/payroll/pdf/generate-payslip.tsx) computes from
                         attendance-based monthly pay and would show the wrong figures here, so
                         this is left honestly unavailable rather than linking to it. */}
-                    <td className="px-3 py-2 text-[var(--mnx-muted)]">Not available</td>
-                    <td className="px-3 py-2 text-[var(--mnx-muted)]">Not available</td>
-                    <td className="px-3 py-2 text-[var(--mnx-muted)]">Not tracked</td>
-                    <td className="px-3 py-2">
-                      <WorkspaceBadge variant={batch.status === "PAID" ? "success" : "warning"}>
+                    <td className={tableCellClass}>Not available</td>
+                    <td className={tableCellClass}>Not available</td>
+                    <td className={tableCellClass}>Not tracked</td>
+                    <td className={tableCellClass}>
+                      <Badge variant={batch.status === "PAID" ? "success" : "warning"}>
                         {batch.status === "PAID" ? "Paid" : "Payment Due"}
-                      </WorkspaceBadge>
+                      </Badge>
                     </td>
                   </tr>
                 ))}
@@ -188,13 +263,13 @@ export default async function PayrollBatchDetailPage({
             </table>
           </div>
         )}
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-3 p-5">
+      <Panel>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-[var(--mnx-muted)]">Voucher</div>
-            <div className="mt-1 text-sm font-medium text-[var(--mnx-text)]">{batch.journalEntry?.voucherNo ?? "—"}</div>
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Voucher</div>
+            <div className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{batch.journalEntry?.voucherNo ?? "—"}</div>
           </div>
           {/* No bank-advice/payment-file generator exists in this codebase yet
               (grepped for "bank advice"/"payment advice" — no hits). Left as a
@@ -209,14 +284,14 @@ export default async function PayrollBatchDetailPage({
             Download Bank Advice
           </Button>
         </div>
-        <WorkspaceAlert variant="info">
+        <Alert>
           No bank-transfer provider is integrated — &quot;Initiate Payment&quot; records that this
           amount was paid outside Monolith; it does not initiate a real transfer. Statutory
           deduction recompute (taxes/benefits) is not applied to off-cycle/termination amounts —
           they post as entered (Phase 26 work), so the Taxes &amp; Benefits rows above are not
           computed for this pay run.
-        </WorkspaceAlert>
-      </WorkspacePanel>
+        </Alert>
+      </Panel>
     </div>
   );
 }

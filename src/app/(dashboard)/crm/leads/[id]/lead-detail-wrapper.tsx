@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmInput,
-  CrmTabs,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
+import { Card } from "@/components/ui/card";
 
-import { NativeSelect } from "@/components/ui/native-select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -53,6 +47,16 @@ interface LeadDetailWrapperProps {
   calls?: any[];
   isManagerOrAdmin?: boolean;
 }
+
+const cardClass =
+  "p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4";
+const fieldLabelClass =
+  "text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block";
+const fieldValueClass = "text-slate-800 dark:text-slate-100 font-medium";
+const sectionHeadingClass =
+  "text-sm font-semibold text-slate-800 dark:text-slate-100";
+const inputClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-(--frappe-primary)";
 
 export function LeadDetailWrapper({
   lead,
@@ -135,16 +139,26 @@ export function LeadDetailWrapper({
       ? String(creator.employeeNumber)
       : "Not Specified";
 
+  const tabs: { key: typeof activeTab; label: string }[] = [
+    { key: "OVERVIEW", label: "Summary" },
+    { key: "NOTES", label: `Notes (${notes.length})` },
+    { key: "ACTIVITIES", label: `Tasks (${activities.length})` },
+    { key: "ATTACHMENTS", label: `Files (${attachments.length})` },
+    { key: "TIMELINE", label: "Audit" },
+    { key: "TIME_TRACKER", label: `Time Tracker (${workTimeLogs.length})` },
+    { key: "CALLS", label: `Calls (${calls.length})` },
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       {/* ─── SPLIT VIEW LAYOUT ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left Column: Business Card & Structured Fields */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* Call action & operations toolbar */}
-          <div className="rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/60 p-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs p-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <div className="space-y-2">
-              <span className="text-[10px] font-semibold text-[var(--mnx-accent)] uppercase tracking-[0.16em]">
+              <span className="text-[10px] font-semibold text-(--frappe-primary) uppercase tracking-wide">
                 Call Action / Lead Status
               </span>
               <div className="flex flex-wrap gap-2">
@@ -152,347 +166,227 @@ export function LeadDetailWrapper({
                   const active = lead.status === s.value;
                   const activeCls =
                     s.tone === "danger"
-                      ? "bg-[var(--mnx-danger)] border-[var(--mnx-danger)] text-[var(--mnx-text-strong)]"
-                      : "bg-[var(--mnx-accent)] border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]";
+                      ? "bg-rose-600 border-rose-600 text-white"
+                      : "bg-(--frappe-primary) border-(--frappe-primary) text-white";
                   const idleCls =
                     s.tone === "danger"
-                      ? "border-[var(--mnx-danger)]/40 text-[var(--mnx-danger)] hover:border-[var(--mnx-danger)] hover:bg-[var(--mnx-danger-bg)]"
-                      : "border-[var(--mnx-border)] text-[var(--mnx-muted)] hover:border-[var(--mnx-accent)] hover:text-[var(--mnx-accent)]";
+                      ? "border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:border-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      : "border-slate-200/90 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary-soft-border) hover:text-(--frappe-primary)";
                   return (
-                    <CrmButton
+                    <button
                       key={s.value}
                       onClick={s.onClick}
-                      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
-                        active ? activeCls : `bg-[var(--mnx-surface)] ${idleCls}`
+                      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                        active ? activeCls : `bg-white dark:bg-slate-900 ${idleCls}`
                       }`}
                     >
                       {s.label}
-                    </CrmButton>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <CrmButton
+              <button
                 onClick={() => setShowConvertModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--mnx-accent)] px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--mnx-text-strong)] transition-colors hover:opacity-90 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm transition-colors"
               >
                 <RefreshCcw className="size-3.5" />
                 <span>Convert Lead</span>
-              </CrmButton>
+              </button>
               <Link
                 href={`/crm/leads/${lead.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--mnx-border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--mnx-muted)] transition-colors hover:text-[var(--mnx-text-strong)] hover:border-[var(--mnx-text-strong)]/40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-800 dark:hover:text-slate-200"
               >
                 <Edit2 className="size-3.5" />
                 <span>Edit</span>
               </Link>
-              <CrmButton
+              <button
                 onClick={handleDelete}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--mnx-danger)]/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--mnx-danger)] transition-colors hover:bg-[var(--mnx-danger-bg)] hover:border-[var(--mnx-danger)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="size-3.5" />
                 <span>Delete</span>
-              </CrmButton>
+              </button>
             </div>
           </div>
 
           {/* Business Card Section */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-            <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-              <Info className="size-4.5 text-[var(--mnx-accent)]" />
-              <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                Business Card Details
-              </h3>
+          <div className={cardClass}>
+            <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <Info className="size-4.5 text-(--frappe-primary)" />
+              <h3 className={sectionHeadingClass}>Business Card Details</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Created By
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorName}
-                </span>
+                <span className={fieldLabelClass}>Created By</span>
+                <span className={fieldValueClass}>{creatorName}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Employee ID
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorEmployeeId}
-                </span>
+                <span className={fieldLabelClass}>Employee ID</span>
+                <span className={fieldValueClass}>{creatorEmployeeId}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Email
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorEmail}
-                </span>
+                <span className={fieldLabelClass}>Email</span>
+                <span className={fieldValueClass}>{creatorEmail}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Designation
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorDesignation}
-                </span>
+                <span className={fieldLabelClass}>Designation</span>
+                <span className={fieldValueClass}>{creatorDesignation}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Organisation
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorOrganisation}
-                </span>
+                <span className={fieldLabelClass}>Organisation</span>
+                <span className={fieldValueClass}>{creatorOrganisation}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Mobile
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
-                  {creatorPhone}
-                </span>
+                <span className={fieldLabelClass}>Mobile</span>
+                <span className={fieldValueClass}>{creatorPhone}</span>
               </div>
             </div>
           </div>
 
           {/* Enquiry & Rates Worksheet Card */}
           {lead.status === "INTERESTED" && lead.enquiryDetails && (
-            <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 space-y-6">
-              <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-(--frappe-primary-soft-border) shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="size-8 rounded-lg bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] flex items-center justify-center font-bold text-sm">
+                  <div className="size-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center font-bold text-sm">
                     {lead.enquiryDetails.type === "Sea" ? (
                       <Ship className="size-4.5" />
                     ) : (
                       <Plane className="size-4.5" />
                     )}
                   </div>
-                  <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
+                  <h3 className={sectionHeadingClass}>
                     Customer Enquiry Details ({lead.enquiryDetails.type})
                   </h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border border-[var(--mnx-accent)]/10">
+                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
                   Active Enquiry
                 </span>
               </div>
 
               {lead.enquiryDetails.type === "Sea" ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-sm text-[var(--mnx-muted)]">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-sm">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Sea Type
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
+                    <span className={fieldLabelClass}>Sea Type</span>
+                    <span className={fieldValueClass}>
                       {lead.enquiryDetails.seaType} (
                       {lead.enquiryDetails.seaLclFcl})
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      POL
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.pol}
-                    </span>
+                    <span className={fieldLabelClass}>POL</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.pol}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      POD
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.pod}
-                    </span>
+                    <span className={fieldLabelClass}>POD</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.pod}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Commodity
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.commodity}
-                    </span>
+                    <span className={fieldLabelClass}>Commodity</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.commodity}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Weight
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.weight}
-                    </span>
+                    <span className={fieldLabelClass}>Weight</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.weight}</span>
                   </div>
                   {lead.enquiryDetails.seaLclFcl === "LCL" ? (
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                        Volume
-                      </span>
-                      <span className="text-[var(--mnx-text-strong)] font-medium">
-                        {lead.enquiryDetails.cbm} CBM
-                      </span>
+                      <span className={fieldLabelClass}>Volume</span>
+                      <span className={fieldValueClass}>{lead.enquiryDetails.cbm} CBM</span>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                        Dimensions / Container
-                      </span>
-                      <span className="text-[var(--mnx-text-strong)] font-medium">
-                        {lead.enquiryDetails.containerType}
-                      </span>
+                      <span className={fieldLabelClass}>Dimensions / Container</span>
+                      <span className={fieldValueClass}>{lead.enquiryDetails.containerType}</span>
                     </div>
                   )}
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Packages / Containers
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.containerCount}
-                    </span>
+                    <span className={fieldLabelClass}>Packages / Containers</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.containerCount}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Incoterm
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.incoterm}
-                    </span>
+                    <span className={fieldLabelClass}>Incoterm</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.incoterm}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Planning
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.shipmentPlanning}
-                    </span>
+                    <span className={fieldLabelClass}>Planning</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.shipmentPlanning}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Purpose
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.purpose}
-                    </span>
+                    <span className={fieldLabelClass}>Purpose</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.purpose}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Client Name
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.clientName}
-                    </span>
+                    <span className={fieldLabelClass}>Client Name</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.clientName}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Location
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.location}
-                    </span>
+                    <span className={fieldLabelClass}>Location</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.location}</span>
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-sm text-[var(--mnx-muted)]">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-sm">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      AOL
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.aol}
-                    </span>
+                    <span className={fieldLabelClass}>AOL</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.aol}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      AOD
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.aod}
-                    </span>
+                    <span className={fieldLabelClass}>AOD</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.aod}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Commodity
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.commodity}
-                    </span>
+                    <span className={fieldLabelClass}>Commodity</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.commodity}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Weight
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.weight}
-                    </span>
+                    <span className={fieldLabelClass}>Weight</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.weight}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Dimensions
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.dimensions}
-                    </span>
+                    <span className={fieldLabelClass}>Dimensions</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.dimensions}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Packages
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.packages}
-                    </span>
+                    <span className={fieldLabelClass}>Packages</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.packages}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Incoterm
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.incoterm}
-                    </span>
+                    <span className={fieldLabelClass}>Incoterm</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.incoterm}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Planning
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.shipmentPlanning}
-                    </span>
+                    <span className={fieldLabelClass}>Planning</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.shipmentPlanning}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Purpose
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.purpose}
-                    </span>
+                    <span className={fieldLabelClass}>Purpose</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.purpose}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Client Name
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.clientName}
-                    </span>
+                    <span className={fieldLabelClass}>Client Name</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.clientName}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                      Location
-                    </span>
-                    <span className="text-[var(--mnx-text-strong)] font-medium">
-                      {lead.enquiryDetails.location}
-                    </span>
+                    <span className={fieldLabelClass}>Location</span>
+                    <span className={fieldValueClass}>{lead.enquiryDetails.location}</span>
                   </div>
                 </div>
               )}
 
               {/* Rates worksheet section */}
-              <div className="pt-4 border-t border-[var(--mnx-border)]/30 space-y-4">
+              <div className="pt-4 border-t border-slate-200/90 dark:border-slate-800 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Rates Worksheet (In-call rates & calculations)
+                  <span className={fieldLabelClass}>
+                    Rates Worksheet (In-call rates &amp; calculations)
                   </span>
                   {lead.enquiryDetails.seaType === "Import" &&
                     lead.enquiryDetails.seaLclFcl === "LCL" && (
-                      <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase tracking-wide bg-[var(--mnx-accent)]/5 px-2 py-0.5 rounded border border-[var(--mnx-accent)]/15">
+                      <span className="text-[10px] font-bold text-(--frappe-primary-strong) uppercase tracking-wide bg-(--frappe-primary-soft) px-2 py-0.5 rounded">
                         Auto-Calculated Import LCL Rule Active
                       </span>
                     )}
@@ -505,50 +399,36 @@ export function LeadDetailWrapper({
 
           {/* Justdial Original Enquiry Section */}
           {lead.crmExternalLead && (
-            <div className="p-6 rounded-xl bg-gradient-to-br from-[var(--mnx-surface)] to-[var(--mnx-text-muted)] border border-[var(--mnx-warning)] shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
+            <Card className="p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="size-8 rounded-lg bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] flex items-center justify-center font-black text-sm">
+                  <div className="size-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-sm">
                     JD
                   </div>
-                  <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                    Justdial Original Enquiry
-                  </h3>
+                  <h3 className={sectionHeadingClass}>Justdial Original Enquiry</h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border border-[var(--mnx-warning)]">
+                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800">
                   Imported Inbound
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Customer Name
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
-                    {lead.crmExternalLead.customerName}
-                  </span>
+                  <span className={fieldLabelClass}>Customer Name</span>
+                  <span className={fieldValueClass}>{lead.crmExternalLead.customerName}</span>
                 </div>
                 {lead.crmExternalLead.rawPayload &&
                   typeof lead.crmExternalLead.rawPayload === "object" &&
                   (lead.crmExternalLead.rawPayload as any).intentScore && (
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                        Intent Score
-                      </span>
+                      <span className={fieldLabelClass}>Intent Score</span>
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                           (lead.crmExternalLead.rawPayload as any).intentScore
                             .toLowerCase()
                             .includes("very high")
-                            ? "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)] border border-[var(--mnx-danger)] animate-pulse"
-                            : (
-                                  lead.crmExternalLead.rawPayload as any
-                                ).intentScore
-                                  .toLowerCase()
-                                  .includes("high")
-                              ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border border-[var(--mnx-warning)]"
-                              : "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)] border border-[var(--mnx-warning)]"
+                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800"
+                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800"
                         }`}
                       >
                         🔥{" "}
@@ -557,52 +437,33 @@ export function LeadDetailWrapper({
                     </div>
                   )}
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Mobile Number
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
-                    {lead.crmExternalLead.mobileNumber}
+                  <span className={fieldLabelClass}>Mobile Number</span>
+                  <span className={fieldValueClass}>{lead.crmExternalLead.mobileNumber}</span>
+                </div>
+                <div className="space-y-1">
+                  <span className={fieldLabelClass}>City / Location</span>
+                  <span className={fieldValueClass}>{lead.crmExternalLead.city || "Not provided"}</span>
+                </div>
+                <div className="space-y-1">
+                  <span className={fieldLabelClass}>Category / Query</span>
+                  <span className={fieldValueClass}>{lead.crmExternalLead.category || "Not provided"}</span>
+                </div>
+                <div className="space-y-1">
+                  <span className={fieldLabelClass}>Enquiry Source</span>
+                  <span className={fieldValueClass}>
+                    {lead.crmExternalLead.enquirySource || "Justdial Web Dashboard"}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    City / Location
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
-                    {lead.crmExternalLead.city || "Not provided"}
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Category / Query
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
-                    {lead.crmExternalLead.category || "Not provided"}
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Enquiry Source
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
-                    {lead.crmExternalLead.enquirySource ||
-                      "Justdial Web Dashboard"}
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Original Status
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
+                  <span className={fieldLabelClass}>Original Status</span>
+                  <span className={fieldValueClass}>
                     {lead.crmExternalLead.enquiryStatus || "N/A"} (
                     {lead.crmExternalLead.jdLeadStatus || "N/A"})
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Enquiry Time
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
+                  <span className={fieldLabelClass}>Enquiry Time</span>
+                  <span className={fieldValueClass}>
                     {lead.crmExternalLead.enquiryDateTime
                       ? new Date(
                           lead.crmExternalLead.enquiryDateTime,
@@ -611,10 +472,8 @@ export function LeadDetailWrapper({
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                    Imported At
-                  </span>
-                  <span className="text-[var(--mnx-text-strong)] font-medium">
+                  <span className={fieldLabelClass}>Imported At</span>
+                  <span className={fieldValueClass}>
                     {new Date(lead.crmExternalLead.importedAt).toLocaleString(
                       "en-IN",
                     )}
@@ -623,79 +482,67 @@ export function LeadDetailWrapper({
 
                 {/* Collapsible raw data payload */}
                 <div className="md:col-span-2 pt-2">
-                  <details className="group border border-[var(--mnx-border)]/30 rounded-lg p-3 bg-[var(--mnx-surface)]/40">
-                    <summary className="text-[10px] font-bold uppercase tracking-wider text-[var(--mnx-muted)] cursor-pointer list-none flex items-center justify-between select-none">
+                  <details className="group border border-slate-200/90 dark:border-slate-800 rounded-lg p-3 bg-slate-50 dark:bg-slate-800/40">
+                    <summary className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 cursor-pointer list-none flex items-center justify-between">
                       <span>View Raw Snapshot Payload</span>
-                      <span className="text-[var(--mnx-accent)] group-open:hidden">
+                      <span className="text-(--frappe-primary) group-open:hidden">
                         + Expand
                       </span>
-                      <span className="text-[var(--mnx-muted)] hidden group-open:inline">
+                      <span className="text-slate-500 dark:text-slate-400 hidden group-open:inline">
                         - Collapse
                       </span>
                     </summary>
-                    <div className="mt-3 text-[10px] font-mono text-[var(--mnx-muted)] bg-[var(--mnx-overlay)] p-2 rounded max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-[var(--mnx-border)]/20">
+                    <div className="mt-3 text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-slate-200/90 dark:border-slate-800">
                       {JSON.stringify(lead.crmExternalLead.rawPayload, null, 2)}
                     </div>
                   </details>
                 </div>
               </div>
-            </div>
+            </Card>
           )}
 
           {/* Address & Tags Section */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-4">
-            <div className="flex items-center gap-3 border-b border-[var(--mnx-border)]/30 pb-3 mb-2">
-              <MapPin className="size-4.5 text-[var(--mnx-accent)]" />
-              <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-                Address & Tags
-              </h3>
+          <div className={cardClass}>
+            <div className="flex items-center gap-3 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <MapPin className="size-4.5 text-(--frappe-primary)" />
+              <h3 className={sectionHeadingClass}>Address &amp; Tags</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
               <div className="md:col-span-2 space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Street Address
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium block">
-                  {lead.address || "Not Specified"}
-                </span>
+                <span className={fieldLabelClass}>Street Address</span>
+                <span className={`${fieldValueClass} block`}>{lead.address || "Not Specified"}</span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  City & State
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
+                <span className={fieldLabelClass}>City &amp; State</span>
+                <span className={fieldValueClass}>
                   {lead.city || ""}
                   {lead.city && lead.state ? ", " : ""}
                   {lead.state || "Not Specified"}
                 </span>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Pincode & Country
-                </span>
-                <span className="text-[var(--mnx-text-strong)] font-medium">
+                <span className={fieldLabelClass}>Pincode &amp; Country</span>
+                <span className={fieldValueClass}>
                   {lead.pincode || ""}
                   {lead.pincode && lead.country ? ", " : ""}
                   {lead.country || "Not Specified"}
                 </span>
               </div>
               <div className="md:col-span-2 space-y-2">
-                <span className="text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider block">
-                  Record Tags
-                </span>
+                <span className={fieldLabelClass}>Record Tags</span>
                 <div className="flex flex-wrap gap-1.5">
                   {lead.tags && lead.tags.length > 0 ? (
                     lead.tags.map((tg: string) => (
                       <span
                         key={tg}
-                        className="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--mnx-surface)] text-[var(--mnx-accent)] border border-[var(--mnx-border)]"
+                        className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-(--frappe-primary-strong) border border-slate-200/90 dark:border-slate-700"
                       >
                         {tg}
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-[var(--mnx-muted)] italic">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 italic">
                       No tags associated
                     </span>
                   )}
@@ -705,89 +552,46 @@ export function LeadDetailWrapper({
           </div>
 
           {/* Description Section */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50 space-y-3">
-            <h3 className="font-bold text-xs text-[var(--mnx-muted)] uppercase tracking-wider border-b border-[var(--mnx-border)]/30 pb-2">
+          <div className={cardClass}>
+            <h3 className={`${sectionHeadingClass} border-b border-slate-200/90 dark:border-slate-800 pb-3`}>
               Description / Enquiry Details
             </h3>
-            <p className="text-sm text-[var(--mnx-muted)] whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed">
               {lead.description || "No description logged for this lead."}
             </p>
           </div>
         </div>
 
         {/* Right Column: Related Lists & Timeline Activities */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Tabs Navigation Card */}
-          <div className="p-6 rounded-xl bg-[var(--mnx-card)] border border-[var(--mnx-border)]/50 space-y-6">
+          <div className={cardClass}>
             {/* Horizontal Tabs Selection */}
-            <CrmTabs className="flex-wrap overflow-visible rounded-none border-x-0 border-t-0 bg-transparent p-0 pb-3">
-              <CrmButton
-                onClick={() => setActiveTab("OVERVIEW")}
-                variant={activeTab === "OVERVIEW" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Summary
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("NOTES")}
-                variant={activeTab === "NOTES" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Notes ({notes.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ACTIVITIES")}
-                variant={activeTab === "ACTIVITIES" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Tasks ({activities.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("ATTACHMENTS")}
-                variant={activeTab === "ATTACHMENTS" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Files ({attachments.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("TIMELINE")}
-                variant={activeTab === "TIMELINE" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Audit
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("TIME_TRACKER")}
-                variant={activeTab === "TIME_TRACKER" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Time Tracker ({workTimeLogs.length})
-              </CrmButton>
-              <CrmButton
-                onClick={() => setActiveTab("CALLS")}
-                variant={activeTab === "CALLS" ? "primary" : "secondary"}
-                size="compact"
-                className="shrink-0 font-normal"
-              >
-                Calls ({calls.length})
-              </CrmButton>
-            </CrmTabs>
+            <div className="flex flex-wrap gap-2 pb-3 border-b border-slate-200/90 dark:border-slate-800">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    activeTab === tab.key
+                      ? "bg-(--frappe-primary) text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
             {/* Tab Rendering Content */}
             <div className="space-y-4">
               {activeTab === "OVERVIEW" && (
                 <div className="space-y-4 text-xs">
-                  <div className="p-3 bg-[var(--mnx-surface)]/60 rounded-lg space-y-2 border border-[var(--mnx-border)]/30">
-                    <span className="font-bold text-[var(--mnx-text-strong)] block uppercase tracking-wider">
+                  <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg space-y-2 border border-slate-200/80 dark:border-slate-800">
+                    <span className="font-bold text-slate-800 dark:text-slate-100 block uppercase tracking-wider">
                       Lead Summary
                     </span>
-                    <p className="text-[var(--mnx-muted)] leading-relaxed">
+                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                       This lead was logged on{" "}
                       {new Date(lead.createdAt).toLocaleDateString("en-IN")}. If
                       this contact has been fully qualified, convert this record
@@ -795,24 +599,22 @@ export function LeadDetailWrapper({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 text-[var(--mnx-muted)]">
+                  <div className="grid grid-cols-2 gap-3 text-slate-500 dark:text-slate-400">
                     <div>
-                      <span className="font-semibold text-[var(--mnx-muted)] block uppercase text-[10px]">
+                      <span className="font-semibold block uppercase text-[10px]">
                         Created By
                       </span>
-                      <span className="text-[var(--mnx-muted)]">
+                      <span>
                         {lead.createdBy?.name ||
                           lead.createdBy?.email ||
                           (lead.createdById ? "Unknown user" : "Unknown")}
                       </span>
                     </div>
                     <div>
-                      <span className="font-semibold text-[var(--mnx-muted)] block uppercase text-[10px]">
+                      <span className="font-semibold block uppercase text-[10px]">
                         Updated At
                       </span>
-                      <span className="text-[var(--mnx-muted)]">
-                        {new Date(lead.updatedAt).toLocaleDateString("en-IN")}
-                      </span>
+                      <span>{new Date(lead.updatedAt).toLocaleDateString("en-IN")}</span>
                     </div>
                   </div>
                 </div>
@@ -1045,191 +847,187 @@ function TimeTrackerPanel({
   };
 
   return (
-    <div className="space-y-6 text-[var(--mnx-muted)]">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/50 rounded-xl space-y-1.5 mnx-crm-hover transition-all">
-          <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide flex items-center gap-1.5">
-            <Timer className="size-3.5 text-[var(--mnx-accent)]" />
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+            <Timer className="size-3.5 text-(--frappe-primary)" />
             Response Time
           </span>
-          <div className="text-lg font-black text-[var(--mnx-text-strong)]">
+          <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
             {responseDurationStr}
           </div>
-          <span className="text-[9px] text-[var(--mnx-muted)] block truncate">
+          <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate">
             Capture to first response
           </span>
         </div>
-        <div className="p-4 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/50 rounded-xl space-y-1.5 mnx-crm-hover transition-all">
-          <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide flex items-center gap-1.5">
-            <TrendingUp className="size-3.5 text-[var(--mnx-accent)]" />
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+            <TrendingUp className="size-3.5 text-(--frappe-primary)" />
             Conversion Time
           </span>
-          <div className="text-lg font-black text-[var(--mnx-text-strong)]">
+          <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
             {conversionDurationStr}
           </div>
-          <span className="text-[9px] text-[var(--mnx-muted)] block truncate">
+          <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate">
             Capture to account conversion
           </span>
         </div>
-        <div className="p-4 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/50 rounded-xl space-y-1.5 mnx-crm-hover transition-all">
-          <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide flex items-center gap-1.5">
-            <Clock className="size-3.5 text-[var(--mnx-accent)]" />
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+            <Clock className="size-3.5 text-(--frappe-primary)" />
             Quote Prep Time
           </span>
-          <div className="text-lg font-black text-[var(--mnx-text-strong)]">
+          <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
             {quotePrepDurationStr}
           </div>
-          <span className="text-[9px] text-[var(--mnx-muted)] block truncate">
+          <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate">
             Conversion to first quote draft
           </span>
         </div>
-        <div className="p-4 bg-[var(--mnx-surface)]/50 border border-[var(--mnx-border)]/50 rounded-xl space-y-1.5 mnx-crm-hover transition-all">
-          <span className="text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide flex items-center gap-1.5">
-            <Clock className="size-3.5 text-[var(--mnx-accent)]" />
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-1.5">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+            <Clock className="size-3.5 text-(--frappe-primary)" />
             Submission SLA
           </span>
-          <div className="text-lg font-black text-[var(--mnx-text-strong)]">
+          <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
             {submissionDurationStr}
           </div>
-          <span className="text-[9px] text-[var(--mnx-muted)] block truncate">
+          <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate">
             Quote creation to submit approval
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-1 p-5 bg-[var(--mnx-surface)]/30 border border-[var(--mnx-border)]/40 rounded-xl space-y-4">
-          <div className="flex items-center gap-2 border-b border-[var(--mnx-border)]/30 pb-2.5">
-            <Plus className="size-4 text-[var(--mnx-accent)]" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
-              Log Work Hours
-            </h4>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div className="xl:col-span-1 p-5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-2.5">
+            <Plus className="size-4 text-(--frappe-primary)" />
+            <h4 className={sectionHeadingClass}>Log Work Hours</h4>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+              <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                 Activity Type *
               </label>
-              <NativeSelect
+              <select
                 value={activityType}
                 onChange={(e) => setActivityType(e.target.value)}
-                className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={inputClass}
               >
                 {Object.entries(activityLabels).map(([key, value]) => (
                   <option key={key} value={key}>
                     {value}
                   </option>
                 ))}
-              </NativeSelect>
+              </select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                   Duration (Hours) *
                 </label>
-                <CrmInput
+                <input
                   type="number"
                   step="0.1"
                   min="0.1"
                   value={durationHours}
                   onChange={(e) => setDurationHours(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                  className={inputClass}
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                   Work Date *
                 </label>
-                <CrmInput
+                <input
                   type="datetime-local"
                   value={loggedAt}
                   onChange={(e) => setLoggedAt(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                  className={inputClass}
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
+              <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
                 Description / Notes
               </label>
-              <CrmTextarea
+              <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What details did you gather or process?"
                 rows={3}
-                className="w-full p-2.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
-            <CrmButton
+            <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] rounded-lg text-xs font-bold transition-all cursor-pointer mnx-shadow-panel"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) disabled:opacity-50 text-white rounded-lg text-xs font-bold shadow-sm transition-colors"
             >
               <span>{isSubmitting ? "Logging Hours..." : "Log Work Time"}</span>
-            </CrmButton>
+            </button>
           </form>
         </div>
 
-        <div className="xl:col-span-2 p-5 bg-[var(--mnx-surface)]/30 border border-[var(--mnx-border)]/40 rounded-xl space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-2.5">
+        <div className="xl:col-span-2 p-5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-2.5">
             <div className="flex items-center gap-2">
-              <History className="size-4 text-[var(--mnx-accent)]" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
-                Work Time Logs History
-              </h4>
+              <History className="size-4 text-(--frappe-primary)" />
+              <h4 className={sectionHeadingClass}>Work Time Logs History</h4>
             </div>
-            <span className="text-[10px] font-bold text-[var(--mnx-accent)] uppercase bg-[var(--mnx-accent)]/10 px-2 py-0.5 rounded border border-[var(--mnx-accent)]/10">
+            <span className="text-[10px] font-bold text-(--frappe-primary-strong) uppercase bg-(--frappe-primary-soft) px-2 py-0.5 rounded">
               Total: {totalLoggedHours.toFixed(1)} hours
             </span>
           </div>
 
           {workTimeLogs.length === 0 ? (
-            <div className="p-8 text-center text-[var(--mnx-muted)] text-xs italic">
+            <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-xs italic">
               No time logs recorded for this client yet.
             </div>
           ) : (
-            <div className="max-h-[350px] overflow-y-auto space-y-3 pr-1.5 scrollbar-thin scrollbar-thumb-[var(--mnx-border)]">
+            <div className="max-h-87.5 overflow-y-auto space-y-3 pr-1.5">
               {workTimeLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="p-3 bg-[var(--mnx-surface)]/60 border border-[var(--mnx-border)]/30 rounded-lg flex items-start justify-between gap-3 text-xs"
+                  className="p-3 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-lg flex items-start justify-between gap-3 text-xs"
                 >
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-[var(--mnx-text-strong)] uppercase text-[10px] bg-[var(--mnx-surface)] border border-[var(--mnx-border)] px-2 py-0.5 rounded">
+                      <span className="font-bold text-slate-800 dark:text-slate-100 uppercase text-[10px] bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 px-2 py-0.5 rounded">
                         {activityLabels[log.activityType] || log.activityType}
                       </span>
-                      <span className="text-[var(--mnx-accent)] font-black">
+                      <span className="text-(--frappe-primary-strong) font-bold">
                         {log.durationHours} hr
                         {log.durationHours === 1 ? "" : "s"}
                       </span>
-                      <span className="text-[var(--mnx-muted)] font-semibold">•</span>
-                      <span className="text-[var(--mnx-muted)] font-medium">
+                      <span className="text-slate-400">•</span>
+                      <span className="text-slate-500 dark:text-slate-400 font-medium">
                         {log.user.name}
                       </span>
                     </div>
                     {log.description && (
-                      <p className="text-[var(--mnx-muted)] leading-normal font-normal pl-0.5">
+                      <p className="text-slate-500 dark:text-slate-400 leading-normal pl-0.5">
                         {log.description}
                       </p>
                     )}
-                    <div className="text-[9px] text-[var(--mnx-muted)] font-medium pl-0.5">
+                    <div className="text-[9px] text-slate-400 pl-0.5">
                       Performed:{" "}
                       {new Date(log.loggedAt).toLocaleString("en-IN")}
                     </div>
                   </div>
-                  <CrmButton
+                  <button
                     onClick={() => handleDeleteLog(log.id)}
                     disabled={isDeleting === log.id}
-                    className="p-1 bg-[var(--mnx-surface)]/60 hover:bg-[var(--mnx-danger-bg)] hover:text-[var(--mnx-danger)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] rounded cursor-pointer transition-colors"
+                    className="p-1 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 text-slate-500 dark:text-slate-400 rounded transition-colors"
                   >
                     <Trash2 className="size-3.5" />
-                  </CrmButton>
+                  </button>
                 </div>
               ))}
             </div>
@@ -1241,8 +1039,6 @@ function TimeTrackerPanel({
 }
 
 // ─── CALLS & RECORDINGS PANEL ───────────────────────────────────────────────────
-
-import { useEffect } from "react";
 
 function CallsPanel({
   calls = [],
@@ -1344,19 +1140,17 @@ function CallsPanel({
 
   if (calls.length === 0) {
     return (
-      <div className="p-8 text-center text-[var(--mnx-muted)] text-xs italic">
+      <div className="p-8 text-center text-slate-500 dark:text-slate-400 text-xs italic">
         No call attempts tracked for this client yet.
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[var(--mnx-muted)]">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
       {/* Calls List */}
-      <div className="space-y-3 md:col-span-1 border-r border-[var(--mnx-border)]/30 pr-0 md:pr-4 max-h-[500px] overflow-y-auto">
-        <h4 className="text-[10px] font-bold uppercase tracking-wider text-[var(--mnx-muted)] mb-2">
-          Call Log History
-        </h4>
+      <div className="space-y-3 md:col-span-1 border-r border-slate-200/90 dark:border-slate-800 pr-0 md:pr-4 max-h-125 overflow-y-auto">
+        <h4 className={`${sectionHeadingClass} mb-2`}>Call Log History</h4>
         {localCalls.map((call) => {
           const hasRecording = call.recordings && call.recordings.length > 0;
           const rec = call.recordings?.[0];
@@ -1366,33 +1160,33 @@ function CallsPanel({
             <div
               key={call.id}
               onClick={() => setSelectedCallId(call.id)}
-              className={`p-3 rounded-lg border cursor-pointer transition-all ${
+              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                 selectedCallId === call.id
-                  ? "bg-[var(--mnx-surface)] border-[var(--mnx-accent)]/70 mnx-shadow-panel"
-                  : "bg-[var(--mnx-surface)]/50 border-[var(--mnx-border)]/55 hover:border-[var(--mnx-border)]"
+                  ? "bg-white dark:bg-slate-900 border-(--frappe-primary-soft-border) shadow-xs"
+                  : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[var(--mnx-muted)]">
+                <span className="font-bold text-slate-600 dark:text-slate-300">
                   {call.salesperson?.name || "Agent"}
                 </span>
                 {hasRecording && quality && (
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider ${
+                    className={`px-1.5 py-0.5 rounded text-[8px] font-bold tracking-wider ${
                       quality >= 80
-                        ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] border border-[var(--mnx-success)]"
-                        : "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border border-[var(--mnx-accent)]/20"
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800"
+                        : "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
                     }`}
                   >
                     AI {quality}%
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-[var(--mnx-muted)] mt-1">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                 {new Date(call.callStartedAt).toLocaleString("en-IN")}
               </p>
-              <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--mnx-border)]/30">
-                <span className="text-[9px] uppercase tracking-wider font-semibold text-[var(--mnx-muted)]">
+              <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200/90 dark:border-slate-800">
+                <span className="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
                   {call.durationSeconds
                     ? `${Math.floor(call.durationSeconds / 60)}m ${call.durationSeconds % 60}s`
                     : "Pending"}
@@ -1401,14 +1195,14 @@ function CallsPanel({
                   className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
                     call.status === "COMPLETED" ||
                     rec?.uploadStatus === "UPLOADED"
-                      ? "text-[var(--mnx-success)]"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : rec?.uploadStatus === "UPLOADING"
-                        ? "text-[var(--mnx-accent)]"
+                        ? "text-(--frappe-primary)"
                         : rec?.uploadStatus === "CANCELLED"
-                          ? "text-[var(--mnx-warning)]"
+                          ? "text-amber-600 dark:text-amber-400"
                           : rec?.uploadStatus === "FAILED"
-                            ? "text-[var(--mnx-danger)]"
-                            : "text-[var(--mnx-warning)]"
+                            ? "text-rose-600 dark:text-rose-400"
+                            : "text-amber-600 dark:text-amber-400"
                   }`}
                 >
                   {rec?.uploadStatus === "UPLOADED"
@@ -1431,13 +1225,11 @@ function CallsPanel({
       <div className="md:col-span-2 space-y-4">
         {selectedCall ? (
           <>
-            <div className="p-4 bg-[var(--mnx-surface)]/60 rounded-xl border border-[var(--mnx-border)]/55 space-y-3">
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <h4 className="text-sm font-bold text-[var(--mnx-text-strong)] uppercase tracking-wide">
-                    Call Details
-                  </h4>
-                  <p className="text-[var(--mnx-muted)] text-[10px] mt-0.5">
+                  <h4 className={sectionHeadingClass}>Call Details</h4>
+                  <p className="text-slate-500 dark:text-slate-400 text-[10px] mt-0.5">
                     ID: <span className="font-mono">{selectedCall.id}</span> •
                     Customer Number:{" "}
                     <span className="font-mono">
@@ -1446,10 +1238,10 @@ function CallsPanel({
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase block text-[var(--mnx-muted)]">
+                  <span className="text-[10px] font-bold uppercase block text-slate-500 dark:text-slate-400">
                     Duration
                   </span>
-                  <span className="text-[var(--mnx-muted)] font-bold">
+                  <span className="text-slate-600 dark:text-slate-300 font-bold">
                     {selectedCall.durationSeconds
                       ? `${selectedCall.durationSeconds} seconds`
                       : "N/A"}
@@ -1459,18 +1251,18 @@ function CallsPanel({
 
               {/* Audio Playback Section */}
               {recording ? (
-                <div className="p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)]/40 space-y-2">
+                <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[var(--mnx-text-strong)] uppercase text-[10px] tracking-wide flex items-center gap-1.5">
+                    <span className="font-bold text-slate-800 dark:text-slate-100 uppercase text-[10px] tracking-wide flex items-center gap-1.5">
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
                           recording.uploadStatus === "UPLOADED"
-                            ? "bg-[var(--mnx-success-bg)]"
+                            ? "bg-emerald-500"
                             : recording.uploadStatus === "UPLOADING"
-                              ? "bg-[var(--mnx-accent)] animate-pulse"
+                              ? "bg-(--frappe-primary) animate-pulse"
                               : recording.uploadStatus === "CANCELLED"
-                                ? "bg-[var(--mnx-warning-bg)]"
-                                : "bg-[var(--mnx-danger-bg)]"
+                                ? "bg-amber-500"
+                                : "bg-rose-500"
                         }`}
                       ></span>
                       Audio Call Recording
@@ -1479,12 +1271,12 @@ function CallsPanel({
                       <span
                         className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase ${
                           recording.uploadStatus === "UPLOADED"
-                            ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]"
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
                             : recording.uploadStatus === "UPLOADING"
-                              ? "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent)] animate-pulse"
+                              ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) animate-pulse"
                               : recording.uploadStatus === "CANCELLED"
-                                ? "bg-[var(--mnx-warning-bg)] text-[var(--mnx-warning)]"
-                                : "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]"
+                                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+                                : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {recording.uploadStatus === "UPLOADED"
@@ -1494,7 +1286,7 @@ function CallsPanel({
                       {recording.uploadStatus === "UPLOADED" && (
                         <a
                           href={`/api/crm/recordings/${recording.id}/download`}
-                          className="text-[10px] text-[var(--mnx-accent)] font-bold uppercase hover:underline transition-all cursor-pointer"
+                          className="text-[10px] text-(--frappe-primary) font-bold uppercase hover:underline"
                         >
                           Download MP3
                         </a>
@@ -1510,13 +1302,13 @@ function CallsPanel({
                     />
                   ) : recording.uploadStatus === "UPLOADING" ? (
                     <div className="space-y-1 py-1">
-                      <div className="w-full bg-[var(--mnx-border)] h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
                         <div
-                          className="bg-[var(--mnx-accent)] h-1.5 rounded-full transition-all duration-300"
+                          className="bg-(--frappe-primary) h-1.5 rounded-full transition-all duration-300"
                           style={{ width: `${recording.uploadProgress || 0}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[9px] text-[var(--mnx-accent)] font-mono">
+                      <div className="flex justify-between text-[9px] text-(--frappe-primary) font-mono">
                         <span>Uploading from mobile...</span>
                         <span>{recording.uploadProgress || 0}%</span>
                       </div>
@@ -1525,8 +1317,8 @@ function CallsPanel({
                     <div
                       className={`text-[10px] p-2 rounded border space-y-1 ${
                         recording.uploadStatus === "CANCELLED"
-                          ? "text-[var(--mnx-warning)] bg-[var(--mnx-warning-bg)] border-[var(--mnx-warning)]"
-                          : "text-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] border-[var(--mnx-danger)]"
+                          ? "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-800"
+                          : "text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-800"
                       }`}
                     >
                       <span className="font-bold uppercase text-[9px] block">
@@ -1543,7 +1335,7 @@ function CallsPanel({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[9px] text-[var(--mnx-muted)]">
+                  <div className="flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400">
                     <span>
                       File size: {(recording.fileSize / 1024 / 1024).toFixed(2)}{" "}
                       MB
@@ -1555,7 +1347,7 @@ function CallsPanel({
                   </div>
                 </div>
               ) : (
-                <div className="p-4 bg-[var(--mnx-soft)] rounded-lg border border-dashed border-[var(--mnx-border)] text-center text-[var(--mnx-muted)] italic">
+                <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-center text-slate-500 dark:text-slate-400 italic">
                   No recording uploaded for this call attempt.
                 </div>
               )}
@@ -1563,39 +1355,39 @@ function CallsPanel({
 
             {/* AI Analysis Tab Panel */}
             {recording && (
-              <div className="p-4 bg-[var(--mnx-surface)]/60 rounded-xl border border-[var(--mnx-border)]/55 space-y-4">
+              <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-4">
                 {/* Detail Tabs */}
-                <div className="flex border-b border-[var(--mnx-border)]/50 pb-1 gap-4 select-none">
-                  <CrmButton
+                <div className="flex border-b border-slate-200/90 dark:border-slate-800 pb-1 gap-4">
+                  <button
                     onClick={() => setSubTab("TRANSCRIPT")}
-                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b transition-all cursor-pointer ${
+                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-colors ${
                       subTab === "TRANSCRIPT"
-                        ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                        : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)]"
+                        ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                        : "border-transparent text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     AI Transcript
-                  </CrmButton>
-                  <CrmButton
+                  </button>
+                  <button
                     onClick={() => setSubTab("SUMMARY")}
-                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b transition-all cursor-pointer ${
+                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-colors ${
                       subTab === "SUMMARY"
-                        ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                        : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)]"
+                        ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                        : "border-transparent text-slate-500 dark:text-slate-400"
                     }`}
                   >
-                    AI Analysis & Actions
-                  </CrmButton>
-                  <CrmButton
+                    AI Analysis &amp; Actions
+                  </button>
+                  <button
                     onClick={() => setSubTab("REVIEW")}
-                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b transition-all cursor-pointer ${
+                    className={`pb-1.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-colors ${
                       subTab === "REVIEW"
-                        ? "border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-                        : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)]"
+                        ? "border-(--frappe-primary) text-slate-800 dark:text-slate-100"
+                        : "border-transparent text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     Manager Quality Review ({recording.reviews?.length || 0})
-                  </CrmButton>
+                  </button>
                 </div>
 
                 <div className="pt-1">
@@ -1603,11 +1395,11 @@ function CallsPanel({
                   {subTab === "TRANSCRIPT" && (
                     <div className="space-y-3">
                       {transcript ? (
-                        <div className="p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)]/30 max-h-[250px] overflow-y-auto whitespace-pre-line leading-relaxed text-[var(--mnx-muted)] animate-in fade-in duration-200">
+                        <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 max-h-62.5 overflow-y-auto whitespace-pre-line leading-relaxed text-slate-500 dark:text-slate-400">
                           {transcript.transcriptText}
                         </div>
                       ) : (
-                        <div className="p-4 text-center text-[var(--mnx-muted)] italic">
+                        <div className="p-4 text-center text-slate-500 dark:text-slate-400 italic">
                           AI Transcription is currently{" "}
                           {recording.transcriptionStatus.toLowerCase()}...
                         </div>
@@ -1617,24 +1409,24 @@ function CallsPanel({
 
                   {/* AI Analysis View */}
                   {subTab === "SUMMARY" && (
-                    <div className="space-y-3 animate-in fade-in duration-200">
+                    <div className="space-y-3">
                       {transcript ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-3 col-span-1">
                             <div>
-                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                 AI Summary
                               </span>
-                              <p className="text-[var(--mnx-muted)] mt-1 leading-normal font-medium">
+                              <p className="text-slate-500 dark:text-slate-400 mt-1 leading-normal font-medium">
                                 {transcript.summary}
                               </p>
                             </div>
                             <div>
-                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                 Objections Raised
                               </span>
                               <p
-                                className={`mt-1 font-bold ${transcript.objections === "None" ? "text-[var(--mnx-success)]" : "text-[var(--mnx-accent)]"}`}
+                                className={`mt-1 font-bold ${transcript.objections === "None" ? "text-emerald-600 dark:text-emerald-400" : "text-(--frappe-primary)"}`}
                               >
                                 {transcript.objections}
                               </p>
@@ -1643,33 +1435,33 @@ function CallsPanel({
 
                           <div className="space-y-3 col-span-1">
                             <div>
-                              <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                              <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                 Follow-up Actions
                               </span>
-                              <p className="text-[var(--mnx-muted)] mt-1 font-medium leading-normal">
+                              <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium leading-normal">
                                 {transcript.followUpActions}
                               </p>
                             </div>
                             <div className="grid grid-cols-2 gap-2">
                               <div>
-                                <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                   Sentiment
                                 </span>
                                 <span
-                                  className={`inline-block mt-1 font-extrabold uppercase text-[10px] px-2 py-0.5 rounded ${
+                                  className={`inline-block mt-1 font-bold uppercase text-[10px] px-2 py-0.5 rounded ${
                                     transcript.sentiment === "POSITIVE"
-                                      ? "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)] border border-[var(--mnx-success)]"
-                                      : "bg-[var(--mnx-soft)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]"
+                                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800"
+                                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/90 dark:border-slate-700"
                                   }`}
                                 >
                                   {transcript.sentiment}
                                 </span>
                               </div>
                               <div>
-                                <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                                <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                                   Quality Score
                                 </span>
-                                <span className="text-[var(--mnx-text-strong)] mt-1 font-extrabold text-[13px] block font-mono">
+                                <span className="text-slate-800 dark:text-slate-100 mt-1 font-bold text-sm block font-mono">
                                   {transcript.qualityScore}%
                                 </span>
                               </div>
@@ -1677,7 +1469,7 @@ function CallsPanel({
                           </div>
                         </div>
                       ) : (
-                        <div className="p-4 text-center text-[var(--mnx-muted)] italic">
+                        <div className="p-4 text-center text-slate-500 dark:text-slate-400 italic">
                           AI Analysis is pending transcription completion.
                         </div>
                       )}
@@ -1686,65 +1478,65 @@ function CallsPanel({
 
                   {/* Manager Quality Review Tab */}
                   {subTab === "REVIEW" && (
-                    <div className="space-y-4 animate-in fade-in duration-200">
+                    <div className="space-y-4">
                       {/* Review Submission Form (Only for Managers/Admins) */}
                       {isManagerOrAdmin ? (
                         <form
                           onSubmit={handleSubmitReview}
-                          className="p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)]/30 space-y-3"
+                          className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-3"
                         >
-                          <span className="font-bold text-[var(--mnx-text-strong)] uppercase text-[10px] tracking-wide block">
+                          <span className="font-bold text-slate-800 dark:text-slate-100 uppercase text-[10px] tracking-wide block">
                             Log Quality Review
                           </span>
 
                           <div className="grid grid-cols-3 items-center gap-3">
                             <div className="col-span-1">
-                              <label className="text-[var(--mnx-muted)] font-bold uppercase text-[9px] block mb-1">
+                              <label className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[9px] block mb-1">
                                 Quality Rating
                               </label>
-                              <NativeSelect
+                              <select
                                 value={rating}
                                 onChange={(e) =>
                                   setRating(parseInt(e.target.value))
                                 }
-                                className="w-full bg-[var(--mnx-surface)] border border-[var(--mnx-border)] text-[var(--mnx-text-strong)] px-2 py-1 rounded text-xs focus:outline-none"
+                                className="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 px-2 py-1 rounded text-xs focus:outline-none"
                               >
                                 <option value={5}>⭐⭐⭐⭐⭐ (5/5)</option>
                                 <option value={4}>⭐⭐⭐⭐ (4/5)</option>
                                 <option value={3}>⭐⭐⭐ (3/5)</option>
                                 <option value={2}>⭐⭐ (2/5)</option>
                                 <option value={1}>⭐ (1/5)</option>
-                              </NativeSelect>
+                              </select>
                             </div>
                             <div className="col-span-2">
-                              <label className="text-[var(--mnx-muted)] font-bold uppercase text-[9px] block mb-1">
+                              <label className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[9px] block mb-1">
                                 Comments / Action items
                               </label>
-                              <CrmInput
+                              <input
                                 type="text"
                                 value={comments}
                                 onChange={(e) => setComments(e.target.value)}
                                 placeholder="Provide audit feedback or training directives..."
-                                className="w-full bg-[var(--mnx-surface)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] px-3 py-1 rounded text-xs focus:outline-none placeholder:text-[var(--mnx-muted)]"
+                                className="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 px-3 py-1 rounded text-xs focus:outline-none placeholder-slate-400"
                                 required
                               />
                             </div>
                           </div>
 
                           <div className="flex justify-end">
-                            <CrmButton
+                            <button
                               type="submit"
                               disabled={submitting}
-                              className="bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] hover:bg-[var(--mnx-accent)]  px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide cursor-pointer transition-all disabled:opacity-50"
+                              className="bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition-colors disabled:opacity-50"
                             >
                               {submitting
                                 ? "Submitting..."
                                 : "Submit Call Audit"}
-                            </CrmButton>
+                            </button>
                           </div>
                         </form>
                       ) : (
-                        <div className="p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)]/30 text-center text-[var(--mnx-muted)] italic">
+                        <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400 italic">
                           Manager call reviews are read-only for
                           representatives.
                         </div>
@@ -1752,30 +1544,30 @@ function CallsPanel({
 
                       {/* Logged Reviews list */}
                       <div className="space-y-2">
-                        <span className="font-bold text-[var(--mnx-muted)] uppercase text-[9px] block">
+                        <span className="font-bold text-slate-500 dark:text-slate-400 uppercase text-[9px] block">
                           Audit Log History
                         </span>
                         {recording.reviews && recording.reviews.length > 0 ? (
-                          <div className="space-y-2.5 max-h-[200px] overflow-y-auto">
+                          <div className="space-y-2.5 max-h-50 overflow-y-auto">
                             {recording.reviews.map((rev: any) => (
                               <div
                                 key={rev.id}
-                                className="p-2.5 bg-[var(--mnx-surface)]/40 rounded border border-[var(--mnx-border)]/30 flex flex-col gap-1.5"
+                                className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded border border-slate-200/80 dark:border-slate-800 flex flex-col gap-1.5"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="font-bold text-[var(--mnx-muted)]">
+                                  <span className="font-bold text-slate-600 dark:text-slate-300">
                                     {rev.reviewer?.name || "Manager"}
                                   </span>
-                                  <span className="text-[var(--mnx-accent)] font-bold">
+                                  <span className="text-(--frappe-primary) font-bold">
                                     {"⭐".repeat(rev.rating)}
                                   </span>
                                 </div>
                                 {rev.comments && (
-                                  <p className="text-[var(--mnx-muted)] text-xs font-normal pl-0.5 leading-normal">
+                                  <p className="text-slate-500 dark:text-slate-400 text-xs font-normal pl-0.5 leading-normal">
                                     {rev.comments}
                                   </p>
                                 )}
-                                <span className="text-[8px] text-[var(--mnx-muted)] text-right pr-0.5">
+                                <span className="text-[8px] text-slate-400 text-right pr-0.5">
                                   {new Date(rev.createdAt).toLocaleString(
                                     "en-IN",
                                   )}
@@ -1784,7 +1576,7 @@ function CallsPanel({
                             ))}
                           </div>
                         ) : (
-                          <div className="p-4 text-center text-[var(--mnx-muted)] italic">
+                          <div className="p-4 text-center text-slate-500 dark:text-slate-400 italic">
                             No manager audits logged for this call recording.
                           </div>
                         )}
@@ -1796,7 +1588,7 @@ function CallsPanel({
             )}
           </>
         ) : (
-          <div className="p-8 text-center bg-[var(--mnx-surface)]/30 border border-[var(--mnx-border)]/40 rounded-xl text-[var(--mnx-muted)] italic">
+          <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-xl text-slate-500 dark:text-slate-400 italic">
             Select a call attempt from the left to view metrics.
           </div>
         )}

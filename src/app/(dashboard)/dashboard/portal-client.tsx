@@ -2,7 +2,6 @@
 
 import { Building2, Sparkles, Users2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { MonolithPage } from "@/components/ui/foundation";
 import {
   WorkspaceErrorState,
   WorkspaceLoadingState,
@@ -39,6 +38,8 @@ type ProfilePayload = {
   attendanceStatus: UserProfile["attendanceStatus"];
   totalInTime: UserProfile["totalInTime"];
   pendingCounts?: UserProfile["pendingCounts"];
+  shiftSchedule?: UserProfile["shiftSchedule"];
+  reporteeCount?: UserProfile["reporteeCount"];
 };
 
 type OrganizationPayload = {
@@ -96,6 +97,8 @@ function toUserProfile(raw: ProfilePayload): UserProfile {
     totalInTime: raw.totalInTime,
     widgets: raw.widgets,
     pendingCounts: raw.pendingCounts,
+    shiftSchedule: raw.shiftSchedule,
+    reporteeCount: raw.reporteeCount,
   };
 }
 
@@ -258,7 +261,7 @@ export function HrmsPortalClient({
   }
 
   return (
-    <MonolithPage className="mnx-dashboard-page-shell">
+    <div className="space-y-6">
       <AttendanceCommand
         profile={profile}
         moduleSnapshot={moduleSnapshot}
@@ -266,27 +269,66 @@ export function HrmsPortalClient({
         onPunchAction={handlePunchAction}
       />
 
-      <nav className="mnx-dashboard-tabs" aria-label="Dashboard workspaces">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            // eslint-disable-next-line no-restricted-syntax -- Dashboard workspace tabs require native button semantics with route-local active-state styling.
-            <button
-              type="button"
-              key={tab.id}
-              className={isActive ? "is-active" : ""}
-              onClick={() => setActiveTab(tab.id)}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <span><Icon size={18} /></span>
-              <span><b>{tab.label}</b><small>{tab.detail}</small></span>
-            </button>
-          );
-        })}
+      <nav
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-2 shadow-xs"
+        aria-label="Dashboard workspaces"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            const teamCount =
+              tab.id === "team" ? reportees?.length ?? profile.reporteeCount : undefined;
+            return (
+              // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+              <button
+                type="button"
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex items-center space-x-3.5 p-3.5 rounded-xl text-left transition-all border ${
+                  isActive
+                    ? ""
+                    : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700"
+                }`}
+                style={
+                  isActive
+                    ? { backgroundColor: "var(--frappe-primary-soft)", borderColor: "var(--frappe-primary-soft-border)" }
+                    : undefined
+                }
+              >
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                    isActive ? "text-white shadow-sm" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                  }`}
+                  style={isActive ? { backgroundColor: "var(--frappe-primary)" } : undefined}
+                >
+                  <Icon size={18} />
+                </div>
+                <div>
+                  <div
+                    className={`text-sm font-bold flex items-center space-x-1.5 ${
+                      isActive ? "" : "text-slate-800 dark:text-slate-200"
+                    }`}
+                    style={isActive ? { color: "var(--frappe-primary-strong)" } : undefined}
+                  >
+                    <span>{tab.label}</span>
+                    {isActive ? <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--frappe-primary)" }} /> : null}
+                    {teamCount ? (
+                      <span className="text-sm font-medium bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-400 px-1.5 py-0.5 rounded-full">
+                        {teamCount} active
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="text-sm text-slate-500 dark:text-slate-400 font-normal">{tab.detail}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
-      <div className="mnx-dashboard-tab-content">
+      <div>
         {activeTab === "myspace" ? (
           <DashboardOverview
             profile={profile}
@@ -330,6 +372,6 @@ export function HrmsPortalClient({
           />
         ) : null}
       </div>
-    </MonolithPage>
+    </div>
   );
 }

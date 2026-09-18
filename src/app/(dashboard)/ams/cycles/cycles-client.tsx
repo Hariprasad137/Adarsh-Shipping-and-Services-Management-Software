@@ -26,9 +26,9 @@ type Cycle = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  DRAFT: "bg-mono-soft text-mono-muted",
-  ACTIVE: "bg-[var(--mnx-success-bg)] text-[var(--mnx-success)]",
-  CLOSED: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
+  DRAFT: "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400",
+  ACTIVE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  CLOSED: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300",
 };
 
 export function CyclesClient({
@@ -77,7 +77,7 @@ export function CyclesClient({
           <PerformanceControlButton
             onClick={createCycle}
             disabled={loading}
-            className="rounded-lg bg-mono-accent/10 px-3 py-1.5 text-sm text-mono-text hover:bg-mono-accent/10 disabled:opacity-50"
+            className="rounded-lg bg-(--frappe-primary-soft)/10 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary-soft)/10 disabled:opacity-50"
           >
             + New Cycle
           </PerformanceControlButton>
@@ -101,29 +101,29 @@ export function CyclesClient({
             ) : (
               cycles.map((c) => (
                 <tr key={c.id}>
-                  <OperationalTableCell className="font-medium text-mono-text">
+                  <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
                     {c.name}
                   </OperationalTableCell>
-                  <OperationalTableCell className="text-mono-muted">
+                  <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                     {c.year}
                   </OperationalTableCell>
                   <OperationalTableCell>
                     <Badge
                       className={
-                        STATUS_COLOR[c.status] ?? "bg-mono-soft text-mono-muted"
+                        STATUS_COLOR[c.status] ?? "bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400"
                       }
                     >
                       {c.status}
                     </Badge>
                   </OperationalTableCell>
-                  <OperationalTableCell className="text-mono-muted">
+                  <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                     {c._count.appraisals}
                   </OperationalTableCell>
                   <OperationalTableCell className="text-right">
                     {c.status === "DRAFT" && (
                       <PerformanceControlButton
                         onClick={() => updateStatus(c.id, "activate")}
-                        className="text-xs text-[var(--mnx-success)] hover:underline"
+                        className="text-xs text-emerald-700 dark:text-emerald-300 hover:underline"
                       >
                         Activate
                       </PerformanceControlButton>
@@ -131,7 +131,7 @@ export function CyclesClient({
                     {c.status === "ACTIVE" && (
                       <PerformanceControlButton
                         onClick={() => updateStatus(c.id, "close")}
-                        className="text-xs text-[var(--mnx-danger)] hover:underline"
+                        className="text-xs text-rose-700 dark:text-rose-300 hover:underline"
                       >
                         Close
                       </PerformanceControlButton>

@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
 import { ButtonLink } from "@/components/ui/button";
 import {
-  WorkspaceAction,
-  WorkspaceField,
-  WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
-  WorkspaceSelect,
-} from "@/components/layout/workspace";
+  FfAction,
+  FfField,
+  FfPage,
+  FfPageHeader,
+  FfPanel,
+  FfPanelHeader,
+  FfSelect,
+} from "./freight-forwarding-ui";
 import {
   connectFreightBookingTransactionAction,
   disconnectFreightBookingTransactionAction,
@@ -119,8 +119,8 @@ export function FreightForwardingTransactionDetailClient({
   }
 
   return (
-    <WorkspacePage className="ff-transaction-detail-page">
-      <WorkspacePageHeader
+    <FfPage className="ff-transaction-detail-page">
+      <FfPageHeader
         eyebrow="Freight forwarding"
         title={`${transaction.transactionType} Transaction`}
         description="View and update this transaction on its own page while keeping the sidebar register as the operational list."
@@ -128,7 +128,7 @@ export function FreightForwardingTransactionDetailClient({
           <div className="ff-booking-header-actions">
             {canSwitchDetails ? (
               <div className="ff-home-view-switch" aria-label="Transaction detail switch">
-                <WorkspaceAction
+                <FfAction
                   type="button"
                   variant={transaction.transactionType === "MBL" ? "primary" : "secondary"}
                   onClick={() => {
@@ -138,8 +138,8 @@ export function FreightForwardingTransactionDetailClient({
                   }}
                 >
                   MBL Details
-                </WorkspaceAction>
-                <WorkspaceAction
+                </FfAction>
+                <FfAction
                   type="button"
                   variant={transaction.transactionType === "HBL" ? "primary" : "secondary"}
                   onClick={() => {
@@ -149,7 +149,7 @@ export function FreightForwardingTransactionDetailClient({
                   }}
                 >
                   HBL Details
-                </WorkspaceAction>
+                </FfAction>
               </div>
             ) : null}
             <ButtonLink
@@ -162,14 +162,14 @@ export function FreightForwardingTransactionDetailClient({
         }
       />
 
-      <WorkspacePanel>
-        <WorkspacePanelHeader
+      <FfPanel>
+        <FfPanelHeader
           eyebrow="Booking connection"
           title="Connect or disconnect"
           description="Standalone transactions can be linked to an existing booking group later without creating duplicates."
         />
         <div className="ff-inline-action-row ff-inline-action-row-detail">
-          <WorkspaceSelect
+          <FfSelect
             key={`${transaction.id}-${transaction.bookingGroupId ?? "standalone"}`}
             defaultValue={transaction.bookingGroupId || ""}
             disabled={isPending}
@@ -181,27 +181,27 @@ export function FreightForwardingTransactionDetailClient({
                 {group.bookingGroupId.slice(0, 8).toUpperCase()} - {group.customerName}
               </option>
             ))}
-          </WorkspaceSelect>
-          <WorkspaceAction
+          </FfSelect>
+          <FfAction
             type="button"
             variant="secondary"
             disabled={isPending || !transaction.bookingGroupId}
             onClick={handleDisconnect}
           >
             Disconnect
-          </WorkspaceAction>
+          </FfAction>
         </div>
-      </WorkspacePanel>
+      </FfPanel>
 
-      <WorkspacePanel>
-        <WorkspacePanelHeader
+      <FfPanel>
+        <FfPanelHeader
           eyebrow="Customer selection"
           title="Choose booking customer"
           description="Select the customer here and the transaction details below will use the same booking party."
         />
         <div className="ff-create-booking-customer-panel">
-          <WorkspaceField label="Customer" htmlFor={`ff-detail-customer-${transaction.id}`}>
-            <WorkspaceSelect
+          <FfField label="Customer" htmlFor={`ff-detail-customer-${transaction.id}`}>
+            <FfSelect
               id={`ff-detail-customer-${transaction.id}`}
               value={draft.bookingPartyId}
               onChange={(event) => updateCustomerSelection(event.currentTarget.value)}
@@ -212,10 +212,10 @@ export function FreightForwardingTransactionDetailClient({
                   {option.label}
                 </option>
               ))}
-            </WorkspaceSelect>
-          </WorkspaceField>
+            </FfSelect>
+          </FfField>
         </div>
-      </WorkspacePanel>
+      </FfPanel>
 
       <FreightForwardingBookingPage
         key={`${transaction.id}-${draft.bookingPartyId}`}
@@ -231,6 +231,6 @@ export function FreightForwardingTransactionDetailClient({
         reference={reference}
         saveButtonLabel={isPending ? "Saving..." : "Save Transaction"}
       />
-    </WorkspacePage>
+    </FfPage>
   );
 }

@@ -40,7 +40,7 @@ export function HrConsoleClient({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 border-b border-[var(--mnx-border)]">
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
         {TABS.map((t) => (
           // eslint-disable-next-line no-restricted-syntax -- intentional custom tab-strip widget, not a form action button
           <button
@@ -48,8 +48,8 @@ export function HrConsoleClient({
             onClick={() => setTab(t)}
             className={`px-3 py-2 text-sm font-medium ${
               tab === t
-                ? "border-b-2 border-[var(--mnx-info-bg)] text-[var(--mnx-text)]"
-                : "text-[var(--mnx-muted)]"
+                ? "border-b-2 border-blue-500 text-slate-900 dark:text-slate-100"
+                : "text-slate-500 dark:text-slate-400"
             }`}
           >
             {t}
@@ -128,13 +128,13 @@ function BalanceAdjustmentPanel({
         actions={undefined}
       />
       <form onSubmit={submit} className="space-y-3 px-5 py-4">
-        <p className="text-xs text-[var(--mnx-muted)]">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Every adjustment requires a reason and creates a MANUAL_CREDIT/MANUAL_DEBIT ledger entry — the balance
           is never mutated directly.
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <div className="space-y-1">
-            <label htmlFor="adjust-employee" className="text-xs font-medium text-[var(--mnx-text)]">Employee</label>
+            <label htmlFor="adjust-employee" className="text-xs font-medium text-slate-900 dark:text-slate-100">Employee</label>
             <DropdownSelect
               id="adjust-employee"
               value={userId}
@@ -148,7 +148,7 @@ function BalanceAdjustmentPanel({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="adjust-leave-type" className="text-xs font-medium text-[var(--mnx-text)]">Leave Type</label>
+            <label htmlFor="adjust-leave-type" className="text-xs font-medium text-slate-900 dark:text-slate-100">Leave Type</label>
             <DropdownSelect
               id="adjust-leave-type"
               value={leaveTypeId}
@@ -158,20 +158,20 @@ function BalanceAdjustmentPanel({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="adjust-quantity" className="text-xs font-medium text-[var(--mnx-text)]">
+            <label htmlFor="adjust-quantity" className="text-xs font-medium text-slate-900 dark:text-slate-100">
               Quantity (+credit / -debit)
             </label>
             <Input id="adjust-quantity" type="number" step="0.5" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
           </div>
           <div className="space-y-1">
-            <label htmlFor="adjust-reason" className="text-xs font-medium text-[var(--mnx-text)]">Reason</label>
+            <label htmlFor="adjust-reason" className="text-xs font-medium text-slate-900 dark:text-slate-100">Reason</label>
             <Input id="adjust-reason" value={reason} onChange={(e) => setReason(e.target.value)} required />
           </div>
         </div>
         <MnxAction
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+          className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
         >
           Post Adjustment
         </MnxAction>
@@ -246,7 +246,7 @@ function GrantsPanel({
         <form onSubmit={submit} className="space-y-3 px-5 py-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div className="space-y-1">
-              <label htmlFor="grant-employee" className="text-xs font-medium text-[var(--mnx-text)]">Employee</label>
+              <label htmlFor="grant-employee" className="text-xs font-medium text-slate-900 dark:text-slate-100">Employee</label>
               <DropdownSelect
                 id="grant-employee"
                 value={userId}
@@ -257,7 +257,7 @@ function GrantsPanel({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="grant-leave-type" className="text-xs font-medium text-[var(--mnx-text)]">Leave Type</label>
+              <label htmlFor="grant-leave-type" className="text-xs font-medium text-slate-900 dark:text-slate-100">Leave Type</label>
               <DropdownSelect
                 id="grant-leave-type"
                 value={leaveTypeId}
@@ -267,18 +267,18 @@ function GrantsPanel({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="grant-amount" className="text-xs font-medium text-[var(--mnx-text)]">Amount</label>
+              <label htmlFor="grant-amount" className="text-xs font-medium text-slate-900 dark:text-slate-100">Amount</label>
               <Input id="grant-amount" type="number" step="0.5" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} required />
             </div>
             <div className="space-y-1">
-              <label htmlFor="grant-reason" className="text-xs font-medium text-[var(--mnx-text)]">Reason</label>
+              <label htmlFor="grant-reason" className="text-xs font-medium text-slate-900 dark:text-slate-100">Reason</label>
               <Input id="grant-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Maternity, bereavement..." required />
             </div>
           </div>
           <MnxAction
             type="submit"
             disabled={loading}
-            className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+            className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
           >
             Grant Leave
           </MnxAction>
@@ -305,11 +305,11 @@ function GrantsPanel({
                     <OperationalTableCell>{g.userName}</OperationalTableCell>
                     <OperationalTableCell>{g.leaveTypeName}</OperationalTableCell>
                     <OperationalTableCell>{g.amount}</OperationalTableCell>
-                    <OperationalTableCell className="text-[var(--mnx-muted)]">{g.reason}</OperationalTableCell>
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">{g.reason}</OperationalTableCell>
                     <OperationalTableCell>
                       <MnxAction
                         onClick={() => approve(g.id)}
-                        className="rounded bg-[var(--mnx-success-bg)] px-2 py-1 text-xs text-[var(--mnx-text)]"
+                        className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                       >
                         Approve
                       </MnxAction>
@@ -375,13 +375,13 @@ function CompOffPanel({
                     <div className="flex gap-2">
                       <MnxAction
                         onClick={() => decide(c.id, "approve")}
-                        className="rounded bg-[var(--mnx-success-bg)] px-2 py-1 text-xs text-[var(--mnx-text)]"
+                        className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                       >
                         Approve
                       </MnxAction>
                       <MnxAction
                         onClick={() => decide(c.id, "reject")}
-                        className="rounded bg-[var(--mnx-danger-bg)] px-2 py-1 text-xs text-[var(--mnx-text)]"
+                        className="rounded bg-rose-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                       >
                         Reject
                       </MnxAction>

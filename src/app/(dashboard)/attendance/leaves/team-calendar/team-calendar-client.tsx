@@ -60,7 +60,7 @@ export function TeamCalendarClient({
         <OperationalDataTableHeader eyebrow={monthLabel} title="Team Leave Calendar" />
 
         {overlapWarnings.length > 0 && (
-          <div role="status" className="border-b border-[var(--mnx-border)] bg-[var(--mnx-warning-bg,inherit)] px-5 py-3 text-xs text-[var(--mnx-text)]">
+          <div role="status" className="border-b border-slate-200 dark:border-slate-800 bg-amber-500 px-5 py-3 text-xs text-slate-900 dark:text-slate-100">
             {[...new Set(overlapWarnings)].map((w) => (
               <p key={w}>⚠ {w}</p>
             ))}
@@ -84,7 +84,7 @@ export function TeamCalendarClient({
               ) : (
                 entries.map((e) => (
                   <tr key={e.id}>
-                    <OperationalTableCell className="font-medium text-[var(--mnx-text)]">
+                    <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
                       {e.employeeName}
                     </OperationalTableCell>
                     <OperationalTableCell>{e.leaveTypeName}</OperationalTableCell>

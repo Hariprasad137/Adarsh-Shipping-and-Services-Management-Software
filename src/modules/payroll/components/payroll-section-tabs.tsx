@@ -32,7 +32,7 @@ export function PayrollSectionTabs() {
   return (
     <nav
       aria-label="Payroll section tabs"
-      className="flex flex-wrap items-center gap-1 border-b border-[var(--mnx-border)] px-1"
+      className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-1"
     >
       {tabs.map((tab) => {
         const active = tab.href === activeHref;
@@ -43,8 +43,8 @@ export function PayrollSectionTabs() {
             className={cn(
               "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "border-[var(--mnx-accent-strong)] text-[var(--mnx-accent-strong)]"
-                : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]",
+                ? "border-(--frappe-primary) text-(--frappe-primary-strong)"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100",
             )}
           >
             {tab.label}

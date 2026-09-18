@@ -40,9 +40,6 @@ import {
   WorkspaceEmptyTableRow,
   WorkspaceField,
   WorkspacePage,
-  WorkspacePageHeader,
-  WorkspacePanel,
-  WorkspacePanelHeader,
   WorkspaceProgress,
   WorkspaceSelect,
   WorkspaceState,
@@ -100,10 +97,76 @@ const exactRouteMeta: Record<string, PerformanceRouteMeta> = {
     icon: Archive,
   },
   "/ams/kpi": {
-    eyebrow: "Performance configuration",
-    title: "Department KPI",
-    description: "Manage department KPI templates.",
+    eyebrow: "KPI performance",
+    title: "KPI dashboard",
+    description: "System-generated KPI performance across every department.",
     icon: BarChart3,
+  },
+  "/ams/kpi/definitions": {
+    eyebrow: "KPI performance",
+    title: "KPI definitions",
+    description: "Dynamic KPI catalogue — wire any activity to points and a criterion.",
+    icon: FileText,
+  },
+  "/ams/kpi/catalogue": {
+    eyebrow: "KPI performance",
+    title: "KPI catalogue",
+    description: "The KPIs in force, grouped by who they apply to.",
+    icon: BarChart3,
+  },
+  "/ams/kpi/periods": {
+    eyebrow: "KPI performance",
+    title: "Monthly periods",
+    description: "Run scoring, lock months, and reopen with a reason.",
+    icon: CalendarClock,
+  },
+  "/ams/kpi/scores": {
+    eyebrow: "KPI performance",
+    title: "Employee scores",
+    description: "Monthly KPI results and breakdowns.",
+    icon: Gauge,
+  },
+  "/ams/kpi/manual": {
+    eyebrow: "KPI performance",
+    title: "Manual evaluation & overrides",
+    description: "The controlled human-input path.",
+    icon: ClipboardCheck,
+  },
+  "/ams/kpi/policy": {
+    eyebrow: "AMS policy centre",
+    title: "KPI & Performance policy",
+    description: "The active policy every employee is measured against.",
+    icon: FileText,
+  },
+  "/ams/kpi/demo": {
+    eyebrow: "KPI performance",
+    title: "Demonstration controls",
+    description: "Seed and score an isolated demo department.",
+    icon: BarChart3,
+  },
+  "/ams/kpi/appraisal": {
+    eyebrow: "KPI performance",
+    title: "Appraisal fusion (60 / 40)",
+    description: "System KPI performance + human evaluation → one appraisal score.",
+    icon: Gauge,
+  },
+  "/ams/kpi/integrity": {
+    eyebrow: "KPI performance",
+    title: "Audit & integrity",
+    description: "Anti-manipulation flags and the append-only KPI audit trail.",
+    icon: Archive,
+  },
+  "/ams/kpi/eom": {
+    eyebrow: "KPI performance",
+    title: "Employee of the Month",
+    description: "Objective candidates, HR approval, and publication to Announcements.",
+    icon: Award,
+  },
+  "/ams/my-performance": {
+    eyebrow: "Personal performance",
+    title: "My performance",
+    description: "Your monthly KPI score and annual pool.",
+    icon: Gauge,
   },
   "/ams/my-appraisal": {
     eyebrow: "Personal performance",
@@ -259,13 +322,24 @@ export function PerformanceWorkspaceFrame({
       className="mnx-performance-page"
       data-performance-workspace="true"
     >
-      <WorkspacePageHeader
-        className="mnx-performance-page-header"
-        eyebrow={meta.eyebrow}
-        title={meta.title}
-        description={meta.description}
-        icon={<Icon aria-hidden="true" />}
-      />
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+            {Icon ? <Icon size={22} aria-hidden="true" /> : null}
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              {meta.eyebrow}
+            </span>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+              {meta.title}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+              {meta.description}
+            </p>
+          </div>
+        </div>
+      </section>
       <div className="mnx-performance-content">{children}</div>
     </WorkspacePage>
   );
@@ -277,7 +351,7 @@ export function PerformanceSummaryGrid({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <section
-      className={cn("mnx-performance-summary-grid", className)}
+      className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-4", className)}
       {...props}
     />
   );
@@ -295,13 +369,23 @@ export function PerformanceSummary({
   value: ReactNode;
 }) {
   return (
-    <article className="mnx-performance-summary">
-      <div className="mnx-performance-summary-heading">
-        {icon ? <span>{icon}</span> : null}
-        <p>{label}</p>
+    <article className="flex min-h-36 flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        {icon ? (
+          <span className="flex size-8 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
+            {icon}
+          </span>
+        ) : null}
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          {label}
+        </p>
       </div>
-      <strong>{value}</strong>
-      {detail ? <small>{detail}</small> : null}
+      <strong className="text-3xl font-light tracking-tight text-slate-900 dark:text-slate-100">
+        {value}
+      </strong>
+      {detail ? (
+        <small className="text-xs text-slate-500 dark:text-slate-400">{detail}</small>
+      ) : null}
     </article>
   );
 }
@@ -311,8 +395,11 @@ export function PerformanceSection({
   ...props
 }: HTMLAttributes<HTMLElement>) {
   return (
-    <WorkspacePanel
-      className={cn("mnx-performance-section", className)}
+    <section
+      className={cn(
+        "space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5",
+        className,
+      )}
       {...props}
     />
   );
@@ -330,13 +417,20 @@ export function PerformanceSectionHeader({
   title: ReactNode;
 }) {
   return (
-    <WorkspacePanelHeader
-      className="mnx-performance-section-header"
-      eyebrow={eyebrow}
-      title={title}
-      description={description}
-      actions={actions}
-    />
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        {eyebrow ? (
+          <p className="text-xs font-bold uppercase tracking-wide text-(--frappe-primary-strong)">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
   );
 }
 
@@ -345,7 +439,13 @@ export function PerformanceCard({
   ...props
 }: HTMLAttributes<HTMLElement>) {
   return (
-    <article className={cn("mnx-performance-card", className)} {...props} />
+    <article
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-slate-900 dark:text-slate-100 shadow-sm",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -353,7 +453,9 @@ export function PerformanceGrid({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-performance-grid", className)} {...props} />;
+  return (
+    <div className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-3", className)} {...props} />
+  );
 }
 
 export function PerformanceToolbar({
@@ -361,7 +463,10 @@ export function PerformanceToolbar({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("mnx-performance-toolbar", className)} {...props} />
+    <div
+      className={cn("flex flex-wrap items-end justify-between gap-3", className)}
+      {...props}
+    />
   );
 }
 
@@ -371,7 +476,10 @@ export function PerformanceTabs({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mnx-performance-tabs", className)}
+      className={cn(
+        "flex flex-wrap gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-2",
+        className,
+      )}
       role="tablist"
       {...props}
     />
@@ -402,7 +510,7 @@ export function PerformanceRecordLink({
   href: string;
 }) {
   return (
-    <Link className="mnx-performance-record-link" href={href}>
+    <Link className="text-inherit no-underline hover:text-(--frappe-primary-strong)" href={href}>
       {children}
     </Link>
   );
@@ -418,9 +526,14 @@ export function PerformanceTable({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("mnx-performance-table-shell", className)}>
-      <div className="mnx-table-wrap">
-        <table className={cn("mnx-workspace-table", tableClassName)} {...props}>
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800",
+        className,
+      )}
+    >
+      <div className="overflow-x-auto">
+        <table className={cn("w-full text-sm", tableClassName)} {...props}>
           {children}
         </table>
       </div>
@@ -441,7 +554,10 @@ export function PerformanceTableRow({
   ...props
 }: HTMLAttributes<HTMLTableRowElement>) {
   return (
-    <tr className={cn("mnx-performance-table-row", className)} {...props} />
+    <tr
+      className={cn("transition-colors hover:bg-(--frappe-primary-soft)/40", className)}
+      {...props}
+    />
   );
 }
 
@@ -450,7 +566,13 @@ export function PerformanceTableHead({
   ...props
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <th className={cn("mnx-performance-table-head", className)} {...props} />
+    <th
+      className={cn(
+        "border-b border-slate-200 dark:border-slate-800 px-4 py-3 text-left align-middle text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -459,7 +581,13 @@ export function PerformanceTableCell({
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn("mnx-performance-table-cell", className)} {...props} />
+    <td
+      className={cn(
+        "border-b border-slate-200 dark:border-slate-800 px-4 py-3 text-left align-middle text-sm text-slate-700 dark:text-slate-300",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -490,12 +618,12 @@ export const PerformanceControlInput = React.forwardRef<
       type={type}
       className={cn(
         isChoice
-          ? "mnx-choice-control"
+          ? "size-4 rounded border-slate-300 dark:border-slate-700 accent-(--frappe-primary)"
           : isRange
-            ? "mnx-range-control"
+            ? "w-full accent-(--frappe-primary)"
             : isVisuallyManaged
-              ? "mnx-managed-input"
-              : "mnx-field-control",
+              ? ""
+              : "w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft)",
         className,
       )}
       {...props}

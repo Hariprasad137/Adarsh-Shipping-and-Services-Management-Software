@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
-
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect, useCallback } from "react";
 import { Add, Search } from "@carbon/icons-react";
@@ -27,23 +23,40 @@ type JsApp = {
   lastActivityAt: string | null;
 };
 
+const NEUTRAL = "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+const INFO = "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/30 dark:text-sky-400 dark:border-sky-800";
+const ACCENT = "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)";
+const WARNING = "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800";
+const SUCCESS = "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800";
+
 const STATUS_COLORS: Record<string, string> = {
-  APPLIED:
-    "bg-[var(--mnx-info)]/10 text-[var(--mnx-info)] border-[var(--mnx-info)]/20",
-  UNDER_REVIEW:
-    "bg-[var(--mnx-warning)]/10 text-[var(--mnx-warning)] border-[var(--mnx-warning)]/20",
-  SHORTLISTED:
-    "bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] border-[var(--mnx-accent)]/20",
-  INTERVIEWING:
-    "bg-[var(--mnx-accent-soft)]/10 text-[var(--mnx-accent-soft)] border-[var(--mnx-accent-soft)]/20",
-  OFFER:
-    "bg-[var(--mnx-success)]/10 text-[var(--mnx-success)] border-[var(--mnx-success)]/20",
-  REJECTED: "bg-mono-soft text-mono-muted border-mono-border",
-  WITHDRAWN: "bg-mono-soft text-mono-muted border-mono-border",
-  ACCEPTED:
-    "bg-[var(--mnx-success)]/10 text-[var(--mnx-success)] border-[var(--mnx-success)]/20",
-  GHOSTED: "bg-mono-soft text-mono-muted border-mono-border",
+  APPLIED: INFO,
+  UNDER_REVIEW: WARNING,
+  SHORTLISTED: ACCENT,
+  INTERVIEWING: ACCENT,
+  OFFER: SUCCESS,
+  REJECTED: NEUTRAL,
+  WITHDRAWN: NEUTRAL,
+  ACCEPTED: SUCCESS,
+  GHOSTED: NEUTRAL,
 };
+
+const cardClass =
+  "rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs";
+
+const inputClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </label>
+  );
+}
 
 export default function CareerApplicationsPage() {
   const [apps, setApps] = useState<JsApp[]>([]);
@@ -96,120 +109,100 @@ export default function CareerApplicationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mnx-title-1 text-mono-text">My Applications</h1>
-          <p className="text-sm text-mono-muted">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            My Applications
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Track every job you have applied for — private to you
           </p>
         </div>
-        <MnxAction
-          onClick={() => setShowAdd(!showAdd)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] uppercase tracking-wide transition hover:bg-[var(--mnx-accent-soft)]"
-        >
+        <Button type="button" onClick={() => setShowAdd(!showAdd)}>
           <Add size={16} />
           Log Application
-        </MnxAction>
+        </Button>
       </div>
 
       {showAdd && (
-        <form
-          onSubmit={handleAdd}
-          className="rounded-xl border border-mono-border bg-mono-card p-5 space-y-3"
-        >
-          <h3 className="mnx-title-3 text-mono-text">Log New Application</h3>
+        <form onSubmit={handleAdd} className={`space-y-3 p-5 ${cardClass}`}>
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Log New Application</h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Job Title *
-              </label>
-              <MnxInput
+              <FieldLabel>Job Title *</FieldLabel>
+              <input
                 required
                 value={addForm.jobTitle}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, jobTitle: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="e.g. Marketing Manager"
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Company *
-              </label>
-              <MnxInput
+              <FieldLabel>Company *</FieldLabel>
+              <input
                 required
                 value={addForm.company}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, company: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="e.g. Acme Corp"
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Source
-              </label>
-              <MnxInput
+              <FieldLabel>Source</FieldLabel>
+              <input
                 value={addForm.source}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, source: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="LinkedIn, referral, etc."
               />
             </div>
             <div>
-              <label className="mnx-dashboard-spec-label mb-1 block">
-                Application URL
-              </label>
-              <MnxInput
+              <FieldLabel>Application URL</FieldLabel>
+              <input
                 type="url"
                 value={addForm.applicationUrl}
                 onChange={(e) =>
                   setAddForm((f) => ({ ...f, applicationUrl: e.target.value }))
                 }
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className={inputClass}
                 placeholder="https://..."
               />
             </div>
           </div>
           <div className="flex gap-2">
-            <MnxAction
-              type="submit"
-              disabled={adding}
-              className="rounded-xl bg-[var(--mnx-accent)] px-4 py-2 text-sm font-medium text-[var(--mnx-text)] hover:bg-[var(--mnx-accent-soft)] disabled:opacity-50"
-            >
+            <Button type="submit" disabled={adding}>
               {adding ? "Saving..." : "Save"}
-            </MnxAction>
-            <MnxAction
-              type="button"
-              onClick={() => setShowAdd(false)}
-              className="rounded-xl border border-mono-border px-4 py-2 text-sm text-mono-muted"
-            >
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setShowAdd(false)}>
               Cancel
-            </MnxAction>
+            </Button>
           </div>
         </form>
       )}
 
       <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
+        <div className="relative min-w-48 flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
-          <MnxInput
+          <input
             type="search"
             placeholder="Search by job or company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl py-2 pl-9 pr-3 text-sm"
+            className={`${inputClass} pl-9`}
           />
         </div>
         <NativeSelect
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl px-3 py-2 text-sm"
+          className={selectClass}
         >
           <option value="">All Statuses</option>
           {Object.keys(STATUS_COLORS).map((s) => (
@@ -244,27 +237,27 @@ export default function CareerApplicationsPage() {
                 apps.map((app) => (
                   <tr key={app.id}>
                     <OperationalTableCell>
-                      <span className="font-medium text-mono-text">
+                      <span className="font-bold text-slate-800 dark:text-slate-100">
                         {app.jobTitle}
                       </span>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {app.company}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <span
-                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[app.privateStatus] ?? ""}`}
+                        className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-bold ${STATUS_COLORS[app.privateStatus] ?? ""}`}
                       >
                         {app.privateStatus}
                       </span>
                     </OperationalTableCell>
-                    <OperationalTableCell className="mnx-dashboard-spec-label">
+                    <OperationalTableCell className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       {app.source ?? "—"}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {new Date(app.appliedAt).toLocaleDateString()}
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {app.lastActivityAt
                         ? new Date(app.lastActivityAt).toLocaleDateString()
                         : "—"}

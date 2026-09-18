@@ -84,10 +84,10 @@ export function GeofenceMap({
     const timeout = window.setTimeout(() => setReady(true), 0);
     return () => window.clearTimeout(timeout);
   }, []);
-  if (!ready) return <div className="h-[420px] animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-800" aria-hidden="true" />;
+  if (!ready) return <div className="h-[420px] animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" aria-hidden="true" />;
 
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-lg border">
+    <div className="h-[420px] w-full overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
       <MapContainer center={center} zoom={12} style={{ height: "100%", width: "100%", cursor: drawing ? "crosshair" : "grab" }} scrollWheelZoom>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 

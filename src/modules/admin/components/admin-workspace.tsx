@@ -31,8 +31,6 @@ import {
   WorkspaceEmptyTableRow,
   WorkspaceField,
   WorkspaceMetric,
-  WorkspacePage,
-  WorkspacePageHeader,
   WorkspacePanel,
   WorkspacePanelHeader,
   WorkspaceSelect,
@@ -97,6 +95,12 @@ const exactRouteMeta: Record<string, AdminRouteMeta> = {
     description: "Manage organisation-wide settings.",
     icon: Settings2,
   },
+  "/admin/settings/security-policy": {
+    eyebrow: "Administration",
+    title: "Organisation security policy",
+    description: "Authentication rules that apply to every member of this organisation. You cannot set these below the platform's hard minimums.",
+    icon: ShieldCheck,
+  },
   "/admin/work-pet": {
     eyebrow: "Assistant governance",
     title: "Work Pet governance",
@@ -145,15 +149,29 @@ export function AdminWorkspaceFrame({ children }: { children: ReactNode }) {
   const Icon = meta.icon;
 
   return (
-    <WorkspacePage className="mnx-admin-page" data-admin-workspace="true">
-      <WorkspacePageHeader
-        className="mnx-admin-page-header"
-        eyebrow={meta.eyebrow}
-        title={meta.title}
-        description={meta.description}
-        icon={<Icon aria-hidden="true" />}
-      />
-      <nav className="mnx-admin-nav" aria-label="Administration workspace">
+    <div className="flex flex-col gap-6" data-admin-workspace="true">
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+            <Icon size={22} aria-hidden="true" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              {meta.eyebrow}
+            </span>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+              {meta.title}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+              {meta.description}
+            </p>
+          </div>
+        </div>
+      </section>
+      <nav
+        className="flex min-w-0 gap-2 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-sm"
+        aria-label="Administration workspace"
+      >
         {navigationItems.map((item) => {
           const active =
             item.href === "/admin"
@@ -164,14 +182,20 @@ export function AdminWorkspaceFrame({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-10 flex-none items-center justify-center rounded-lg px-4 text-xs font-bold uppercase tracking-wider transition-colors",
+                active
+                  ? "text-(--frappe-primary-strong) bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border)"
+                  : "text-slate-500 dark:text-slate-400 border border-transparent hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800",
+              )}
             >
               {item.label}
             </Link>
           );
         })}
       </nav>
-      <div className="mnx-admin-content">{children}</div>
-    </WorkspacePage>
+      <div>{children}</div>
+    </div>
   );
 }
 

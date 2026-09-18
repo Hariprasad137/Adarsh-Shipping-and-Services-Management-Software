@@ -5,11 +5,6 @@ import * as XLSX from "xlsx";
 import { toast } from "@/modules/notifications/client";
 import { Button } from "@/components/ui/button";
 import {
-  WorkspaceAlert,
-  WorkspacePanel,
-  WorkspaceSectionHeading,
-} from "@/components/layout/workspace";
-import {
   PeopleTable,
   PeopleTableBody,
   PeopleTableCell,
@@ -22,6 +17,57 @@ import {
   type PayrollImportResult,
   type PayrollImportRow,
 } from "@/modules/payroll/import-actions";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+const alertVariantClass: Record<"info" | "warning", string> = {
+  info: "border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300",
+  warning:
+    "border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300",
+};
+
+function Alert({
+  variant,
+  children,
+}: {
+  variant: "info" | "warning";
+  children: React.ReactNode;
+}) {
+  return (
+    <div role="alert" className={`rounded-xl border px-4 py-3 text-sm ${alertVariantClass[variant]}`}>
+      {children}
+    </div>
+  );
+}
 
 const COLUMN_MAP: Record<string, keyof PayrollImportRow> = {
   "employee number": "employeeNumber",
@@ -121,17 +167,17 @@ export function PayrollImportClient() {
 
   if (step === "select") {
     return (
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel className="space-y-4 p-5">
+        <SectionHeading
           index="01"
           title="Employee Basic Details - Select File"
           description="Download a sample CSV format file and compare it with your import file to ensure that the file is ready to import."
         />
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--mn-radius-panel)] border border-dashed border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-10 text-center">
-          <span className="text-sm font-medium text-[var(--mnx-text)]">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-10 text-center">
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
             Drop files here or click here to upload
           </span>
-          <span className="text-xs text-[var(--mnx-muted)]">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Maximum File Size: 5 MB | File Format: CSV or XLS
           </span>
           {/* eslint-disable-next-line no-restricted-syntax -- visually-hidden file input behind a styled drop-zone label, not a standard text field */}
@@ -146,7 +192,7 @@ export function PayrollImportClient() {
           />
         </label>
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-[var(--mnx-text)]">
+          <legend className="text-sm font-medium text-slate-900 dark:text-slate-100">
             How should duplicate entries be handled?*
           </legend>
           <div className="flex gap-4 text-sm">
@@ -172,29 +218,29 @@ export function PayrollImportClient() {
             </label>
           </div>
         </fieldset>
-        <WorkspaceAlert variant="info">
+        <Alert variant="info">
           This imports payroll fields (compensation breakup, payment/tax
           identity) onto existing HRMS employees, matched by employee number.
           It never creates a new employee — use the HRMS bulk onboarding
           import for that.
-        </WorkspaceAlert>
-      </WorkspacePanel>
+        </Alert>
+      </Panel>
     );
   }
 
   if (step === "preview") {
     return (
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel className="space-y-4 p-5">
+        <SectionHeading
           index="02"
           title="Preview"
           description={`${fileName} — ${rows.length} rows detected`}
         />
         {invalidRowCount > 0 ? (
-          <WorkspaceAlert variant="warning">
+          <Alert variant="warning">
             {invalidRowCount} row(s) are missing an employee number and will
             be reported as errors.
-          </WorkspaceAlert>
+          </Alert>
         ) : null}
         <div className="max-h-96 overflow-auto">
           <PeopleTable>
@@ -228,19 +274,19 @@ export function PayrollImportClient() {
             Cancel
           </Button>
         </div>
-      </WorkspacePanel>
+      </Panel>
     );
   }
 
   return (
-    <WorkspacePanel className="space-y-4 p-5">
-      <WorkspaceSectionHeading index="03" title="Import result" />
+    <Panel className="space-y-4 p-5">
+      <SectionHeading index="03" title="Import result" />
       {result ? (
         <>
           <div className="flex gap-6 text-sm">
-            <span className="text-[var(--mnx-success)]">{result.imported} imported</span>
-            <span className="text-[var(--mnx-muted)]">{result.skipped} skipped</span>
-            <span className="text-[var(--mnx-danger)]">{result.errors} errors</span>
+            <span className="text-emerald-600 dark:text-emerald-400">{result.imported} imported</span>
+            <span className="text-slate-500 dark:text-slate-400">{result.skipped} skipped</span>
+            <span className="text-rose-600 dark:text-rose-400">{result.errors} errors</span>
           </div>
           {result.errors > 0 ? (
             <div className="max-h-72 overflow-auto">
@@ -280,6 +326,6 @@ export function PayrollImportClient() {
       >
         Import another file
       </Button>
-    </WorkspacePanel>
+    </Panel>
   );
 }

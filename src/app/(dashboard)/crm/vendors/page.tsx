@@ -1,15 +1,9 @@
-import {
-  CrmInput,
-  CrmConfigurationState,
-  CrmPermissionState,
-} from "@/modules/crm/components/workspace/crm-workspace";
-import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AlertTriangle, Search, Plus, Phone, Mail } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { listVendors } from "@/modules/crm/service";
 import { requirePermission } from "@/lib/rbac";
-import { Search, Plus, Phone, Mail } from "lucide-react";
 import { deleteVendorAction } from "@/modules/crm/actions";
 import { DeleteRecordButton } from "@/modules/crm/components/delete-record-button";
 
@@ -28,16 +22,25 @@ export default async function CrmVendorsPage({
   const orgId = session.user.orgId;
   if (!orgId) {
     return (
-      <CrmConfigurationState description="Missing organisation context." />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-rose-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Configuration required</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Missing organisation context.</p>
+      </div>
     );
   }
 
-  // Permission Guard
   try {
     await requirePermission(session.user.id, "crm.vendor.manage");
   } catch {
     return (
-      <CrmPermissionState description="You do not have permission to view CRM vendors." />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+        <AlertTriangle size={22} className="text-amber-500 mb-2" />
+        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Access restricted</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          You do not have permission to view CRM vendors.
+        </p>
+      </div>
     );
   }
 
@@ -47,82 +50,79 @@ export default async function CrmVendorsPage({
   const vendors = await listVendors(orgId, { search });
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       <div className="flex items-center justify-end">
         <Link
           href="/crm/vendors/new"
-          className="mnx-button mnx-button-primary inline-flex items-center gap-2"
+          className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white font-semibold text-sm rounded-xl shadow-sm transition-colors"
         >
-          <Plus className="size-4" />
-          New vendor
+          <Plus size={14} />
+          <span>New Vendor</span>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 items-start">
-        <div className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/55 rounded-xl overflow-hidden shadow-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-[var(--mnx-text-strong)] uppercase tracking-wider">
-              Registered Vendors
-            </h3>
-            <span className="text-xs text-[var(--mnx-muted)] font-bold">
-              {vendors.length} supplier nodes
-            </span>
-          </div>
-
-          <form method="GET" className="relative">
-            <Search className="absolute left-3 top-2.5 size-4 text-[var(--mnx-muted)]" />
-            <CrmInput
-              type="text"
-              name="search"
-              defaultValue={search}
-              placeholder="Search vendors by name or service..."
-              className="w-full pl-9 pr-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
-            />
-          </form>
-
-          {vendors.length === 0 ? (
-            <div className="p-8 text-center text-[var(--mnx-muted)] text-xs italic">
-              No vendors found.
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--mnx-border)]/30">
-              {vendors.map((vendor) => (
-                <div
-                  key={vendor.id}
-                  className="py-4 flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="font-bold text-[var(--mnx-text-strong)] text-sm block truncate">
-                      {vendor.name}
-                    </span>
-                    <span className="text-xs text-[var(--mnx-muted)] block mt-0.5">
-                      Contact: {vendor.contactName || "None"} • Services:{" "}
-                      {vendor.services || "General logistics"}
-                    </span>
-                    <div className="flex gap-4 text-[10px] text-[var(--mnx-muted)] mt-1.5">
-                      {vendor.email && (
-                        <span className="flex items-center gap-1">
-                          <Mail className="size-3" /> {vendor.email}
-                        </span>
-                      )}
-                      {vendor.phone && (
-                        <span className="flex items-center gap-1">
-                          <Phone className="size-3" /> {vendor.phone}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <DeleteRecordButton
-                    recordId={vendor.id}
-                    deleteAction={deleteVendorAction}
-                    confirmMessage="Are you sure you want to delete this vendor?"
-                    className="p-1.5 text-[var(--mnx-muted)] hover:text-[var(--mnx-danger)] rounded hover:bg-[var(--mnx-danger-bg)] cursor-pointer shrink-0"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+            Registered Vendors
+          </h3>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {vendors.length} supplier nodes
+          </span>
         </div>
+
+        <form method="GET" className="relative">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            name="search"
+            defaultValue={search}
+            placeholder="Search vendors by name or service..."
+            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+          />
+        </form>
+
+        {vendors.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
+              <Search size={20} className="text-slate-400" />
+            </div>
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No vendors found.</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {vendors.map((vendor) => (
+              <div key={vendor.id} className="py-4 flex items-center justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm block truncate">
+                    {vendor.name}
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
+                    Contact: {vendor.contactName || "None"} • Services: {vendor.services || "General logistics"}
+                  </span>
+                  <div className="flex gap-4 text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                    {vendor.email && (
+                      <span className="flex items-center gap-1">
+                        <Mail size={12} /> {vendor.email}
+                      </span>
+                    )}
+                    {vendor.phone && (
+                      <span className="flex items-center gap-1">
+                        <Phone size={12} /> {vendor.phone}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <DeleteRecordButton
+                  recordId={vendor.id}
+                  deleteAction={deleteVendorAction}
+                  confirmMessage="Are you sure you want to delete this vendor?"
+                  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer shrink-0 transition-colors"
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

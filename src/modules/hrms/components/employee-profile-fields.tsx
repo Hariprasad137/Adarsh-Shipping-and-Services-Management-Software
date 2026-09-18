@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { Input } from "@/components/ui/input";
-import { PeopleControlButton as MnxAction } from "@/modules/people/components";
+import { Button } from "@/components/ui/button";
 
 type FieldType =
   | "TEXT"
@@ -46,6 +45,9 @@ const emptyForm: FieldForm = {
   position: "0",
   active: true,
 };
+
+const selectClass =
+  "h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)";
 
 export function EmployeeProfileFields() {
   const [fields, setFields] = useState<EmployeeField[]>([]);
@@ -162,7 +164,7 @@ export function EmployeeProfileFields() {
   async function remove(field: EmployeeField) {
     if (
       !window.confirm(
-        `Delete “${field.label}”? Existing employee values for this field will no longer be shown.`,
+        `Delete "${field.label}"? Existing employee values for this field will no longer be shown.`,
       )
     )
       return;
@@ -182,12 +184,12 @@ export function EmployeeProfileFields() {
   }
 
   return (
-    <section className="mnx-panel mnx-accent-edge border border-mono-border/40 bg-mono-card p-6 shadow-ambient">
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6">
       <div className="mb-5 flex items-start gap-3">
-        <Settings2 className="mt-0.5 size-5 text-mono-text" />
+        <Settings2 className="mt-0.5 size-5 text-slate-800 dark:text-slate-100" />
         <div>
-          <h2 className="mnx-title-2 text-mono-text">Employee profile fields</h2>
-          <p className="mt-1 text-xs text-mono-muted">
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Employee profile fields</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Add organisation-specific fields that appear on every HRMS employee profile.
           </p>
         </div>
@@ -204,25 +206,24 @@ export function EmployeeProfileFields() {
           />
         </Field>
         <Field label="Field type">
-          <DropdownSelect
-            ariaLabel="Field type"
+          <select
+            aria-label="Field type"
             value={form.type}
-            onValueChange={(value) =>
+            onChange={(event) =>
               setForm((current) => ({
                 ...current,
-                type: value as FieldType,
+                type: event.target.value as FieldType,
               }))
             }
-            options={[
-              { value: "TEXT", label: "Text" },
-              { value: "TEXTAREA", label: "Long text" },
-              { value: "NUMBER", label: "Number" },
-              { value: "DATE", label: "Date" },
-              { value: "SELECT", label: "Select" },
-              { value: "BOOLEAN", label: "Yes / No" },
-            ]}
-            triggerClassName="w-full"
-          />
+            className={selectClass}
+          >
+            <option value="TEXT">Text</option>
+            <option value="TEXTAREA">Long text</option>
+            <option value="NUMBER">Number</option>
+            <option value="DATE">Date</option>
+            <option value="SELECT">Select</option>
+            <option value="BOOLEAN">Yes / No</option>
+          </select>
         </Field>
         <Field label="Profile section">
           <Input
@@ -265,8 +266,8 @@ export function EmployeeProfileFields() {
             </Field>
           </div>
         ) : null}
-        <label className="flex items-center gap-2 text-xs text-mono-text">
-          <Input
+        <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
+          <input
             type="checkbox"
             checked={form.required}
             onChange={(event) =>
@@ -275,11 +276,12 @@ export function EmployeeProfileFields() {
                 required: event.target.checked,
               }))
             }
+            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
           />
           Required
         </label>
-        <label className="flex items-center gap-2 text-xs text-mono-text">
-          <Input
+        <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
+          <input
             type="checkbox"
             checked={form.active}
             onChange={(event) =>
@@ -288,57 +290,59 @@ export function EmployeeProfileFields() {
                 active: event.target.checked,
               }))
             }
+            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
           />
           Active
         </label>
       </div>
 
       <div className="mt-4 flex gap-2">
-        <MnxAction variant="primary" onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving}>
           {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
           {editingId ? "Update field" : "Add field"}
-        </MnxAction>
-        {editingId ? <MnxAction onClick={reset}>Cancel</MnxAction> : null}
+        </Button>
+        {editingId ? <Button variant="outline" onClick={reset}>Cancel</Button> : null}
       </div>
 
-      <div className="mt-6 space-y-2 border-t border-mono-border/40 pt-5">
+      <div className="mt-6 space-y-2 border-t border-slate-200/90 dark:border-slate-800 pt-5">
         {loading ? (
-          <p className="text-sm text-mono-muted">Loading employee fields…</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Loading employee fields…</p>
         ) : fields.length === 0 ? (
-          <p className="text-sm text-mono-muted">No custom employee fields yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No custom employee fields yet.</p>
         ) : (
           fields.map((field) => (
             <div
               key={field.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-mono-border/40 p-3"
+              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-mono-text">
+                  <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
                     {field.label}
                   </span>
                   {!field.active ? (
-                    <span className="mnx-badge mnx-badge-neutral">Inactive</span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Inactive</span>
                   ) : null}
                   {field.required ? (
-                    <span className="mnx-badge mnx-badge-accent">Required</span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">Required</span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-xs text-mono-muted">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {field.section} · {field.type.toLowerCase()} · key: {field.key}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <MnxAction aria-label={`Edit ${field.label}`} onClick={() => edit(field)}>
+                <Button size="icon" variant="outline" aria-label={`Edit ${field.label}`} onClick={() => edit(field)}>
                   <Pencil className="size-4" />
-                </MnxAction>
-                <MnxAction
-                  aria-label={`Delete ${field.label}`}
+                </Button>
+                <Button
+                  size="icon"
                   variant="destructive"
+                  aria-label={`Delete ${field.label}`}
                   onClick={() => remove(field)}
                 >
                   <Trash2 className="size-4" />
-                </MnxAction>
+                </Button>
               </div>
             </div>
           ))
@@ -350,7 +354,7 @@ export function EmployeeProfileFields() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-mono-muted">
+    <label className="flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
       {label}
       {children}
     </label>

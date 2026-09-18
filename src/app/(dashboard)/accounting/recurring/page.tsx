@@ -1,6 +1,3 @@
-import {
-  AccountingRoutePageHeader,
-} from "@/components/monolith";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { db } from "@/lib/db";
 import { listRecurringSalesInvoiceProfiles } from "@/modules/accounting/recurring-sales-invoices";
@@ -56,11 +53,7 @@ export default async function RecurringTransactionsPage({
     }),
   ]);
   return (
-    <>
-      <AccountingRoutePageHeader
-        title="Recurring Operations"
-        description="Manage recurring sales invoices and recurring bills with guarded draft generation, pause or skip controls, and generated record lineage."
-      />
+    <div className="space-y-4">
       <RecurringSalesClient
         customers={customers}
         branches={branches}
@@ -107,6 +100,6 @@ export default async function RecurringTransactionsPage({
         canManageTemplates={Boolean(caps["accounting.recurring-template.admin"])}
         canProcessOccurrences={Boolean(caps["accounting.recurring-occurrence.process"])}
       />
-    </>
+    </div>
   );
 }

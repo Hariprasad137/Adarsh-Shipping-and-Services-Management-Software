@@ -1,18 +1,80 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
 import { getPayrollWorkspaceData } from "@/modules/hrms/payroll";
-import { WorkspaceBadge, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
-import {
-  PeopleTable,
-  PeopleTableBody,
-  PeopleTableCell,
-  PeopleTableHead,
-  PeopleTableHeader,
-  PeopleTableRow,
-} from "@/modules/people/components";
 import { formatPayrollMoney } from "@/modules/payroll/service";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center rounded-full bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+      {children}
+    </span>
+  );
+}
+
+const tileClass = "rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm";
+
+function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+      <table className={cn("w-full text-sm", className)} {...props} />
+    </div>
+  );
+}
+function TableHeader(props: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <thead className="bg-slate-50 dark:bg-slate-900/60" {...props} />;
+}
+function TableBody(props: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <tbody className="divide-y divide-slate-100 dark:divide-slate-800" {...props} />;
+}
+function TableRow(props: React.HTMLAttributes<HTMLTableRowElement>) {
+  return <tr {...props} />;
+}
+function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
+  return (
+    <th
+      className={cn(
+        "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
+  return <td className={cn("px-3 py-2 text-slate-700 dark:text-slate-200", className)} {...props} />;
+}
 
 function prevMonth(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1, 1));
@@ -62,62 +124,66 @@ export default async function PayrollVarianceReportPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/reports"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Reports Centre
       </Link>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel>
+        <SectionHeading
           title="Payroll Variance & Anomaly Review"
           description={`${current.period.label} vs ${previous.period.label}`}
         />
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-            <div className="text-xs text-[var(--mnx-muted)]">Net Payroll (current)</div>
-            <div className="font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(current.summary.netPayroll)}</div>
+          <div className={tileClass}>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Net Payroll (current)</div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(current.summary.netPayroll)}</div>
           </div>
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-            <div className="text-xs text-[var(--mnx-muted)]">Net Payroll (previous)</div>
-            <div className="font-semibold text-[var(--mnx-text)]">{formatPayrollMoney(previous.summary.netPayroll)}</div>
+          <div className={tileClass}>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Net Payroll (previous)</div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100">{formatPayrollMoney(previous.summary.netPayroll)}</div>
           </div>
-          <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm">
-            <div className="text-xs text-[var(--mnx-muted)]">Change</div>
-            <div className="font-semibold text-[var(--mnx-text)]">{totalChangePct != null ? `${totalChangePct > 0 ? "+" : ""}${totalChangePct.toFixed(1)}%` : "—"}</div>
+          <div className={tileClass}>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Change</div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100">
+              {totalChangePct != null ? `${totalChangePct > 0 ? "+" : ""}${totalChangePct.toFixed(1)}%` : "—"}
+            </div>
           </div>
         </div>
-      </WorkspacePanel>
+      </Panel>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading index="02" title="Flags" description="Negative pay, zero net despite earnings, OT inconsistency, and >=25% period-over-period swings." />
+      <Panel>
+        <SectionHeading
+          title="Flags"
+          description="Negative pay, zero net despite earnings, OT inconsistency, and >=25% period-over-period swings."
+        />
         {flags.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No anomalies detected this period.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No anomalies detected this period.</p>
         ) : (
-          <PeopleTable>
-            <PeopleTableHeader>
-              <PeopleTableRow>
-                <PeopleTableHead>Employee</PeopleTableHead>
-                <PeopleTableHead>Flag</PeopleTableHead>
-              </PeopleTableRow>
-            </PeopleTableHeader>
-            <PeopleTableBody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Employee</TableHead>
+                <TableHead>Flag</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {flags.map((flag, index) => (
-                <PeopleTableRow key={index}>
-                  <PeopleTableCell>{flag.employee}</PeopleTableCell>
-                  <PeopleTableCell>
-                    <WorkspaceBadge variant="warning">
+                <TableRow key={index}>
+                  <TableCell>{flag.employee}</TableCell>
+                  <TableCell>
+                    <Badge>
                       <TriangleAlert className="mr-1 inline size-3" aria-hidden="true" />
                       {flag.issue}
-                    </WorkspaceBadge>
-                  </PeopleTableCell>
-                </PeopleTableRow>
+                    </Badge>
+                  </TableCell>
+                </TableRow>
               ))}
-            </PeopleTableBody>
-          </PeopleTable>
+            </TableBody>
+          </Table>
         )}
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

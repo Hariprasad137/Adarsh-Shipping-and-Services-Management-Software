@@ -3,7 +3,6 @@ import { ShieldAlert } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
-import { WorkspaceState } from "@/components/monolith";
 import { getChaCustomsFeatureFlags, isChaCustomsFeatureEnabled } from "@/modules/cha/customs/feature-flags";
 import { queryCustomsMasterGrid } from "@/modules/cha/customs/masters/service";
 import { masterGridQuerySchema, type MasterGridQueryInput } from "@/modules/cha/customs/masters/schemas";
@@ -18,6 +17,16 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+function GuardState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-10 flex flex-col items-center text-center">
+      <ShieldAlert size={22} className="text-amber-500 mb-2" />
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+    </div>
+  );
+}
+
 export default async function ExportSharedCustomsMasterPage({ params, searchParams }: PageProps) {
   const [{ masterKey }, rawSearchParams] = await Promise.all([params, searchParams]);
   const config = getCustomsMasterPageConfig(masterKey);
@@ -29,12 +38,9 @@ export default async function ExportSharedCustomsMasterPage({ params, searchPara
   const flags = await getChaCustomsFeatureFlags(session.user.orgId);
   if (!isChaCustomsFeatureEnabled(flags, "CHA_CUSTOMS_MASTER_DATA")) {
     return (
-      <WorkspaceState
-        variant="permission"
-        eyebrow="Feature disabled"
+      <GuardState
         title="Customs master data is disabled"
         description="This page stays hidden and inaccessible until the server-side customs master feature flag is enabled."
-        icon={<ShieldAlert size={22} aria-hidden="true" />}
       />
     );
   }
@@ -47,12 +53,9 @@ export default async function ExportSharedCustomsMasterPage({ params, searchPara
 
   if (!canView) {
     return (
-      <WorkspaceState
-        variant="permission"
-        eyebrow="Permission required"
+      <GuardState
         title="Customs master permission required"
         description="Ask an administrator to assign customs master view access before opening this register."
-        icon={<ShieldAlert size={22} aria-hidden="true" />}
       />
     );
   }

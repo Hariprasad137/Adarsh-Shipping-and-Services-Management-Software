@@ -9,8 +9,7 @@ import { ArrowRight, MoreHorizontal, Plane, Settings, Ship } from "lucide-react"
 import { listChaDueDateWarnings, listFilingQueryEscalationWarnings, listJobTypesForSelection, listSection49ValidityWarnings } from "@/modules/cha/service";
 import { DashboardCreateJob } from "@/modules/cha/components/dashboard-create-job";
 import { getChaDashboardMetrics, listChaRecentActivity } from "@/modules/cha/dashboard/queries";
-import { NeonCheckbox } from "@/components/ui/neon-checkbox";
-import { WorkspaceSectionHeading } from "@/components/layout/workspace";
+import { ButtonLink } from "@/components/ui/button";
 import { JobFilingQueryWarningIndicator } from "@/modules/cha/components/warnings/job-filing-query-warning-indicator";
 import { JobSection49ValidityWarningIndicator } from "@/modules/cha/components/warnings/job-section49-validity-warning-indicator";
 import {
@@ -26,6 +25,7 @@ import {
   OperationalTableCell,
   OperationalTableEmpty,
   OperationalTableHead,
+  OperationalVisibleRecords,
 } from "@/components/data-display/operational-data-table";
 import {
   formatChaBadgeLabel,
@@ -41,15 +41,8 @@ import {
   OperationsPanel,
   PendingActionRow,
 } from "@/components/data-display/operations-overview/operations-overview";
-import {
-  ChaMetricCard,
-  ChaMetrics,
-  ChaPageHeader,
-  ChaVisibleRecords,
-} from "@/modules/cha/components/workspace/cha-operations-shared";
 import { ChaDashboardFilterAction } from "@/modules/cha/components/dashboard/cha-dashboard-filter-action";
 import { ChaDashboardSearchAction } from "@/modules/cha/components/dashboard/cha-dashboard-search-action";
-import { ChaHeaderGraphic } from "./graphics/ChaHeaderGraphic";
 
 function formatRelativeTime(date: Date) {
   const diffMs = Date.now() - date.getTime();
@@ -355,33 +348,22 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
     }));
 
   return (
-    <div className="space-y-8">
-      <ChaPageHeader
-        eyebrow={null}
-        title="CHA Dashboard"
-        graphic={<ChaHeaderGraphic />}
-        description="A logistics control tower view for customs clearance, live filing queues, due-date risk, and assigned execution."
-      />
-
-      <ChaMetrics>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
         {metrics.map((metric) => (
-          <ChaMetricCard
-            key={metric.title}
-            title={metric.title}
-            value={metric.value}
-            note={metric.note}
-            accent={metric.accent}
-          />
+          <div key={metric.title} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{metric.title}</span>
+            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{metric.value}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{metric.note}</p>
+          </div>
         ))}
-      </ChaMetrics>
+      </div>
 
-      <section className="mnx-cha-section-block">
-        <WorkspaceSectionHeading
-          className="mnx-cha-outside-heading"
-          index="01"
-          title="My Assigned Jobs"
-          description="Open or manage the jobs currently assigned to you."
-        />
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">My Assigned Jobs</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Open or manage the jobs currently assigned to you.</p>
+        </div>
         <OperationalDataTable>
           <OperationalDataTableHeader
             hideIdentity
@@ -398,15 +380,15 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
                   selectedStages={selectedStages}
                   stages={["DOCUMENT_COLLECTION", "CHECKLIST_PREPARATION", "CHECKLIST_APPROVAL", "FILING", "FILED"]}
                 />
-                <Link href="/cha/jobs" className="mnx-button mnx-button-outline mnx-button-compact">
+                <ButtonLink href="/cha/jobs" variant="outline" size="sm">
                   View All
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link href="/cha/settings" className="mnx-button mnx-button-outline mnx-button-compact">
-                  <Settings aria-hidden="true" />
+                  <ArrowRight size={14} aria-hidden="true" />
+                </ButtonLink>
+                <ButtonLink href="/cha/settings" variant="outline" size="sm">
+                  <Settings size={14} aria-hidden="true" />
                   Settings
-                </Link>
-                <ChaVisibleRecords visible={myJobs.length} total={myJobs.length} />
+                </ButtonLink>
+                <OperationalVisibleRecords visible={myJobs.length} total={myJobs.length} />
               </>
             }
           />
@@ -415,7 +397,11 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
               <thead>
                 <tr>
                   <OperationalTableHead>
-                    <NeonCheckbox aria-label="Select all assigned jobs" />
+                    <input
+                      type="checkbox"
+                      aria-label="Select all assigned jobs"
+                      className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                    />
                   </OperationalTableHead>
                   <OperationalTableHead>Job Number</OperationalTableHead>
                   <OperationalTableHead>Customer</OperationalTableHead>
@@ -429,8 +415,8 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
                 {myJobs.length === 0 ? (
                   <OperationalTableEmpty colSpan={7}>
                     <div className="flex flex-col items-center justify-center p-14 text-center">
-                      <p className="text-sm mnx-text-primary">You don&apos;t have any active job assignments yet.</p>
-                      <p className="mt-1 text-xs mnx-text-muted">New work will appear here automatically.</p>
+                      <p className="text-sm text-slate-800 dark:text-slate-100">You don&apos;t have any active job assignments yet.</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">New work will appear here automatically.</p>
                     </div>
                   </OperationalTableEmpty>
                 ) : (
@@ -446,12 +432,16 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
                     return (
                       <ClickableRow key={job.id} href={`/cha/jobs/${job.id}`}>
                         <OperationalTableCell>
-                          <NeonCheckbox aria-label={`Select ${job.jobNumber}`} />
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${job.jobNumber}`}
+                            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                          />
                         </OperationalTableCell>
                         <OperationalPrimaryCell
                           primary={
                             <span className="flex items-center gap-2">
-                              <Link href={`/cha/jobs/${job.id}`} className="transition-colors mnx-hover-accent">
+                              <Link href={`/cha/jobs/${job.id}`} className="transition-colors hover:text-(--frappe-primary)">
                                 {job.jobNumber}
                               </Link>
                               {section49WarningMap.get(job.id) ? (
@@ -523,7 +513,7 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
                 title="You're all caught up"
               />
             ) : (
-              <div className="mnx-pending-action-list">
+              <div>
                 {pendingActions.map((item) => (
                   <PendingActionRow
                     key={item.id}
@@ -553,7 +543,7 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
                 title="No upcoming expiries"
               />
             ) : (
-              <div className="mnx-expiry-list">
+              <div>
                 {expiringItems.map((item) => (
                   <ExpiryRow
                     key={item.id}
@@ -570,7 +560,7 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
           </OperationsPanel>
 
           <OperationsPanel
-            className="mnx-operations-panel-full"
+            className="lg:col-span-2"
             count={Math.min(recentActivity.length, 6)}
             label="Operational feed"
             title="Recent Activity"

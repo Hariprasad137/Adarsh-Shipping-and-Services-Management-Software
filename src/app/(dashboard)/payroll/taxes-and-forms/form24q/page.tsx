@@ -2,7 +2,73 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { WorkspaceAlert, WorkspaceBadge, WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+function Alert({
+  children,
+  variant = "info",
+}: {
+  children: React.ReactNode;
+  variant?: "info" | "warning";
+}) {
+  const tone =
+    variant === "warning"
+      ? "border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300"
+      : "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)";
+  return (
+    <div role="alert" className={`rounded-xl border px-4 py-3 text-sm ${tone}`}>
+      {children}
+    </div>
+  );
+}
+
+function Badge({
+  children,
+  variant = "neutral",
+}: {
+  children: React.ReactNode;
+  variant?: "neutral" | "danger";
+}) {
+  const tone =
+    variant === "danger"
+      ? "bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 border-red-200 dark:border-red-900/60"
+      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tone}`}>
+      {children}
+    </span>
+  );
+}
 
 // Phase 29: reference taxes-and-forms_form24q (labeled "Form 138 (Formerly
 // Form 24Q)" in the captured org) — docs/payroll/ZOHO_PAYROLL_REFERENCE_MANIFEST.md,
@@ -38,14 +104,14 @@ export default async function PayrollForm24QPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/taxes-and-forms"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Taxes &amp; Forms
       </Link>
 
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title={`Form 24Q — FY ${fyStartYear}-${fyStartYear + 1}`}
           description="Quarterly TDS return filing periods."
@@ -56,29 +122,29 @@ export default async function PayrollForm24QPage() {
             return (
               <li
                 key={q.label}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)] bg-[var(--mnx-surface-soft)] p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-sm"
               >
                 <div>
-                  <div className="font-semibold text-[var(--mnx-text)]">
+                  <div className="font-semibold text-slate-900 dark:text-slate-100">
                     {q.label} · Deposit Period {formatDate(q.start)} - {formatDate(q.end)}
                   </div>
-                  <div className="text-xs text-[var(--mnx-muted)]">Due Date {formatDate(q.due)}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Due Date {formatDate(q.due)}</div>
                 </div>
                 {overdueDays > 0 ? (
-                  <WorkspaceBadge variant="danger">Overdue by {overdueDays} days</WorkspaceBadge>
+                  <Badge variant="danger">Overdue by {overdueDays} days</Badge>
                 ) : (
-                  <WorkspaceBadge variant="neutral">Upcoming</WorkspaceBadge>
+                  <Badge variant="neutral">Upcoming</Badge>
                 )}
               </li>
             );
           })}
         </ul>
-        <WorkspaceAlert variant="info">
+        <Alert variant="info">
           Per-quarter TDS totals and return preparation/export are not
           implemented — this repository does not store a per-component TDS
           breakdown per pay run yet (Phase 29 gap).
-        </WorkspaceAlert>
-      </WorkspacePanel>
+        </Alert>
+      </Panel>
     </div>
   );
 }

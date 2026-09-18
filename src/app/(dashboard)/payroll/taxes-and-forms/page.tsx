@@ -1,5 +1,38 @@
 import Link from "next/link";
-import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/workspace";
+
+function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={`rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 ${className}`}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  index,
+  title,
+  description,
+}: {
+  index?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        {index ? <span className="mr-2 text-(--frappe-primary)">{index}</span> : null}
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      ) : null}
+    </header>
+  );
+}
+
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
 
 // Phase 27-31: Zoho's Taxes & Forms area — Form 16, Form 24Q, Tax
 // Liabilities, and Tax Payments (docs/payroll/MONOLITH_PAYROLL_INTEGRATION_MAP.md,
@@ -9,30 +42,30 @@ import { WorkspacePanel, WorkspaceSectionHeading } from "@/components/layout/wor
 export default function PayrollTaxesAndFormsPage() {
   return (
     <div className="space-y-6">
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
+      <Panel>
+        <SectionHeading
           index="01"
           title="Taxes & Forms"
           description="The Compliance tab shows employee identity (PAN/UAN) readiness for payroll."
         />
         <div className="flex flex-wrap gap-2">
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/compliance">
+          <Link className={secondaryButtonClass} href="/payroll/compliance">
             Open Compliance
           </Link>
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/taxes-and-forms/form16">
+          <Link className={secondaryButtonClass} href="/payroll/taxes-and-forms/form16">
             Open Form 16
           </Link>
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/taxes-and-forms/form24q">
+          <Link className={secondaryButtonClass} href="/payroll/taxes-and-forms/form24q">
             Open Form 24Q
           </Link>
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/taxes-and-forms/tax-liabilities">
+          <Link className={secondaryButtonClass} href="/payroll/taxes-and-forms/tax-liabilities">
             Open Tax Liabilities
           </Link>
-          <Link className="mnx-button mnx-button-secondary" href="/payroll/taxes-and-forms/tax-payments">
+          <Link className={secondaryButtonClass} href="/payroll/taxes-and-forms/tax-payments">
             Open Tax Payments
           </Link>
         </div>
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }

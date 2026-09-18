@@ -39,13 +39,13 @@ export type ActivityRow = {
 type Kind = "TASK" | "EVENT";
 
 const PRIORITY_STYLE: Record<string, string> = {
-  HIGH: "bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]",
-  NORMAL: "bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]",
-  LOW: "bg-[var(--mnx-surface)] text-[var(--mnx-muted)]",
+  HIGH: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
+  NORMAL: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  LOW: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
 };
 
 const panelClass =
-  "rounded-xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/50";
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
 
 // Map the polymorphic relatedToType values seen in the wild to a CRM route.
 const RELATED_ROUTE: Record<string, string> = {
@@ -203,24 +203,21 @@ export function ActivityWorkspace({
 
   const statCards: { label: string; value: number; tone?: string }[] = [
     { label: `Open ${label}s`, value: counts.open },
-    { label: "Overdue", value: counts.overdue, tone: "var(--mnx-danger)" },
-    { label: isEvent ? "Starts within 24h" : "Due within 24h", value: counts.soon, tone: "var(--mnx-warning)" },
-    { label: "Completed", value: counts.done, tone: "var(--mnx-success)" },
+    { label: "Overdue", value: counts.overdue, tone: "text-rose-600 dark:text-rose-400" },
+    { label: isEvent ? "Starts within 24h" : "Due within 24h", value: counts.soon, tone: "text-amber-600 dark:text-amber-400" },
+    { label: "Completed", value: counts.done, tone: "text-emerald-600 dark:text-emerald-400" },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* stat row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {statCards.map((s) => (
           <div key={s.label} className={`${panelClass} p-4`}>
-            <p
-              className="text-2xl font-bold"
-              style={s.tone ? { color: s.tone } : { color: "var(--mnx-text-strong)" }}
-            >
+            <p className={`text-2xl font-bold ${s.tone ?? "text-slate-800 dark:text-slate-100"}`}>
               {s.value}
             </p>
-            <p className="text-[11px] uppercase tracking-wider font-semibold text-[var(--mnx-muted)] mt-1">
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400 mt-1">
               {s.label}
             </p>
           </div>
@@ -236,8 +233,8 @@ export function ActivityWorkspace({
               onClick={() => setFilter(f)}
               className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg border transition-colors ${
                 filter === f
-                  ? "border-[var(--mnx-accent)]/50 bg-[var(--mnx-accent-soft)] text-[var(--mnx-accent-text)]"
-                  : "border-[var(--mnx-border)]/50 text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)]"
+                  ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                  : "border-slate-200/90 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
             >
               {f}
@@ -246,7 +243,7 @@ export function ActivityWorkspace({
         </div>
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm"
         >
           {showForm ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
           {showForm ? "Cancel" : `New ${label}`}
@@ -258,29 +255,29 @@ export function ActivityWorkspace({
         <form onSubmit={submitNew} className={`${panelClass} p-5 space-y-4`}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block md:col-span-2">
-              <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Title *</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Title *</span>
               <input
                 name="title"
                 autoFocus
                 required
-                className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
                 placeholder={isEvent ? "Client meeting — rate discussion" : "Follow up on pending quote"}
               />
             </label>
             <label className="block md:col-span-2">
-              <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Description</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Description</span>
               <textarea
                 name="description"
                 rows={2}
-                className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm resize-y"
+                className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 resize-y"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Priority</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Priority</span>
               <select
                 name="priority"
                 defaultValue="NORMAL"
-                className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
               >
                 <option value="LOW">Low</option>
                 <option value="NORMAL">Normal</option>
@@ -290,37 +287,37 @@ export function ActivityWorkspace({
             {isEvent ? (
               <>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Starts</span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Starts</span>
                   <input
                     type="datetime-local"
                     name="startAt"
-                    className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Ends</span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Ends</span>
                   <input
                     type="datetime-local"
                     name="endAt"
-                    className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
                   />
                 </label>
                 <label className="block md:col-span-2">
-                  <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Location</span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Location</span>
                   <input
                     name="location"
-                    className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
                     placeholder="Office / customer site / video call"
                   />
                 </label>
               </>
             ) : (
               <label className="block">
-                <span className="text-xs font-semibold text-[var(--mnx-muted)] uppercase tracking-wide">Due date</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Due date</span>
                 <input
                   type="date"
                   name="dueAt"
-                  className="mt-1 w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200"
                 />
               </label>
             )}
@@ -329,7 +326,7 @@ export function ActivityWorkspace({
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wide rounded-lg bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wide rounded-lg bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm disabled:opacity-50"
             >
               {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
               Create {label}
@@ -339,9 +336,9 @@ export function ActivityWorkspace({
       )}
 
       {/* list */}
-      <div className={`${panelClass} divide-y divide-[var(--mnx-border)]/30`}>
+      <div className={`${panelClass} divide-y divide-slate-200/90 dark:divide-slate-800`}>
         {visible.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[var(--mnx-muted)]">
+          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
             No {label}s in this view.
           </div>
         ) : (
@@ -350,13 +347,13 @@ export function ActivityWorkspace({
               <button
                 onClick={() => toggleComplete(row)}
                 disabled={isPending && busyId === row.id}
-                className="mt-0.5 shrink-0 text-[var(--mnx-muted)] hover:text-[var(--mnx-success)] disabled:opacity-50"
+                className="mt-0.5 shrink-0 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-50"
                 aria-label={row.done ? "Reopen" : "Mark complete"}
               >
                 {isPending && busyId === row.id ? (
                   <Loader2 className="size-5 animate-spin" />
                 ) : row.done ? (
-                  <CheckCircle2 className="size-5 text-[var(--mnx-success)]" />
+                  <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
                 ) : (
                   <Circle className="size-5" />
                 )}
@@ -367,8 +364,8 @@ export function ActivityWorkspace({
                   <span
                     className={`text-sm font-semibold ${
                       row.done
-                        ? "line-through text-[var(--mnx-muted)]"
-                        : "text-[var(--mnx-text-strong)]"
+                        ? "line-through text-slate-400 dark:text-slate-500"
+                        : "text-slate-800 dark:text-slate-100"
                     }`}
                   >
                     {row.title}
@@ -381,15 +378,15 @@ export function ActivityWorkspace({
                     {row.priority}
                   </span>
                   {row.overdue && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[var(--mnx-danger-bg)] text-[var(--mnx-danger)]">
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400">
                       Overdue
                     </span>
                   )}
                 </div>
                 {row.description && (
-                  <p className="mt-1 text-xs text-[var(--mnx-muted)] line-clamp-2">{row.description}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{row.description}</p>
                 )}
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--mnx-muted)]">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1">
                     <CalendarClock className="size-3" />
                     {isEvent
@@ -406,7 +403,7 @@ export function ActivityWorkspace({
                   {relatedHref(row.relatedToType, row.relatedToId) && (
                     <Link
                       href={relatedHref(row.relatedToType, row.relatedToId)!}
-                      className="text-[var(--mnx-accent)] hover:underline"
+                      className="text-(--frappe-primary) hover:underline"
                     >
                       {relatedLabel(row.relatedToType)} ↗
                     </Link>
@@ -417,7 +414,7 @@ export function ActivityWorkspace({
               <button
                 onClick={() => remove(row.id)}
                 disabled={isPending && busyId === row.id}
-                className="shrink-0 text-[var(--mnx-muted)] hover:text-[var(--mnx-danger)] disabled:opacity-50"
+                className="shrink-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50"
                 aria-label="Delete"
               >
                 <Trash2 className="size-4" />

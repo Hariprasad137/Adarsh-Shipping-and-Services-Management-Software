@@ -2,20 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  OperationalDataTableHeader,
-  OperationalVisibleRecords,
-} from "@/components/data-display/operational-data-table";
-import {
-  CategorizedFilterMenuPanel,
-  FilterActiveLinks,
-  type FilterMenuPanelSection,
-} from "@/components/forms/filter-menu";
-import { Input } from "@/components/ui/input";
-import { ChaFilterMenu as FilterMenu } from "@/components/monolith";
-import { CrmActionLink } from "@/modules/crm/components/workspace/crm-workspace";
-import { Plus, Search, Settings2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Plus, Search, Settings2 } from "lucide-react";
 
 type LeadTabKey = "unopened" | "not_interested" | "unreachable";
 
@@ -39,6 +27,12 @@ function buildLeadsHref({
   return `/crm/leads?${params.toString()}`;
 }
 
+const TABS: { key: LeadTabKey; label: string }[] = [
+  { key: "unopened", label: "Unopened / Due" },
+  { key: "not_interested", label: "Not Interested" },
+  { key: "unreachable", label: "Unreachable" },
+];
+
 export function LeadRegisterToolbar({
   displayedCount,
   leadStatuses,
@@ -58,10 +52,6 @@ export function LeadRegisterToolbar({
 }) {
   const router = useRouter();
   const [searchDraft, setSearchDraft] = useState(search);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategoryKey, setActiveCategoryKey] = useState("status");
-
-  const activeFilterCount = [Boolean(search), Boolean(status)].filter(Boolean).length;
 
   const pushFilters = ({
     nextSearch = searchDraft,
@@ -72,142 +62,95 @@ export function LeadRegisterToolbar({
     nextStatus?: string;
     nextTab?: LeadTabKey;
   }) => {
-    router.push(
-      buildLeadsHref({
-        search: nextSearch,
-        status: nextStatus,
-        tab: nextTab,
-      }),
-    );
+    router.push(buildLeadsHref({ search: nextSearch, status: nextStatus, tab: nextTab }));
   };
 
-  const sections: FilterMenuPanelSection[] = [
-    {
-      key: "status",
-      label: "Lead Status",
-      value: status ? formatStatusLabel(status) : "All",
-      active: Boolean(status),
-      options: [
-        {
-          key: "status-all",
-          label: "All Statuses",
-          selected: !status,
-          onSelect: () => {
-            setMenuOpen(false);
-            pushFilters({ nextStatus: "" });
-          },
-        },
-        ...leadStatuses.map((item) => ({
-          key: `status-${item}`,
-          label: formatStatusLabel(item),
-          selected: status === item,
-          onSelect: () => {
-            setMenuOpen(false);
-            pushFilters({ nextStatus: status === item ? "" : item });
-          },
-        })),
-      ],
-    },
-  ];
-
-  const activeLinks = [
-    search
-      ? {
-          key: "search",
-          label: `Search: ${search} x`,
-          href: buildLeadsHref({ search: "", status, tab }),
-        }
-      : null,
-    status
-      ? {
-          key: "status",
-          label: `Status: ${formatStatusLabel(status)} x`,
-          href: buildLeadsHref({ search, status: "", tab }),
-        }
-      : null,
-  ].filter(Boolean) as { href: string; key: string; label: string }[];
-
   return (
-    <>
-      <OperationalDataTableHeader
-        hideIdentity
-        actions={
-          <>
-            <form
-              method="GET"
-              className="mnx-operational-toolbar-search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                pushFilters({ nextSearch: searchDraft });
-              }}
-            >
-              <label className="mnx-search-field">
-                <Search aria-hidden="true" />
-                <Input
-                  aria-label="Search leads"
-                  type="search"
-                  name="search"
-                  value={searchDraft}
-                  onChange={(event) => setSearchDraft(event.target.value)}
-                  placeholder="Search leads by name, email, company..."
-                />
-              </label>
-              <FilterMenu
-                open={menuOpen}
-                onOpenChange={setMenuOpen}
-                activeCount={activeFilterCount}
-                ariaLabel="Open lead filters"
-                contentClassName="w-[min(320px,calc(100vw-1rem))]"
-              >
-                <CategorizedFilterMenuPanel
-                  activeCategoryKey={activeCategoryKey}
-                  onActiveCategoryChange={setActiveCategoryKey}
-                  sections={sections}
-                  title="Filters"
-                />
-              </FilterMenu>
-            </form>
-            <CrmActionLink href="/crm/lead-sources">
-              <Settings2 className="size-4" />
-              <span>Lead Sources</span>
-            </CrmActionLink>
-            <CrmActionLink href="/crm/leads/new" primary>
-              <Plus className="size-4" />
-              <span>Create Lead</span>
-            </CrmActionLink>
-            <OperationalVisibleRecords visible={displayedCount} total={totalCount} />
-          </>
-        }
-      />
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-4">
+        <form
+          className="relative flex-1 max-w-md"
+          onSubmit={(event) => {
+            event.preventDefault();
+            pushFilters({ nextSearch: searchDraft });
+          }}
+        >
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            aria-label="Search leads"
+            type="search"
+            name="search"
+            value={searchDraft}
+            onChange={(event) => setSearchDraft(event.target.value)}
+            placeholder="Search leads by name, email, company..."
+            className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+          />
+        </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--mnx-border)] px-4 py-3">
-        <div className="mnx-operational-filter-group">
+        <select
+          aria-label="Filter by lead status"
+          value={status}
+          onChange={(event) => pushFilters({ nextStatus: event.target.value })}
+          className="w-full lg:w-56 appearance-none px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 font-medium focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+        >
+          <option value="">All Statuses</option>
+          {leadStatuses.map((item) => (
+            <option key={item} value={item}>
+              {formatStatusLabel(item)}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex items-center gap-2 shrink-0">
           <Link
-            href={buildLeadsHref({ search, status, tab: "unopened" })}
-            className={tab === "unopened" ? "active" : undefined}
+            href="/crm/lead-sources"
+            className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm rounded-xl transition-all"
           >
-            Unopened / Due
-            <span>{tabCounts.unopened}</span>
+            <Settings2 size={14} />
+            <span>Lead Sources</span>
           </Link>
           <Link
-            href={buildLeadsHref({ search, status, tab: "not_interested" })}
-            className={tab === "not_interested" ? "active" : undefined}
+            href="/crm/leads/new"
+            className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white font-semibold text-sm rounded-xl shadow-sm transition-colors active:scale-[0.99]"
           >
-            Not Interested
-            <span>{tabCounts.not_interested}</span>
-          </Link>
-          <Link
-            href={buildLeadsHref({ search, status, tab: "unreachable" })}
-            className={tab === "unreachable" ? "active" : undefined}
-          >
-            Unreachable
-            <span>{tabCounts.unreachable}</span>
+            <Plus size={14} />
+            <span>Create Lead</span>
           </Link>
         </div>
-        {activeLinks.length > 0 ? (
-          <FilterActiveLinks links={activeLinks} clearHref={buildLeadsHref({ tab })} />
-        ) : null}
       </div>
-    </>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-1.5">
+          {TABS.map(({ key, label }) => {
+            const isActive = tab === key;
+            return (
+              <Link
+                key={key}
+                href={buildLeadsHref({ search, status, tab: key })}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                  isActive
+                    ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
+                    : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700"
+                }`}
+              >
+                {label}
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/70 dark:bg-slate-900/40"
+                      : "bg-slate-200/70 dark:bg-slate-700/70"
+                  }`}
+                >
+                  {tabCounts[key]}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Showing {displayedCount} of {totalCount}
+        </span>
+      </div>
+    </div>
   );
 }

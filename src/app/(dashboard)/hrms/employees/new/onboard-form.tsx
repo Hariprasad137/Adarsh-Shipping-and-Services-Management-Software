@@ -1,8 +1,11 @@
 "use client";
 
-import { PeopleControlButton as MnxAction } from "@/modules/people/components/people-controls";
-
-import { Children, isValidElement, type ReactNode, useState } from "react";
+import {
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,9 +18,39 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/modules/notifications/client";
+
+function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      className={`w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors disabled:opacity-60 ${className ?? ""}`}
+      {...props}
+    />
+  );
+}
+
+const ACTION_VARIANT_CLASS: Record<string, string> = {
+  primary: "bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white shadow-sm",
+  secondary:
+    "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300",
+};
+
+function MnxAction({
+  variant = "primary",
+  className,
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary";
+}) {
+  return (
+    <button
+      type={type}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-60 ${ACTION_VARIANT_CLASS[variant]} ${className ?? ""}`}
+      {...props}
+    />
+  );
+}
 
 type Division = { id: string; name: string };
 type Department = {
@@ -58,7 +91,7 @@ function joinedAddress(
 }
 
 function sectionCardClass(extra = "") {
-  return `mnx-panel mnx-accent-edge mnx-content-wide border border-mono-border/40 bg-mono-card p-5 shadow-sm sm:p-6 ${extra}`.trim();
+  return `bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 sm:p-6 ${extra}`.trim();
 }
 
 export function OnboardForm({
@@ -180,15 +213,15 @@ export function OnboardForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <section className="mnx-panel mnx-accent-edge mnx-content-wide flex flex-col gap-4 border border-mono-border/40 bg-mono-card p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--mnx-accent)]/15 text-[var(--mnx-accent-text)]">
+      <section className="flex flex-col gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 sm:flex-row sm:items-center sm:p-6">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
           <MailCheck className="size-5" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-mono-text">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Invite an employee
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-mono-muted">
+          <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             Create the pending employee record and send a secure, single-use
             invitation. The employee chooses their own password before login is
             enabled.
@@ -409,21 +442,21 @@ export function OnboardForm({
               </FormGrid>
 
               <div className="space-y-3">
-                <p className="text-sm font-medium text-mono-text">Roles</p>
+                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Roles</p>
                 <div className="flex flex-wrap gap-2">
                   {roles.map((role) => (
-                    <MnxAction
+                    <button
                       key={role.id}
                       type="button"
                       onClick={() => toggleRole(role.id)}
-                      className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                      className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                         selectedRoles.includes(role.id)
-                          ? "border-[var(--mnx-accent)] bg-[var(--mnx-accent)] text-[var(--mnx-text)]"
-                          : "border-mono-border/50 bg-mono-card text-mono-text hover:border-[var(--mnx-accent)]/50"
+                          ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
+                          : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-(--frappe-primary-soft-border)"
                       }`}
                     >
                       {role.name}
-                    </MnxAction>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -516,7 +549,7 @@ export function OnboardForm({
           </InfoCard>
 
           {error ? (
-            <p className="rounded-2xl border border-[var(--mnx-danger)] bg-[var(--mnx-danger-bg)] px-4 py-3 text-sm text-[var(--mnx-danger)]">
+            <p className="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
               {error}
             </p>
           ) : null}
@@ -529,26 +562,22 @@ export function OnboardForm({
         )}
       >
         <div>
-          <h2 className="text-base font-semibold text-mono-text">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Send employee invitation
           </h2>
-          <p className="mt-1 text-sm text-mono-muted">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             The employee will appear immediately with an Invited status and can
             activate login from the email link.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <MnxAction
-            type="submit"
-            disabled={loading}
-            className="rounded-lg bg-[var(--mnx-accent)] px-5 py-2 font-medium text-[var(--mnx-text)] transition hover:bg-[var(--mnx-accent)] disabled:opacity-50"
-          >
+          <MnxAction type="submit" disabled={loading}>
             <Send className="size-4" aria-hidden="true" />
             {loading ? "Sending invitation…" : "Create and send invitation"}
           </MnxAction>
           <Link
             href="/hrms/employees"
-            className="rounded-lg border border-mono-border/50 bg-mono-card px-5 py-2 font-medium text-mono-text transition hover:bg-mono-soft"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Cancel
           </Link>
@@ -572,13 +601,13 @@ function InfoCard({
   return (
     <section className={sectionCardClass()}>
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)]">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
           {icon}
         </span>
         <div>
-          <h2 className="mnx-title-2 text-mono-text">{title}</h2>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
           {description ? (
-            <p className="mt-1 text-sm text-mono-muted">{description}</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
           ) : null}
         </div>
       </div>
@@ -608,7 +637,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-mono-text">
+      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </label>
       <Input
@@ -634,40 +663,20 @@ function SelectField({
   onChange?: (value: string) => void;
   value?: string;
 }) {
-  const options = Array.from(Children.toArray(children)).flatMap((child) => {
-    if (!isValidElement(child) || child.type !== "option") {
-      return [];
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const props = child.props as any;
-    const optionValue = typeof props.value === "string" ? props.value : "";
-    const optionLabel =
-      typeof props.children === "string"
-        ? props.children
-        : String(props.children ?? "");
-
-    return [
-      {
-        disabled: Boolean(props.disabled),
-        label: optionLabel,
-        value: optionValue,
-      },
-    ];
-  });
-
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-mono-text">
+      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </label>
-      <DropdownSelect
-        ariaLabel={label}
+      <select
+        aria-label={label}
         name={name}
-        onValueChange={onChange}
-        options={options}
         value={value}
-      />
+        onChange={(event) => onChange?.(event.target.value)}
+        className="h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+      >
+        {children}
+      </select>
     </div>
   );
 }

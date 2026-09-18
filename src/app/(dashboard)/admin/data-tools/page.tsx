@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { WorkbookImportForm } from "./workbook-import-form";
 import { Database, FileSpreadsheet } from "lucide-react";
 import { AdminPanel, AdminPanelHeader } from "@/modules/admin/components/admin-workspace";
-import { WorkspaceSectionHeading } from "@/components/layout/workspace";
 
 export const metadata = {
   title: "Data Tools | Admin | Adarsh Shipping",
@@ -18,11 +17,19 @@ export default async function DataToolsPage() {
 
   return (
     <>
-      <WorkspaceSectionHeading
-        index="01"
-        title="Controlled data operations"
-        description="Use validated, permission-gated tools and review the reset procedure before changing organisation data."
-      />
+      <header className="flex items-start gap-3">
+        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-(--frappe-primary-soft) text-[11px] font-bold text-(--frappe-primary-strong)">
+          01
+        </span>
+        <div>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            Controlled data operations
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Use validated, permission-gated tools and review the reset procedure before changing organisation data.
+          </p>
+        </div>
+      </header>
       <div className="mnx-admin-split">
         <AdminPanel>
           <AdminPanelHeader

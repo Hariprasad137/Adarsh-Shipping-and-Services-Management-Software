@@ -1,12 +1,8 @@
 "use client";
 
-import { Textarea } from "@/components/ui/textarea";
 import { DateInput } from "@/components/ui/date-input";
-import {
-  ChaDialogLayer,
-  ChaDropdownSelect as DropdownSelect,
-  ChaNativeSelect as NativeSelect,
-} from "@/modules/cha/components/workspace/cha-workspace";
+import { NativeSelect } from "@/components/ui/native-select";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -29,18 +25,32 @@ import {
   createShipmentTypeAction,
   getNextJobNumberPreviewAction,
 } from "@/modules/cha/actions";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 const MotionButton = motion.create(Button);
 
 const ADD_NEW_JOB_TYPE = "__add_new_job_type__";
 const ADD_NEW_SHIPMENT_TYPE = "__add_new_shipment_type__";
 const ALWAYS_VISIBLE_OWNER_MANAGER_EMAILS = ["hr@adarshshipping.in"];
-const CHA_CREATE_TEXTAREA_CLASS =
-  "mnx-cha-dialog-control min-h-[112px] w-full px-4 py-3 text-sm";
-const CHA_CREATE_INPUT_CLASS = "mnx-cha-dialog-control !h-11";
-const CHA_CREATE_SELECT_CLASS = "mnx-cha-dialog-control !h-11";
+
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+
+const inputClass =
+  "h-11 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const textareaClass =
+  "w-full min-h-28 resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const selectClass =
+  "h-11 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+      {children}
+    </span>
+  );
+}
 
 type CreatedJobSummary = {
   id: string;
@@ -55,18 +65,18 @@ function getPriorityPresentation(priority: string) {
     case "HIGH":
       return {
         badge: "P1",
-        tone: "mnx-border-danger mnx-bg-danger mnx-text-danger mnx-border-danger mnx-bg-danger mnx-text-danger",
+        tone: "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-400",
       };
     case "LOW":
       return {
         badge: "P3",
-        tone: "mnx-border mnx-bg-soft mnx-text-muted mnx-border mnx-bg-soft mnx-text-muted",
+        tone: "border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400",
       };
     case "MEDIUM":
     default:
       return {
         badge: "P2",
-        tone: "mnx-border-warning mnx-bg-warning mnx-text-warning mnx-border-warning mnx-bg-warning mnx-text-warning",
+        tone: "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400",
       };
   }
 }
@@ -103,27 +113,29 @@ function CreateJobSuccessOverlay({
   );
 
   return (
-    <ChaDialogLayer
+    <WorkspaceDialogLayer
       open={open}
       onClose={onAutoFinish}
-      size="wide"
+      size="default"
       labelledBy="create-job-success-title"
     >
       <AnimatePresence>
         <motion.div
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="mnx-dialog mnx-cha-success-dialog"
+          className="grid max-h-[86vh] grid-rows-[auto_minmax(0,1fr)_auto]"
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           initial={{ opacity: 0, y: 24, scale: 0.97 }}
           transition={{ duration: 0.32, ease: "easeOut" }}
         >
-          <header>
+          <header className="flex items-start justify-between gap-6 border-b border-slate-200 dark:border-slate-800 p-6">
             <div>
-              <p className="mnx-label mnx-text-success">Workflow launched</p>
-              <h2 id="create-job-success-title">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                Workflow launched
+              </p>
+              <h2 id="create-job-success-title" className="mt-1 text-lg font-bold text-slate-800 dark:text-slate-100">
                 Customs clearance job created
               </h2>
-              <p>
+              <p className="mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
                 The shipment workflow, document requirements, and team
                 assignments are ready.
               </p>
@@ -139,12 +151,12 @@ function CreateJobSuccessOverlay({
               <X size={18} />
             </Button>
           </header>
-          <div className="mnx-dialog-content">
-            <div className="mnx-cha-success-route">
+          <div className="overflow-y-auto p-7">
+            <div className="flex items-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-4">
               <MotionButton
                 animate={reducedMotion ? { scale: 1 } : { scale: [1, 1.04, 1] }}
                 aria-label={`${transportLabel} workflow active`}
-                className="mnx-cha-success-icon"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)"
                 transition={
                   reducedMotion
                     ? { duration: 0 }
@@ -155,33 +167,33 @@ function CreateJobSuccessOverlay({
                 <TransportIcon size={24} />
               </MotionButton>
               <div>
-                <p className="mnx-label">Workflow status</p>
-                <p className="mt-1 text-sm mnx-text-strong">
+                <FieldLabel>Workflow status</FieldLabel>
+                <p className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">
                   Job initialized and active
                 </p>
               </div>
-              <CheckCircle2 className="ml-auto mnx-text-success" size={24} />
+              <CheckCircle2 className="ml-auto text-emerald-500" size={24} />
             </div>
-            <div className="mnx-cha-success-grid">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 { label: "Job number", value: summary.jobNumber },
                 { label: "Customer", value: summary.customerName },
                 { label: "Shipment type", value: summary.shipmentTypeName },
                 { label: "Assigned manager", value: summary.managerName },
               ].map((item) => (
-                <div className="mnx-cha-success-stat" key={item.label}>
-                  <p className="mnx-label">{item.label}</p>
-                  <p className="mt-2 text-sm font-semibold mnx-text-strong">
+                <div key={item.label} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                  <FieldLabel>{item.label}</FieldLabel>
+                  <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-100">
                     {item.value}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-xs mnx-text-muted">
+            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
               Redirecting back to CHA shortly.
             </p>
           </div>
-          <footer>
+          <footer className="flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 p-5">
             <Button variant="outline" onClick={onCreateAnother} type="button">
               Create another job
             </Button>
@@ -192,7 +204,7 @@ function CreateJobSuccessOverlay({
           </footer>
         </motion.div>
       </AnimatePresence>
-    </ChaDialogLayer>
+    </WorkspaceDialogLayer>
   );
 }
 
@@ -1144,787 +1156,773 @@ export function CreateJobDialog({
   const formContent = (
     <form
       onSubmit={handleCreateJob}
-      className={cn(
-        "mnx-dialog mnx-cha-create-dialog",
-        variant === "dialog" ? "h-full" : "min-h-0",
-      )}
+      className={`grid ${variant === "dialog" ? "h-full" : "min-h-0"} grid-rows-[auto_minmax(0,1fr)_auto]`}
     >
-          <header>
+      <header className="flex items-start justify-between gap-6 border-b border-slate-200 dark:border-slate-800 p-6">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            New customs job
+          </p>
+          <h2 id="create-job-title" className="mt-1 text-lg font-bold text-slate-800 dark:text-slate-100">
+            Initialize customs clearance job
+          </h2>
+          <p className="mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
+            Start a new CHA shipment workflow and capture its operational
+            details.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDemoFill}
+            className="gap-2"
+          >
+            <Sparkles size={14} />
+            Demo fill
+          </Button>
+          <Button
+            onClick={dismissCreateSurface}
+            variant="outline"
+            mode="icon"
+            size="sm"
+            type="button"
+            aria-label={
+              variant === "page"
+                ? "Return to the CHA jobs register"
+                : "Close job creation dialog"
+            }
+          >
+            <X size={17} />
+          </Button>
+        </div>
+      </header>
+      <div className="overflow-y-auto p-7">
+        <div className="space-y-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
-              <p className="mnx-label">New customs job</p>
-              <h2 id="create-job-title">Initialize customs clearance job</h2>
-              <p>
-                Start a new CHA shipment workflow and capture its operational
-                details.
+              <FieldLabel>Job initialization</FieldLabel>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Customer, numbering, shipment, and team configuration.
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleDemoFill}
-                className="gap-2"
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5">
+                {activeBranch?.name || "Select branch"}
+              </span>
+              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5">
+                {activeCustomer?.name || "Select customer"}
+              </span>
+              <span className="flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5">
+                <ActiveShipmentIcon size={12} />
+                {activeShipmentTypeName}
+              </span>
+              <span
+                className={`rounded-full border px-3 py-1.5 font-bold ${priorityPresentation.tone}`}
               >
-                <Sparkles size={14} />
-                Demo fill
-              </Button>
-              <Button
-                onClick={dismissCreateSurface}
-                variant="outline"
-                mode="icon"
-                size="sm"
-                type="button"
-                aria-label={
-                  variant === "page"
-                    ? "Return to the CHA jobs register"
-                    : "Close job creation dialog"
-                }
-              >
-                <X size={17} />
-              </Button>
+                {priorityPresentation.badge}
+              </span>
             </div>
-          </header>
-          <div className="mnx-dialog-content mnx-cha-create-dialog-content">
-            <div className="space-y-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b mnx-border pb-4">
-                <div>
-                  <p className="mnx-label">Job initialization</p>
-                  <p className="mt-1 text-sm mnx-text-muted">
-                    Customer, numbering, shipment, and team configuration.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs mnx-text-muted">
-                  <span className="mnx-cha-summary-chip">
-                    {activeBranch?.name || "Select branch"}
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {/* Branch Selection */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Customs Branch Office *</FieldLabel>
+              </label>
+              <NativeSelect
+                required
+                value={newBranchId}
+                onChange={(e) => setNewBranchId(e.target.value)}
+                className={selectClass}
+              >
+                <option value="">Choose Branch Location</option>
+                {options.branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.code})
+                  </option>
+                ))}
+              </NativeSelect>
+              {newBranchId && !selectedBranchRule?.isActive && (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  This branch needs an active numbering rule before a job
+                  can be created.
+                </p>
+              )}
+            </div>
+
+            {/* Job Number */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Job Ref Number (Leave empty to Auto-number)</FieldLabel>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. CHA-MAA-2026-0001"
+                  value={newJobNumber}
+                  onChange={(e) => setNewJobNumber(e.target.value)}
+                  className={inputClass}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAutoGenerateJobNumber}
+                  disabled={!newBranchId || jobNumberPreviewLoading}
+                  className="shrink-0 whitespace-nowrap rounded-2xl border-(--frappe-primary) bg-(--frappe-primary-soft) text-(--frappe-primary)"
+                >
+                  <span className="whitespace-nowrap">
+                    {jobNumberPreviewLoading ? "Loading..." : "Generate"}
                   </span>
-                  <span className="mnx-cha-summary-chip">
-                    {activeCustomer?.name || "Select customer"}
-                  </span>
-                  <span className="mnx-cha-summary-chip flex items-center gap-1.5">
-                    <ActiveShipmentIcon size={12} />
-                    {activeShipmentTypeName}
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded-full border px-3 py-1.5 font-semibold",
-                      priorityPresentation.tone,
-                    )}
-                  >
-                    {priorityPresentation.badge}
-                  </span>
-                </div>
+                </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Branch Selection */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">
-                    Customs Branch Office *
-                  </label>
-                  <DropdownSelect
-                    required
-                    value={newBranchId}
-                    onValueChange={(value) => {
-                      setNewBranchId(value);
-                    }}
-                    placeholder="Choose Branch Location"
-                    triggerClassName={CHA_CREATE_SELECT_CLASS}
-                    options={options.branches.map((b) => ({
-                      value: b.id,
-                      label: `${b.name} (${b.code})`,
-                    }))}
-                  />
-                  {newBranchId && !selectedBranchRule?.isActive && (
-                    <p className="text-xs mnx-text-warning">
-                      This branch needs an active numbering rule before a job
-                      can be created.
-                    </p>
+              {generatedPreview ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Preview:{" "}
+                  <span className="font-mono text-slate-800 dark:text-slate-100">
+                    {generatedPreview}
+                  </span>
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Select a branch to preview the next generated job number.
+                </p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="space-y-1 md:col-span-2">
+              <label className="block">
+                <FieldLabel>Description *</FieldLabel>
+              </label>
+              <textarea
+                required
+                rows={4}
+                placeholder="Describe the customs clearance work, cargo details, and any critical handling notes..."
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className={textareaClass}
+              />
+            </div>
+
+            {/* Customer Account Autocomplete */}
+            <div className="relative space-y-1">
+              <label className="block">
+                <FieldLabel>Customer Account *</FieldLabel>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Type starting letters to search..."
+                value={customerSearch}
+                onChange={(e) => {
+                  setCustomerSearch(e.target.value);
+                  setShowCustomerDropdown(true);
+                  if (e.target.value !== selectedCustomerName) {
+                    setNewCustomerId("");
+                  }
+                }}
+                onFocus={() => setShowCustomerDropdown(true)}
+                onBlur={() => {
+                  setTimeout(() => setShowCustomerDropdown(false), 250);
+                }}
+                className={inputClass}
+              />
+              {showCustomerDropdown && (
+                <div className="absolute left-0 right-0 z-50 mt-2 max-h-60 space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-lg">
+                  {filteredCustomers.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setNewCustomerId(c.id);
+                        setCustomerSearch(c.name);
+                        setSelectedCustomerName(c.name);
+                        setShowCustomerDropdown(false);
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                  {filteredCustomers.length === 0 && (
+                    <div className="flex flex-col items-center gap-2 p-3 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                      <span>No matching customer found.</span>
+                      <button
+                        type="button"
+                        onClick={handleAddCustomerRedirect}
+                        className="text-xs font-bold text-(--frappe-primary)"
+                      >
+                        + Add &quot;{customerSearch}&quot; as New Customer
+                      </button>
+                    </div>
                   )}
                 </div>
+              )}
+              <div className="pt-2 text-right">
+                <button
+                  type="button"
+                  onClick={handleAddCustomerRedirect}
+                  className="text-xs font-bold text-(--frappe-primary)"
+                >
+                  Add New Customer
+                </button>
+              </div>
+            </div>
 
-                {/* Job Number */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">
-                    Job Ref Number (Leave empty to Auto-number)
-                  </label>
-                  <div className="flex gap-2">
-                    <Input
+            {/* Customer Ref */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Customer Ref PO/WO (Optional)</FieldLabel>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. PO-88712"
+                value={newCustomerRef}
+                onChange={(e) => setNewCustomerRef(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            {/* Job Type */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Clearance Job Type *</FieldLabel>
+              </label>
+              <NativeSelect
+                required
+                value={newJobTypeId}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === ADD_NEW_JOB_TYPE) {
+                    setShowAddJobType(true);
+                    return;
+                  }
+                  setNewJobTypeId(value);
+                }}
+                className={selectClass}
+              >
+                <option value="">Select Category</option>
+                {jobTypesList.map((jt) => (
+                  <option key={jt.id} value={jt.id}>
+                    {jt.name}
+                  </option>
+                ))}
+                <option value={ADD_NEW_JOB_TYPE}>+ Add New Job Type</option>
+              </NativeSelect>
+              {showAddJobType && (
+                <div className={`space-y-3 p-4 ${cardClass}`}>
+                  <input
+                    type="text"
+                    value={newJobTypeName}
+                    onChange={(e) => setNewJobTypeName(e.target.value)}
+                    placeholder="e.g. Transit Clearance"
+                    className={inputClass}
+                  />
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    <label className="space-y-1">
+                      <span className="block">
+                        <FieldLabel>Movement Direction</FieldLabel>
+                      </span>
+                      <NativeSelect
+                        value={newJobTypeMovementDirection}
+                        onChange={(e) =>
+                          setNewJobTypeMovementDirection(
+                            e.target.value as
+                              "IMPORT" | "EXPORT" | "BOTH" | "OTHER",
+                          )
+                        }
+                        className={selectClass}
+                      >
+                        <option value="IMPORT">Import</option>
+                        <option value="EXPORT">Export</option>
+                        <option value="BOTH">Both</option>
+                        <option value="OTHER">Other / Custom</option>
+                      </NativeSelect>
+                    </label>
+                    <label className="space-y-1">
+                      <span className="block">
+                        <FieldLabel>Manifest Requirement</FieldLabel>
+                      </span>
+                      <NativeSelect
+                        value={newJobTypeManifestRequirement}
+                        onChange={(e) =>
+                          setNewJobTypeManifestRequirement(
+                            e.target.value as
+                              "IGM" | "EGM" | "BOTH" | "NONE" | "CUSTOM",
+                          )
+                        }
+                        className={selectClass}
+                      >
+                        <option value="IGM">IGM</option>
+                        <option value="EGM">EGM</option>
+                        <option value="BOTH">Both</option>
+                        <option value="NONE">None</option>
+                        <option value="CUSTOM">Custom</option>
+                      </NativeSelect>
+                    </label>
+                  </div>
+                  {newJobTypeManifestRequirement === "CUSTOM" ? (
+                    <input
                       type="text"
-                      placeholder="e.g. CHA-MAA-2026-0001"
-                      value={newJobNumber}
-                      onChange={(e) => setNewJobNumber(e.target.value)}
-                      className={CHA_CREATE_INPUT_CLASS}
+                      value={newJobTypeCustomManifestLabel}
+                      onChange={(e) =>
+                        setNewJobTypeCustomManifestLabel(e.target.value)
+                      }
+                      placeholder="Custom manifest label"
+                      className={inputClass}
                     />
+                  ) : null}
+                  <input
+                    type="text"
+                    value={newJobTypeManifestHelpText}
+                    onChange={(e) =>
+                      setNewJobTypeManifestHelpText(e.target.value)
+                    }
+                    placeholder="Help text / placeholder"
+                    className={inputClass}
+                  />
+                  <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={newJobTypeManifestMandatory}
+                      onChange={(e) =>
+                        setNewJobTypeManifestMandatory(e.target.checked)
+                      }
+                      className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
+                    />
+                    Manifest field is mandatory
+                  </label>
+                  <div className="flex justify-end gap-2">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={handleAutoGenerateJobNumber}
-                      disabled={!newBranchId || jobNumberPreviewLoading}
-                      className="shrink-0 whitespace-nowrap rounded-2xl mnx-border-accent mnx-bg-accent-soft mnx-text-accent mnx-hover-accent"
+                      onClick={() => setShowAddJobType(false)}
                     >
-                      {jobNumberPreviewLoading ? "Loading..." : "Generate"}
+                      Cancel
                     </Button>
-                  </div>
-                  {generatedPreview ? (
-                    <p className="text-xs mnx-text-muted">
-                      Preview:{" "}
-                      <span className="mnx-numeric mnx-text-primary">
-                        {generatedPreview}
-                      </span>
-                    </p>
-                  ) : (
-                    <p className="text-xs mnx-text-muted">
-                      Select a branch to preview the next generated job number.
-                    </p>
-                  )}
-                </div>
-
-                {/* Description */}
-                <div className="space-y-1 md:col-span-2">
-                  <label className="mnx-label block">Description *</label>
-                  <Textarea
-                    required
-                    rows={4}
-                    placeholder="Describe the customs clearance work, cargo details, and any critical handling notes..."
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    className={CHA_CREATE_TEXTAREA_CLASS}
-                  />
-                </div>
-
-                {/* Customer Account Autocomplete */}
-                <div className="space-y-1 relative">
-                  <label className="mnx-label block">Customer Account *</label>
-                  <Input
-                    type="text"
-                    required
-                    placeholder="Type starting letters to search..."
-                    value={customerSearch}
-                    onChange={(e) => {
-                      setCustomerSearch(e.target.value);
-                      setShowCustomerDropdown(true);
-                      if (e.target.value !== selectedCustomerName) {
-                        setNewCustomerId("");
-                      }
-                    }}
-                    onFocus={() => setShowCustomerDropdown(true)}
-                    onBlur={() => {
-                      setTimeout(() => setShowCustomerDropdown(false), 250);
-                    }}
-                    className={CHA_CREATE_INPUT_CLASS}
-                  />
-                  {showCustomerDropdown && (
-                    <div className="mnx-floating-surface mnx-cha-menu mnx-cha-autocomplete absolute left-0 right-0 z-50 mt-2 max-h-60 overflow-y-auto p-2">
-                      {filteredCustomers.map((c) => (
-                        <Button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setNewCustomerId(c.id);
-                            setCustomerSearch(c.name);
-                            setSelectedCustomerName(c.name);
-                            setShowCustomerDropdown(false);
-                          }}
-                          className="mnx-cha-menu-option"
-                        >
-                          {c.name}
-                        </Button>
-                      ))}
-                      {filteredCustomers.length === 0 && (
-                        <div className="p-3 text-xs mnx-text-muted italic flex flex-col items-center gap-2">
-                          <span>No matching customer found.</span>
-                          <Button
-                            type="button"
-                            onClick={handleAddCustomerRedirect}
-                            className="mnx-plain mnx-text-accent text-xs font-medium"
-                          >
-                            + Add &quot;{customerSearch}&quot; as New Customer
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  <div className="pt-2 text-right">
                     <Button
                       type="button"
-                      onClick={handleAddCustomerRedirect}
-                      className="mnx-plain mnx-text-accent text-xs font-medium"
+                      size="sm"
+                      disabled={addingJobType}
+                      onClick={handleAddJobType}
                     >
-                      Add New Customer
+                      {addingJobType ? "Adding..." : "Add Type"}
                     </Button>
                   </div>
                 </div>
+              )}
+            </div>
 
-                {/* Customer Ref */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">
-                    Customer Ref PO/WO (Optional)
-                  </label>
-                  <Input
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Shipment Type *</FieldLabel>
+              </label>
+              <NativeSelect
+                required
+                value={newShipmentTypeId}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === ADD_NEW_SHIPMENT_TYPE) {
+                    setShowAddShipmentType(true);
+                    return;
+                  }
+                  setNewShipmentTypeId(value);
+                }}
+                className={selectClass}
+              >
+                <option value="">Select Shipment Type</option>
+                {shipmentTypesList.map((shipmentType) => (
+                  <option key={shipmentType.id} value={shipmentType.id}>
+                    {shipmentType.name}
+                  </option>
+                ))}
+                <option value={ADD_NEW_SHIPMENT_TYPE}>+ Add New Shipment Type</option>
+              </NativeSelect>
+              {showAddShipmentType && (
+                <div className={`space-y-3 p-4 ${cardClass}`}>
+                  <input
                     type="text"
-                    placeholder="e.g. PO-88712"
-                    value={newCustomerRef}
-                    onChange={(e) => setNewCustomerRef(e.target.value)}
-                    className={CHA_CREATE_INPUT_CLASS}
+                    value={newShipmentTypeName}
+                    onChange={(e) => setNewShipmentTypeName(e.target.value)}
+                    placeholder="e.g. Rail"
+                    className={inputClass}
                   />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAddShipmentType(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={addingShipmentType}
+                      onClick={handleAddShipmentType}
+                    >
+                      {addingShipmentType ? "Adding..." : "Add Type"}
+                    </Button>
+                  </div>
                 </div>
+              )}
+            </div>
 
-                {/* Job Type */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">
-                    Clearance Job Type *
-                  </label>
-                  <DropdownSelect
-                    required
-                    value={newJobTypeId}
-                    onValueChange={(value) => {
-                      if (value === ADD_NEW_JOB_TYPE) {
-                        setShowAddJobType(true);
-                        return;
-                      }
-                      setNewJobTypeId(value);
-                    }}
-                    placeholder="Select Category"
-                    triggerClassName={CHA_CREATE_SELECT_CLASS}
-                    options={[
-                      ...jobTypesList.map((jt) => ({
-                        value: jt.id,
-                        label: jt.name,
-                      })),
-                      { value: ADD_NEW_JOB_TYPE, label: "+ Add New Job Type" },
-                    ]}
-                  />
-                  {showAddJobType && (
-                    <div className="rounded-[var(--mn-radius-panel)] border mnx-border-accent mnx-bg-accent-soft p-4 space-y-3">
-                      <Input
-                        type="text"
-                        value={newJobTypeName}
-                        onChange={(e) => setNewJobTypeName(e.target.value)}
-                        placeholder="e.g. Transit Clearance"
-                        className={CHA_CREATE_INPUT_CLASS}
-                      />
-                      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                        <label className="space-y-1">
-                          <span className="mnx-label block">
-                            Movement Direction
-                          </span>
-                          <NativeSelect
-                            value={newJobTypeMovementDirection}
-                            onChange={(e) =>
-                              setNewJobTypeMovementDirection(
-                                e.target.value as
-                                  "IMPORT" | "EXPORT" | "BOTH" | "OTHER",
-                              )
-                            }
-                            className={CHA_CREATE_INPUT_CLASS}
-                          >
-                            <option value="IMPORT">Import</option>
-                            <option value="EXPORT">Export</option>
-                            <option value="BOTH">Both</option>
-                            <option value="OTHER">Other / Custom</option>
-                          </NativeSelect>
-                        </label>
-                        <label className="space-y-1">
-                          <span className="mnx-label block">
-                            Manifest Requirement
-                          </span>
-                          <NativeSelect
-                            value={newJobTypeManifestRequirement}
-                            onChange={(e) =>
-                              setNewJobTypeManifestRequirement(
-                                e.target.value as
-                                  "IGM" | "EGM" | "BOTH" | "NONE" | "CUSTOM",
-                              )
-                            }
-                            className={CHA_CREATE_INPUT_CLASS}
-                          >
-                            <option value="IGM">IGM</option>
-                            <option value="EGM">EGM</option>
-                            <option value="BOTH">Both</option>
-                            <option value="NONE">None</option>
-                            <option value="CUSTOM">Custom</option>
-                          </NativeSelect>
-                        </label>
-                      </div>
-                      {newJobTypeManifestRequirement === "CUSTOM" ? (
-                        <Input
-                          type="text"
-                          value={newJobTypeCustomManifestLabel}
-                          onChange={(e) =>
-                            setNewJobTypeCustomManifestLabel(e.target.value)
-                          }
-                          placeholder="Custom manifest label"
-                          className={CHA_CREATE_INPUT_CLASS}
-                        />
-                      ) : null}
-                      <Input
-                        type="text"
-                        value={newJobTypeManifestHelpText}
-                        onChange={(e) =>
-                          setNewJobTypeManifestHelpText(e.target.value)
-                        }
-                        placeholder="Help text / placeholder"
-                        className={CHA_CREATE_INPUT_CLASS}
-                      />
-                      <label className="flex items-center gap-2 text-xs mnx-text-muted">
-                        <Input
-                          type="checkbox"
-                          checked={newJobTypeManifestMandatory}
-                          onChange={(e) =>
-                            setNewJobTypeManifestMandatory(e.target.checked)
-                          }
-                        />
-                        Manifest field is mandatory
-                      </label>
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowAddJobType(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={addingJobType}
-                          onClick={handleAddJobType}
-                        >
-                          {addingJobType ? "Adding..." : "Add Type"}
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+            {/* Priority */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Job Priority *</FieldLabel>
+              </label>
+              <NativeSelect
+                required
+                value={newPriority}
+                onChange={(e) => setNewPriority(e.target.value)}
+                className={selectClass}
+              >
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </NativeSelect>
+            </div>
 
-                <div className="space-y-1">
-                  <label className="mnx-label block">Shipment Type *</label>
-                  <DropdownSelect
-                    required
-                    value={newShipmentTypeId}
-                    onValueChange={(value) => {
-                      if (value === ADD_NEW_SHIPMENT_TYPE) {
-                        setShowAddShipmentType(true);
-                        return;
-                      }
-                      setNewShipmentTypeId(value);
-                    }}
-                    placeholder="Select Shipment Type"
-                    triggerClassName={CHA_CREATE_SELECT_CLASS}
-                    options={[
-                      ...shipmentTypesList.map((shipmentType) => ({
-                        value: shipmentType.id,
-                        label: shipmentType.name,
-                      })),
-                      {
-                        value: ADD_NEW_SHIPMENT_TYPE,
-                        label: "+ Add New Shipment Type",
-                      },
-                    ]}
-                  />
-                  {showAddShipmentType && (
-                    <div className="rounded-[var(--mn-radius-panel)] border mnx-border-accent mnx-bg-accent-soft p-4 space-y-3">
-                      <Input
-                        type="text"
-                        value={newShipmentTypeName}
-                        onChange={(e) => setNewShipmentTypeName(e.target.value)}
-                        placeholder="e.g. Rail"
-                        className={CHA_CREATE_INPUT_CLASS}
-                      />
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowAddShipmentType(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={addingShipmentType}
-                          onClick={handleAddShipmentType}
-                        >
-                          {addingShipmentType ? "Adding..." : "Add Type"}
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Priority */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">Job Priority *</label>
-                  <DropdownSelect
-                    required
-                    value={newPriority}
-                    onValueChange={setNewPriority}
-                    placeholder="Select Priority"
-                    triggerClassName={CHA_CREATE_SELECT_CLASS}
-                    options={[
-                      { value: "LOW", label: "LOW" },
-                      { value: "MEDIUM", label: "MEDIUM" },
-                      { value: "HIGH", label: "HIGH" },
-                    ]}
-                  />
-                </div>
-
-                {/* Owner */}
-                <div className="space-y-1 relative">
-                  <label className="mnx-label block">
-                    Primary Operations Owner *
-                  </label>
-                  <Input
-                    type="text"
-                    required
-                    value={ownerSearch}
-                    placeholder="Type owner name or email..."
-                    onChange={(event) => {
-                      setOwnerSearch(event.target.value);
-                      setNewOwnerId("");
-                      setShowOwnerDropdown(true);
-                    }}
-                    onFocus={() => setShowOwnerDropdown(true)}
-                    onBlur={() => {
-                      setTimeout(() => setShowOwnerDropdown(false), 250);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") return;
-                      event.preventDefault();
-                      if (filteredOwners.length > 0) {
-                        selectOwner(filteredOwners[0]);
-                      }
-                    }}
-                    className={CHA_CREATE_INPUT_CLASS}
-                  />
-                  {showOwnerDropdown ? (
-                    <div className="mnx-floating-surface mnx-cha-menu mnx-cha-autocomplete absolute left-0 right-0 top-full z-50 mt-2 max-h-56 overflow-y-auto p-2">
-                      {filteredOwners.length > 0 ? (
-                        filteredOwners.map((owner) => (
-                          <Button
-                            key={owner.id}
-                            type="button"
-                            onClick={() => selectOwner(owner)}
-                            className="mnx-cha-menu-option justify-between"
-                          >
-                            <span>{owner.name}</span>
-                            <span className="text-[10px] mnx-text-muted">
-                              {owner.email}
-                            </span>
-                          </Button>
-                        ))
-                      ) : (
-                        <div className="px-3 py-2 text-xs italic mnx-text-muted">
-                          No matching owners found.
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-                  {newOwnerId ? (
-                    <p className="text-xs mnx-text-muted">
-                      Selected owner:{" "}
-                      <span className="mnx-text-primary">{ownerSearch}</span>
-                    </p>
-                  ) : null}
-                </div>
-
-                {/* Assigned Manager */}
-                <div className="space-y-1 relative">
-                  <label className="mnx-label block">Assigned Manager *</label>
-                  <Input
-                    type="text"
-                    required
-                    value={managerSearch}
-                    placeholder="Type manager name or email..."
-                    onChange={(event) => {
-                      setManagerSearch(event.target.value);
-                      setNewManagerId("");
-                      setShowManagerDropdown(true);
-                    }}
-                    onFocus={() => setShowManagerDropdown(true)}
-                    onBlur={() => {
-                      setTimeout(() => setShowManagerDropdown(false), 250);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") return;
-                      event.preventDefault();
-                      if (filteredManagers.length > 0) {
-                        selectManager(filteredManagers[0]);
-                      }
-                    }}
-                    className={CHA_CREATE_INPUT_CLASS}
-                  />
-                  {showManagerDropdown ? (
-                    <div className="mnx-floating-surface mnx-cha-menu mnx-cha-autocomplete absolute left-0 right-0 top-full z-50 mt-2 max-h-56 overflow-y-auto p-2">
-                      {filteredManagers.length > 0 ? (
-                        filteredManagers.map((manager) => (
-                          <Button
-                            key={manager.id}
-                            type="button"
-                            onClick={() => selectManager(manager)}
-                            className="mnx-cha-menu-option justify-between"
-                          >
-                            <span>{manager.name}</span>
-                            <span className="text-[10px] mnx-text-muted">
-                              {manager.email}
-                            </span>
-                          </Button>
-                        ))
-                      ) : (
-                        <div className="px-3 py-2 text-xs italic mnx-text-muted">
-                          No matching managers found.
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-                  {newManagerId ? (
-                    <p className="text-xs mnx-text-muted">
-                      Selected manager:{" "}
-                      <span className="mnx-text-primary">{managerSearch}</span>
-                    </p>
-                  ) : null}
-                </div>
-
-                {/* Estimated Closure Date */}
-                <div className="space-y-1">
-                  <label className="mnx-label block">
-                    Estimated Closure Date (Benchmark) *
-                  </label>
-                  <DateInput
-                    required
-                    value={estimatedClosureDate}
-                    onChange={(e) => setEstimatedClosureDate(e.target.value)}
-                    className={CHA_CREATE_INPUT_CLASS}
-                  />
-                </div>
-              </div>
-
-              {/* Team Assignments Mapping */}
-              <div className="space-y-3 pt-2">
-                <div className="border-b mnx-border-accent pb-3">
-                  <label className="mnx-label block">
-                    Team Assignments Mapping
-                  </label>
-                  <p className="text-xs mnx-text-muted mt-0.5">
-                    Type employee name and press **Enter** (or select from list)
-                    to add them.
-                  </p>
-                </div>
-
-                <div className="relative">
-                  <Input
-                    type="text"
-                    placeholder="Type employee or group name here..."
-                    value={teamSearch}
-                    onChange={(e) => {
-                      setTeamSearch(e.target.value);
-                      setShowTeamDropdown(true);
-                    }}
-                    onFocus={() => setShowTeamDropdown(true)}
-                    onBlur={() => {
-                      setTimeout(() => setShowTeamDropdown(false), 250);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        const matchedGroup = filteredTeamGroups.find(
-                          (g) =>
-                            g.name.toLowerCase() ===
-                            teamSearch.trim().toLowerCase(),
-                        );
-                        if (matchedGroup) {
-                          handleAddTeamGroup(matchedGroup);
-                        } else {
-                          const matchedUser = filteredTeamUsers.find(
-                            (u) =>
-                              u.name.toLowerCase() ===
-                              teamSearch.trim().toLowerCase(),
-                          );
-                          if (matchedUser) {
-                            handleAddTeamUser(matchedUser);
-                          } else if (filteredTeamGroups.length > 0) {
-                            handleAddTeamGroup(filteredTeamGroups[0]);
-                          } else if (filteredTeamUsers.length > 0) {
-                            handleAddTeamUser(filteredTeamUsers[0]);
-                          }
-                        }
-                      }
-                    }}
-                    className={CHA_CREATE_INPUT_CLASS}
-                  />
-                  {showTeamDropdown && teamSearch.trim() !== "" && (
-                    <div className="mnx-floating-surface mnx-cha-menu mnx-cha-autocomplete absolute left-0 right-0 z-50 mt-2 max-h-60 space-y-2 overflow-y-auto p-2">
-                      {filteredTeamGroups.length > 0 && (
-                        <div>
-                          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] mnx-text-muted">
-                            Team Groups
-                          </div>
-                          {filteredTeamGroups.map((g) => (
-                            <Button
-                              key={g.id}
-                              type="button"
-                              onClick={() => handleAddTeamGroup(g)}
-                              className="mnx-cha-menu-option justify-between text-xs font-semibold"
-                            >
-                              <span>{g.name}</span>
-                              <span className="rounded-full mnx-bg-accent-soft px-2 py-1 text-[10px] font-semibold mnx-text-muted">
-                                GROUP ({parseJsonArray(g.memberIds).length})
-                              </span>
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-
-                      <div>
-                        {filteredTeamGroups.length > 0 && (
-                          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] mnx-text-muted">
-                            Individual Employees
-                          </div>
-                        )}
-                        {filteredTeamUsers.map((u) => (
-                          <Button
-                            key={u.id}
-                            type="button"
-                            onClick={() => handleAddTeamUser(u)}
-                            className="mnx-cha-menu-option justify-between text-xs"
-                          >
-                            {u.name} ({u.email})
-                          </Button>
-                        ))}
-                      </div>
-
-                      {filteredTeamUsers.length === 0 &&
-                        filteredTeamGroups.length === 0 && (
-                          <div className="p-3 text-xs mnx-text-muted italic">
-                            No matching results found.
-                          </div>
-                        )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Display Assigned Team Members as Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-                  {assignments.map((assignment, index) => {
-                    const emp = options.users.find(
-                      (u) => u.id === assignment.userId,
-                    );
-                    return (
-                      <div
-                        key={assignment.userId || index}
-                        className="flex items-center justify-between gap-3 rounded-xl border mnx-border-accent mnx-bg-accent-soft p-4 mnx-shadow-panel transition"
+            {/* Owner */}
+            <div className="relative space-y-1">
+              <label className="block">
+                <FieldLabel>Primary Operations Owner *</FieldLabel>
+              </label>
+              <input
+                type="text"
+                required
+                value={ownerSearch}
+                placeholder="Type owner name or email..."
+                onChange={(event) => {
+                  setOwnerSearch(event.target.value);
+                  setNewOwnerId("");
+                  setShowOwnerDropdown(true);
+                }}
+                onFocus={() => setShowOwnerDropdown(true)}
+                onBlur={() => {
+                  setTimeout(() => setShowOwnerDropdown(false), 250);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  if (filteredOwners.length > 0) {
+                    selectOwner(filteredOwners[0]);
+                  }
+                }}
+                className={inputClass}
+              />
+              {showOwnerDropdown ? (
+                <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-56 space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-lg">
+                  {filteredOwners.length > 0 ? (
+                    filteredOwners.map((owner) => (
+                      <button
+                        key={owner.id}
+                        type="button"
+                        onClick={() => selectOwner(owner)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
-                        <div className="space-y-1 flex-1 mr-3">
-                          <span className="text-xs font-semibold mnx-text-primary block">
-                            {emp?.name || "Unknown Employee"}
-                          </span>
-                          <DropdownSelect
-                            value={assignment.responsibility}
-                            onValueChange={(val) =>
-                              handleAssignmentChange(
-                                index,
-                                "responsibility",
-                                val,
-                              )
-                            }
-                            triggerClassName={cn(
-                              CHA_CREATE_SELECT_CLASS,
-                              "!h-10 !rounded-xl !text-xs",
-                            )}
-                            options={[
-                              {
-                                value: "OPERATIONS",
-                                label: "OPERATIONS (Operations Executive)",
-                              },
-                              {
-                                value: "APPROVAL",
-                                label: "APPROVAL (Review Manager)",
-                              },
-                              {
-                                value: "FILING",
-                                label: "FILING (Customs Representative)",
-                              },
-                              {
-                                value: "ACCOUNTS",
-                                label: "ACCOUNTS (Accounts Executive)",
-                              },
-                              {
-                                value: "CUSTOMER_SERVICE",
-                                label: "CUSTOMER SERVICE",
-                              },
-                            ]}
-                          />
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          mode="icon"
-                          size="md"
-                          onClick={() => handleRemoveAssignment(index)}
-                          aria-label="Remove assignment"
-                          className="mnx-plain !h-10 !w-10 !min-w-10 shrink-0 rounded-xl border mnx-border-danger mnx-bg-surface !px-0 mnx-text-danger shadow-sm mnx-hover-danger mnx-hover-danger mnx-hover-danger mnx-shadow-panel"
-                        >
-                          <Trash2 className="size-5" strokeWidth={2.1} />
-                        </Button>
-                      </div>
-                    );
-                  })}
-                  {assignments.length === 0 && (
-                    <p className="col-span-2 rounded-xl border border-dashed mnx-border-accent mnx-bg-accent-soft p-3 text-center text-xs italic mnx-text-muted">
-                      No team members assigned yet. Add one above.
-                    </p>
+                        <span>{owner.name}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          {owner.email}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-xs italic text-slate-500 dark:text-slate-400">
+                      No matching owners found.
+                    </div>
                   )}
                 </div>
-              </div>
-
-              {/* Remarks */}
-              <div className="space-y-2 pt-2">
-                <label className="mnx-label block">
-                  Final Notes &amp; Details
-                </label>
-                <p className="text-xs mnx-text-muted">
-                  Special shipment instructions, customs remarks, discharge
-                  notes, or operational handling context.
+              ) : null}
+              {newOwnerId ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Selected owner:{" "}
+                  <span className="text-slate-800 dark:text-slate-100">{ownerSearch}</span>
                 </p>
-                <Textarea
-                  rows={4}
-                  placeholder="Capture customs instructions, discharge context, free-day details, or any operational remarks the assigned team should see."
-                  value={newRemarks}
-                  onChange={(e) => setNewRemarks(e.target.value)}
-                  className={CHA_CREATE_TEXTAREA_CLASS}
-                />
-              </div>
+              ) : null}
+            </div>
+
+            {/* Assigned Manager */}
+            <div className="relative space-y-1">
+              <label className="block">
+                <FieldLabel>Assigned Manager *</FieldLabel>
+              </label>
+              <input
+                type="text"
+                required
+                value={managerSearch}
+                placeholder="Type manager name or email..."
+                onChange={(event) => {
+                  setManagerSearch(event.target.value);
+                  setNewManagerId("");
+                  setShowManagerDropdown(true);
+                }}
+                onFocus={() => setShowManagerDropdown(true)}
+                onBlur={() => {
+                  setTimeout(() => setShowManagerDropdown(false), 250);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  if (filteredManagers.length > 0) {
+                    selectManager(filteredManagers[0]);
+                  }
+                }}
+                className={inputClass}
+              />
+              {showManagerDropdown ? (
+                <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-56 space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-lg">
+                  {filteredManagers.length > 0 ? (
+                    filteredManagers.map((manager) => (
+                      <button
+                        key={manager.id}
+                        type="button"
+                        onClick={() => selectManager(manager)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <span>{manager.name}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          {manager.email}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-xs italic text-slate-500 dark:text-slate-400">
+                      No matching managers found.
+                    </div>
+                  )}
+                </div>
+              ) : null}
+              {newManagerId ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Selected manager:{" "}
+                  <span className="text-slate-800 dark:text-slate-100">{managerSearch}</span>
+                </p>
+              ) : null}
+            </div>
+
+            {/* Estimated Closure Date */}
+            <div className="space-y-1">
+              <label className="block">
+                <FieldLabel>Estimated Closure Date (Benchmark) *</FieldLabel>
+              </label>
+              <DateInput
+                required
+                value={estimatedClosureDate}
+                onChange={(e) => setEstimatedClosureDate(e.target.value)}
+                className="w-full"
+              />
             </div>
           </div>
-          <footer>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={dismissCreateSurface}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={creating}>
-              {creating ? "Launching job..." : "Create & launch job"}
-            </Button>
-          </footer>
-        </form>
+
+          {/* Team Assignments Mapping */}
+          <div className="space-y-3 pt-2">
+            <div className="border-b border-(--frappe-primary) pb-3">
+              <label className="block">
+                <FieldLabel>Team Assignments Mapping</FieldLabel>
+              </label>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Type employee name and press **Enter** (or select from list)
+                to add them.
+              </p>
+            </div>
+
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Type employee or group name here..."
+                value={teamSearch}
+                onChange={(e) => {
+                  setTeamSearch(e.target.value);
+                  setShowTeamDropdown(true);
+                }}
+                onFocus={() => setShowTeamDropdown(true)}
+                onBlur={() => {
+                  setTimeout(() => setShowTeamDropdown(false), 250);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const matchedGroup = filteredTeamGroups.find(
+                      (g) =>
+                        g.name.toLowerCase() ===
+                        teamSearch.trim().toLowerCase(),
+                    );
+                    if (matchedGroup) {
+                      handleAddTeamGroup(matchedGroup);
+                    } else {
+                      const matchedUser = filteredTeamUsers.find(
+                        (u) =>
+                          u.name.toLowerCase() ===
+                          teamSearch.trim().toLowerCase(),
+                      );
+                      if (matchedUser) {
+                        handleAddTeamUser(matchedUser);
+                      } else if (filteredTeamGroups.length > 0) {
+                        handleAddTeamGroup(filteredTeamGroups[0]);
+                      } else if (filteredTeamUsers.length > 0) {
+                        handleAddTeamUser(filteredTeamUsers[0]);
+                      }
+                    }
+                  }
+                }}
+                className={inputClass}
+              />
+              {showTeamDropdown && teamSearch.trim() !== "" && (
+                <div className="absolute left-0 right-0 z-50 mt-2 max-h-60 space-y-2 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-lg">
+                  {filteredTeamGroups.length > 0 && (
+                    <div>
+                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                        Team Groups
+                      </div>
+                      {filteredTeamGroups.map((g) => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => handleAddTeamGroup(g)}
+                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <span>{g.name}</span>
+                          <span className="rounded-full bg-(--frappe-primary-soft) px-2 py-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                            GROUP ({parseJsonArray(g.memberIds).length})
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div>
+                    {filteredTeamGroups.length > 0 && (
+                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                        Individual Employees
+                      </div>
+                    )}
+                    {filteredTeamUsers.map((u) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => handleAddTeamUser(u)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        {u.name} ({u.email})
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredTeamUsers.length === 0 &&
+                    filteredTeamGroups.length === 0 && (
+                      <div className="p-3 text-xs italic text-slate-500 dark:text-slate-400">
+                        No matching results found.
+                      </div>
+                    )}
+                </div>
+              )}
+            </div>
+
+            {/* Display Assigned Team Members as Cards */}
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {assignments.map((assignment, index) => {
+                const emp = options.users.find(
+                  (u) => u.id === assignment.userId,
+                );
+                return (
+                  <div
+                    key={assignment.userId || index}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-4 shadow-xs transition"
+                  >
+                    <div className="mr-3 flex-1 space-y-1">
+                      <span className="block text-xs font-bold text-slate-800 dark:text-slate-100">
+                        {emp?.name || "Unknown Employee"}
+                      </span>
+                      <NativeSelect
+                        value={assignment.responsibility}
+                        onChange={(e) =>
+                          handleAssignmentChange(
+                            index,
+                            "responsibility",
+                            e.target.value,
+                          )
+                        }
+                        className={`${selectClass} h-10 rounded-xl text-xs`}
+                      >
+                        <option value="OPERATIONS">OPERATIONS (Operations Executive)</option>
+                        <option value="APPROVAL">APPROVAL (Review Manager)</option>
+                        <option value="FILING">FILING (Customs Representative)</option>
+                        <option value="ACCOUNTS">ACCOUNTS (Accounts Executive)</option>
+                        <option value="CUSTOMER_SERVICE">CUSTOMER SERVICE</option>
+                      </NativeSelect>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAssignment(index)}
+                      aria-label="Remove assignment"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-600 shadow-xs hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                    >
+                      <Trash2 className="size-5" strokeWidth={2.1} />
+                    </button>
+                  </div>
+                );
+              })}
+              {assignments.length === 0 && (
+                <p className="col-span-2 rounded-xl border border-dashed border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) p-3 text-center text-xs italic text-slate-500 dark:text-slate-400">
+                  No team members assigned yet. Add one above.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Remarks */}
+          <div className="space-y-2 pt-2">
+            <label className="block">
+              <FieldLabel>Final Notes &amp; Details</FieldLabel>
+            </label>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Special shipment instructions, customs remarks, discharge
+              notes, or operational handling context.
+            </p>
+            <textarea
+              rows={4}
+              placeholder="Capture customs instructions, discharge context, free-day details, or any operational remarks the assigned team should see."
+              value={newRemarks}
+              onChange={(e) => setNewRemarks(e.target.value)}
+              className={textareaClass}
+            />
+          </div>
+        </div>
+      </div>
+      <footer className="flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 p-5">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={dismissCreateSurface}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" disabled={creating}>
+          {creating ? "Launching job..." : "Create & launch job"}
+        </Button>
+      </footer>
+    </form>
   );
 
   return (
     <>
       {variant === "dialog" ? (
-        <ChaDialogLayer
+        <WorkspaceDialogLayer
           open={open}
           onClose={dismissCreateSurface}
           size="workspace"
           labelledBy="create-job-title"
         >
           {formContent}
-        </ChaDialogLayer>
+        </WorkspaceDialogLayer>
       ) : (
         formContent
       )}

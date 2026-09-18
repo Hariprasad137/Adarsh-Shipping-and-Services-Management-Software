@@ -1,12 +1,7 @@
 "use client";
 
-import { CrmButton, CrmInput, CrmTextarea } from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useTransition } from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createTicketAction } from "./actions";
 import { Plus, ChevronUp } from "lucide-react";
 
@@ -23,11 +18,16 @@ const CATEGORIES = [
 ];
 
 const PRIORITIES = [
-  { value: "LOW", label: "Low", color: "text-[var(--mnx-muted)]" },
-  { value: "MEDIUM", label: "Medium", color: "text-[var(--mnx-warning)]" },
-  { value: "HIGH", label: "High", color: "text-[var(--mnx-warning)]" },
-  { value: "URGENT", label: "Urgent", color: "text-[var(--mnx-danger)]" },
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "URGENT", label: "Urgent" },
 ] as const;
+
+const fieldClass =
+  "w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors";
+
+const labelClass = "text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500";
 
 export function TicketForm({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -39,10 +39,22 @@ export function TicketForm({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) { toast.error("Title is required"); return; }
-    if (title.trim().length < 5) { toast.error("Title too short (min 5 chars)"); return; }
-    if (!description.trim() || description.trim().length < 10) { toast.error("Description too short (min 10 chars)"); return; }
-    if (!category) { toast.error("Select a category"); return; }
+    if (!title.trim()) {
+      toast.error("Title is required");
+      return;
+    }
+    if (title.trim().length < 5) {
+      toast.error("Title too short (min 5 chars)");
+      return;
+    }
+    if (!description.trim() || description.trim().length < 10) {
+      toast.error("Description too short (min 10 chars)");
+      return;
+    }
+    if (!category) {
+      toast.error("Select a category");
+      return;
+    }
 
     startTransition(async () => {
       const formData = new FormData();
@@ -69,102 +81,102 @@ export function TicketForm({ defaultOpen = false }: { defaultOpen?: boolean }) {
 
   if (!open) {
     return (
-      <CrmButton
+      // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+      <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--mnx-accent)]/30 bg-[var(--mnx-accent)]/5 text-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)]/10 transition-colors text-sm font-semibold shadow-sm"
+        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) hover:opacity-90 transition-opacity text-sm font-semibold shadow-xs"
       >
-        <Plus className="size-4" /> Raise a support ticket
-      </CrmButton>
+        <Plus size={16} /> Raise a support ticket
+      </button>
     );
   }
 
   return (
-    <Card className="border-0 shadow-sm border-l-4 border-l-[var(--mnx-accent)] bg-[var(--mnx-surface)]">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
-        <CardTitle className="text-base font-bold text-[var(--mnx-muted)] dark:text-[var(--mnx-muted)]">
-          New Support Ticket
-        </CardTitle>
-        <CrmButton
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs border-l-4 border-l-(--frappe-primary) p-5">
+      <div className="flex items-center justify-between pb-3">
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">New Support Ticket</h3>
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
+          type="button"
           onClick={() => setOpen(false)}
-          className="text-[var(--mnx-muted)] hover:text-[var(--mnx-muted)] transition"
+          className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
-          <ChevronUp className="size-4" />
-        </CrmButton>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-              Title
-            </label>
-            <CrmInput
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Brief summary of the issue..."
-              maxLength={200}
-              className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] transition"
-            />
+          <ChevronUp size={16} />
+        </button>
+      </div>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="space-y-1">
+          <label className={labelClass}>Title</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Brief summary of the issue..."
+            maxLength={200}
+            className={fieldClass}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className={labelClass}>Category</label>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${fieldClass} appearance-none`}>
+              <option value="">Select category</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                Category
-              </label>
-              <NativeSelect
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2.5 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] transition"
-              >
-                <option value="">Select category</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </NativeSelect>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-                Priority
-              </label>
-              <NativeSelect
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2.5 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] transition"
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
+          <div className="space-y-1">
+            <label className={labelClass}>Priority</label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as typeof priority)}
+              className={`${fieldClass} appearance-none`}
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-[var(--mnx-muted)]">
-              Description
-            </label>
-            <CrmTextarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              placeholder="Describe the issue in detail — what happened, what you expected, and steps to reproduce..."
-              className="w-full rounded-lg border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)] px-3 py-2 text-sm text-[var(--mnx-muted)] dark:text-[var(--mnx-text-strong)] placeholder:text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)] transition resize-none"
-            />
-          </div>
+        <div className="space-y-1">
+          <label className={labelClass}>Description</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={4}
+            placeholder="Describe the issue in detail — what happened, what you expected, and steps to reproduce..."
+            className={`${fieldClass} resize-none`}
+          />
+        </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button type="submit" disabled={pending} className="flex-1">
-              {pending ? "Submitting..." : "Submit Ticket"}
-            </Button>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+        <div className="flex gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={pending}
+            className="flex-1 py-2.5 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-white font-semibold text-sm rounded-xl shadow-sm transition-colors disabled:opacity-60"
+          >
+            {pending ? "Submitting..." : "Submit Ticket"}
+          </button>
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            disabled={pending}
+            className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm rounded-xl transition-colors disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

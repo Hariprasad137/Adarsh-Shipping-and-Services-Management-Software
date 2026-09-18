@@ -245,7 +245,7 @@ export function PolicyWizard({
   }
 
   return (
-    <div className="space-y-4 border-b border-[var(--mnx-border)] bg-[var(--mnx-card)] px-5 py-4">
+    <div className="space-y-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
       <nav aria-label="Policy wizard steps" className="flex flex-wrap gap-2 text-xs">
         {STEP_LABELS.map((label, i) => (
           <button
@@ -255,8 +255,8 @@ export function PolicyWizard({
             aria-current={i === step ? "step" : undefined}
             className={
               i === step
-                ? "rounded-full bg-[var(--mnx-info-bg)] px-3 py-1 font-medium text-[var(--mnx-text)]"
-                : "rounded-full border border-[var(--mnx-border)] px-3 py-1 text-[var(--mnx-muted)]"
+                ? "rounded-full bg-blue-500 px-3 py-1 font-medium text-slate-900 dark:text-slate-100"
+                : "rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1 text-slate-500 dark:text-slate-400"
             }
           >
             {i + 1}. {label}
@@ -267,15 +267,15 @@ export function PolicyWizard({
       {step === 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1">
-            <label htmlFor="wiz-name" className="text-xs font-medium text-[var(--mnx-text)]">Name</label>
+            <label htmlFor="wiz-name" className="text-xs font-medium text-slate-900 dark:text-slate-100">Name</label>
             <Input id="wiz-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Annual Leave" />
           </div>
           <div className="space-y-1">
-            <label htmlFor="wiz-code" className="text-xs font-medium text-[var(--mnx-text)]">Code</label>
+            <label htmlFor="wiz-code" className="text-xs font-medium text-slate-900 dark:text-slate-100">Code</label>
             <Input id="wiz-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="AL" />
           </div>
           <div className="space-y-1">
-            <label htmlFor="wiz-classification" className="text-xs font-medium text-[var(--mnx-text)]">Classification</label>
+            <label htmlFor="wiz-classification" className="text-xs font-medium text-slate-900 dark:text-slate-100">Classification</label>
             <DropdownSelect
               id="wiz-classification"
               value={classification}
@@ -290,7 +290,7 @@ export function PolicyWizard({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="wiz-unit" className="text-xs font-medium text-[var(--mnx-text)]">Unit</label>
+            <label htmlFor="wiz-unit" className="text-xs font-medium text-slate-900 dark:text-slate-100">Unit</label>
             <DropdownSelect
               id="wiz-unit"
               value={unit}
@@ -302,7 +302,7 @@ export function PolicyWizard({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="wiz-effective-from" className="text-xs font-medium text-[var(--mnx-text)]">Effective from</label>
+            <label htmlFor="wiz-effective-from" className="text-xs font-medium text-slate-900 dark:text-slate-100">Effective from</label>
             <Input id="wiz-effective-from" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
           </div>
         </div>
@@ -311,7 +311,7 @@ export function PolicyWizard({
       {step === 1 && (
         <div className="space-y-3">
           <div className="space-y-1">
-            <label htmlFor="wiz-entitlement-model" className="text-xs font-medium text-[var(--mnx-text)]">Entitlement model</label>
+            <label htmlFor="wiz-entitlement-model" className="text-xs font-medium text-slate-900 dark:text-slate-100">Entitlement model</label>
             <DropdownSelect
               id="wiz-entitlement-model"
               value={config.entitlement.model}
@@ -339,7 +339,7 @@ export function PolicyWizard({
           {config.entitlement.model === "FIXED" && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label htmlFor="wiz-fixed-amount" className="text-xs font-medium text-[var(--mnx-text)]">Annual amount (days)</label>
+                <label htmlFor="wiz-fixed-amount" className="text-xs font-medium text-slate-900 dark:text-slate-100">Annual amount (days)</label>
                 <Input
                   id="wiz-fixed-amount"
                   type="number"
@@ -352,7 +352,7 @@ export function PolicyWizard({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="wiz-fixed-frequency" className="text-xs font-medium text-[var(--mnx-text)]">Credit frequency</label>
+                <label htmlFor="wiz-fixed-frequency" className="text-xs font-medium text-slate-900 dark:text-slate-100">Credit frequency</label>
                 <DropdownSelect
                   id="wiz-fixed-frequency"
                   value={config.entitlement.creditFrequency}
@@ -374,7 +374,7 @@ export function PolicyWizard({
           {config.entitlement.model === "EXPERIENCE_BASED" && (
             <div className="space-y-3">
               <div className="space-y-1 sm:w-64">
-                <label htmlFor="wiz-exp-frequency" className="text-xs font-medium text-[var(--mnx-text)]">Credit frequency</label>
+                <label htmlFor="wiz-exp-frequency" className="text-xs font-medium text-slate-900 dark:text-slate-100">Credit frequency</label>
                 <DropdownSelect
                   id="wiz-exp-frequency"
                   value={config.entitlement.creditFrequency}
@@ -388,11 +388,11 @@ export function PolicyWizard({
                   ]}
                 />
               </div>
-              <p className="text-xs font-medium text-[var(--mnx-text)]">Service tiers</p>
+              <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Service tiers</p>
               {config.entitlement.tiers.map((tier, i) => (
                 <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-4 sm:items-end">
                   <div className="space-y-1">
-                    <label className="text-xs text-[var(--mnx-muted)]">Min service (months)</label>
+                    <label className="text-xs text-slate-500 dark:text-slate-400">Min service (months)</label>
                     <Input
                       type="number"
                       min="0"
@@ -406,7 +406,7 @@ export function PolicyWizard({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs text-[var(--mnx-muted)]">Max service (blank = no cap)</label>
+                    <label className="text-xs text-slate-500 dark:text-slate-400">Max service (blank = no cap)</label>
                     <Input
                       type="number"
                       min="0"
@@ -421,7 +421,7 @@ export function PolicyWizard({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs text-[var(--mnx-muted)]">Annual amount</label>
+                    <label className="text-xs text-slate-500 dark:text-slate-400">Annual amount</label>
                     <Input
                       type="number"
                       min="0"
@@ -440,7 +440,7 @@ export function PolicyWizard({
                       if (config.entitlement.model !== "EXPERIENCE_BASED" || config.entitlement.tiers.length <= 1) return;
                       patchConfig({ entitlement: { ...config.entitlement, tiers: config.entitlement.tiers.filter((_, idx) => idx !== i) } });
                     }}
-                    className="rounded border px-2 py-1.5 text-xs text-[var(--mnx-text)]"
+                    className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   >
                     Remove tier
                   </MnxAction>
@@ -458,7 +458,7 @@ export function PolicyWizard({
                     },
                   });
                 }}
-                className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]"
+                className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
               >
                 + Add tier
               </MnxAction>
@@ -468,7 +468,7 @@ export function PolicyWizard({
           {config.entitlement.model === "GRANT_BASED" && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label htmlFor="wiz-grant-max" className="text-xs font-medium text-[var(--mnx-text)]">Max grants per year (blank = unlimited)</label>
+                <label htmlFor="wiz-grant-max" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max grants per year (blank = unlimited)</label>
                 <Input
                   id="wiz-grant-max"
                   type="number"
@@ -480,7 +480,7 @@ export function PolicyWizard({
                   }}
                 />
               </div>
-              <label htmlFor="wiz-grant-approval" className="flex items-center gap-2 self-end pb-2 text-sm text-[var(--mnx-text)]">
+              <label htmlFor="wiz-grant-approval" className="flex items-center gap-2 self-end pb-2 text-sm text-slate-900 dark:text-slate-100">
                 <MnxInput
                   id="wiz-grant-approval"
                   type="checkbox"
@@ -498,14 +498,14 @@ export function PolicyWizard({
 
           {config.entitlement.model === "ATTENDANCE_BASED" && (
             <div className="space-y-3">
-              <p role="alert" className="rounded-lg border border-[var(--mnx-warning-text,inherit)] bg-[var(--mnx-warning-bg,inherit)] p-3 text-xs text-[var(--mnx-text)]">
+              <p role="alert" className="rounded-lg border border-amber-600 dark:border-amber-400 bg-amber-500 p-3 text-xs text-slate-900 dark:text-slate-100">
                 ⚠ No automatic attendance-linked accrual engine exists yet. This model&apos;s metric/ratio are recorded but
                 balances under this policy will not increase unless credited manually via a leave grant or ledger
                 adjustment — the same warning is shown again when you publish this policy.
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label htmlFor="wiz-att-metric" className="text-xs font-medium text-[var(--mnx-text)]">Metric</label>
+                  <label htmlFor="wiz-att-metric" className="text-xs font-medium text-slate-900 dark:text-slate-100">Metric</label>
                   <DropdownSelect
                     id="wiz-att-metric"
                     value={config.entitlement.metric}
@@ -522,7 +522,7 @@ export function PolicyWizard({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-att-frequency" className="text-xs font-medium text-[var(--mnx-text)]">Credit frequency</label>
+                  <label htmlFor="wiz-att-frequency" className="text-xs font-medium text-slate-900 dark:text-slate-100">Credit frequency</label>
                   <DropdownSelect
                     id="wiz-att-frequency"
                     value={config.entitlement.creditFrequency}
@@ -539,7 +539,7 @@ export function PolicyWizard({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-att-ratio" className="text-xs font-medium text-[var(--mnx-text)]">Ratio (units credited per metric unit)</label>
+                  <label htmlFor="wiz-att-ratio" className="text-xs font-medium text-slate-900 dark:text-slate-100">Ratio (units credited per metric unit)</label>
                   <Input
                     id="wiz-att-ratio"
                     type="number"
@@ -562,7 +562,7 @@ export function PolicyWizard({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label htmlFor="wiz-proration-strategy" className="text-xs font-medium text-[var(--mnx-text)]">Proration strategy</label>
+              <label htmlFor="wiz-proration-strategy" className="text-xs font-medium text-slate-900 dark:text-slate-100">Proration strategy</label>
               <DropdownSelect
                 id="wiz-proration-strategy"
                 value={config.proration.strategy}
@@ -575,7 +575,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-proration-rounding" className="text-xs font-medium text-[var(--mnx-text)]">Proration rounding</label>
+              <label htmlFor="wiz-proration-rounding" className="text-xs font-medium text-slate-900 dark:text-slate-100">Proration rounding</label>
               <DropdownSelect
                 id="wiz-proration-rounding"
                 value={config.proration.rounding}
@@ -590,7 +590,7 @@ export function PolicyWizard({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label htmlFor="wiz-reset-cadence" className="text-xs font-medium text-[var(--mnx-text)]">Reset cadence</label>
+              <label htmlFor="wiz-reset-cadence" className="text-xs font-medium text-slate-900 dark:text-slate-100">Reset cadence</label>
               <DropdownSelect
                 id="wiz-reset-cadence"
                 value={config.reset.cadence}
@@ -606,7 +606,7 @@ export function PolicyWizard({
             </div>
             {config.reset.cadence === "FINANCIAL_YEAR" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-fy-start" className="text-xs font-medium text-[var(--mnx-text)]">Financial year start month</label>
+                <label htmlFor="wiz-fy-start" className="text-xs font-medium text-slate-900 dark:text-slate-100">Financial year start month</label>
                 <Input
                   id="wiz-fy-start"
                   type="number"
@@ -625,7 +625,7 @@ export function PolicyWizard({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <label htmlFor="wiz-cf-mode" className="text-xs font-medium text-[var(--mnx-text)]">Carry-forward mode</label>
+              <label htmlFor="wiz-cf-mode" className="text-xs font-medium text-slate-900 dark:text-slate-100">Carry-forward mode</label>
               <DropdownSelect
                 id="wiz-cf-mode"
                 value={config.carryForward.mode}
@@ -640,7 +640,7 @@ export function PolicyWizard({
             </div>
             {config.carryForward.mode === "FIXED_MAX" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-cf-fixed-max" className="text-xs font-medium text-[var(--mnx-text)]">Max units</label>
+                <label htmlFor="wiz-cf-fixed-max" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max units</label>
                 <Input
                   id="wiz-cf-fixed-max"
                   type="number"
@@ -652,7 +652,7 @@ export function PolicyWizard({
             )}
             {config.carryForward.mode === "PERCENTAGE" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-cf-percentage" className="text-xs font-medium text-[var(--mnx-text)]">Percentage</label>
+                <label htmlFor="wiz-cf-percentage" className="text-xs font-medium text-slate-900 dark:text-slate-100">Percentage</label>
                 <Input
                   id="wiz-cf-percentage"
                   type="number"
@@ -665,7 +665,7 @@ export function PolicyWizard({
             )}
             {config.carryForward.mode !== "NONE" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-cf-expiry" className="text-xs font-medium text-[var(--mnx-text)]">Expiry after (days, blank = never)</label>
+                <label htmlFor="wiz-cf-expiry" className="text-xs font-medium text-slate-900 dark:text-slate-100">Expiry after (days, blank = never)</label>
                 <Input
                   id="wiz-cf-expiry"
                   type="number"
@@ -680,7 +680,7 @@ export function PolicyWizard({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <label htmlFor="wiz-enc-mode" className="text-xs font-medium text-[var(--mnx-text)]">Encashment mode</label>
+              <label htmlFor="wiz-enc-mode" className="text-xs font-medium text-slate-900 dark:text-slate-100">Encashment mode</label>
               <DropdownSelect
                 id="wiz-enc-mode"
                 value={config.encashment.mode}
@@ -697,7 +697,7 @@ export function PolicyWizard({
             {config.encashment.mode !== "DISABLED" && (
               <>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-enc-max" className="text-xs font-medium text-[var(--mnx-text)]">Max encashable units (blank = no cap)</label>
+                  <label htmlFor="wiz-enc-max" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max encashable units (blank = no cap)</label>
                   <Input
                     id="wiz-enc-max"
                     type="number"
@@ -707,7 +707,7 @@ export function PolicyWizard({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-enc-min-retained" className="text-xs font-medium text-[var(--mnx-text)]">Min balance retained</label>
+                  <label htmlFor="wiz-enc-min-retained" className="text-xs font-medium text-slate-900 dark:text-slate-100">Min balance retained</label>
                   <Input
                     id="wiz-enc-min-retained"
                     type="number"
@@ -722,7 +722,7 @@ export function PolicyWizard({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <label htmlFor="wiz-negative-mode" className="text-xs font-medium text-[var(--mnx-text)]">Negative-balance handling</label>
+              <label htmlFor="wiz-negative-mode" className="text-xs font-medium text-slate-900 dark:text-slate-100">Negative-balance handling</label>
               <DropdownSelect
                 id="wiz-negative-mode"
                 value={config.negativeLeave.mode}
@@ -737,7 +737,7 @@ export function PolicyWizard({
             </div>
             {config.negativeLeave.mode === "ALLOW_WITHIN_LIMIT" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-negative-limit" className="text-xs font-medium text-[var(--mnx-text)]">Negative limit</label>
+                <label htmlFor="wiz-negative-limit" className="text-xs font-medium text-slate-900 dark:text-slate-100">Negative limit</label>
                 <Input
                   id="wiz-negative-limit"
                   type="number"
@@ -748,7 +748,7 @@ export function PolicyWizard({
               </div>
             )}
             <div className="space-y-1">
-              <label htmlFor="wiz-max-balance" className="text-xs font-medium text-[var(--mnx-text)]">Max balance cap (blank = no cap)</label>
+              <label htmlFor="wiz-max-balance" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max balance cap (blank = no cap)</label>
               <Input
                 id="wiz-max-balance"
                 type="number"
@@ -763,7 +763,7 @@ export function PolicyWizard({
 
       {step === 4 && (
         <div className="space-y-3">
-          <p className="text-xs text-[var(--mnx-muted)]">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             No rules = applies to everyone in the org. INCLUDE rules within the same dimension are OR&apos;d together;
             different dimensions with at least one INCLUDE rule must all match (AND). Any EXCLUDE match disqualifies
             regardless of INCLUDE matches.
@@ -771,7 +771,7 @@ export function PolicyWizard({
           {applicabilityRules.map((rule, i) => (
             <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-4 sm:items-end">
               <div className="space-y-1">
-                <label className="text-xs text-[var(--mnx-muted)]">Mode</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Mode</label>
                 <DropdownSelect
                   value={rule.mode}
                   onValueChange={(v) => updateApplicabilityRule(i, { mode: v as "INCLUDE" | "EXCLUDE" })}
@@ -782,7 +782,7 @@ export function PolicyWizard({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--mnx-muted)]">Dimension</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Dimension</label>
                 <DropdownSelect
                   value={rule.dimension}
                   onValueChange={(v) => updateApplicabilityRule(i, { dimension: v as ApplicabilityDimension, value: "" })}
@@ -790,19 +790,19 @@ export function PolicyWizard({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--mnx-muted)]">Value</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Value</label>
                 <DropdownSelect
                   value={rule.value}
                   onValueChange={(v) => updateApplicabilityRule(i, { value: v })}
                   options={applicabilityValueOptions(rule.dimension)}
                 />
               </div>
-              <MnxAction type="button" onClick={() => removeApplicabilityRule(i)} className="rounded border px-2 py-1.5 text-xs text-[var(--mnx-text)]">
+              <MnxAction type="button" onClick={() => removeApplicabilityRule(i)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
                 Remove
               </MnxAction>
             </div>
           ))}
-          <MnxAction type="button" onClick={addApplicabilityRule} className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]">
+          <MnxAction type="button" onClick={addApplicabilityRule} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
             + Add rule
           </MnxAction>
         </div>
@@ -812,7 +812,7 @@ export function PolicyWizard({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <label htmlFor="wiz-r-max-consecutive" className="text-xs font-medium text-[var(--mnx-text)]">Max consecutive units</label>
+              <label htmlFor="wiz-r-max-consecutive" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max consecutive units</label>
               <Input
                 id="wiz-r-max-consecutive"
                 type="number"
@@ -822,7 +822,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-r-max-occurrences" className="text-xs font-medium text-[var(--mnx-text)]">Max occurrences per year</label>
+              <label htmlFor="wiz-r-max-occurrences" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max occurrences per year</label>
               <Input
                 id="wiz-r-max-occurrences"
                 type="number"
@@ -832,7 +832,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-r-min-notice" className="text-xs font-medium text-[var(--mnx-text)]">Minimum notice (days)</label>
+              <label htmlFor="wiz-r-min-notice" className="text-xs font-medium text-slate-900 dark:text-slate-100">Minimum notice (days)</label>
               <Input
                 id="wiz-r-min-notice"
                 type="number"
@@ -842,7 +842,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-r-max-advance" className="text-xs font-medium text-[var(--mnx-text)]">Max advance booking (days)</label>
+              <label htmlFor="wiz-r-max-advance" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max advance booking (days)</label>
               <Input
                 id="wiz-r-max-advance"
                 type="number"
@@ -852,7 +852,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-r-waiting-period" className="text-xs font-medium text-[var(--mnx-text)]">Waiting period after joining (days)</label>
+              <label htmlFor="wiz-r-waiting-period" className="text-xs font-medium text-slate-900 dark:text-slate-100">Waiting period after joining (days)</label>
               <Input
                 id="wiz-r-waiting-period"
                 type="number"
@@ -862,7 +862,7 @@ export function PolicyWizard({
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wiz-r-attachment" className="text-xs font-medium text-[var(--mnx-text)]">Require attachment</label>
+              <label htmlFor="wiz-r-attachment" className="text-xs font-medium text-slate-900 dark:text-slate-100">Require attachment</label>
               <DropdownSelect
                 id="wiz-r-attachment"
                 value={config.restrictions.requireAttachment}
@@ -876,7 +876,7 @@ export function PolicyWizard({
             </div>
             {config.restrictions.requireAttachment === "ABOVE_THRESHOLD" && (
               <div className="space-y-1">
-                <label htmlFor="wiz-r-attachment-threshold" className="text-xs font-medium text-[var(--mnx-text)]">Attachment threshold (units)</label>
+                <label htmlFor="wiz-r-attachment-threshold" className="text-xs font-medium text-slate-900 dark:text-slate-100">Attachment threshold (units)</label>
                 <Input
                   id="wiz-r-attachment-threshold"
                   type="number"
@@ -888,41 +888,41 @@ export function PolicyWizard({
             )}
           </div>
           <div className="flex flex-wrap gap-4">
-            <label htmlFor="wiz-r-past-dated" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+            <label htmlFor="wiz-r-past-dated" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <MnxInput id="wiz-r-past-dated" type="checkbox" checked={config.restrictions.allowPastDated} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowPastDated: e.target.checked } })} className="rounded" />
               Allow past-dated requests
             </label>
-            <label htmlFor="wiz-r-same-day" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+            <label htmlFor="wiz-r-same-day" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <MnxInput id="wiz-r-same-day" type="checkbox" checked={config.restrictions.allowSameDay} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowSameDay: e.target.checked } })} className="rounded" />
               Allow same-day requests
             </label>
-            <label htmlFor="wiz-r-probation" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+            <label htmlFor="wiz-r-probation" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <MnxInput id="wiz-r-probation" type="checkbox" checked={config.restrictions.allowDuringProbation} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowDuringProbation: e.target.checked } })} className="rounded" />
               Allow during probation
             </label>
-            <label htmlFor="wiz-r-reason" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+            <label htmlFor="wiz-r-reason" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <MnxInput id="wiz-r-reason" type="checkbox" checked={config.restrictions.requireReason} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, requireReason: e.target.checked } })} className="rounded" />
               Require a reason
             </label>
           </div>
 
-          <div className="space-y-2 border-t border-[var(--mnx-border)] pt-3">
-            <label htmlFor="wiz-sandwich-enabled" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+          <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+            <label htmlFor="wiz-sandwich-enabled" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <MnxInput id="wiz-sandwich-enabled" type="checkbox" checked={config.sandwich.enabled} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, enabled: e.target.checked } })} className="rounded" />
               Enable sandwich rule (non-working days between/adjacent to leave count as leave)
             </label>
             {config.sandwich.enabled && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label htmlFor="wiz-sandwich-weekends" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+                <label htmlFor="wiz-sandwich-weekends" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                   <MnxInput id="wiz-sandwich-weekends" type="checkbox" checked={config.sandwich.includeWeekends} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeWeekends: e.target.checked } })} className="rounded" />
                   Include weekends
                 </label>
-                <label htmlFor="wiz-sandwich-holidays" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+                <label htmlFor="wiz-sandwich-holidays" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                   <MnxInput id="wiz-sandwich-holidays" type="checkbox" checked={config.sandwich.includeHolidays} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeHolidays: e.target.checked } })} className="rounded" />
                   Include holidays
                 </label>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-sandwich-threshold" className="text-xs font-medium text-[var(--mnx-text)]">Activation threshold (units)</label>
+                  <label htmlFor="wiz-sandwich-threshold" className="text-xs font-medium text-slate-900 dark:text-slate-100">Activation threshold (units)</label>
                   <Input
                     id="wiz-sandwich-threshold"
                     type="number"
@@ -939,7 +939,7 @@ export function PolicyWizard({
 
       {step === 6 && (
         <div className="space-y-3">
-          <p className="text-xs text-[var(--mnx-muted)]">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Controls how this leave type interacts with requests of OTHER leave types nearby in date. FORBID_COMBINE
             blocks an overlapping request; FORBID_ADJACENT blocks a request separated from the other type only by
             non-working days; REQUIRE_APPROVAL_IF_COMBINED flags it for manual review instead of hard-blocking.
@@ -947,7 +947,7 @@ export function PolicyWizard({
           {config.clubbingRules.map((rule, i) => (
             <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:items-end">
               <div className="space-y-1">
-                <label className="text-xs text-[var(--mnx-muted)]">Other leave type</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Other leave type</label>
                 <DropdownSelect
                   value={rule.otherLeaveTypeId}
                   onValueChange={(v) => updateClubbingRule(i, { otherLeaveTypeId: v })}
@@ -955,7 +955,7 @@ export function PolicyWizard({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-[var(--mnx-muted)]">Rule</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400">Rule</label>
                 <DropdownSelect
                   value={rule.mode}
                   onValueChange={(v) => updateClubbingRule(i, { mode: v as LeavePolicyConfig["clubbingRules"][number]["mode"] })}
@@ -966,23 +966,23 @@ export function PolicyWizard({
                   ]}
                 />
               </div>
-              <MnxAction type="button" onClick={() => removeClubbingRule(i)} className="rounded border px-2 py-1.5 text-xs text-[var(--mnx-text)]">
+              <MnxAction type="button" onClick={() => removeClubbingRule(i)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
                 Remove
               </MnxAction>
             </div>
           ))}
-          <MnxAction type="button" onClick={addClubbingRule} disabled={leaveTypes.length === 0} className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)] disabled:opacity-50">
+          <MnxAction type="button" onClick={addClubbingRule} disabled={leaveTypes.length === 0} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50">
             + Add clubbing rule
           </MnxAction>
           {leaveTypes.length === 0 && (
-            <p className="text-xs text-[var(--mnx-muted)]">No other leave types exist yet to club against.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">No other leave types exist yet to club against.</p>
           )}
         </div>
       )}
 
       {step === 7 && (
         <div className="space-y-4">
-          <label htmlFor="wiz-auto-approve" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+          <label htmlFor="wiz-auto-approve" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
             <MnxInput
               id="wiz-auto-approve"
               type="checkbox"
@@ -996,18 +996,18 @@ export function PolicyWizard({
           {!config.approvalRouting.autoApprove && (
             <div className="space-y-4">
               {config.approvalRouting.routes.map((route, ri) => (
-                <div key={ri} className="space-y-2 rounded-lg border border-[var(--mnx-border)] p-3">
+                <div key={ri} className="space-y-2 rounded-lg border border-slate-200 dark:border-slate-800 p-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-[var(--mnx-text)]">Route {ri + 1}</p>
+                    <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Route {ri + 1}</p>
                     {config.approvalRouting.routes.length > 1 && (
-                      <MnxAction type="button" onClick={() => removeApprovalRoute(ri)} className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]">
+                      <MnxAction type="button" onClick={() => removeApprovalRoute(ri)} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
                         Remove route
                       </MnxAction>
                     )}
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div className="space-y-1">
-                      <label className="text-xs text-[var(--mnx-muted)]">Applies when units &le;</label>
+                      <label className="text-xs text-slate-500 dark:text-slate-400">Applies when units &le;</label>
                       <Input
                         type="number"
                         min="0"
@@ -1017,7 +1017,7 @@ export function PolicyWizard({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-[var(--mnx-muted)]">Applies when units &ge;</label>
+                      <label className="text-xs text-slate-500 dark:text-slate-400">Applies when units &ge;</label>
                       <Input
                         type="number"
                         min="0"
@@ -1026,7 +1026,7 @@ export function PolicyWizard({
                         onChange={(e) => updateApprovalRoute(ri, { criteria: { ...route.criteria, minUnits: e.target.value ? Number(e.target.value) : undefined } })}
                       />
                     </div>
-                    <label className="flex items-center gap-2 self-end pb-2 text-sm text-[var(--mnx-text)]">
+                    <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-900 dark:text-slate-100">
                       <MnxInput
                         type="checkbox"
                         checked={route.criteria.requiresLop ?? false}
@@ -1037,11 +1037,11 @@ export function PolicyWizard({
                     </label>
                   </div>
 
-                  <p className="text-xs font-medium text-[var(--mnx-text)]">Steps (in sequence)</p>
+                  <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Steps (in sequence)</p>
                   {route.steps.map((s, si) => (
                     <div key={si} className="grid grid-cols-1 gap-2 sm:grid-cols-4 sm:items-end">
                       <div className="space-y-1">
-                        <label className="text-xs text-[var(--mnx-muted)]">Step {s.sequence}: approver type</label>
+                        <label className="text-xs text-slate-500 dark:text-slate-400">Step {s.sequence}: approver type</label>
                         <DropdownSelect
                           value={s.approverType}
                           onValueChange={(v) => updateApprovalStep(ri, si, { approverType: v as LeavePolicyConfig["approvalRouting"]["routes"][number]["steps"][number]["approverType"], roleId: undefined, userId: undefined })}
@@ -1057,7 +1057,7 @@ export function PolicyWizard({
                       </div>
                       {s.approverType === "ROLE" && (
                         <div className="space-y-1">
-                          <label className="text-xs text-[var(--mnx-muted)]">Role</label>
+                          <label className="text-xs text-slate-500 dark:text-slate-400">Role</label>
                           <DropdownSelect
                             value={s.roleId ?? ""}
                             onValueChange={(v) => updateApprovalStep(ri, si, { roleId: v })}
@@ -1067,7 +1067,7 @@ export function PolicyWizard({
                       )}
                       {s.approverType === "NAMED_USER" && (
                         <div className="space-y-1">
-                          <label className="text-xs text-[var(--mnx-muted)]">Employee</label>
+                          <label className="text-xs text-slate-500 dark:text-slate-400">Employee</label>
                           <DropdownSelect
                             value={s.userId ?? ""}
                             onValueChange={(v) => updateApprovalStep(ri, si, { userId: v })}
@@ -1076,32 +1076,32 @@ export function PolicyWizard({
                         </div>
                       )}
                       {route.steps.length > 1 && (
-                        <MnxAction type="button" onClick={() => removeApprovalStep(ri, si)} className="rounded border px-2 py-1.5 text-xs text-[var(--mnx-text)]">
+                        <MnxAction type="button" onClick={() => removeApprovalStep(ri, si)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
                           Remove step
                         </MnxAction>
                       )}
                     </div>
                   ))}
-                  <MnxAction type="button" onClick={() => addApprovalStep(ri)} disabled={route.steps.length >= 10} className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)] disabled:opacity-50">
+                  <MnxAction type="button" onClick={() => addApprovalStep(ri)} disabled={route.steps.length >= 10} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50">
                     + Add step
                   </MnxAction>
                 </div>
               ))}
-              <MnxAction type="button" onClick={addApprovalRoute} className="rounded border px-2 py-1 text-xs text-[var(--mnx-text)]">
+              <MnxAction type="button" onClick={addApprovalRoute} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
                 + Add another route (different criteria, e.g. a separate route for large requests)
               </MnxAction>
 
-              <div className="flex flex-wrap gap-4 border-t border-[var(--mnx-border)] pt-3">
-                <label htmlFor="wiz-mandatory-approval-comment" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+              <div className="flex flex-wrap gap-4 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <label htmlFor="wiz-mandatory-approval-comment" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                   <MnxInput id="wiz-mandatory-approval-comment" type="checkbox" checked={config.approvalRouting.mandatoryApprovalComment} onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryApprovalComment: e.target.checked } })} className="rounded" />
                   Require a comment on approval
                 </label>
-                <label htmlFor="wiz-mandatory-rejection-comment" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+                <label htmlFor="wiz-mandatory-rejection-comment" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                   <MnxInput id="wiz-mandatory-rejection-comment" type="checkbox" checked={config.approvalRouting.mandatoryRejectionComment} onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryRejectionComment: e.target.checked } })} className="rounded" />
                   Require a comment on rejection
                 </label>
                 <div className="space-y-1">
-                  <label htmlFor="wiz-sla-hours" className="text-xs font-medium text-[var(--mnx-text)]">SLA (hours, blank = none)</label>
+                  <label htmlFor="wiz-sla-hours" className="text-xs font-medium text-slate-900 dark:text-slate-100">SLA (hours, blank = none)</label>
                   <Input
                     id="wiz-sla-hours"
                     type="number"
@@ -1118,7 +1118,7 @@ export function PolicyWizard({
 
       {step === 8 && (
         <div className="space-y-3">
-          <div className="rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface)] p-4 text-xs text-[var(--mnx-text)]">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs text-slate-900 dark:text-slate-100">
             <p className="mb-2 font-medium">{name || "(unnamed)"} ({code || "?"}) — {classification}, unit {unit}</p>
             <p>Entitlement: {config.entitlement.model}</p>
             <p>Proration: {config.proration.strategy}, rounding {config.proration.rounding}</p>
@@ -1131,14 +1131,14 @@ export function PolicyWizard({
             <p>Clubbing rules: {config.clubbingRules.length}</p>
             <p>Approval: {config.approvalRouting.autoApprove ? "auto-approve" : `${config.approvalRouting.routes.length} route(s)`}</p>
           </div>
-          <label htmlFor="wiz-publish-now" className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+          <label htmlFor="wiz-publish-now" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
             <MnxInput id="wiz-publish-now" type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} className="rounded" />
             Publish immediately (uncheck to save as draft for further review)
           </label>
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--mnx-border)] pt-3">
+      <div className="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
         <MnxAction type="button" onClick={onClose} className="rounded-lg border px-4 py-1.5 text-sm">
           Cancel
         </MnxAction>
@@ -1153,7 +1153,7 @@ export function PolicyWizard({
               type="button"
               onClick={() => setStep((s) => s + 1)}
               disabled={!canGoNext}
-              className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+              className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
             >
               Next
             </MnxAction>
@@ -1162,7 +1162,7 @@ export function PolicyWizard({
               type="button"
               onClick={submit}
               disabled={submitting}
-              className="rounded-lg bg-[var(--mnx-info-bg)] px-4 py-1.5 text-sm text-[var(--mnx-text)] disabled:opacity-50"
+              className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
             >
               {publishNow ? "Create & Publish" : "Save as Draft"}
             </MnxAction>

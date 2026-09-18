@@ -1,14 +1,73 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { WorkspaceAlert, WorkspacePanel, WorkspaceSectionHeading, WorkspaceTable } from "@/components/layout/workspace";
 import { Button } from "@/components/ui/button";
 import {
   createPayrollReportingTagAction,
   listPayrollReportingTags,
   toggleReportingTagActiveAction,
 } from "@/modules/payroll/reporting-tags";
+
+function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+  actions,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description ? (
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+        ) : null}
+      </div>
+      {actions ? <div>{actions}</div> : null}
+    </header>
+  );
+}
+
+function Alert({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-4 py-3 text-sm text-(--frappe-primary-strong)"
+    >
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, className, children }: { label: React.ReactNode; className?: string; children: React.ReactNode }) {
+  return (
+    <label className={cn("flex flex-col gap-1 text-sm", className)}>
+      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const inputClass =
+  "rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400";
+const secondaryButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
 
 // Zoho reference settings_advanced-reportingtags. Reuses
 // AccountingReportingTag (org-wide tag registry) instead of a payroll-only
@@ -42,41 +101,37 @@ export default async function PayrollReportingTagsSettingsPage() {
     <div className="space-y-6">
       <Link
         href="/payroll/settings"
-        className="inline-flex items-center gap-1 text-sm text-[var(--mnx-muted)] hover:text-[var(--mnx-text)]"
+        className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Settings
       </Link>
-      <WorkspacePanel className="space-y-4 p-5">
-        <WorkspaceSectionHeading
-          index="01"
+      <Panel>
+        <SectionHeading
           title="Advanced Reporting Tags"
           description="Free-form tags for categorising payroll transactions in reports. Shared with Accounting's reporting-tag registry — the same tag applies across both modules."
           actions={
-            <Link className="mnx-button mnx-button-secondary" href="/accounting/customization">
+            <Link className={secondaryButtonClass} href="/accounting/customization">
               Open Accounting customization
             </Link>
           }
         />
-        <WorkspaceAlert variant="info">
+        <Alert>
           Tags are registered here; nothing in payroll transaction entry
           applies them to a line item yet. That wiring is a follow-up once
           this registry has tags your org actually wants.
-        </WorkspaceAlert>
+        </Alert>
         <form action={createAction} className="grid gap-3 md:grid-cols-4">
-          <label className="mnx-field md:col-span-1">
-            <span>Code</span>
-            <input name="code" required placeholder="e.g. COST_CENTER_A" />
-          </label>
-          <label className="mnx-field md:col-span-1">
-            <span>Name</span>
-            <input name="name" required placeholder="e.g. Cost Centre A" />
-          </label>
-          <label className="mnx-field md:col-span-2">
-            <span>Description</span>
-            <input name="description" />
-          </label>
-          <label className="flex items-center gap-2 text-sm">
+          <Field label="Code" className="md:col-span-1">
+            <input name="code" required placeholder="e.g. COST_CENTER_A" className={inputClass} />
+          </Field>
+          <Field label="Name" className="md:col-span-1">
+            <input name="name" required placeholder="e.g. Cost Centre A" className={inputClass} />
+          </Field>
+          <Field label="Description" className="md:col-span-2">
+            <input name="description" className={inputClass} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
             <input defaultChecked name="active" type="checkbox" />
             Active
           </label>
@@ -86,40 +141,42 @@ export default async function PayrollReportingTagsSettingsPage() {
         </form>
 
         {tags.length === 0 ? (
-          <p className="text-sm text-[var(--mnx-muted)]">No reporting tags configured yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No reporting tags configured yet.</p>
         ) : (
-          <WorkspaceTable scrollLabel="Reporting tags">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {tags.map((tag) => (
-                <tr key={tag.id}>
-                  <td>{tag.code}</td>
-                  <td>{tag.name}</td>
-                  <td>{tag.description ?? ""}</td>
-                  <td>{tag.isActive ? "Active" : "Inactive"}</td>
-                  <td className="flex justify-end">
-                    <form action={toggleAction}>
-                      <input name="id" type="hidden" value={tag.id} />
-                      <input name="nextActive" type="hidden" value={(!tag.isActive).toString()} />
-                      <Button size="sm" type="submit" variant="inverse">
-                        {tag.isActive ? "Deactivate" : "Activate"}
-                      </Button>
-                    </form>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <th className="py-2 pr-4">Code</th>
+                  <th className="py-2 pr-4">Name</th>
+                  <th className="py-2 pr-4">Description</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2 pr-4" />
                 </tr>
-              ))}
-            </tbody>
-          </WorkspaceTable>
+              </thead>
+              <tbody>
+                {tags.map((tag) => (
+                  <tr key={tag.id} className="border-b border-slate-100 dark:border-slate-800/60">
+                    <td className="py-2 pr-4 text-slate-900 dark:text-slate-100">{tag.code}</td>
+                    <td className="py-2 pr-4 text-slate-900 dark:text-slate-100">{tag.name}</td>
+                    <td className="py-2 pr-4 text-slate-500 dark:text-slate-400">{tag.description ?? ""}</td>
+                    <td className="py-2 pr-4 text-slate-900 dark:text-slate-100">{tag.isActive ? "Active" : "Inactive"}</td>
+                    <td className="py-2 pr-4">
+                      <form action={toggleAction} className="flex justify-end">
+                        <input name="id" type="hidden" value={tag.id} />
+                        <input name="nextActive" type="hidden" value={(!tag.isActive).toString()} />
+                        <Button size="sm" type="submit" variant="inverse">
+                          {tag.isActive ? "Deactivate" : "Activate"}
+                        </Button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </WorkspacePanel>
+      </Panel>
     </div>
   );
 }
