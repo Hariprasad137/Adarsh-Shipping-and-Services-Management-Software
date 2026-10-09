@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-slate-50" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Monolith HRMS | People Operations Workspace</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Custom Configuration -->
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            sidebar: {
+              DEFAULT: '#0B132B',
+              hover: '#142042',
+              active: '#1E293B',
+              border: '#1E293B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles for Scrollbars & Refinements -->
+<style data-purpose="custom-scrollbars">
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="h-full font-sans antialiased text-slate-800 bg-slate-50 flex overflow-hidden">
+<!-- BEGIN: Sidebar -->
+<aside class="w-72 bg-sidebar text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 select-none z-30" data-purpose="navigation-sidebar">
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+<div class="flex items-center space-x-3">
+<div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center font-bold text-white shadow-md shadow-brand-500/20 text-base">
+          M
+        </div>
+<div class="leading-tight">
+<div class="text-xs font-semibold text-white tracking-wide uppercase">Monolith OS</div>
+<div class="text-[11px] text-slate-400 truncate max-w-[140px]">Adarsh Shipping Ltd</div>
+</div>
+</div>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        Live
+      </span>
+</div>
+<!-- Scrollable Navigation Area -->
+<nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-6 text-xs font-medium">
+<!-- General Workspace Section -->
+<div>
+<p class="px-3 text-[10px] uppercase font-bold tracking-wider text-slate-400">Workspace</p>
+<div class="mt-2 space-y-1">
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<div class="flex items-center space-x-3">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Dashboard</span>
+</div>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<div class="flex items-center space-x-3">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>To-Do Items</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-500/20 text-brand-300">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<div class="flex items-center space-x-3">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Notifications</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300">1</span>
+</a>
+</div>
+</div>
+<!-- Core Operations & People Management -->
+<div>
+<p class="px-3 text-[10px] uppercase font-bold tracking-wider text-slate-400">People Operations</p>
+<div class="mt-2 space-y-1">
+<!-- Active HRMS Item -->
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-brand-600 text-white shadow-sm font-semibold shadow-brand-500/25" href="#">
+<div class="flex items-center space-x-3">
+<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>HRMS Central</span>
+</div>
+<span class="h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-brand-700"></span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Payroll &amp; Finance</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Attendance &amp; Shifts</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>AMS &amp; Assets</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>LMS &amp; Training</span>
+</a>
+</div>
+</div>
+<!-- Enterprise Logistics & Shipping -->
+<div>
+<p class="px-3 text-[10px] uppercase font-bold tracking-wider text-slate-400">Shipping &amp; Terminal Ops</p>
+<div class="mt-2 space-y-1">
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Freight Forwarding</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>CHA Customs Port Berth</span>
+</a>
+<a class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sidebar-hover transition-colors group" href="#">
+<svg class="w-4 h-4 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Accounting Ledger</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- Sidebar Bottom User Profile -->
+<div class="p-3 border-t border-slate-800 bg-slate-900/50">
+<div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+<div class="flex items-center space-x-3">
+<div class="h-8 w-8 rounded-full bg-violet-600/30 text-brand-300 border border-brand-400/40 flex items-center justify-center font-semibold text-xs">
+            HA
+          </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-white truncate">HR Administrator</div>
+<div class="text-[10px] text-slate-400 truncate">admin.hrms@monolith.in</div>
+</div>
+</div>
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 9l4-4 4 4m0 6l-4 4-4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main View Wrapper -->
+<div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
+<!-- BEGIN: Top Navigation Header -->
+<header class="h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between flex-shrink-0 z-20" data-purpose="top-header">
+<!-- Left: Breadcrumb & Search -->
+<div class="flex items-center space-x-6">
+<div class="flex items-center space-x-2 text-xs font-medium text-slate-500">
+<span class="hover:text-slate-700 cursor-pointer">Monolith</span>
+<span class="text-slate-300">/</span>
+<span class="hover:text-slate-700 cursor-pointer">People Operations</span>
+<span class="text-slate-300">/</span>
+<span class="text-brand-600 font-semibold bg-brand-50 px-2 py-0.5 rounded">HRMS</span>
+</div>
+<!-- Global Search Input -->
+<div class="relative w-80">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<input class="w-full pl-9 pr-12 py-1.5 text-xs bg-slate-100/70 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 placeholder-slate-400 transition-all" placeholder="Search workspaces, employees, records..." type="text"/>
+<div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+<kbd class="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded shadow-xs">⌘K</kbd>
+</div>
+</div>
+</div>
+<!-- Right: Actions, Themes, Notifications -->
+<div class="flex items-center space-x-4">
+<!-- Date / Month Filter Pill -->
+<div class="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 rounded-md">
+<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Cycle: <strong>Aug 2026</strong></span>
+</div>
+<!-- Theme Toggle Swatches -->
+<div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
+<button class="px-2 py-0.5 rounded bg-white text-slate-800 font-medium shadow-xs flex items-center space-x-1">
+<svg class="w-3 h-3 text-amber-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Light</span>
+</button>
+<button class="px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 flex items-center space-x-1">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span>Dark</span>
+</button>
+</div>
+<!-- Color Palette Indicators -->
+<div class="flex items-center space-x-1.5 pl-2 border-l border-slate-200">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-transparent hover:ring-slate-300 cursor-pointer"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-transparent hover:ring-slate-300 cursor-pointer"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-transparent hover:ring-slate-300 cursor-pointer"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-300 cursor-pointer"></span>
+</div>
+<!-- Notification Bell Icon -->
+<button class="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white"></span>
+</button>
+</div>
+</header>
+<!-- END: Top Navigation Header -->
+<!-- BEGIN: Dashboard Main Scroll Area -->
+<main class="flex-1 overflow-y-auto px-8 py-6 space-y-7">
+<!-- BEGIN: Page Header Title Section -->
+<section class="flex flex-col md:flex-row md:items-center justify-between gap-4" data-purpose="page-title">
+<div>
+<div class="inline-flex items-center space-x-1.5 text-[11px] font-bold tracking-wider text-indigo-700 uppercase bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full mb-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+<span>People Operations</span>
+</div>
+<h1 class="text-2xl font-bold text-slate-900 tracking-tight">HRMS</h1>
+<p class="text-xs text-slate-500 mt-0.5">
+            Employees, hiring, payroll, and people services across active port terminals and corporate hubs.
+          </p>
+</div>
+<!-- Header Actions -->
+<div class="flex items-center space-x-3">
+<button class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-xs transition-colors">
+<svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            Open approvals desk
+          </button>
+<button class="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm shadow-brand-500/30 transition-colors">
+<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            + New Employee / Action
+          </button>
+</div>
+</section>
+<!-- END: Page Header Title Section -->
+<!-- BEGIN: Operational KPI Summary Cards (4 Cards) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-purpose="kpi-summary-cards"><!-- Card 1: Active Workforce with sparkline -->
+<div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-1 bg-blue-500"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Active Workforce</span>
+<span class="inline-flex items-center px-1.5 py-0.2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 rounded">+4.2% MoM</span>
+</div>
+<div class="p-2 rounded-lg bg-blue-50 text-blue-600">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<div class="mt-3 flex items-baseline justify-between">
+<div>
+<div class="text-3xl font-bold text-slate-900 tracking-tight">50</div>
+<p class="text-xs text-slate-500 mt-1 font-medium">14 depts · 5 branches · 19 roles</p>
+</div>
+<!-- Mini SVG sparkline -->
+<div class="w-20 h-9">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 80 32">
+<path d="M0,26 Q12,22 24,24 T48,14 T70,8 T80,4" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0,26 Q12,22 24,24 T48,14 T70,8 T80,4 L80,32 L0,32 Z" fill="url(#blueGradSpark)" opacity="0.15"></path>
+<defs>
+<lineargradient id="blueGradSpark" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#3b82f6"></stop>
+<stop offset="100%" stop-color="#3b82f6" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+</div>
+<!-- Card 2: Attendance Velocity -->
+<div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-1 bg-brand-600"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Avg Shift Punch</span>
+<span class="inline-flex items-center px-1.5 py-0.2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 rounded">97.8% On-time</span>
+</div>
+<div class="p-2 rounded-lg bg-brand-50 text-brand-600">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<div class="mt-3 flex items-baseline justify-between">
+<div>
+<div class="text-3xl font-bold text-slate-900 tracking-tight">08:52 <span class="text-xs font-normal text-slate-500">AM</span></div>
+<p class="text-xs text-slate-500 mt-1 font-medium">Terminal biometric sync 100%</p>
+</div>
+<div class="w-20 h-9">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 80 32">
+<path d="M0,20 Q15,10 30,16 T60,8 T80,5" fill="none" stroke="#4f46e5" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0,20 Q15,10 30,16 T60,8 T80,5 L80,32 L0,32 Z" fill="#4f46e5" opacity="0.12"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Card 3: HR Queue & SLA -->
+<div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-1 bg-emerald-600"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Queue &amp; SLA</span>
+<span class="inline-flex items-center px-1.5 py-0.2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 rounded">1.2h SLA</span>
+</div>
+<div class="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<div class="mt-3 flex items-baseline justify-between">
+<div>
+<div class="text-3xl font-bold text-slate-900 tracking-tight">1 <span class="text-xs font-medium text-amber-600 ml-1">review item</span></div>
+<p class="text-xs text-slate-500 mt-1 font-medium">0 open cases · 0 delays · 1 letter</p>
+</div>
+<div class="w-20 h-9">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 80 32">
+<path d="M0,15 Q20,18 40,8 T70,12 T80,6" fill="none" stroke="#059669" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0,15 Q20,18 40,8 T70,12 T80,6 L80,32 L0,32 Z" fill="#059669" opacity="0.12"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Card 4: Payroll & Budget Burn -->
+<div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Aug Payroll Burn</span>
+<span class="inline-flex items-center px-1.5 py-0.2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 rounded">Disbursed</span>
+</div>
+<div class="p-2 rounded-lg bg-amber-50 text-amber-600">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+<div class="mt-3 flex items-baseline justify-between">
+<div>
+<div class="text-3xl font-bold text-slate-900 tracking-tight">$342<span class="text-sm font-medium text-slate-500">.8k</span></div>
+<p class="text-xs text-slate-500 mt-1 font-medium">99.4% budget match vs forecast</p>
+</div>
+<div class="w-20 h-9">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 80 32">
+<path d="M0,24 Q25,20 45,12 T70,9 T80,4" fill="none" stroke="#d97706" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0,24 Q25,20 45,12 T70,9 T80,4 L80,32 L0,32 Z" fill="#d97706" opacity="0.12"></path>
+</svg>
+</div>
+</div>
+</div></section><!-- BEGIN: Workforce & Analytics Command Visualizations -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch" data-purpose="analytics-infographics-hub">
+<!-- Chart 1: Workforce Velocity & Attendance Trend (7 Cols) -->
+<div class="lg:col-span-7 bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+<div>
+<div class="flex items-center space-x-2">
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Workforce Velocity &amp; Attendance Trend</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Live Sensor Feed</span>
+</div>
+<h3 class="text-sm font-bold text-slate-900 mt-0.5">Daily Check-ins vs Grace-Period Punches (Aug 1 - 25, 2026)</h3>
+</div>
+<div class="flex items-center space-x-4 text-xs">
+<div class="flex items-center space-x-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>
+<span class="text-slate-600 font-medium">On-time (96.2%)</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+<span class="text-slate-600 font-medium">Grace (3.8%)</span>
+</div>
+</div>
+</div>
+<!-- High Fidelity Responsive SVG Area Chart -->
+<div class="my-4 relative h-52 w-full">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 540 180">
+<defs>
+<lineargradient id="brandGradientArea" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4f46e5" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#4f46e5" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="amberGradientArea" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.30"></stop>
+<stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid Lines -->
+<line stroke="#f1f5f9" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="540" y1="30" y2="30"></line>
+<line stroke="#f1f5f9" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="540" y1="75" y2="75"></line>
+<line stroke="#f1f5f9" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="540" y1="120" y2="120"></line>
+<line stroke="#e2e8f0" stroke-width="1" x1="0" x2="540" y1="160" y2="160"></line>
+<!-- Grace punches area (Amber) -->
+<path d="M0,152 C45,150 90,154 135,148 C180,145 225,152 270,147 C315,144 360,150 405,145 C450,148 495,142 540,144 L540,160 L0,160 Z" fill="url(#amberGradientArea)"></path>
+<path d="M0,152 C45,150 90,154 135,148 C180,145 225,152 270,147 C315,144 360,150 405,145 C450,148 495,142 540,144" fill="none" stroke="#f59e0b" stroke-width="2"></path>
+<!-- Main Attendance Line & Area (Brand Indigo) -->
+<path d="M0,90 C45,65 90,82 135,52 C180,48 225,68 270,38 C315,44 360,32 405,42 C450,34 495,24 540,28 L540,160 L0,160 Z" fill="url(#brandGradientArea)"></path>
+<path d="M0,90 C45,65 90,82 135,52 C180,48 225,68 270,38 C315,44 360,32 405,42 C450,34 495,24 540,28" fill="none" stroke="#4f46e5" stroke-width="2.5"></path>
+<!-- Key Data point nodes -->
+<circle cx="135" cy="52" fill="#ffffff" r="3.5" stroke="#4f46e5" stroke-width="2"></circle>
+<circle cx="270" cy="38" fill="#ffffff" r="3.5" stroke="#4f46e5" stroke-width="2"></circle>
+<circle cx="405" cy="42" fill="#ffffff" r="3.5" stroke="#4f46e5" stroke-width="2"></circle>
+<circle cx="540" cy="28" fill="#4f46e5" r="4.5" stroke="#ffffff" stroke-width="2"></circle>
+</svg>
+<!-- Interactive Tooltip Callout for Latest Peak -->
+<div class="absolute top-3 right-4 bg-slate-900 text-white rounded-lg px-2.5 py-1.5 shadow-lg text-[11px] pointer-events-none flex items-center space-x-2 border border-slate-700">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span>Aug 25: <strong>49/50 Checked In (98%)</strong></span>
+</div>
+</div>
+<!-- Timeline Axis -->
+<div class="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1 border-t border-slate-100">
+<span>Aug 01</span>
+<span>Aug 05</span>
+<span>Aug 10</span>
+<span>Aug 15</span>
+<span>Aug 20</span>
+<span class="text-brand-600 font-semibold">Today (Aug 25)</span>
+</div>
+</div>
+<!-- Chart 2: Headcount Distribution by Department (5 Cols Donut Infographic) -->
+<div class="lg:col-span-5 bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+<div class="flex items-center justify-between border-b border-slate-100 pb-3">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Workforce Composition</span>
+<h3 class="text-sm font-bold text-slate-900 mt-0.5">Headcount by Department</h3>
+</div>
+<span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">50 Active</span>
+</div>
+<!-- Donut Infographic & Legend Container -->
+<div class="my-3 flex flex-col sm:flex-row items-center justify-center gap-6">
+<!-- SVG Donut Chart with Center Metric -->
+<div class="relative w-36 h-36 flex-shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<!-- Background track -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#f1f5f9" stroke-width="12"></circle>
+<!-- Logistics 36% (circumference ~ 238.76, 36% = 86) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#4f46e5" stroke-dasharray="85.9 238.8" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- Marine Shipping 24% (57.3) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#3b82f6" stroke-dasharray="57.3 238.8" stroke-dashoffset="-85.9" stroke-width="12"></circle>
+<!-- Customs/CHA 18% (43.0) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#059669" stroke-dasharray="43.0 238.8" stroke-dashoffset="-143.2" stroke-width="12"></circle>
+<!-- Corporate HQ 12% (28.6) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#d97706" stroke-dasharray="28.6 238.8" stroke-dashoffset="-186.2" stroke-width="12"></circle>
+<!-- HR & Finance 10% (23.9) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#9333ea" stroke-dasharray="23.9 238.8" stroke-dashoffset="-214.8" stroke-width="12"></circle>
+</svg>
+<!-- Center badge inside donut -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
+<span class="text-xl font-bold text-slate-900 leading-none">50</span>
+<span class="text-[9px] uppercase font-bold text-slate-400 mt-0.5 tracking-wider">Staff</span>
+</div>
+</div>
+<!-- Interactive Category Legend List -->
+<div class="flex-1 w-full space-y-1.5 text-xs">
+<div class="flex items-center justify-between p-1 rounded hover:bg-slate-50">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>
+<span class="font-medium text-slate-700">Freight &amp; Logistics</span>
+</div>
+<span class="font-bold text-slate-900">18 (36%)</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded hover:bg-slate-50">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+<span class="font-medium text-slate-700">Marine Terminal</span>
+</div>
+<span class="font-bold text-slate-900">12 (24%)</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded hover:bg-slate-50">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+<span class="font-medium text-slate-700">Customs &amp; CHA</span>
+</div>
+<span class="font-bold text-slate-900">9 (18%)</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded hover:bg-slate-50">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+<span class="font-medium text-slate-700">Operations Command</span>
+</div>
+<span class="font-bold text-slate-900">6 (12%)</span>
+</div>
+<div class="flex items-center justify-between p-1 rounded hover:bg-slate-50">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+<span class="font-medium text-slate-700">HR &amp; Accounting</span>
+</div>
+<span class="font-bold text-slate-900">5 (10%)</span>
+</div>
+</div>
+</div>
+<!-- Bottom Summary Metric Bar -->
+<div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+<span>5 Operating Branches</span>
+<span class="text-emerald-600 font-semibold">100% Operational Readiness</span>
+</div>
+</div>
+</section>
+<!-- BEGIN: Operational Terminal Capacity & Recruitment Pipeline Row -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4" data-purpose="terminal-and-pipeline-widgets">
+<!-- Terminal 1: Chennai Central HQ -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">HQ Terminal</span>
+</div>
+<h4 class="text-sm font-bold text-slate-900">Chennai Central HQ</h4>
+<p class="text-xs text-slate-500">28 of 30 present · 0 alerts</p>
+</div>
+<!-- Radial Progress Ring 94% -->
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="14" stroke="#f1f5f9" stroke-width="3.5"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#4f46e5" stroke-dasharray="82 100" stroke-width="3.5"></circle>
+</svg>
+<span class="absolute text-[11px] font-bold text-slate-800">94%</span>
+</div>
+</div>
+<!-- Terminal 2: Tuticorin Berth -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Marine Terminal</span>
+</div>
+<h4 class="text-sm font-bold text-slate-900">Tuticorin Dock Station</h4>
+<p class="text-xs text-slate-500">13 of 14 present · High activity</p>
+</div>
+<!-- Radial Progress Ring 92% -->
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="14" stroke="#f1f5f9" stroke-width="3.5"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#059669" stroke-dasharray="80 100" stroke-width="3.5"></circle>
+</svg>
+<span class="absolute text-[11px] font-bold text-slate-800">92%</span>
+</div>
+</div>
+<!-- Terminal 3: Port Terminal 3 Berth -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-blue-500"></span>
+<span class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Cargo Gate 3</span>
+</div>
+<h4 class="text-sm font-bold text-slate-900">Port Terminal 3 Quay</h4>
+<p class="text-xs text-slate-500">8 of 9 present · Shift 2 active</p>
+</div>
+<!-- Radial Progress Ring 88% -->
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="14" stroke="#f1f5f9" stroke-width="3.5"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#3b82f6" stroke-dasharray="77 100" stroke-width="3.5"></circle>
+</svg>
+<span class="absolute text-[11px] font-bold text-slate-800">88%</span>
+</div>
+</div>
+</section>
+<!-- END: Workforce & Analytics Command Visualizations -->
+<!-- END: Operational KPI Summary Cards -->
+<!-- BEGIN: Main Content 2-Column Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start" data-purpose="dashboard-two-column-layout">
+<!-- BEGIN: Left Column (Action Queues & Directory) -->
+<div class="lg:col-span-7 space-y-7">
+<!-- Section: Action Queues -->
+<div class="space-y-3.5" data-purpose="action-queues">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Action Queues</p>
+<h2 class="text-base font-bold text-slate-900 tracking-tight">Pending workforce requests</h2>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>
+                1 item requiring attention
+              </span>
+</div>
+<!-- Action Queue Item 1: Leave Requests -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Leave Requests</span>
+<h3 class="text-sm font-semibold text-slate-800 mt-0.5">Queue is clear</h3>
+<p class="text-xs text-slate-500 mt-0.5">No pending leave requests waiting.</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">
+                0 PENDING
+              </span>
+</div>
+<!-- Action Queue Item 2: HR Cases -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">HR Cases</span>
+<h3 class="text-sm font-semibold text-slate-800 mt-0.5">Queue is clear</h3>
+<p class="text-xs text-slate-500 mt-0.5">No pending hr cases waiting.</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">
+                0 PENDING
+              </span>
+</div>
+<!-- Action Queue Item 3: Pending Tasks -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Pending Tasks</span>
+<h3 class="text-sm font-semibold text-slate-800 mt-0.5">Queue is clear</h3>
+<p class="text-xs text-slate-500 mt-0.5">No pending task assignments waiting.</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">
+                0 PENDING
+              </span>
+</div>
+<!-- Action Queue Item 4: Travel Requests -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Travel Requests</span>
+<h3 class="text-sm font-semibold text-slate-800 mt-0.5">Queue is clear</h3>
+<p class="text-xs text-slate-500 mt-0.5">No pending travel authorization requests.</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">
+                0 PENDING
+              </span>
+</div>
+<!-- Action Queue Item 5: Work Reports -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between hover:border-slate-300 transition-colors">
+<div>
+<span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Work Reports</span>
+<h3 class="text-sm font-semibold text-slate-800 mt-0.5">Queue is clear</h3>
+<p class="text-xs text-slate-500 mt-0.5">No pending work reports waiting.</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">
+                0 PENDING
+              </span>
+</div>
+<!-- Action Queue Item 6: Letter Approvals (Requires Action) -->
+<div class="bg-white rounded-xl p-4 border-2 border-indigo-200 bg-indigo-50/20 shadow-xs flex items-center justify-between transition-colors">
+<div class="space-y-0.5">
+<span class="text-[10px] font-bold tracking-wider text-indigo-700 uppercase">Letter Approvals</span>
+<h3 class="text-sm font-bold text-slate-900 flex items-center">
+                  1 items require review
+                  <span class="ml-2 w-2 h-2 rounded-full bg-amber-500"></span>
+</h3>
+<p class="text-xs text-slate-600">Click to inspect and process letter approvals.</p>
+</div>
+<div class="flex items-center space-x-3">
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                  1 PENDING
+                </span>
+<button class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors shadow-xs">
+                  Review
+                </button>
+</div>
+</div>
+</div>
+<!-- Section: Recent Employees Directory -->
+<div class="space-y-3.5 pt-2" data-purpose="employee-directory-table">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Directory</p>
+<h2 class="text-base font-bold text-slate-900 tracking-tight">Recent employees</h2>
+</div>
+<a class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center group" href="#">
+                View full directory
+                <svg class="w-3.5 h-3.5 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</a>
+</div>
+<div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
+<table class="min-w-full divide-y divide-slate-200 text-left">
+<thead class="bg-slate-50/80 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+<tr>
+<th class="py-3 px-4" scope="col">Employee</th>
+<th class="py-3 px-3" scope="col">Emp #</th>
+<th class="py-3 px-3" scope="col">Department</th>
+<th class="py-3 px-3" scope="col">Branch</th>
+<th class="py-3 px-3" scope="col">Status</th>
+<th class="py-3 pr-4 text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs">
+<!-- Row 1 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3 px-4 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-violet-100 text-brand-700 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                        AD
+                      </div>
+<div class="truncate">
+<div class="font-semibold text-slate-900">Abhilash D</div>
+<div class="text-[11px] text-slate-400 truncate">abhidev7381@gmail.com</div>
+</div>
+</td>
+<td class="py-3 px-3 font-mono text-slate-600 text-[11px]">#121</td>
+<td class="py-3 px-3 text-slate-700 font-medium">Freight forwarding</td>
+<td class="py-3 px-3 text-slate-500">Chennai Central</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active
+                      </span>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="text-slate-400 hover:text-slate-700 p-1">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3 px-4 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                        AA
+                      </div>
+<div class="truncate">
+<div class="font-semibold text-slate-900">Accounting Demo Approver</div>
+<div class="text-[11px] text-slate-400 truncate">accounting.demo.approver@adarsh-shipping.in</div>
+</div>
+</td>
+<td class="py-3 px-3 font-mono text-slate-600 text-[11px]">#122</td>
+<td class="py-3 px-3 text-slate-700 font-medium">Accounting &amp; Finance</td>
+<td class="py-3 px-3 text-slate-500">Chennai HQ</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active
+                      </span>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="text-slate-400 hover:text-slate-700 p-1">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3 px-4 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                        AM
+                      </div>
+<div class="truncate">
+<div class="font-semibold text-slate-900">Accounting Demo Maker</div>
+<div class="text-[11px] text-slate-400 truncate">accounting.demo.maker@adarsh-shipping.in</div>
+</div>
+</td>
+<td class="py-3 px-3 font-mono text-slate-600 text-[11px]">#123</td>
+<td class="py-3 px-3 text-slate-700 font-medium">Accounts Payable</td>
+<td class="py-3 px-3 text-slate-500">Chennai HQ</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active
+                      </span>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="text-slate-400 hover:text-slate-700 p-1">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3 px-4 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                        AV
+                      </div>
+<div class="truncate">
+<div class="font-semibold text-slate-900">Adarsh Vr</div>
+<div class="text-[11px] text-slate-400 truncate">adarsh.vr@adarsh-shipping.in</div>
+</div>
+</td>
+<td class="py-3 px-3 font-mono text-slate-600 text-[11px]">#124</td>
+<td class="py-3 px-3 text-slate-700 font-medium">Operations Command</td>
+<td class="py-3 px-3 text-slate-500">Tuticorin Dock</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active
+                      </span>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="text-slate-400 hover:text-slate-700 p-1">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- END: Left Column -->
+<!-- BEGIN: Right Column (HR Workspaces Navigator & Widgets) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Section: Navigator - HR Workspaces 2x4 Grid -->
+<div class="space-y-3" data-purpose="hr-workspaces-navigator">
+<div>
+<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Navigator</p>
+<h2 class="text-base font-bold text-slate-900 tracking-tight">HR Workspaces</h2>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- Item 1 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-indigo-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Employee directory</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">50 active records</p>
+</div>
+</a>
+<!-- Item 2 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Approvals central</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">0 awaiting decision</p>
+</div>
+</a>
+<!-- Item 3 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Payroll operations</h4>
+<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">approved_hrms</p>
+</div>
+</a>
+<!-- Item 4 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Onboarding &amp; Hiring</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">0 open positions</p>
+</div>
+</a>
+<!-- Item 5 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Document drive</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">1 letter requests</p>
+</div>
+</a>
+<!-- Item 6 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">HR Helpdesk</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">0 open support tickets</p>
+</div>
+</a>
+<!-- Item 7 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Organisation structure</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">14 departments</p>
+</div>
+</a>
+<!-- Item 8 -->
+<a class="p-3.5 bg-white border border-slate-200/80 rounded-xl hover:border-brand-500 hover:shadow-md transition-all group flex flex-col justify-between" href="#">
+<div class="flex items-start justify-between">
+<div class="p-1.5 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-slate-700 group-hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-slate-400 group-hover:text-brand-600 font-semibold text-xs">↗</span>
+</div>
+<div class="mt-3">
+<h4 class="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition-colors">HRMS Settings</h4>
+<p class="text-[11px] text-slate-500 mt-0.5">Permissions &amp; config</p>
+</div>
+</a>
+</div>
+</div>
+<!-- Section: Payroll & Compliance Status Card -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs space-y-3" data-purpose="payroll-status-widget"><div class="flex items-center justify-between border-b border-slate-100 pb-2">
+<div>
+<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Payroll Analytics &amp; Compliance</p>
+<h3 class="text-xs font-bold text-slate-900">PAYROLL RUN · Aug 2026</h3>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<svg class="w-3 h-3 mr-1 text-emerald-500" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+    approved_hrms
+  </span>
+</div>
+<!-- Mini Comparative Bar Chart (Disbursements vs Overtime) -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-500 font-medium">Base Salary Disbursement</span>
+<span class="font-bold text-slate-900">$318,400 <span class="text-[11px] text-slate-400 font-normal">(92.8%)</span></span>
+</div>
+<div class="h-2 bg-slate-100 rounded-full overflow-hidden flex">
+<div class="h-full bg-brand-600 rounded-l-full" style="width: 92.8%"></div>
+</div>
+<div class="flex items-center justify-between text-xs pt-1">
+<span class="text-slate-500 font-medium">Port Terminal Overtime &amp; Allowances</span>
+<span class="font-bold text-slate-900">$24,400 <span class="text-[11px] text-amber-600 font-normal">(7.2%)</span></span>
+</div>
+<div class="h-2 bg-slate-100 rounded-full overflow-hidden flex">
+<div class="h-full bg-amber-500 rounded-l-full" style="width: 28%"></div>
+</div>
+</div>
+<!-- 4-Month Historical Mini Bar Trend -->
+<div class="pt-2 border-t border-slate-100">
+<div class="flex items-end justify-between h-14 px-2 pt-2">
+<div class="flex flex-col items-center gap-1">
+<div class="w-6 bg-slate-200 hover:bg-slate-300 rounded-t h-8"></div>
+<span class="text-[10px] text-slate-400 font-medium">May</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="w-6 bg-slate-200 hover:bg-slate-300 rounded-t h-9"></div>
+<span class="text-[10px] text-slate-400 font-medium">Jun</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="w-6 bg-slate-300 hover:bg-slate-400 rounded-t h-10"></div>
+<span class="text-[10px] text-slate-400 font-medium">Jul</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="w-6 bg-brand-600 rounded-t h-12 relative group">
+<span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-bold text-brand-600 opacity-0 group-hover:opacity-100">$342k</span>
+</div>
+<span class="text-[10px] text-brand-600 font-bold">Aug</span>
+</div>
+</div>
+</div>
+<p class="text-xs text-slate-500 pt-1">
+  Disbursements finalized. Handed off to Accounting upon finalization.
+</p>
+<a class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center group pt-0.5" href="#">
+  View detailed payroll audit breakdown
+  <svg class="w-3 h-3 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</a></div>
+<!-- Section: Invitations & Onboarding Card -->
+<div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-xs space-y-3" data-purpose="invitations-widget"><div class="flex items-center justify-between border-b border-slate-100 pb-2">
+<div>
+<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Talent Pipeline</p>
+<h3 class="text-xs font-bold text-slate-900">Recruitment &amp; Lifecycle</h3>
+</div>
+<button class="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-100 transition-colors">
+    + Invite candidate
+  </button>
+</div>
+<!-- Lifecycle Infographic Stages -->
+<div class="space-y-2 pt-1">
+<div class="grid grid-cols-4 gap-1.5 text-center">
+<div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+<div class="text-xs font-bold text-slate-900">14</div>
+<div class="text-[10px] text-slate-500 truncate">Screening</div>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+<div class="text-xs font-bold text-slate-900">6</div>
+<div class="text-[10px] text-slate-500 truncate">Interview</div>
+</div>
+<div class="p-2 rounded-lg bg-amber-50 border border-amber-100 text-amber-800">
+<div class="text-xs font-bold text-amber-800">2</div>
+<div class="text-[10px] text-amber-700 truncate">Offer Sent</div>
+</div>
+<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800">
+<div class="text-xs font-bold text-emerald-800">1</div>
+<div class="text-[10px] text-emerald-700 truncate">Onboarding</div>
+</div>
+</div>
+<!-- Step Progress Track -->
+<div class="h-1.5 w-full bg-slate-100 rounded-full flex overflow-hidden">
+<div class="bg-brand-600" style="width: 60%"></div>
+<div class="bg-amber-500" style="width: 25%"></div>
+<div class="bg-emerald-500" style="width: 15%"></div>
+</div>
+</div>
+<p class="text-xs text-slate-500">
+  Upcoming start: <strong>K. Sundaram</strong> joins Port Terminal Logistics on Sep 01, 2026.
+</p></div>
+</div>
+<!-- END: Right Column -->
+</section>
+<!-- END: Main Content 2-Column Grid -->
+</main>
+<!-- END: Dashboard Main Scroll Area -->
+</div>
+<!-- END: Main View Wrapper -->
+<!-- Floating Help / Chat Indicator as in Monolith UI -->
+<div class="fixed bottom-5 right-5 z-40">
+<button aria-label="Support Desk" class="h-11 w-11 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-500/40 transition-transform hover:scale-105 active:scale-95">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+</body></html>

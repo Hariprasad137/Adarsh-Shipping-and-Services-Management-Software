@@ -1065,11 +1065,52 @@
   background: var(--mnx-accent-soft);
 }
 
+.mnx-communication-overview-kpi-icon.is-success {
+  color: var(--mnx-success);
+  border-color: color-mix(in srgb, var(--mnx-success) 30%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-success) 14%, var(--mnx-surface));
+}
+
+.mnx-communication-overview-kpi-icon.is-warning {
+  color: var(--mnx-warning);
+  border-color: color-mix(in srgb, var(--mnx-warning) 30%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-warning) 14%, var(--mnx-surface));
+}
+
+.mnx-communication-overview-kpi-icon.is-danger {
+  color: var(--mnx-danger);
+  border-color: color-mix(in srgb, var(--mnx-danger) 30%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-danger) 14%, var(--mnx-surface));
+}
+
+.mnx-communication-overview-kpi-icon.is-info {
+  color: var(--mnx-info);
+  border-color: color-mix(in srgb, var(--mnx-info) 30%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-info) 14%, var(--mnx-surface));
+}
+
+.mnx-communication-overview-kpi-icon.is-neutral {
+  color: var(--mnx-text-muted);
+  border-color: var(--mnx-border);
+  background: color-mix(in srgb, var(--mnx-surface-soft) 88%, transparent);
+}
+
 .mnx-communication-overview-kpi-arrow {
   width: 2rem;
   height: 2rem;
   color: var(--mnx-text-muted);
   background: color-mix(in srgb, var(--mnx-surface-soft) 88%, transparent);
+}
+
+.mnx-communication-overview-analytics-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-space-3);
+}
+
+.mnx-communication-overview-analytics-card-top p {
+  margin: 0;
 }
 
 .mnx-communication-overview-kpi-copy,

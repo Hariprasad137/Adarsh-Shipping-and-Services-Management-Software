@@ -1,0 +1,778 @@
+- generic [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - generic "Primary navigation" [ref=f5e4]:
+      - generic [ref=f5e5]:
+        - generic [ref=f5e6]:
+          - link "Monolith dashboard" [ref=f5e7] [cursor=pointer]:
+            - /url: /dashboard
+            - generic:
+              - generic: MONOLITH
+              - generic: Adarsh Shipping & Services
+          - button "Pin sidebar open"
+        - generic [ref=f5e20]:
+          - generic [ref=f5e21]: Workspaces
+          - generic [ref=f5e23]:
+            - link "Dashboard" [ref=f5e25] [cursor=pointer]:
+              - /url: /dashboard
+            - link "Product Catalogue" [ref=f5e32] [cursor=pointer]:
+              - /url: /product-catalogue
+            - generic [ref=f5e39]:
+              - button "To-Do navigation" [ref=f5e40] [cursor=pointer]:
+                - generic: To-Do
+              - list [ref=f5e46]:
+                - link [ref=f5e47] [cursor=pointer]:
+                  - /url: /todo
+            - generic [ref=f5e52]:
+              - button "Notifications navigation" [ref=f5e53] [cursor=pointer]:
+                - generic: Notifications
+              - list [ref=f5e58]:
+                - link [ref=f5e59] [cursor=pointer]:
+                  - /url: /notifications
+            - generic [ref=f5e63]:
+              - button "HRMS navigation" [ref=f5e64] [cursor=pointer]:
+                - generic: HRMS
+              - list [ref=f5e72]:
+                - link [ref=f5e73] [cursor=pointer]:
+                  - /url: /hrms
+                - link [ref=f5e79] [cursor=pointer]:
+                  - /url: /hrms/employees
+                - link [ref=f5e85] [cursor=pointer]:
+                  - /url: /hrms/onboarding
+                - link [ref=f5e89] [cursor=pointer]:
+                  - /url: /hrms/work-reports
+                - link [ref=f5e95] [cursor=pointer]:
+                  - /url: /hrms/tasks
+                - link [ref=f5e99] [cursor=pointer]:
+                  - /url: /hrms/approvals
+                - link [ref=f5e103] [cursor=pointer]:
+                  - /url: /hrms/travel
+                - link [ref=f5e106] [cursor=pointer]:
+                  - /url: /hrms/letters
+                - link [ref=f5e110] [cursor=pointer]:
+                  - /url: /hrms/files
+                - link [ref=f5e113] [cursor=pointer]:
+                  - /url: /hrms/helpdesk
+                - link [ref=f5e116] [cursor=pointer]:
+                  - /url: /hrms/users
+                - link [ref=f5e122] [cursor=pointer]:
+                  - /url: /hrms/org-structure
+                - link [ref=f5e128] [cursor=pointer]:
+                  - /url: /hrms/ownership
+                - link [ref=f5e134] [cursor=pointer]:
+                  - /url: /hrms/salary-structure
+                - link [ref=f5e138] [cursor=pointer]:
+                  - /url: /hrms/salary-revisions
+                - paragraph [ref=f5e144]: Incentive
+                - link [ref=f5e145] [cursor=pointer]:
+                  - /url: /hrms/incentives
+                - link [ref=f5e149] [cursor=pointer]:
+                  - /url: /hrms/tracking
+                - link [ref=f5e153] [cursor=pointer]:
+                  - /url: /hrms/location-tracking
+                - link [ref=f5e158] [cursor=pointer]:
+                  - /url: /hrms/on-duty-admin
+                - link [ref=f5e161] [cursor=pointer]:
+                  - /url: /hrms/reimbursement
+                - link [ref=f5e167] [cursor=pointer]:
+                  - /url: /hrms/settings
+            - generic [ref=f5e172]:
+              - button "Payroll navigation" [ref=f5e173] [cursor=pointer]:
+                - generic: Payroll
+              - list [ref=f5e179]:
+                - link [ref=f5e180] [cursor=pointer]:
+                  - /url: /payroll
+                - link [ref=f5e186] [cursor=pointer]:
+                  - /url: /payroll/employees
+                - link [ref=f5e192] [cursor=pointer]:
+                  - /url: /payroll/pay-runs
+                - link [ref=f5e196] [cursor=pointer]:
+                  - /url: /payroll/approvals
+                - link [ref=f5e199] [cursor=pointer]:
+                  - /url: /payroll/loans
+                - link [ref=f5e205] [cursor=pointer]:
+                  - /url: /payroll/taxes-and-forms
+                - link [ref=f5e209] [cursor=pointer]:
+                  - /url: /payroll/reports
+                - link [ref=f5e215] [cursor=pointer]:
+                  - /url: /payroll/settings
+            - generic [ref=f5e220]:
+              - button "Attendance navigation" [ref=f5e221] [cursor=pointer]:
+                - generic: Attendance
+              - list [ref=f5e226]:
+                - link [ref=f5e227] [cursor=pointer]:
+                  - /url: /attendance
+                - link [ref=f5e233] [cursor=pointer]:
+                  - /url: /attendance/punch
+                - link [ref=f5e237] [cursor=pointer]:
+                  - /url: /attendance/leaves
+                - link [ref=f5e243] [cursor=pointer]:
+                  - /url: /attendance/ot
+                - link [ref=f5e247] [cursor=pointer]:
+                  - /url: /attendance/timesheets
+                - link [ref=f5e251] [cursor=pointer]:
+                  - /url: /attendance/biometric-sync
+                - link [ref=f5e255] [cursor=pointer]:
+                  - /url: /attendance/reports
+                - link [ref=f5e259] [cursor=pointer]:
+                  - /url: /attendance/settings
+            - generic [ref=f5e264]:
+              - button "AMS navigation" [ref=f5e265] [cursor=pointer]:
+                - generic: AMS
+              - list [ref=f5e270]:
+                - link [ref=f5e271] [cursor=pointer]:
+                  - /url: /ams
+                - link [ref=f5e277] [cursor=pointer]:
+                  - /url: /ams/appraisals
+                - link [ref=f5e280] [cursor=pointer]:
+                  - /url: /ams/pms
+                - link [ref=f5e284] [cursor=pointer]:
+                  - /url: /ams/cycles
+                - link [ref=f5e287] [cursor=pointer]:
+                  - /url: /ams/criteria
+                - link [ref=f5e291] [cursor=pointer]:
+                  - /url: /ams/slabs
+                - link [ref=f5e295] [cursor=pointer]:
+                  - /url: /ams/extensions
+                - link [ref=f5e299] [cursor=pointer]:
+                  - /url: /ams/arrears
+                - link [ref=f5e305] [cursor=pointer]:
+                  - /url: /ams/kpi
+                - link [ref=f5e311] [cursor=pointer]:
+                  - /url: /ams/kpi/definitions
+                - link [ref=f5e315] [cursor=pointer]:
+                  - /url: /ams/kpi/catalogue
+                - link [ref=f5e321] [cursor=pointer]:
+                  - /url: /ams/kpi/periods
+                - link [ref=f5e324] [cursor=pointer]:
+                  - /url: /ams/kpi/scores
+                - link [ref=f5e328] [cursor=pointer]:
+                  - /url: /ams/kpi/manual
+                - link [ref=f5e332] [cursor=pointer]:
+                  - /url: /ams/kpi/appraisal
+                - link [ref=f5e336] [cursor=pointer]:
+                  - /url: /ams/kpi/policy
+                - link [ref=f5e340] [cursor=pointer]:
+                  - /url: /ams/kpi/eom
+                - link [ref=f5e346] [cursor=pointer]:
+                  - /url: /ams/kpi/integrity
+                - link [ref=f5e350] [cursor=pointer]:
+                  - /url: /ams/kpi/demo
+                - link [ref=f5e354] [cursor=pointer]:
+                  - /url: /ams/analytics
+                - link [ref=f5e358] [cursor=pointer]:
+                  - /url: /ams/history
+                - link [ref=f5e362] [cursor=pointer]:
+                  - /url: /ams/assets
+                - link [ref=f5e365] [cursor=pointer]:
+                  - /url: /ams/settings
+            - generic [ref=f5e370]:
+              - button "LMS navigation" [ref=f5e371] [cursor=pointer]:
+                - generic: LMS
+              - list [ref=f5e378]:
+                - link [ref=f5e379] [cursor=pointer]:
+                  - /url: /lms
+                - link [ref=f5e385] [cursor=pointer]:
+                  - /url: /lms/courses
+                - link [ref=f5e388] [cursor=pointer]:
+                  - /url: /lms/my-learning
+                - link [ref=f5e392] [cursor=pointer]:
+                  - /url: /lms/assignments
+                - link [ref=f5e396] [cursor=pointer]:
+                  - /url: /lms/reports
+                - link [ref=f5e402] [cursor=pointer]:
+                  - /url: /lms/settings
+            - generic [ref=f5e407]:
+              - button "CRM navigation" [ref=f5e408] [cursor=pointer]:
+                - generic: CRM
+              - list [ref=f5e414]:
+                - paragraph [ref=f5e415]: Overview
+                - link [ref=f5e416] [cursor=pointer]:
+                  - /url: /crm/dashboard
+                - paragraph [ref=f5e420]: Sales
+                - link [ref=f5e421] [cursor=pointer]:
+                  - /url: /crm/leads
+                - link [ref=f5e425] [cursor=pointer]:
+                  - /url: /crm/enquiries
+                - link [ref=f5e429] [cursor=pointer]:
+                  - /url: /crm/deals
+                - link [ref=f5e433] [cursor=pointer]:
+                  - /url: /crm/forecasts
+                - link [ref=f5e437] [cursor=pointer]:
+                  - /url: /crm/quotes
+                - link [ref=f5e441] [cursor=pointer]:
+                  - /url: /crm/approvals
+                - paragraph [ref=f5e445]: Customers
+                - link [ref=f5e446] [cursor=pointer]:
+                  - /url: /crm/contacts
+                - link [ref=f5e452] [cursor=pointer]:
+                  - /url: /crm/customers
+                - link [ref=f5e458] [cursor=pointer]:
+                  - /url: /crm/vendors
+                - paragraph [ref=f5e464]: Service Delivery
+                - link [ref=f5e465] [cursor=pointer]:
+                  - /url: /crm/freight-forwarding
+                - link [ref=f5e468] [cursor=pointer]:
+                  - /url: /crm/customs-clearance
+                - link [ref=f5e471] [cursor=pointer]:
+                  - /url: /crm/services
+                - link [ref=f5e475] [cursor=pointer]:
+                  - /url: /crm/projects
+                - paragraph [ref=f5e479]: Activities
+                - link [ref=f5e480] [cursor=pointer]:
+                  - /url: /crm/tasks
+                - link [ref=f5e484] [cursor=pointer]:
+                  - /url: /crm/events
+                - link [ref=f5e487] [cursor=pointer]:
+                  - /url: /crm/calls
+                - link [ref=f5e493] [cursor=pointer]:
+                  - /url: /crm/visits
+                - link [ref=f5e496] [cursor=pointer]:
+                  - /url: /crm/sales-inbox
+                - paragraph [ref=f5e499]: Marketing
+                - link [ref=f5e500] [cursor=pointer]:
+                  - /url: /crm/campaigns
+                - link [ref=f5e503] [cursor=pointer]:
+                  - /url: /crm/lead-sources
+                - link [ref=f5e507] [cursor=pointer]:
+                  - /url: /crm/social
+                - paragraph [ref=f5e513]: Support
+                - link [ref=f5e514] [cursor=pointer]:
+                  - /url: /crm/tickets
+                - link [ref=f5e517] [cursor=pointer]:
+                  - /url: /crm/solutions
+                - link [ref=f5e521] [cursor=pointer]:
+                  - /url: /crm/voc
+                - paragraph [ref=f5e527]: Catalog & Insights
+                - link [ref=f5e528] [cursor=pointer]:
+                  - /url: /crm/products
+                - link [ref=f5e531] [cursor=pointer]:
+                  - /url: /crm/price-books
+                - link [ref=f5e534] [cursor=pointer]:
+                  - /url: /crm/masters
+                - link [ref=f5e538] [cursor=pointer]:
+                  - /url: /crm/efficiency
+                - link [ref=f5e542] [cursor=pointer]:
+                  - /url: /crm/incentives
+                - link [ref=f5e546] [cursor=pointer]:
+                  - /url: /crm/documents
+                - paragraph [ref=f5e549]: Configure
+                - link [ref=f5e550] [cursor=pointer]:
+                  - /url: /crm/settings
+            - generic [ref=f5e555]:
+              - button "Freight Forwarding navigation" [ref=f5e556] [cursor=pointer]:
+                - generic: Freight Forwarding
+              - list [ref=f5e561]:
+                - link [ref=f5e562] [cursor=pointer]:
+                  - /url: /freight-forwarding
+                - link [ref=f5e568] [cursor=pointer]:
+                  - /url: /freight-forwarding/process
+                - link [ref=f5e572] [cursor=pointer]:
+                  - /url: /freight-forwarding/mbl
+                - link [ref=f5e576] [cursor=pointer]:
+                  - /url: /freight-forwarding/hbl
+                - link [ref=f5e580] [cursor=pointer]:
+                  - /url: /freight-forwarding/settings
+            - link "Expense" [ref=f5e585] [cursor=pointer]:
+              - /url: /expense
+            - generic [ref=f5e592]:
+              - button "CHA navigation" [ref=f5e593] [cursor=pointer]:
+                - generic: CHA
+              - list [ref=f5e601]:
+                - link [ref=f5e602] [cursor=pointer]:
+                  - /url: /cha
+                - link [ref=f5e608] [cursor=pointer]:
+                  - /url: /cha/jobs
+                - link [ref=f5e612] [cursor=pointer]:
+                  - /url: /cha/process
+                - link [ref=f5e616] [cursor=pointer]:
+                  - /url: /cha/approvals
+                - link [ref=f5e620] [cursor=pointer]:
+                  - /url: /cha/expenses
+                - link [ref=f5e626] [cursor=pointer]:
+                  - /url: /cha/reports
+                - link [ref=f5e630] [cursor=pointer]:
+                  - /url: /cha/customers
+                - link [ref=f5e636] [cursor=pointer]:
+                  - /url: /cha/settings
+                - link [ref=f5e640] [cursor=pointer]:
+                  - /url: /cha/labs/import-job-creation
+            - generic [ref=f5e644]:
+              - button "Accounting navigation" [ref=f5e645] [cursor=pointer]:
+                - generic: Accounting
+              - list [ref=f5e651]:
+                - link [ref=f5e652] [cursor=pointer]:
+                  - /url: /accounting
+                - link [ref=f5e656] [cursor=pointer]:
+                  - /url: /accounting/approvals
+                - paragraph [ref=f5e660]: Sales
+                - link [ref=f5e661] [cursor=pointer]:
+                  - /url: /accounting/quotations
+                - link [ref=f5e665] [cursor=pointer]:
+                  - /url: /accounting/sales-orders
+                - link [ref=f5e669] [cursor=pointer]:
+                  - /url: /accounting/sales-invoices
+                - link [ref=f5e673] [cursor=pointer]:
+                  - /url: /accounting/customer-receipts
+                - link [ref=f5e677] [cursor=pointer]:
+                  - /url: /accounting/credit-notes
+                - paragraph [ref=f5e681]: Purchases
+                - link [ref=f5e682] [cursor=pointer]:
+                  - /url: /accounting/vendor-master
+                - link [ref=f5e686] [cursor=pointer]:
+                  - /url: /accounting/purchase-orders
+                - link [ref=f5e690] [cursor=pointer]:
+                  - /url: /accounting/purchase-invoices
+                - link [ref=f5e694] [cursor=pointer]:
+                  - /url: /accounting/vendor-payments
+                - link [ref=f5e698] [cursor=pointer]:
+                  - /url: /accounting/debit-notes
+                - paragraph [ref=f5e702]: Banking
+                - link [ref=f5e703] [cursor=pointer]:
+                  - /url: /accounting/banking
+                - link [ref=f5e709] [cursor=pointer]:
+                  - /url: /accounting/payments
+                - link [ref=f5e713] [cursor=pointer]:
+                  - /url: /accounting/payment-entries
+                - link [ref=f5e717] [cursor=pointer]:
+                  - /url: /accounting/allocations
+                - paragraph [ref=f5e721]: Accountant
+                - link [ref=f5e722] [cursor=pointer]:
+                  - /url: /accounting/journal-entries
+                - link [ref=f5e726] [cursor=pointer]:
+                  - /url: /accounting/recurring
+                - link [ref=f5e729] [cursor=pointer]:
+                  - /url: /accounting/general-ledger
+                - link [ref=f5e735] [cursor=pointer]:
+                  - /url: /accounting/accounts
+                - link [ref=f5e738] [cursor=pointer]:
+                  - /url: /accounting/fixed-assets
+                - link [ref=f5e742] [cursor=pointer]:
+                  - /url: /accounting/depreciation
+                - link [ref=f5e746] [cursor=pointer]:
+                  - /url: /accounting/currency-adjustments
+                - link [ref=f5e750] [cursor=pointer]:
+                  - /url: /accounting/bulk-update
+                - link [ref=f5e754] [cursor=pointer]:
+                  - /url: /accounting/transaction-locking
+                - paragraph [ref=f5e758]: Reports
+                - link [ref=f5e759] [cursor=pointer]:
+                  - /url: /accounting/trial-balance
+                - link [ref=f5e763] [cursor=pointer]:
+                  - /url: /accounting/profit-loss
+                - link [ref=f5e767] [cursor=pointer]:
+                  - /url: /accounting/balance-sheet
+                - link [ref=f5e771] [cursor=pointer]:
+                  - /url: /accounting/reports
+                - paragraph [ref=f5e777]: Operations
+                - link [ref=f5e778] [cursor=pointer]:
+                  - /url: /accounting/jobs
+                - link [ref=f5e782] [cursor=pointer]:
+                  - /url: /accounting/partners
+                - link [ref=f5e788] [cursor=pointer]:
+                  - /url: /accounting/items
+                - paragraph [ref=f5e791]: Configuration
+                - link [ref=f5e792] [cursor=pointer]:
+                  - /url: /accounting/configuration
+                - link [ref=f5e796] [cursor=pointer]:
+                  - /url: /accounting/configuration/admin
+                - link [ref=f5e800] [cursor=pointer]:
+                  - /url: /accounting/capabilities
+                - link [ref=f5e804] [cursor=pointer]:
+                  - /url: /accounting/readiness
+                - link [ref=f5e808] [cursor=pointer]:
+                  - /url: /accounting/outbox
+                - link [ref=f5e814] [cursor=pointer]:
+                  - /url: /accounting/manual-review
+                - link [ref=f5e818] [cursor=pointer]:
+                  - /url: /accounting/settings
+                - link [ref=f5e822] [cursor=pointer]:
+                  - /url: /accounting/invoices-sales
+            - generic [ref=f5e827]:
+              - button "Recruit navigation" [ref=f5e828] [cursor=pointer]:
+                - generic: Recruit
+              - list [ref=f5e833]:
+                - link [ref=f5e834] [cursor=pointer]:
+                  - /url: /hrms/recruit
+                - link [ref=f5e840] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer
+                - link [ref=f5e846] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/jobs
+                - link [ref=f5e850] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/candidates
+                - link [ref=f5e856] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/applications
+                - link [ref=f5e860] [cursor=pointer]:
+                  - /url: /hrms/recruit/career
+                - link [ref=f5e864] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/profile
+                - link [ref=f5e868] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/jobs
+                - link [ref=f5e871] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/resumes
+                - link [ref=f5e875] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/applications
+                - link [ref=f5e879] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/assistant
+                - link [ref=f5e882] [cursor=pointer]:
+                  - /url: /hrms/recruit/settings
+                - link [ref=f5e886] [cursor=pointer]:
+                  - /url: /hrms/recruit/audit
+            - generic [ref=f5e891]:
+              - button "Communication navigation" [ref=f5e892] [cursor=pointer]:
+                - generic: Communication
+              - list [ref=f5e900]:
+                - link [ref=f5e901] [cursor=pointer]:
+                  - /url: /communication
+                - link [ref=f5e907] [cursor=pointer]:
+                  - /url: /communication/mail
+                - link [ref=f5e910] [cursor=pointer]:
+                  - /url: /communication/chat
+                - link [ref=f5e916] [cursor=pointer]:
+                  - /url: /communication/job-spaces
+                - link [ref=f5e922] [cursor=pointer]:
+                  - /url: /communication/meetings
+                - link [ref=f5e926] [cursor=pointer]:
+                  - /url: /communication/calendar
+                - link [ref=f5e929] [cursor=pointer]:
+                  - /url: /communication/drive
+                - link [ref=f5e932] [cursor=pointer]:
+                  - /url: /communication/search
+                - link [ref=f5e935] [cursor=pointer]:
+                  - /url: /communication/settings
+            - generic [ref=f5e940]:
+              - button "Admin navigation" [ref=f5e941] [cursor=pointer]:
+                - generic: Admin
+              - list [ref=f5e947]:
+                - link [ref=f5e948] [cursor=pointer]:
+                  - /url: /admin
+                - link [ref=f5e954] [cursor=pointer]:
+                  - /url: /admin/roles
+                - link [ref=f5e960] [cursor=pointer]:
+                  - /url: /admin/design-system
+                - link [ref=f5e964] [cursor=pointer]:
+                  - /url: /admin/settings
+                - link [ref=f5e968] [cursor=pointer]:
+                  - /url: /admin/work-pet
+                - link [ref=f5e972] [cursor=pointer]:
+                  - /url: /admin/passkeys
+                - link [ref=f5e976] [cursor=pointer]:
+                  - /url: /admin/sessions
+                - link [ref=f5e980] [cursor=pointer]:
+                  - /url: /admin/data-tools
+                - link [ref=f5e986] [cursor=pointer]:
+                  - /url: /admin/simulation
+                - link [ref=f5e989] [cursor=pointer]:
+                  - /url: /admin/notifications
+                - link [ref=f5e992] [cursor=pointer]:
+                  - /url: /admin/google-chat
+        - generic [ref=f5e999]:
+          - link "Help & Support" [ref=f5e1001] [cursor=pointer]:
+            - /url: /admin/design-system
+          - link "Settings" [ref=f5e1007] [cursor=pointer]:
+            - /url: /admin/settings
+          - button "Open profile menu" [ref=f5e1013] [cursor=pointer]:
+            - generic [ref=f5e1014]: HA
+            - generic:
+              - generic: HR Administrator
+              - generic: Operations workspace
+    - main [ref=f5e1015]:
+      - generic [ref=f5e1016]:
+        - generic [ref=f5e1017]:
+          - generic [ref=f5e1018]: Monolith
+          - generic [ref=f5e1019]: /
+          - generic [ref=f5e1020]: CHA-CHENNAI-0028
+        - generic [ref=f5e1021]:
+          - button "Search workspaces… ⌘K" [ref=f5e1022] [cursor=pointer]:
+            - generic [ref=f5e1026]: Search workspaces…
+            - generic [ref=f5e1027]: ⌘K
+          - link "Notifications" [ref=f5e1028] [cursor=pointer]:
+            - /url: /notifications
+          - group "Dashboard theme" [ref=f5e1033]:
+            - button "Light" [active] [pressed] [ref=f5e1034] [cursor=pointer]
+            - button "Dark" [ref=f5e1042] [cursor=pointer]
+          - group "Dashboard accent theme" [ref=f5e1046]:
+            - button "Blue accent" [ref=f5e1047] [cursor=pointer]
+            - button "Green accent" [ref=f5e1048] [cursor=pointer]
+            - button "Amber accent" [ref=f5e1049] [cursor=pointer]
+            - button "Violet accent" [pressed] [ref=f5e1050] [cursor=pointer]
+      - main [ref=f5e1051]:
+        - main [ref=f5e1054]:
+          - generic [ref=f5e1055]:
+            - generic [ref=f5e1057]:
+              - generic [ref=f5e1058]:
+                - generic [ref=f5e1059]:
+                  - generic [ref=f5e1060]:
+                    - generic [ref=f5e1061]: Export Clearance
+                    - generic [ref=f5e1062]: Air
+                    - generic [ref=f5e1063]: Chennai
+                    - generic [ref=f5e1064]: ACTIVE
+                  - generic [ref=f5e1065]:
+                    - heading "CHA-CHENNAI-0028" [level=1] [ref=f5e1066]
+                    - button "Copy job number" [ref=f5e1067] [cursor=pointer]
+                  - paragraph [ref=f5e1071]: Demo clearance job — sample cargo shipment for testing.
+                - button "Delete Job" [ref=f5e1073] [cursor=pointer]
+              - generic [ref=f5e1078]:
+                - generic [ref=f5e1085]:
+                  - paragraph [ref=f5e1086]: Customer
+                  - paragraph [ref=f5e1087]: "5465656"
+                - generic [ref=f5e1093]:
+                  - paragraph [ref=f5e1094]: Owner
+                  - paragraph [ref=f5e1095]: HR Administrator
+                  - paragraph [ref=f5e1096]: hr@adarshshipping.in
+                - generic [ref=f5e1102]:
+                  - paragraph [ref=f5e1103]: Manager
+                  - paragraph [ref=f5e1104]: Abhilash D
+                  - paragraph [ref=f5e1105]: abhidev7381@gmail.com
+                  - button "Change" [ref=f5e1106] [cursor=pointer]
+                - generic [ref=f5e1111]:
+                  - paragraph [ref=f5e1112]: Job Created
+                  - paragraph [ref=f5e1113]: 9/9/2026
+                  - paragraph [ref=f5e1114]: 03:33 pm
+                - generic [ref=f5e1122]:
+                  - paragraph [ref=f5e1123]: Last Updated
+                  - paragraph [ref=f5e1124]: 16/9/2026
+                  - paragraph [ref=f5e1125]: 10:53 pm
+                - generic [ref=f5e1138]:
+                  - paragraph [ref=f5e1139]: Job Type
+                  - paragraph [ref=f5e1140]: Export Clearance
+                  - paragraph [ref=f5e1141]: Air
+                - generic [ref=f5e1146]:
+                  - paragraph [ref=f5e1147]: Reference
+                  - paragraph [ref=f5e1148]: Not assigned
+                  - paragraph [ref=f5e1149]: Chennai
+            - generic [ref=f5e1150]:
+              - generic [ref=f5e1152]:
+                - paragraph [ref=f5e1153]: Progress
+                - paragraph [ref=f5e1154]: 33%
+              - generic [ref=f5e1159]:
+                - button "Scroll workflow stages left" [ref=f5e1160] [cursor=pointer]
+                - generic [ref=f5e1164]:
+                  - button "Overview" [ref=f5e1166] [cursor=pointer]
+                  - button "Doc Collection 100%" [ref=f5e1174] [cursor=pointer]:
+                    - generic [ref=f5e1178]:
+                      - generic [ref=f5e1179]: Doc Collection
+                      - generic [ref=f5e1180]: 100%
+                  - button "2 Additional Data 100%" [ref=f5e1183] [cursor=pointer]:
+                    - generic [ref=f5e1184]: "2"
+                    - generic [ref=f5e1185]:
+                      - generic [ref=f5e1186]: Additional Data
+                      - generic [ref=f5e1187]: 100%
+                  - button "3 Checklist 0%" [ref=f5e1190] [cursor=pointer]:
+                    - generic [ref=f5e1191]: "3"
+                    - generic [ref=f5e1192]:
+                      - generic [ref=f5e1193]: Checklist
+                      - generic [ref=f5e1194]: 0%
+                  - button "4 Filing Stage 0%" [ref=f5e1197] [cursor=pointer]:
+                    - generic [ref=f5e1198]: "4"
+                    - generic [ref=f5e1199]:
+                      - generic [ref=f5e1200]: Filing Stage
+                      - generic [ref=f5e1201]: 0%
+                  - button "5 Expenses" [ref=f5e1204] [cursor=pointer]:
+                    - generic [ref=f5e1205]: "5"
+                    - generic [ref=f5e1206]: Expenses
+                  - button "6 Filed / Complete 0%" [ref=f5e1210] [cursor=pointer]:
+                    - generic [ref=f5e1211]: "6"
+                    - generic [ref=f5e1212]:
+                      - generic [ref=f5e1213]: Filed / Complete
+                      - generic [ref=f5e1214]: 0%
+                - button "Scroll workflow stages right" [ref=f5e1215] [cursor=pointer]
+          - generic [ref=f5e1220]:
+            - generic [ref=f5e1221]:
+              - generic [ref=f5e1222] [cursor=pointer]:
+                - generic [ref=f5e1227]:
+                  - generic [ref=f5e1228]:
+                    - generic [ref=f5e1229]: Workflow Stage
+                    - generic [ref=f5e1230]: Completed
+                    - generic [ref=f5e1231]: HR Administrator
+                  - heading "Doc Collection" [level=3] [ref=f5e1234]
+                  - paragraph [ref=f5e1235]: Upload required customs documents or declare exceptions to pass the document verification gate.
+                - generic [ref=f5e1237]:
+                  - generic [ref=f5e1238]:
+                    - term [ref=f5e1239]: Readiness
+                    - definition [ref=f5e1240]: Valid
+                  - generic [ref=f5e1241]:
+                    - term [ref=f5e1242]: Progress
+                    - definition [ref=f5e1243]: 100%
+                  - generic [ref=f5e1244]:
+                    - term [ref=f5e1245]: Closed
+                    - definition [ref=f5e1246]: 16/9/2026, 10:53:24 pm
+              - generic [ref=f5e1250]:
+                - generic [ref=f5e1251]: "Uploaded:"
+                - generic [ref=f5e1252]: Delivery Order
+                - generic [ref=f5e1253]: (16 exceptions)
+            - generic [ref=f5e1254]:
+              - generic [ref=f5e1255] [cursor=pointer]:
+                - generic [ref=f5e1256]:
+                  - generic [ref=f5e1257]: 100%
+                  - generic [ref=f5e1258]:
+                    - generic [ref=f5e1259]:
+                      - generic [ref=f5e1260]: Workflow Stage
+                      - generic [ref=f5e1261]: In Progress
+                      - generic [ref=f5e1262]: HR Administrator
+                    - heading "Additional Data" [level=3] [ref=f5e1265]
+                    - paragraph [ref=f5e1266]: Enter vessel inward date, manifest numbers, delivery order validity, and container details.
+                - generic [ref=f5e1268]:
+                  - generic [ref=f5e1269]:
+                    - term [ref=f5e1270]: Readiness
+                    - definition [ref=f5e1271]: Valid
+                  - generic [ref=f5e1272]:
+                    - term [ref=f5e1273]: Progress
+                    - definition [ref=f5e1274]: 100%
+                  - generic [ref=f5e1275]:
+                    - term [ref=f5e1276]: Due
+                    - definition [ref=f5e1277]: 17/9/2026
+              - generic [ref=f5e1281]:
+                - generic [ref=f5e1282]:
+                  - generic [ref=f5e1283]:
+                    - text: Status
+                    - paragraph [ref=f5e1284]: COMPLETED
+                  - generic [ref=f5e1285]:
+                    - text: Last Updated
+                    - paragraph [ref=f5e1286]: 16/9/2026
+                  - generic [ref=f5e1287]:
+                    - text: Manifest
+                    - paragraph [ref=f5e1288]: "789"
+                  - generic [ref=f5e1289]:
+                    - text: Direction
+                    - paragraph [ref=f5e1290]: EXPORT
+                  - generic [ref=f5e1291]:
+                    - text: BL No
+                    - paragraph [ref=f5e1292]: Pending
+                  - generic [ref=f5e1293]:
+                    - text: Containers
+                    - paragraph [ref=f5e1294]: "0"
+                - generic [ref=f5e1295]:
+                  - generic [ref=f5e1297]:
+                    - generic [ref=f5e1299]:
+                      - generic [ref=f5e1300]: "01"
+                      - generic [ref=f5e1301]:
+                        - heading "Core Filing Data" [level=2] [ref=f5e1302]
+                        - paragraph [ref=f5e1303]: Complete the job movement and manifest references required before checklist preparation.
+                    - generic [ref=f5e1304]:
+                      - generic [ref=f5e1305]:
+                        - text: Vessel Inward Date
+                        - textbox "Vessel Inward Date" [ref=f5e1306]: 2026-09-16
+                      - generic [ref=f5e1307]:
+                        - text: Delivery Order Validity
+                        - textbox "Delivery Order Validity" [ref=f5e1308]: 2026-09-17
+                      - generic [ref=f5e1309]:
+                        - text: EGM Number
+                        - textbox "EGM Number" [ref=f5e1310]:
+                          - /placeholder: Enter the Export General Manifest number.
+                          - text: "789"
+                    - generic [ref=f5e1312]:
+                      - heading "Delivery Order Document & Extension" [level=3] [ref=f5e1313]
+                      - generic [ref=f5e1314]:
+                        - generic [ref=f5e1316]:
+                          - text: DO Document Upload
+                          - paragraph [ref=f5e1317]: Attach the Delivery Order document here. Uploading a new file replaces the current one.
+                        - generic [ref=f5e1319]:
+                          - generic [ref=f5e1320] [cursor=pointer]:
+                            - strong [ref=f5e1325]: Drag and drop or choose file to replace the Delivery Order document
+                            - paragraph [ref=f5e1326]: "Accepted formats: PDF and images. Uploading here replaces the current Delivery Order file."
+                            - 'button "Drag and drop or choose file to replace the Delivery Order document Accepted formats: PDF and images. Uploading here replaces the current Delivery Order file." [ref=f5e1327]'
+                          - generic [ref=f5e1329]:
+                            - link "Delivery Order.png" [ref=f5e1334] [cursor=pointer]:
+                              - /url: https://drive.google.com/file/d/1E83WTG4-KYS-VOon9Oj2zwxo8q0zPBCc/view?usp=drivesdk
+                            - generic [ref=f5e1335]: Uploaded 16/9/2026
+                            - button "Remove file" [ref=f5e1336] [cursor=pointer]
+                        - generic [ref=f5e1340]:
+                          - generic [ref=f5e1341]:
+                            - generic [ref=f5e1342]:
+                              - text: Delivery Order Extension Date
+                              - textbox "Delivery Order Extension Date" [ref=f5e1343]
+                            - button "Save Extension Date" [ref=f5e1344] [cursor=pointer]
+                          - generic [ref=f5e1345]:
+                            - paragraph [ref=f5e1346]: "Original validity: 17/9/2026"
+                            - paragraph [ref=f5e1347]: "Effective validity: 17/9/2026"
+                  - generic [ref=f5e1348]:
+                    - generic [ref=f5e1349]:
+                      - generic [ref=f5e1351]:
+                        - generic [ref=f5e1352]: "02"
+                        - generic [ref=f5e1353]:
+                          - heading "BL References" [level=2] [ref=f5e1354]
+                          - paragraph [ref=f5e1355]: Store master and house bill numbers alongside the shipment record.
+                      - generic [ref=f5e1356]:
+                        - generic [ref=f5e1357]:
+                          - text: MBL
+                          - textbox "MBL" [ref=f5e1358]:
+                            - /placeholder: Enter MBL number
+                        - generic [ref=f5e1359]:
+                          - text: HBL
+                          - textbox "HBL" [ref=f5e1360]:
+                            - /placeholder: Enter HBL number
+                    - generic [ref=f5e1361]:
+                      - generic [ref=f5e1362]:
+                        - generic [ref=f5e1364]:
+                          - generic [ref=f5e1365]: "03"
+                          - generic [ref=f5e1366]:
+                            - heading "Containers" [level=2] [ref=f5e1367]
+                            - paragraph [ref=f5e1368]: Add only the container numbers that need to stay with this job.
+                        - button "Add Container" [ref=f5e1369] [cursor=pointer]
+                      - generic [ref=f5e1371]:
+                        - generic [ref=f5e1372]:
+                          - generic [ref=f5e1373]:
+                            - generic [ref=f5e1374]: Container 1
+                            - textbox "Container 1" [ref=f5e1375]:
+                              - /placeholder: Enter container 1 number
+                          - button "Remove container 1" [ref=f5e1377] [cursor=pointer]
+                        - generic [ref=f5e1381]:
+                          - generic [ref=f5e1382]:
+                            - generic [ref=f5e1383]: Container 2
+                            - textbox "Container 2" [ref=f5e1384]:
+                              - /placeholder: Enter container 2 number
+                          - button "Remove container 2" [ref=f5e1386] [cursor=pointer]
+                        - generic [ref=f5e1390]:
+                          - generic [ref=f5e1391]:
+                            - generic [ref=f5e1392]: Container 3
+                            - textbox "Container 3" [ref=f5e1393]:
+                              - /placeholder: Enter container 3 number
+                          - button "Remove container 3" [ref=f5e1395] [cursor=pointer]
+                        - generic [ref=f5e1399]:
+                          - generic [ref=f5e1400]:
+                            - generic [ref=f5e1401]: Container 4
+                            - textbox "Container 4" [ref=f5e1402]:
+                              - /placeholder: Enter container 4 number
+                          - button "Remove container 4" [ref=f5e1404] [cursor=pointer]
+                - generic [ref=f5e1408]:
+                  - slider "Slide to complete the current filing workflow step" [ref=f5e1410]:
+                    - generic:
+                      - generic: ">"
+                      - generic: ">"
+                      - generic: ">"
+                    - generic [ref=f5e1415]:
+                      - generic [ref=f5e1416]:
+                        - paragraph [ref=f5e1417]: Slide to
+                        - paragraph [ref=f5e1418]: complete this step
+                      - generic [ref=f5e1419]: Slide all the way to the right
+                  - button "Save Additional Data" [ref=f5e1425] [cursor=pointer]
+            - generic [ref=f5e1431] [cursor=pointer]:
+              - generic [ref=f5e1432]:
+                - generic [ref=f5e1433]: 0%
+                - generic [ref=f5e1434]:
+                  - generic [ref=f5e1435]:
+                    - generic [ref=f5e1436]: Workflow Stage
+                    - generic [ref=f5e1437]: Open
+                    - generic [ref=f5e1438]: Abhilash D
+                  - heading "Expenses" [level=3] [ref=f5e1441]
+                  - paragraph [ref=f5e1442]: Submit and manage expense disbursement requests for this job.
+              - generic [ref=f5e1444]:
+                - generic [ref=f5e1445]:
+                  - term [ref=f5e1446]: Readiness
+                  - definition [ref=f5e1447]: Open
+                - generic [ref=f5e1448]:
+                  - term [ref=f5e1449]: Progress
+                  - definition [ref=f5e1450]: 0%
+                - generic [ref=f5e1451]:
+                  - term [ref=f5e1452]: Due
+                  - definition [ref=f5e1453]: Open
+  - complementary:
+    - button "Talk to Mona" [ref=f5e1459]
+    - generic [ref=f5e1469]:
+      - button "Talk to pet" [ref=f5e1470] [cursor=pointer]
+      - button "Pet controls" [ref=f5e1473] [cursor=pointer]
+  - button "Open developer console" [ref=f5e1477]:
+    - generic [ref=f5e1478]: DEV
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f5e1484] [cursor=pointer]
+  - alert [ref=f5e1488]

@@ -151,6 +151,36 @@ const alertIconMap = {
   success: CheckCircle2,
 } as const;
 
+function buildSparklinePath(values: number[], width = 96, height = 28) {
+  if (values.length < 2) return null;
+  const max = Math.max(1, ...values);
+  const stepX = width / (values.length - 1);
+  return values
+    .map((value, index) => {
+      const x = index * stepX;
+      const y = height - (value / max) * height;
+      return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+function MetricSparkline({ points, tone }: { points?: number[]; tone?: TrendTone }) {
+  const path = points ? buildSparklinePath(points) : null;
+  if (!path) return null;
+
+  return (
+    <svg
+      className={`mnx-communication-overview-sparkline mnx-dashboard-tone-${tone ?? "neutral"}`}
+      viewBox="0 0 96 28"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="7-day trend"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
 function HealthRing({ score }: { score: number }) {
   const radius = 34;
   const circumference = 2 * Math.PI * radius;
@@ -186,9 +216,10 @@ function DashboardMetricTile({
   const content = (
     <>
       <header className="mnx-communication-overview-kpi-header">
-        <span className="mnx-communication-overview-kpi-icon">
+        <span className={`mnx-communication-overview-kpi-icon is-${metric.tone ?? "neutral"}`}>
           <Icon aria-hidden="true" />
         </span>
+        <MetricSparkline points={metric.points} tone={metric.tone} />
         {metric.href ? (
           <span className="mnx-communication-overview-kpi-arrow" aria-hidden="true">
             <ArrowRight />
@@ -390,7 +421,19 @@ export function CommunicationOverviewDashboard({
             <div className="mnx-communication-overview-analytics-grid">
               {activityMetrics.map((metric) => (
                 <div key={metric.label} className="mnx-communication-overview-analytics-card">
-                  <p>{metric.label}</p>
+                  <div className="mnx-communication-overview-analytics-card-top">
+                    <p>{metric.label}</p>
+                    <MetricSparkline
+                      points={metric.points}
+                      tone={
+                        metric.tone === "positive"
+                          ? "success"
+                          : metric.tone === "negative"
+                            ? "danger"
+                            : "neutral"
+                      }
+                    />
+                  </div>
                   <strong>{metric.value}</strong>
                   <span>{metric.helper}</span>
                   {metric.trendLabel ? (

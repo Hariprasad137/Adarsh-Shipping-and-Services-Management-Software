@@ -357,22 +357,38 @@ export function PerformanceSummaryGrid({
   );
 }
 
+const performanceSummaryToneClass: Record<string, string> = {
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary-strong)",
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  info: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+};
+
 export function PerformanceSummary({
   detail,
   icon,
   label,
+  tone = "accent",
   value,
 }: {
   detail?: ReactNode;
   icon?: ReactNode;
   label: ReactNode;
+  tone?: keyof typeof performanceSummaryToneClass;
   value: ReactNode;
 }) {
   return (
     <article className="flex min-h-36 flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         {icon ? (
-          <span className="flex size-8 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary-strong)">
+          <span
+            className={cn(
+              "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
+              performanceSummaryToneClass[tone],
+            )}
+          >
             {icon}
           </span>
         ) : null}

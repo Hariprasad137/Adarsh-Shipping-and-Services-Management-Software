@@ -8,11 +8,13 @@ import type {
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
-/** Available models — shown in the UI dropdown */
+/** Available models — shown in the UI dropdown. Verified live against this
+ * project's key via GET /v1beta/models (2026-10-09); the old gemini-2.0-*
+ * and gemini-1.5-* ids have been retired by Google and 404 on every call. */
 export const AVAILABLE_MODELS = [
-  { id: "models/gemini-2.0-flash", name: "Gemini 2.0 Flash", description: "Fast & capable" },
-  { id: "models/gemini-2.0-flash-lite", name: "Gemini 2.0 Flash Lite", description: "Lighter, higher quota" },
-  { id: "models/gemini-1.5-flash", name: "Gemini 1.5 Flash", description: "Previous gen, separate quota" },
+  { id: "models/gemini-flash-lite-latest", name: "Gemini Flash Lite", description: "Lightest, highest free quota" },
+  { id: "models/gemini-flash-latest", name: "Gemini Flash", description: "Always the current stable flash model" },
+  { id: "models/gemini-2.5-flash-lite", name: "Gemini 2.5 Flash Lite", description: "Pinned lite, separate quota" },
 ] as const;
 
 export const DEFAULT_MODEL_ID = AVAILABLE_MODELS[0].id;

@@ -1346,6 +1346,13 @@ export const NAV_SECTIONS: PrimaryNavSection[] = [
         matchPaths: ["/admin/notifications"],
       },
       {
+        href: "/admin/alpha-testing",
+        label: "Alpha Testing",
+        icon: Notification,
+        permission: "alpha_testing.thread.create",
+        matchPaths: ["/admin/alpha-testing"],
+      },
+      {
         href: "/admin/google-chat",
         label: "Google Chat",
         icon: Group,

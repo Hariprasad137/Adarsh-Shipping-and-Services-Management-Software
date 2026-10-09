@@ -280,6 +280,18 @@ export async function createNotification(params: CreateNotificationParams) {
         // Never break notification creation for Chat routing failures
       }
     })(),
+    // Wake a virtual agent if this notification's recipient is one — non-blocking,
+    // never breaks notification creation. See ALPHA_TESTING_PHASE2_ARCHITECTURE.md §3.
+    (async () => {
+      try {
+        const { dispatchAgentWake } = await import(
+          "@/modules/alpha-testing/agent-runtime/dispatch"
+        );
+        await dispatchAgentWake(notification.userId, params.kind, notification);
+      } catch {
+        // Never break notification creation for agent dispatch failures
+      }
+    })(),
   ]);
 
   return notification;

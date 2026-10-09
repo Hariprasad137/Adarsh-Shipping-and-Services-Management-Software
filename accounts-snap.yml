@@ -1,0 +1,826 @@
+- generic [active] [ref=f6e1]:
+  - generic [ref=f6e2]:
+    - generic "Primary navigation" [ref=f6e4]:
+      - generic [ref=f6e5]:
+        - generic [ref=f6e6]:
+          - link "Monolith dashboard" [ref=f6e7] [cursor=pointer]:
+            - /url: /dashboard
+            - generic:
+              - generic: MONOLITH
+              - generic: Adarsh Shipping & Services
+          - button "Pin sidebar open"
+        - generic [ref=f6e20]:
+          - generic [ref=f6e21]: Workspaces
+          - generic [ref=f6e23]:
+            - link "Dashboard" [ref=f6e25] [cursor=pointer]:
+              - /url: /dashboard
+            - link "Product Catalogue" [ref=f6e32] [cursor=pointer]:
+              - /url: /product-catalogue
+            - generic [ref=f6e39]:
+              - button "To-Do navigation" [ref=f6e40] [cursor=pointer]:
+                - generic: To-Do
+              - list [ref=f6e46]:
+                - link [ref=f6e47] [cursor=pointer]:
+                  - /url: /todo
+            - generic [ref=f6e52]:
+              - button "Notifications navigation" [ref=f6e53] [cursor=pointer]:
+                - generic: Notifications
+              - list [ref=f6e58]:
+                - link [ref=f6e59] [cursor=pointer]:
+                  - /url: /notifications
+            - generic [ref=f6e63]:
+              - button "HRMS navigation" [ref=f6e64] [cursor=pointer]:
+                - generic: HRMS
+              - list [ref=f6e72]:
+                - link [ref=f6e73] [cursor=pointer]:
+                  - /url: /hrms
+                - link [ref=f6e79] [cursor=pointer]:
+                  - /url: /hrms/employees
+                - link [ref=f6e85] [cursor=pointer]:
+                  - /url: /hrms/onboarding
+                - link [ref=f6e89] [cursor=pointer]:
+                  - /url: /hrms/work-reports
+                - link [ref=f6e95] [cursor=pointer]:
+                  - /url: /hrms/tasks
+                - link [ref=f6e99] [cursor=pointer]:
+                  - /url: /hrms/approvals
+                - link [ref=f6e103] [cursor=pointer]:
+                  - /url: /hrms/travel
+                - link [ref=f6e106] [cursor=pointer]:
+                  - /url: /hrms/letters
+                - link [ref=f6e110] [cursor=pointer]:
+                  - /url: /hrms/files
+                - link [ref=f6e113] [cursor=pointer]:
+                  - /url: /hrms/helpdesk
+                - link [ref=f6e116] [cursor=pointer]:
+                  - /url: /hrms/users
+                - link [ref=f6e122] [cursor=pointer]:
+                  - /url: /hrms/org-structure
+                - link [ref=f6e128] [cursor=pointer]:
+                  - /url: /hrms/ownership
+                - link [ref=f6e134] [cursor=pointer]:
+                  - /url: /hrms/salary-structure
+                - link [ref=f6e138] [cursor=pointer]:
+                  - /url: /hrms/salary-revisions
+                - paragraph [ref=f6e144]: Incentive
+                - link [ref=f6e145] [cursor=pointer]:
+                  - /url: /hrms/incentives
+                - link [ref=f6e149] [cursor=pointer]:
+                  - /url: /hrms/tracking
+                - link [ref=f6e153] [cursor=pointer]:
+                  - /url: /hrms/location-tracking
+                - link [ref=f6e158] [cursor=pointer]:
+                  - /url: /hrms/on-duty-admin
+                - link [ref=f6e161] [cursor=pointer]:
+                  - /url: /hrms/reimbursement
+                - link [ref=f6e167] [cursor=pointer]:
+                  - /url: /hrms/settings
+            - generic [ref=f6e172]:
+              - button "Payroll navigation" [ref=f6e173] [cursor=pointer]:
+                - generic: Payroll
+              - list [ref=f6e179]:
+                - link [ref=f6e180] [cursor=pointer]:
+                  - /url: /payroll
+                - link [ref=f6e186] [cursor=pointer]:
+                  - /url: /payroll/employees
+                - link [ref=f6e192] [cursor=pointer]:
+                  - /url: /payroll/pay-runs
+                - link [ref=f6e196] [cursor=pointer]:
+                  - /url: /payroll/approvals
+                - link [ref=f6e199] [cursor=pointer]:
+                  - /url: /payroll/loans
+                - link [ref=f6e205] [cursor=pointer]:
+                  - /url: /payroll/taxes-and-forms
+                - link [ref=f6e209] [cursor=pointer]:
+                  - /url: /payroll/reports
+                - link [ref=f6e215] [cursor=pointer]:
+                  - /url: /payroll/settings
+            - generic [ref=f6e220]:
+              - button "Attendance navigation" [ref=f6e221] [cursor=pointer]:
+                - generic: Attendance
+              - list [ref=f6e226]:
+                - link [ref=f6e227] [cursor=pointer]:
+                  - /url: /attendance
+                - link [ref=f6e233] [cursor=pointer]:
+                  - /url: /attendance/punch
+                - link [ref=f6e237] [cursor=pointer]:
+                  - /url: /attendance/leaves
+                - link [ref=f6e243] [cursor=pointer]:
+                  - /url: /attendance/ot
+                - link [ref=f6e247] [cursor=pointer]:
+                  - /url: /attendance/timesheets
+                - link [ref=f6e251] [cursor=pointer]:
+                  - /url: /attendance/biometric-sync
+                - link [ref=f6e255] [cursor=pointer]:
+                  - /url: /attendance/reports
+                - link [ref=f6e259] [cursor=pointer]:
+                  - /url: /attendance/settings
+            - generic [ref=f6e264]:
+              - button "AMS navigation" [ref=f6e265] [cursor=pointer]:
+                - generic: AMS
+              - list [ref=f6e270]:
+                - link [ref=f6e271] [cursor=pointer]:
+                  - /url: /ams
+                - link [ref=f6e277] [cursor=pointer]:
+                  - /url: /ams/appraisals
+                - link [ref=f6e280] [cursor=pointer]:
+                  - /url: /ams/pms
+                - link [ref=f6e284] [cursor=pointer]:
+                  - /url: /ams/cycles
+                - link [ref=f6e287] [cursor=pointer]:
+                  - /url: /ams/criteria
+                - link [ref=f6e291] [cursor=pointer]:
+                  - /url: /ams/slabs
+                - link [ref=f6e295] [cursor=pointer]:
+                  - /url: /ams/extensions
+                - link [ref=f6e299] [cursor=pointer]:
+                  - /url: /ams/arrears
+                - link [ref=f6e305] [cursor=pointer]:
+                  - /url: /ams/kpi
+                - link [ref=f6e311] [cursor=pointer]:
+                  - /url: /ams/kpi/definitions
+                - link [ref=f6e315] [cursor=pointer]:
+                  - /url: /ams/kpi/catalogue
+                - link [ref=f6e321] [cursor=pointer]:
+                  - /url: /ams/kpi/periods
+                - link [ref=f6e324] [cursor=pointer]:
+                  - /url: /ams/kpi/scores
+                - link [ref=f6e328] [cursor=pointer]:
+                  - /url: /ams/kpi/manual
+                - link [ref=f6e332] [cursor=pointer]:
+                  - /url: /ams/kpi/appraisal
+                - link [ref=f6e336] [cursor=pointer]:
+                  - /url: /ams/kpi/policy
+                - link [ref=f6e340] [cursor=pointer]:
+                  - /url: /ams/kpi/eom
+                - link [ref=f6e346] [cursor=pointer]:
+                  - /url: /ams/kpi/integrity
+                - link [ref=f6e350] [cursor=pointer]:
+                  - /url: /ams/kpi/demo
+                - link [ref=f6e354] [cursor=pointer]:
+                  - /url: /ams/analytics
+                - link [ref=f6e358] [cursor=pointer]:
+                  - /url: /ams/history
+                - link [ref=f6e362] [cursor=pointer]:
+                  - /url: /ams/assets
+                - link [ref=f6e365] [cursor=pointer]:
+                  - /url: /ams/settings
+            - generic [ref=f6e370]:
+              - button "LMS navigation" [ref=f6e371] [cursor=pointer]:
+                - generic: LMS
+              - list [ref=f6e378]:
+                - link [ref=f6e379] [cursor=pointer]:
+                  - /url: /lms
+                - link [ref=f6e385] [cursor=pointer]:
+                  - /url: /lms/courses
+                - link [ref=f6e388] [cursor=pointer]:
+                  - /url: /lms/my-learning
+                - link [ref=f6e392] [cursor=pointer]:
+                  - /url: /lms/assignments
+                - link [ref=f6e396] [cursor=pointer]:
+                  - /url: /lms/reports
+                - link [ref=f6e402] [cursor=pointer]:
+                  - /url: /lms/settings
+            - generic [ref=f6e407]:
+              - button "CRM navigation" [ref=f6e408] [cursor=pointer]:
+                - generic: CRM
+              - list [ref=f6e414]:
+                - paragraph [ref=f6e415]: Overview
+                - link [ref=f6e416] [cursor=pointer]:
+                  - /url: /crm/dashboard
+                - paragraph [ref=f6e420]: Sales
+                - link [ref=f6e421] [cursor=pointer]:
+                  - /url: /crm/leads
+                - link [ref=f6e425] [cursor=pointer]:
+                  - /url: /crm/enquiries
+                - link [ref=f6e429] [cursor=pointer]:
+                  - /url: /crm/deals
+                - link [ref=f6e433] [cursor=pointer]:
+                  - /url: /crm/forecasts
+                - link [ref=f6e437] [cursor=pointer]:
+                  - /url: /crm/quotes
+                - link [ref=f6e441] [cursor=pointer]:
+                  - /url: /crm/approvals
+                - paragraph [ref=f6e445]: Customers
+                - link [ref=f6e446] [cursor=pointer]:
+                  - /url: /crm/contacts
+                - link [ref=f6e452] [cursor=pointer]:
+                  - /url: /crm/customers
+                - link [ref=f6e458] [cursor=pointer]:
+                  - /url: /crm/vendors
+                - paragraph [ref=f6e464]: Service Delivery
+                - link [ref=f6e465] [cursor=pointer]:
+                  - /url: /crm/freight-forwarding
+                - link [ref=f6e468] [cursor=pointer]:
+                  - /url: /crm/customs-clearance
+                - link [ref=f6e471] [cursor=pointer]:
+                  - /url: /crm/services
+                - link [ref=f6e475] [cursor=pointer]:
+                  - /url: /crm/projects
+                - paragraph [ref=f6e479]: Activities
+                - link [ref=f6e480] [cursor=pointer]:
+                  - /url: /crm/tasks
+                - link [ref=f6e484] [cursor=pointer]:
+                  - /url: /crm/events
+                - link [ref=f6e487] [cursor=pointer]:
+                  - /url: /crm/calls
+                - link [ref=f6e493] [cursor=pointer]:
+                  - /url: /crm/visits
+                - link [ref=f6e496] [cursor=pointer]:
+                  - /url: /crm/sales-inbox
+                - paragraph [ref=f6e499]: Marketing
+                - link [ref=f6e500] [cursor=pointer]:
+                  - /url: /crm/campaigns
+                - link [ref=f6e503] [cursor=pointer]:
+                  - /url: /crm/lead-sources
+                - link [ref=f6e507] [cursor=pointer]:
+                  - /url: /crm/social
+                - paragraph [ref=f6e513]: Support
+                - link [ref=f6e514] [cursor=pointer]:
+                  - /url: /crm/tickets
+                - link [ref=f6e517] [cursor=pointer]:
+                  - /url: /crm/solutions
+                - link [ref=f6e521] [cursor=pointer]:
+                  - /url: /crm/voc
+                - paragraph [ref=f6e527]: Catalog & Insights
+                - link [ref=f6e528] [cursor=pointer]:
+                  - /url: /crm/products
+                - link [ref=f6e531] [cursor=pointer]:
+                  - /url: /crm/price-books
+                - link [ref=f6e534] [cursor=pointer]:
+                  - /url: /crm/masters
+                - link [ref=f6e538] [cursor=pointer]:
+                  - /url: /crm/efficiency
+                - link [ref=f6e542] [cursor=pointer]:
+                  - /url: /crm/incentives
+                - link [ref=f6e546] [cursor=pointer]:
+                  - /url: /crm/documents
+                - paragraph [ref=f6e549]: Configure
+                - link [ref=f6e550] [cursor=pointer]:
+                  - /url: /crm/settings
+            - generic [ref=f6e555]:
+              - button "Freight Forwarding navigation" [ref=f6e556] [cursor=pointer]:
+                - generic: Freight Forwarding
+              - list [ref=f6e561]:
+                - link [ref=f6e562] [cursor=pointer]:
+                  - /url: /freight-forwarding
+                - link [ref=f6e568] [cursor=pointer]:
+                  - /url: /freight-forwarding/process
+                - link [ref=f6e572] [cursor=pointer]:
+                  - /url: /freight-forwarding/mbl
+                - link [ref=f6e576] [cursor=pointer]:
+                  - /url: /freight-forwarding/hbl
+                - link [ref=f6e580] [cursor=pointer]:
+                  - /url: /freight-forwarding/settings
+            - link "Expense" [ref=f6e585] [cursor=pointer]:
+              - /url: /expense
+            - generic [ref=f6e592]:
+              - button "CHA navigation" [ref=f6e593] [cursor=pointer]:
+                - generic: CHA
+              - list [ref=f6e601]:
+                - link [ref=f6e602] [cursor=pointer]:
+                  - /url: /cha
+                - link [ref=f6e608] [cursor=pointer]:
+                  - /url: /cha/jobs
+                - link [ref=f6e612] [cursor=pointer]:
+                  - /url: /cha/process
+                - link [ref=f6e616] [cursor=pointer]:
+                  - /url: /cha/approvals
+                - link [ref=f6e620] [cursor=pointer]:
+                  - /url: /cha/expenses
+                - link [ref=f6e626] [cursor=pointer]:
+                  - /url: /cha/reports
+                - link [ref=f6e630] [cursor=pointer]:
+                  - /url: /cha/customers
+                - link [ref=f6e636] [cursor=pointer]:
+                  - /url: /cha/settings
+                - link [ref=f6e640] [cursor=pointer]:
+                  - /url: /cha/labs/import-job-creation
+            - generic [ref=f6e644]:
+              - button "Accounting navigation" [ref=f6e645] [cursor=pointer]:
+                - generic: Accounting
+              - list [ref=f6e651]:
+                - link [ref=f6e652] [cursor=pointer]:
+                  - /url: /accounting
+                - link [ref=f6e656] [cursor=pointer]:
+                  - /url: /accounting/approvals
+                - paragraph [ref=f6e660]: Sales
+                - link [ref=f6e661] [cursor=pointer]:
+                  - /url: /accounting/quotations
+                - link [ref=f6e665] [cursor=pointer]:
+                  - /url: /accounting/sales-orders
+                - link [ref=f6e669] [cursor=pointer]:
+                  - /url: /accounting/sales-invoices
+                - link [ref=f6e673] [cursor=pointer]:
+                  - /url: /accounting/customer-receipts
+                - link [ref=f6e677] [cursor=pointer]:
+                  - /url: /accounting/credit-notes
+                - paragraph [ref=f6e681]: Purchases
+                - link [ref=f6e682] [cursor=pointer]:
+                  - /url: /accounting/vendor-master
+                - link [ref=f6e686] [cursor=pointer]:
+                  - /url: /accounting/purchase-orders
+                - link [ref=f6e690] [cursor=pointer]:
+                  - /url: /accounting/purchase-invoices
+                - link [ref=f6e694] [cursor=pointer]:
+                  - /url: /accounting/vendor-payments
+                - link [ref=f6e698] [cursor=pointer]:
+                  - /url: /accounting/debit-notes
+                - paragraph [ref=f6e702]: Banking
+                - link [ref=f6e703] [cursor=pointer]:
+                  - /url: /accounting/banking
+                - link [ref=f6e709] [cursor=pointer]:
+                  - /url: /accounting/payments
+                - link [ref=f6e713] [cursor=pointer]:
+                  - /url: /accounting/payment-entries
+                - link [ref=f6e717] [cursor=pointer]:
+                  - /url: /accounting/allocations
+                - paragraph [ref=f6e721]: Accountant
+                - link [ref=f6e722] [cursor=pointer]:
+                  - /url: /accounting/journal-entries
+                - link [ref=f6e726] [cursor=pointer]:
+                  - /url: /accounting/recurring
+                - link [ref=f6e729] [cursor=pointer]:
+                  - /url: /accounting/general-ledger
+                - link [ref=f6e735] [cursor=pointer]:
+                  - /url: /accounting/accounts
+                - link [ref=f6e738] [cursor=pointer]:
+                  - /url: /accounting/fixed-assets
+                - link [ref=f6e742] [cursor=pointer]:
+                  - /url: /accounting/depreciation
+                - link [ref=f6e746] [cursor=pointer]:
+                  - /url: /accounting/currency-adjustments
+                - link [ref=f6e750] [cursor=pointer]:
+                  - /url: /accounting/bulk-update
+                - link [ref=f6e754] [cursor=pointer]:
+                  - /url: /accounting/transaction-locking
+                - paragraph [ref=f6e758]: Reports
+                - link [ref=f6e759] [cursor=pointer]:
+                  - /url: /accounting/trial-balance
+                - link [ref=f6e763] [cursor=pointer]:
+                  - /url: /accounting/profit-loss
+                - link [ref=f6e767] [cursor=pointer]:
+                  - /url: /accounting/balance-sheet
+                - link [ref=f6e771] [cursor=pointer]:
+                  - /url: /accounting/reports
+                - paragraph [ref=f6e777]: Operations
+                - link [ref=f6e778] [cursor=pointer]:
+                  - /url: /accounting/jobs
+                - link [ref=f6e782] [cursor=pointer]:
+                  - /url: /accounting/partners
+                - link [ref=f6e788] [cursor=pointer]:
+                  - /url: /accounting/items
+                - paragraph [ref=f6e791]: Configuration
+                - link [ref=f6e792] [cursor=pointer]:
+                  - /url: /accounting/configuration
+                - link [ref=f6e796] [cursor=pointer]:
+                  - /url: /accounting/configuration/admin
+                - link [ref=f6e800] [cursor=pointer]:
+                  - /url: /accounting/capabilities
+                - link [ref=f6e804] [cursor=pointer]:
+                  - /url: /accounting/readiness
+                - link [ref=f6e808] [cursor=pointer]:
+                  - /url: /accounting/outbox
+                - link [ref=f6e814] [cursor=pointer]:
+                  - /url: /accounting/manual-review
+                - link [ref=f6e818] [cursor=pointer]:
+                  - /url: /accounting/settings
+                - link [ref=f6e822] [cursor=pointer]:
+                  - /url: /accounting/invoices-sales
+            - generic [ref=f6e827]:
+              - button "Recruit navigation" [ref=f6e828] [cursor=pointer]:
+                - generic: Recruit
+              - list [ref=f6e833]:
+                - link [ref=f6e834] [cursor=pointer]:
+                  - /url: /hrms/recruit
+                - link [ref=f6e840] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer
+                - link [ref=f6e846] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/jobs
+                - link [ref=f6e850] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/candidates
+                - link [ref=f6e856] [cursor=pointer]:
+                  - /url: /hrms/recruit/employer/applications
+                - link [ref=f6e860] [cursor=pointer]:
+                  - /url: /hrms/recruit/career
+                - link [ref=f6e864] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/profile
+                - link [ref=f6e868] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/jobs
+                - link [ref=f6e871] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/resumes
+                - link [ref=f6e875] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/applications
+                - link [ref=f6e879] [cursor=pointer]:
+                  - /url: /hrms/recruit/career/assistant
+                - link [ref=f6e882] [cursor=pointer]:
+                  - /url: /hrms/recruit/settings
+                - link [ref=f6e886] [cursor=pointer]:
+                  - /url: /hrms/recruit/audit
+            - generic [ref=f6e891]:
+              - button "Communication navigation" [ref=f6e892] [cursor=pointer]:
+                - generic: Communication
+              - list [ref=f6e900]:
+                - link [ref=f6e901] [cursor=pointer]:
+                  - /url: /communication
+                - link [ref=f6e907] [cursor=pointer]:
+                  - /url: /communication/mail
+                - link [ref=f6e910] [cursor=pointer]:
+                  - /url: /communication/chat
+                - link [ref=f6e916] [cursor=pointer]:
+                  - /url: /communication/job-spaces
+                - link [ref=f6e922] [cursor=pointer]:
+                  - /url: /communication/meetings
+                - link [ref=f6e926] [cursor=pointer]:
+                  - /url: /communication/calendar
+                - link [ref=f6e929] [cursor=pointer]:
+                  - /url: /communication/drive
+                - link [ref=f6e932] [cursor=pointer]:
+                  - /url: /communication/search
+                - link [ref=f6e935] [cursor=pointer]:
+                  - /url: /communication/settings
+            - generic [ref=f6e940]:
+              - button "Admin navigation" [ref=f6e941] [cursor=pointer]:
+                - generic: Admin
+              - list [ref=f6e947]:
+                - link [ref=f6e948] [cursor=pointer]:
+                  - /url: /admin
+                - link [ref=f6e954] [cursor=pointer]:
+                  - /url: /admin/roles
+                - link [ref=f6e960] [cursor=pointer]:
+                  - /url: /admin/design-system
+                - link [ref=f6e964] [cursor=pointer]:
+                  - /url: /admin/settings
+                - link [ref=f6e968] [cursor=pointer]:
+                  - /url: /admin/work-pet
+                - link [ref=f6e972] [cursor=pointer]:
+                  - /url: /admin/passkeys
+                - link [ref=f6e976] [cursor=pointer]:
+                  - /url: /admin/sessions
+                - link [ref=f6e980] [cursor=pointer]:
+                  - /url: /admin/data-tools
+                - link [ref=f6e986] [cursor=pointer]:
+                  - /url: /admin/simulation
+                - link [ref=f6e989] [cursor=pointer]:
+                  - /url: /admin/notifications
+                - link [ref=f6e992] [cursor=pointer]:
+                  - /url: /admin/google-chat
+        - generic [ref=f6e999]:
+          - link "Help & Support" [ref=f6e1001] [cursor=pointer]:
+            - /url: /admin/design-system
+          - link "Settings" [ref=f6e1007] [cursor=pointer]:
+            - /url: /admin/settings
+          - button "Open profile menu" [ref=f6e1013] [cursor=pointer]:
+            - generic [ref=f6e1014]: HA
+            - generic:
+              - generic: HR Administrator
+              - generic: Operations workspace
+    - main [ref=f6e1015]:
+      - generic [ref=f6e1016]:
+        - generic [ref=f6e1017]:
+          - generic [ref=f6e1018]: Monolith
+          - generic [ref=f6e1019]: /
+          - generic [ref=f6e1020]: Accounts
+        - generic [ref=f6e1021]:
+          - button "Search workspaces… ⌘K" [ref=f6e1022] [cursor=pointer]:
+            - generic [ref=f6e1026]: Search workspaces…
+            - generic [ref=f6e1027]: ⌘K
+          - link "Notifications" [ref=f6e1028] [cursor=pointer]:
+            - /url: /notifications
+          - group "Dashboard theme" [ref=f6e1033]:
+            - button "Light" [ref=f6e1034] [cursor=pointer]
+            - button "Dark" [pressed] [ref=f6e1042] [cursor=pointer]
+          - group "Dashboard accent theme" [ref=f6e1046]:
+            - button "Blue accent" [ref=f6e1047] [cursor=pointer]
+            - button "Green accent" [ref=f6e1048] [cursor=pointer]
+            - button "Amber accent" [ref=f6e1049] [cursor=pointer]
+            - button "Violet accent" [pressed] [ref=f6e1050] [cursor=pointer]
+      - main [ref=f6e1051]:
+        - generic [ref=f6e1055]:
+          - generic [ref=f6e1056]:
+            - generic [ref=f6e1057]:
+              - paragraph [ref=f6e1058]: Ledger hierarchy
+              - heading "Account structure" [level=2] [ref=f6e1059]
+              - paragraph [ref=f6e1060]: Browse the controlled chart, open any ledger, and review its recent postings with edit-ready controls.
+            - generic [ref=f6e1061]:
+              - button "Edit account" [ref=f6e1062] [cursor=pointer]
+              - button "Add account" [ref=f6e1066] [cursor=pointer]
+          - generic [ref=f6e1068]:
+            - complementary [ref=f6e1069]:
+              - textbox "Search accounts" [ref=f6e1074]:
+                - /placeholder: Search in chart of accounts
+              - generic [ref=f6e1075]:
+                - generic [ref=f6e1076]:
+                  - text: Root type
+                  - combobox [ref=f6e1077]:
+                    - option "All root groups" [selected]
+                    - option "Asset"
+                    - option "Liability"
+                    - option "Equity"
+                    - option "Income"
+                    - option "Expense"
+                - generic [ref=f6e1078]:
+                  - text: Account type
+                  - combobox [ref=f6e1079]:
+                    - option "All account functions" [selected]
+                    - option "Cash"
+                    - option "Bank"
+                    - option "Receivable"
+                    - option "Payable"
+                    - option "Tax"
+                    - option "Sales"
+                    - option "Purchase"
+                    - option "Expense"
+                    - option "Fixed Asset"
+                    - option "Depreciation"
+                    - option "Equity"
+                    - option "Round Off"
+                    - option "Other"
+              - generic [ref=f6e1080]:
+                - generic [ref=f6e1081]:
+                  - button "1000 ASSETS Other Asset 3 sub-accounts" [ref=f6e1082] [cursor=pointer]:
+                    - generic [ref=f6e1089]:
+                      - generic [ref=f6e1090]:
+                        - generic [ref=f6e1091]: "1000"
+                        - strong [ref=f6e1092]: ASSETS
+                        - generic [ref=f6e1093]: Other
+                      - generic [ref=f6e1094]:
+                        - generic [ref=f6e1095]: Asset
+                        - generic [ref=f6e1096]: 3 sub-accounts
+                  - generic [ref=f6e1097]:
+                    - button "1100 CURRENT ASSETS Other Asset 7 sub-accounts" [ref=f6e1099] [cursor=pointer]:
+                      - generic [ref=f6e1106]:
+                        - generic [ref=f6e1107]:
+                          - generic [ref=f6e1108]: "1100"
+                          - strong [ref=f6e1109]: CURRENT ASSETS
+                          - generic [ref=f6e1110]: Other
+                        - generic [ref=f6e1111]:
+                          - generic [ref=f6e1112]: Asset
+                          - generic [ref=f6e1113]: 7 sub-accounts
+                    - button "111 Panda Other Asset" [ref=f6e1115] [cursor=pointer]:
+                      - generic [ref=f6e1119]:
+                        - generic [ref=f6e1120]:
+                          - generic [ref=f6e1121]: "111"
+                          - strong [ref=f6e1122]: Panda
+                          - generic [ref=f6e1123]: Other
+                        - generic [ref=f6e1124]: Asset
+                    - button "1200 FIXED ASSETS Other Asset 4 sub-accounts" [ref=f6e1127] [cursor=pointer]:
+                      - generic [ref=f6e1134]:
+                        - generic [ref=f6e1135]:
+                          - generic [ref=f6e1136]: "1200"
+                          - strong [ref=f6e1137]: FIXED ASSETS
+                          - generic [ref=f6e1138]: Other
+                        - generic [ref=f6e1139]:
+                          - generic [ref=f6e1140]: Asset
+                          - generic [ref=f6e1141]: 4 sub-accounts
+                - generic [ref=f6e1142]:
+                  - button "2000 LIABILITIES Other Liability 1 sub-account" [ref=f6e1143] [cursor=pointer]:
+                    - generic [ref=f6e1150]:
+                      - generic [ref=f6e1151]:
+                        - generic [ref=f6e1152]: "2000"
+                        - strong [ref=f6e1153]: LIABILITIES
+                        - generic [ref=f6e1154]: Other
+                      - generic [ref=f6e1155]:
+                        - generic [ref=f6e1156]: Liability
+                        - generic [ref=f6e1157]: 1 sub-account
+                  - button "2100 CURRENT LIABILITIES Other Liability 4 sub-accounts" [ref=f6e1160] [cursor=pointer]:
+                    - generic [ref=f6e1167]:
+                      - generic [ref=f6e1168]:
+                        - generic [ref=f6e1169]: "2100"
+                        - strong [ref=f6e1170]: CURRENT LIABILITIES
+                        - generic [ref=f6e1171]: Other
+                      - generic [ref=f6e1172]:
+                        - generic [ref=f6e1173]: Liability
+                        - generic [ref=f6e1174]: 4 sub-accounts
+                - generic [ref=f6e1175]:
+                  - button "3000 EQUITY Other Equity 2 sub-accounts" [ref=f6e1176] [cursor=pointer]:
+                    - generic [ref=f6e1183]:
+                      - generic [ref=f6e1184]:
+                        - generic [ref=f6e1185]: "3000"
+                        - strong [ref=f6e1186]: EQUITY
+                        - generic [ref=f6e1187]: Other
+                      - generic [ref=f6e1188]:
+                        - generic [ref=f6e1189]: Equity
+                        - generic [ref=f6e1190]: 2 sub-accounts
+                  - generic [ref=f6e1191]:
+                    - button "3100 OWNER EQUITY Equity Equity" [ref=f6e1193] [cursor=pointer]:
+                      - generic [ref=f6e1197]:
+                        - generic [ref=f6e1198]:
+                          - generic [ref=f6e1199]: "3100"
+                          - strong [ref=f6e1200]: OWNER EQUITY
+                          - generic [ref=f6e1201]: Equity
+                        - generic [ref=f6e1202]: Equity
+                    - button "3200 RETAINED EARNINGS Equity Equity" [ref=f6e1205] [cursor=pointer]:
+                      - generic [ref=f6e1209]:
+                        - generic [ref=f6e1210]:
+                          - generic [ref=f6e1211]: "3200"
+                          - strong [ref=f6e1212]: RETAINED EARNINGS
+                          - generic [ref=f6e1213]: Equity
+                        - generic [ref=f6e1214]: Equity
+                - generic [ref=f6e1216]:
+                  - button "4000 INCOME Other Income 6 sub-accounts" [ref=f6e1217] [cursor=pointer]:
+                    - generic [ref=f6e1224]:
+                      - generic [ref=f6e1225]:
+                        - generic [ref=f6e1226]: "4000"
+                        - strong [ref=f6e1227]: INCOME
+                        - generic [ref=f6e1228]: Other
+                      - generic [ref=f6e1229]:
+                        - generic [ref=f6e1230]: Income
+                        - generic [ref=f6e1231]: 6 sub-accounts
+                  - generic [ref=f6e1232]:
+                    - button "4100 SALES INCOME Sales Income" [ref=f6e1234] [cursor=pointer]:
+                      - generic [ref=f6e1238]:
+                        - generic [ref=f6e1239]:
+                          - generic [ref=f6e1240]: "4100"
+                          - strong [ref=f6e1241]: SALES INCOME
+                          - generic [ref=f6e1242]: Sales
+                        - generic [ref=f6e1243]: Income
+                    - button "4200 SERVICE INCOME Sales Income" [ref=f6e1246] [cursor=pointer]:
+                      - generic [ref=f6e1250]:
+                        - generic [ref=f6e1251]:
+                          - generic [ref=f6e1252]: "4200"
+                          - strong [ref=f6e1253]: SERVICE INCOME
+                          - generic [ref=f6e1254]: Sales
+                        - generic [ref=f6e1255]: Income
+                    - button "4300 FREIGHT INCOME Sales Income" [ref=f6e1258] [cursor=pointer]:
+                      - generic [ref=f6e1262]:
+                        - generic [ref=f6e1263]:
+                          - generic [ref=f6e1264]: "4300"
+                          - strong [ref=f6e1265]: FREIGHT INCOME
+                          - generic [ref=f6e1266]: Sales
+                        - generic [ref=f6e1267]: Income
+                    - button "4400 CUSTOMS CLEARANCE INCOME Sales Income" [ref=f6e1270] [cursor=pointer]:
+                      - generic [ref=f6e1274]:
+                        - generic [ref=f6e1275]:
+                          - generic [ref=f6e1276]: "4400"
+                          - strong [ref=f6e1277]: CUSTOMS CLEARANCE INCOME
+                          - generic [ref=f6e1278]: Sales
+                        - generic [ref=f6e1279]: Income
+                    - button "4500 OTHER INCOME Other Income" [ref=f6e1282] [cursor=pointer]:
+                      - generic [ref=f6e1286]:
+                        - generic [ref=f6e1287]:
+                          - generic [ref=f6e1288]: "4500"
+                          - strong [ref=f6e1289]: OTHER INCOME
+                          - generic [ref=f6e1290]: Other
+                        - generic [ref=f6e1291]: Income
+                    - button "9990 QA Automation Test (edited) Sales Inactive Income" [ref=f6e1294] [cursor=pointer]:
+                      - generic [ref=f6e1298]:
+                        - generic [ref=f6e1299]:
+                          - generic [ref=f6e1300]: "9990"
+                          - strong [ref=f6e1301]: QA Automation Test (edited)
+                          - generic [ref=f6e1302]: Sales
+                          - generic [ref=f6e1303]: Inactive
+                        - generic [ref=f6e1304]: Income
+                - generic [ref=f6e1306]:
+                  - button "5000 EXPENSES Other Expense 9 sub-accounts" [ref=f6e1307] [cursor=pointer]:
+                    - generic [ref=f6e1314]:
+                      - generic [ref=f6e1315]:
+                        - generic [ref=f6e1316]: "5000"
+                        - strong [ref=f6e1317]: EXPENSES
+                        - generic [ref=f6e1318]: Other
+                      - generic [ref=f6e1319]:
+                        - generic [ref=f6e1320]: Expense
+                        - generic [ref=f6e1321]: 9 sub-accounts
+                  - generic [ref=f6e1322]:
+                    - button "5100 SALARY EXPENSE Expense Expense" [ref=f6e1324] [cursor=pointer]:
+                      - generic [ref=f6e1328]:
+                        - generic [ref=f6e1329]:
+                          - generic [ref=f6e1330]: "5100"
+                          - strong [ref=f6e1331]: SALARY EXPENSE
+                          - generic [ref=f6e1332]: Expense
+                        - generic [ref=f6e1333]: Expense
+                    - button "5200 RENT EXPENSE Expense Expense" [ref=f6e1336] [cursor=pointer]:
+                      - generic [ref=f6e1340]:
+                        - generic [ref=f6e1341]:
+                          - generic [ref=f6e1342]: "5200"
+                          - strong [ref=f6e1343]: RENT EXPENSE
+                          - generic [ref=f6e1344]: Expense
+                        - generic [ref=f6e1345]: Expense
+                    - button "5300 FUEL EXPENSE Expense Expense" [ref=f6e1348] [cursor=pointer]:
+                      - generic [ref=f6e1352]:
+                        - generic [ref=f6e1353]:
+                          - generic [ref=f6e1354]: "5300"
+                          - strong [ref=f6e1355]: FUEL EXPENSE
+                          - generic [ref=f6e1356]: Expense
+                        - generic [ref=f6e1357]: Expense
+                    - button "5400 TRAVEL EXPENSE Expense Expense" [ref=f6e1360] [cursor=pointer]:
+                      - generic [ref=f6e1364]:
+                        - generic [ref=f6e1365]:
+                          - generic [ref=f6e1366]: "5400"
+                          - strong [ref=f6e1367]: TRAVEL EXPENSE
+                          - generic [ref=f6e1368]: Expense
+                        - generic [ref=f6e1369]: Expense
+                    - button "5500 OFFICE EXPENSE Expense Expense" [ref=f6e1372] [cursor=pointer]:
+                      - generic [ref=f6e1376]:
+                        - generic [ref=f6e1377]:
+                          - generic [ref=f6e1378]: "5500"
+                          - strong [ref=f6e1379]: OFFICE EXPENSE
+                          - generic [ref=f6e1380]: Expense
+                        - generic [ref=f6e1381]: Expense
+                    - button "5600 DEPRECIATION EXPENSE Expense Expense" [ref=f6e1384] [cursor=pointer]:
+                      - generic [ref=f6e1388]:
+                        - generic [ref=f6e1389]:
+                          - generic [ref=f6e1390]: "5600"
+                          - strong [ref=f6e1391]: DEPRECIATION EXPENSE
+                          - generic [ref=f6e1392]: Expense
+                        - generic [ref=f6e1393]: Expense
+                    - button "5700 PURCHASE EXPENSE Purchase Expense" [ref=f6e1396] [cursor=pointer]:
+                      - generic [ref=f6e1400]:
+                        - generic [ref=f6e1401]:
+                          - generic [ref=f6e1402]: "5700"
+                          - strong [ref=f6e1403]: PURCHASE EXPENSE
+                          - generic [ref=f6e1404]: Purchase
+                        - generic [ref=f6e1405]: Expense
+                    - button "5800 BANK CHARGES Expense Expense" [ref=f6e1408] [cursor=pointer]:
+                      - generic [ref=f6e1412]:
+                        - generic [ref=f6e1413]:
+                          - generic [ref=f6e1414]: "5800"
+                          - strong [ref=f6e1415]: BANK CHARGES
+                          - generic [ref=f6e1416]: Expense
+                        - generic [ref=f6e1417]: Expense
+                    - button "5900 ROUND OFF Round Off Expense" [ref=f6e1420] [cursor=pointer]:
+                      - generic [ref=f6e1424]:
+                        - generic [ref=f6e1425]:
+                          - generic [ref=f6e1426]: "5900"
+                          - strong [ref=f6e1427]: ROUND OFF
+                          - generic [ref=f6e1428]: Round Off
+                        - generic [ref=f6e1429]: Expense
+            - generic [ref=f6e1431]:
+              - generic [ref=f6e1432]:
+                - generic [ref=f6e1433]:
+                  - paragraph [ref=f6e1434]: Posting ledger view
+                  - heading "Panda (111)" [level=3] [ref=f6e1435]
+                  - paragraph [ref=f6e1436]: Shows direct postings, opening balances, and linked accountant controls for this ledger.
+                - generic [ref=f6e1437]:
+                  - generic [ref=f6e1438]: Other
+                  - generic [ref=f6e1439]: Asset
+              - generic [ref=f6e1440]:
+                - generic [ref=f6e1441]:
+                  - term [ref=f6e1442]: Closing balance
+                  - definition [ref=f6e1443]:
+                    - generic [ref=f6e1444]:
+                      - generic [ref=f6e1445]: INR 0.00
+                      - generic [ref=f6e1446]: Balanced
+                - generic [ref=f6e1447]:
+                  - term [ref=f6e1448]: Parent account
+                  - definition [ref=f6e1449]: ASSETS
+                - generic [ref=f6e1450]:
+                  - term [ref=f6e1451]: Branch scope
+                  - definition [ref=f6e1452]: Organisation-wide
+                - generic [ref=f6e1453]:
+                  - term [ref=f6e1454]: Opening debit
+                  - definition [ref=f6e1455]: INR 0.00
+                - generic [ref=f6e1456]:
+                  - term [ref=f6e1457]: Opening credit
+                  - definition [ref=f6e1458]: INR 0.00
+                - generic [ref=f6e1459]:
+                  - term [ref=f6e1460]: Posted debit
+                  - definition [ref=f6e1461]: INR 0.00
+                - generic [ref=f6e1462]:
+                  - term [ref=f6e1463]: Posted credit
+                  - definition [ref=f6e1464]: INR 0.00
+                - generic [ref=f6e1465]:
+                  - term [ref=f6e1466]: Status
+                  - definition [ref=f6e1467]: Active
+                - generic [ref=f6e1468]:
+                  - term [ref=f6e1469]: Journal contacts
+                  - definition [ref=f6e1470]: Not enabled
+              - paragraph [ref=f6e1471]: Opening balances and every posted ledger transaction are included in the closing position above.
+              - generic [ref=f6e1472]:
+                - generic [ref=f6e1473]:
+                  - generic [ref=f6e1474]:
+                    - heading "Recent transactions" [level=4] [ref=f6e1475]
+                    - paragraph [ref=f6e1476]: Every posted ledger movement linked to the selected account is listed below in reverse posting order.
+                  - link "Show more details" [ref=f6e1477] [cursor=pointer]:
+                    - /url: /accounting/general-ledger?accountId=cms5xsewm0000ykbwro1ohavs
+                - generic [ref=f6e1478]:
+                  - textbox "Search recent transactions" [ref=f6e1483]:
+                    - /placeholder: Search transaction detail or reference
+                  - generic [ref=f6e1484]:
+                    - text: Transaction filter
+                    - combobox [ref=f6e1485]:
+                      - option "All transactions" [selected]
+                      - option "Debit only"
+                      - option "Credit only"
+                - table [ref=f6e1487]:
+                  - rowgroup [ref=f6e1488]:
+                    - row [ref=f6e1489]:
+                      - columnheader "Date" [ref=f6e1490]
+                      - columnheader "Transaction details" [ref=f6e1491]
+                      - columnheader "Type" [ref=f6e1492]
+                      - columnheader "Branch" [ref=f6e1493]
+                      - columnheader "Debit" [ref=f6e1494]
+                      - columnheader "Credit" [ref=f6e1495]
+                  - rowgroup [ref=f6e1496]:
+                    - row [ref=f6e1497]:
+                      - cell "No transactions match the current filters for this account." [ref=f6e1498]
+  - complementary:
+    - button "Talk to Mona" [ref=f6e1513]
+    - generic [ref=f6e1523]:
+      - button "Talk to pet" [ref=f6e1524] [cursor=pointer]
+      - button "Pet controls" [ref=f6e1527] [cursor=pointer]
+  - button "Open developer console" [ref=f6e1531]:
+    - generic [ref=f6e1532]: DEV
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f6e1505] [cursor=pointer]
+  - alert [ref=f6e1509]

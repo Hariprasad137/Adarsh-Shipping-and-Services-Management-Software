@@ -96,6 +96,7 @@ const PATH_LABELS: Record<string, string> = {
   "/admin/sessions": "Session Monitor",
   "/admin/data-tools": "Data Tools",
   "/admin/simulation": "Simulation",
+  "/admin/alpha-testing": "Alpha Testing",
   "/admin/notifications": "Notifications",
 };
 

@@ -5,7 +5,19 @@ import { db } from "@/lib/db";
 import { can, requirePermission } from "@/lib/rbac";
 import Link from "next/link";
 import type { Prisma } from "@/generated/prisma/client";
-import { ArrowRight, MoreHorizontal, Plane, Settings, Ship } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BriefcaseBusiness,
+  CheckSquare,
+  FileCog,
+  Gauge,
+  Landmark,
+  MoreHorizontal,
+  Plane,
+  Settings,
+  Ship,
+} from "lucide-react";
 import { listChaDueDateWarnings, listFilingQueryEscalationWarnings, listJobTypesForSelection, listSection49ValidityWarnings } from "@/modules/cha/service";
 import { DashboardCreateJob } from "@/modules/cha/components/dashboard-create-job";
 import { getChaDashboardMetrics, listChaRecentActivity } from "@/modules/cha/dashboard/queries";
@@ -272,30 +284,35 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
       value: dashboardMetrics.activeJobs,
       note: "Jobs currently in operations",
       accent: "blue" as const,
+      icon: BriefcaseBusiness,
     },
     {
       title: "Checklists Pending",
       value: dashboardMetrics.pendingChecklists,
       note: "Awaiting manager review decision",
       accent: "orange" as const,
+      icon: CheckSquare,
     },
     {
       title: "Pending Filings",
       value: dashboardMetrics.pendingFilings,
       note: "Awaiting customs BOE/SB submissions",
       accent: "blue" as const,
+      icon: FileCog,
     },
     {
       title: "Urgent Expenses",
       value: dashboardMetrics.urgentExpenses,
       note: "Immediate payouts required",
       accent: "orange" as const,
+      icon: AlertTriangle,
     },
     {
       title: "Outstanding Advances",
       value: `\u20B9${dashboardMetrics.outstandingAdvance.toLocaleString("en-IN")}`,
       note: "Expected follow-up collections",
       accent: "orange" as const,
+      icon: Landmark,
     },
   ];
 
@@ -347,16 +364,46 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
       tone: warning.severity === "expired" ? "danger" as const : "warning" as const,
     }));
 
+  const metricToneClass: Record<"blue" | "orange", string> = {
+    blue: "bg-(--frappe-primary-soft) text-(--frappe-primary)",
+    orange: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  };
+
   return (
     <div className="space-y-4">
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+          <Gauge aria-hidden size={22} />
+        </div>
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+            Customs operations
+          </span>
+          <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            CHA
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Track customs jobs, filings, and approvals.
+          </p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
-        {metrics.map((metric) => (
-          <div key={metric.title} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
-            <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{metric.title}</span>
-            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{metric.value}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{metric.note}</p>
-          </div>
-        ))}
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <div key={metric.title} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">{metric.title}</span>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${metricToneClass[metric.accent]}`}>
+                  <Icon aria-hidden size={15} />
+                </span>
+              </div>
+              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-2">{metric.value}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{metric.note}</p>
+            </div>
+          );
+        })}
       </div>
 
       <section className="space-y-3">

@@ -181,7 +181,10 @@ export function AttendanceCommand({
     <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
       {/* Left: welcome + queue metrics */}
       <div className="xl:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 lg:p-7 shadow-xs relative overflow-hidden flex flex-col justify-between">
-        <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full blur-2xl pointer-events-none bg-[var(--frappe-primary-soft)]" />
+        {/* -z-10: absolute-positioned elements paint after normal-flow siblings
+            regardless of DOM order, so without this the blur glow renders on
+            top of the badge/text below and washes them out. */}
+        <div className="absolute -z-10 -right-16 -top-16 w-56 h-56 rounded-full blur-2xl pointer-events-none bg-[var(--frappe-primary-soft)]" />
         <div>
           <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center space-x-2">

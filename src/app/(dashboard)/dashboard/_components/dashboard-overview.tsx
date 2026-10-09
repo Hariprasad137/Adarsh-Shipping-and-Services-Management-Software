@@ -29,6 +29,12 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  DashboardInsightCard,
+  DashboardInsightGrid,
+  DashboardMiniBarChart,
+  DashboardSegmentList,
+} from "@/components/data-display/dashboard-insights";
 import type {
   DashboardAttentionItem,
   DashboardCommandCenterSnapshot,
@@ -36,6 +42,12 @@ import type {
 } from "@/modules/dashboard/types";
 import type { DashboardWidgetsData, UserProfile } from "@/modules/hrms/types";
 import type { DashboardSessionUser } from "./dashboard-types";
+
+const severityTone: Record<DashboardAttentionItem["severity"], "danger" | "warning" | "info"> = {
+  critical: "danger",
+  warning: "warning",
+  info: "info",
+};
 
 interface DashboardOverviewProps {
   profile: UserProfile;
@@ -151,6 +163,11 @@ export function DashboardOverview({
 
   const kpis = pulseMetrics.slice(0, 4);
   const upcomingDeadlines = data.recentTasks.slice(0, 5);
+  const attentionBySeverity = (["critical", "warning", "info"] as const).map((severity) => ({
+    label: severity === "critical" ? "Critical" : severity === "warning" ? "Warning" : "Info",
+    value: attentionItems.filter((item) => item.severity === severity).length,
+    tone: severityTone[severity],
+  }));
   const directPortals = moduleSnapshot.modules
     .filter((module) => module.available)
     .flatMap((module) => module.actions)
@@ -268,6 +285,28 @@ export function DashboardOverview({
             );
           })}
         </section>
+      ) : null}
+
+      {/* Insight charts: real breakdowns from attention items and attendance signals */}
+      {(attentionItems.length > 0 || attendanceSignals.length > 0) ? (
+        <DashboardInsightGrid>
+          {attentionItems.length > 0 ? (
+            <DashboardInsightCard
+              eyebrow="Action queue"
+              title="Attention items by severity"
+              detail="How outstanding action items break down across your organization."
+              chart={<DashboardMiniBarChart items={attentionBySeverity} />}
+            />
+          ) : null}
+          {attendanceSignals.length > 0 ? (
+            <DashboardInsightCard
+              eyebrow="Workforce pulse"
+              title="Attendance signals"
+              detail="Live counts of people across today's attendance states."
+              chart={<DashboardSegmentList items={attendanceSignals.map((signal) => ({ label: signal.label, value: signal.value, tone: "accent" as const }))} />}
+            />
+          ) : null}
+        </DashboardInsightGrid>
       ) : null}
 
       {/* Main 2-column split */}

@@ -19,7 +19,16 @@ import {
   getAccountingReportBuilderWorkspace,
   getAccountingTaxSettlementWorkspace,
 } from "@/modules/accounting/phase9-workspaces";
-import { ReceiptText } from "lucide-react";
+import {
+  CalendarClock,
+  ClipboardCheck,
+  FileStack,
+  Inbox,
+  LayoutDashboard,
+  ReceiptText,
+  ShieldAlert,
+  WalletCards,
+} from "lucide-react";
 import { getAccountingWorkspaceCatalogItem } from "@/modules/accounting/workspace-catalog";
 
 const cardClass =
@@ -65,27 +74,46 @@ function Section({
   );
 }
 
+const metricToneClass: Record<string, string> = {
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary)",
+  info: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+};
+
 function MetricTile({
   label,
   value,
   detail,
   href,
   actionLabel,
+  icon: Icon,
+  tone = "neutral",
 }: {
   label: string;
   value: string;
   detail: string;
   href: string;
   actionLabel: string;
+  icon: React.ComponentType<{ "aria-hidden"?: boolean; size?: number }>;
+  tone?: keyof typeof metricToneClass;
 }) {
   return (
     <div
-      className={`${cardClass} p-4 space-y-2 flex flex-col justify-between`}
+      className={`${cardClass} p-4 space-y-3 flex flex-col justify-between`}
     >
-      <div className="space-y-1">
+      <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           {label}
         </p>
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${metricToneClass[tone]}`}
+        >
+          <Icon aria-hidden size={15} />
+        </span>
+      </div>
+      <div className="space-y-1">
         <p className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
           {value}
         </p>
@@ -193,16 +221,32 @@ export default async function AccountingDashboardPage() {
 
   return (
     <div className="space-y-4">
-      {caps["accounting.settings.manage"] ? (
-        <div className="flex justify-end">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+            <LayoutDashboard aria-hidden size={22} />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              Finance operations
+            </span>
+            <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+              Accounting
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Ledgers, documents, banking, and reports.
+            </p>
+          </div>
+        </div>
+        {caps["accounting.settings.manage"] ? (
           <Link
             href="/accounting/configuration"
-            className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover)"
+            className="inline-flex items-center rounded-lg bg-(--frappe-primary) px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-(--frappe-primary-hover) self-start md:self-center"
           >
             <span className="whitespace-nowrap">Configuration</span>
           </Link>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       <Section
         eyebrow="Command centre"
@@ -216,6 +260,8 @@ export default async function AccountingDashboardPage() {
           detail="Legacy compatibility drafts awaiting canonical preparation"
           href="/accounting/sales-invoices"
           actionLabel="Open document drafts"
+          icon={FileStack}
+          tone="warning"
         />
         {(caps["accounting.document.approve"] ||
           caps["accounting.payment.approve"]) && (
@@ -225,6 +271,8 @@ export default async function AccountingDashboardPage() {
             detail="Canonical documents and payments"
             href="/accounting/approvals"
             actionLabel="Open approval inbox"
+            icon={ClipboardCheck}
+            tone="accent"
           />
         )}
         {caps["accounting.payment.read"] && (
@@ -234,6 +282,8 @@ export default async function AccountingDashboardPage() {
             detail="Posted receipts and payments with an unapplied balance"
             href="/accounting/allocations"
             actionLabel="Open allocation workbench"
+            icon={WalletCards}
+            tone="info"
           />
         )}
         {caps["accounting.audit.read"] && (
@@ -243,6 +293,8 @@ export default async function AccountingDashboardPage() {
             detail="Retryable, failed, rejected, or manual-review requests"
             href="/accounting/manual-review"
             actionLabel="Open posting attention"
+            icon={ShieldAlert}
+            tone="danger"
           />
         )}
         {(caps["accounting.outbox.retry"] ||
@@ -253,6 +305,8 @@ export default async function AccountingDashboardPage() {
             detail="Failed, dead-letter, or manual-review events"
             href="/accounting/outbox"
             actionLabel="Open Accounting outbox"
+            icon={Inbox}
+            tone="neutral"
           />
         )}
         {caps["accounting.recurring-occurrence.process"] && (
@@ -262,6 +316,8 @@ export default async function AccountingDashboardPage() {
             detail="Due or failed guarded occurrences"
             href="/accounting/recurring"
             actionLabel="Open recurring operations"
+            icon={CalendarClock}
+            tone="neutral"
           />
         )}
       </div>

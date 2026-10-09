@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
   Bell,
+  Bug,
   Database,
   FlaskConical,
   Gauge,
@@ -113,6 +114,12 @@ const exactRouteMeta: Record<string, AdminRouteMeta> = {
     description: "Test workflow timing safely.",
     icon: FlaskConical,
   },
+  "/admin/alpha-testing": {
+    eyebrow: "Quality & feedback",
+    title: "Alpha Testing",
+    description: "Bugs, workflow gaps, and improvement suggestions from human and virtual users.",
+    icon: Bug,
+  },
 };
 
 const navigationItems = [
@@ -124,6 +131,7 @@ const navigationItems = [
   { href: "/admin/sessions", label: "Sessions" },
   { href: "/admin/data-tools", label: "Data tools" },
   { href: "/admin/simulation", label: "Simulation" },
+  { href: "/admin/alpha-testing", label: "Alpha Testing" },
   { href: "/admin/notifications", label: "Notifications" },
   { href: "/admin/google-chat", label: "Google Chat" },
 ] as const;
@@ -215,6 +223,7 @@ export const AdminInput = React.forwardRef<
   const isChoice = type === "checkbox" || type === "radio";
   const isManaged = type === "file" || type === "hidden";
   return (
+    // eslint-disable-next-line no-restricted-syntax -- AdminInput is the design-system primitive itself: it wraps the raw <input> to normalize checkbox/radio/file/hidden variants, and is imported as <AdminInput> by other admin files instead of raw <input>.
     <input
       ref={ref}
       type={type}

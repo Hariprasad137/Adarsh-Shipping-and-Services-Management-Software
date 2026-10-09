@@ -124,7 +124,7 @@ function appendToHistory(
 
 // ─── Main Chat Function ──────────────────────────────────────────────────────
 
-const MAX_TOOL_ROUNDS = 5;
+const MAX_TOOL_ROUNDS = 3;
 
 export async function chatWithMona(
   ctx: MonaContext,

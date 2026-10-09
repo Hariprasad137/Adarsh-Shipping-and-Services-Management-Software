@@ -87,7 +87,7 @@ export function OperationalDataTableHeader({
         <div aria-hidden="true" />
       )}
       {infoContent || actions ? (
-        <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto">
+        <div className="mnx-operational-table-actions flex min-w-0 flex-wrap items-center gap-2">
           {actions}
           {infoContent ? (
             <OperationalTableInfoDisclosure ariaLabel={infoAriaLabel}>

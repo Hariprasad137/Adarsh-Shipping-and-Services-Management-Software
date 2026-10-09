@@ -184,11 +184,15 @@ export default async function AMSPage() {
         {statContext.stats.map((stat, index) => {
           const Icon =
             [ClipboardCheck, Gauge, Sparkles, Target][index] ?? Gauge;
+          const tone =
+            (["warning", "info", "accent", "neutral"] as const)[index] ??
+            "accent";
           return (
             <PerformanceSummary
               key={stat.label}
               icon={<Icon aria-hidden="true" />}
               label={stat.label}
+              tone={tone}
               value={stat.value}
               detail={
                 index === 0 ? "Current appraisal month" : "Available to you"

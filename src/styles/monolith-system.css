@@ -1241,8 +1241,8 @@ html[data-dashboard-shell="true"] body {
 
 .mnx-mona-pet-stage {
   position: relative;
-  width: 8rem;
-  min-height: 4.7rem;
+  width: 4.75rem;
+  min-height: 4.25rem;
   display: grid;
   place-items: center;
 }
@@ -1251,8 +1251,8 @@ html[data-dashboard-shell="true"] body {
   position: absolute;
   left: 50%;
   bottom: 0.1rem;
-  width: 5.6rem;
-  height: 0.26rem;
+  width: 3.2rem;
+  height: 0.2rem;
   border-radius: 999px;
   background: linear-gradient(
     90deg,
@@ -1266,12 +1266,12 @@ html[data-dashboard-shell="true"] body {
 
 .mnx-mona-pet-shadow {
   position: absolute;
-  bottom: 0.34rem;
-  width: 4.6rem;
-  height: 0.76rem;
+  bottom: 0.3rem;
+  width: 2.6rem;
+  height: 0.5rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--mnx-accent) 22%, transparent);
-  filter: blur(14px);
+  filter: blur(10px);
 }
 
 .mnx-mona-pet-shadow.is-alert {
@@ -1280,8 +1280,8 @@ html[data-dashboard-shell="true"] body {
 
 .mnx-mona-pet-core {
   position: relative;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
   display: grid;
   place-items: center;
   border: 0;
@@ -21305,16 +21305,26 @@ hr,
   width: 100% !important;
 }
 
-/* Table Layout: Separate Floating Card Rows with Minimal 0.45rem Spacing */
+/* Table Layout: Separate Floating Card Rows with Minimal 0.45rem Spacing
+   Scoped to the card-style tables that actually paint a per-row radius/background
+   for this look. The old blanket `table:not(.mnx-inline-table)` here caught every
+   plain bordered table site-wide (OperationalTable, leads, queues, etc.), which
+   only draw a border-top separator — so the 0.45rem gap just showed as a white
+   seam cutting through row hover/status highlight backgrounds on every page. */
 :where(
   .mnx-workspace-table,
   .mnx-people-table-shell table,
   .mnx-table-card table,
-  .mnx-table-wrap table,
-  table:not(.mnx-inline-table)
+  .mnx-table-wrap table
 ) {
   border-collapse: separate !important;
   border-spacing: 0 0.45rem !important; /* Minimal 0.45rem clean spacing between card rows */
+  width: 100% !important;
+}
+
+:where(table:not(.mnx-inline-table)) {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
   width: 100% !important;
 }
 

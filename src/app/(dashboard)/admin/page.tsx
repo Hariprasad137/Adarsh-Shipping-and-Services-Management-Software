@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Network,
   ShieldCheck,
+  ShieldEllipsis,
   Trash2,
 } from "lucide-react";
 import { AdminChaTestingAction } from "./admin-cha-testing-action";
@@ -58,22 +59,37 @@ function SectionHeading({
   );
 }
 
+const metricToneClass: Record<string, string> = {
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary)",
+  info: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400",
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+};
+
 function Metric({
-  icon,
+  icon: Icon,
   label,
   value,
   detail,
+  tone = "neutral",
 }: {
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ "aria-hidden"?: boolean; size?: number }>;
   label: string;
   value: React.ReactNode;
   detail?: string;
+  tone?: keyof typeof metricToneClass;
 }) {
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-        <span className="text-(--frappe-primary)">{icon}</span>
-        {label}
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          {label}
+        </span>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${metricToneClass[tone]}`}>
+          <Icon aria-hidden size={15} />
+        </span>
       </div>
       <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">{value}</div>
       {detail ? <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</div> : null}
@@ -120,30 +136,51 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+          <ShieldEllipsis aria-hidden size={22} />
+        </div>
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+            Organisation control
+          </span>
+          <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            Admin
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Organisation structure, roles, and administration workspaces.
+          </p>
+        </div>
+      </div>
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Admin summary">
         <Metric
-          icon={<Building2 className="size-4" aria-hidden="true" />}
+          icon={Building2}
           label="Branches"
           value={org?.branches.length ?? 0}
           detail="Organisation locations"
+          tone="info"
         />
         <Metric
-          icon={<Network className="size-4" aria-hidden="true" />}
+          icon={Network}
           label="Departments"
           value={org?.departments.length ?? 0}
           detail="Operating teams"
+          tone="accent"
         />
         <Metric
-          icon={<ShieldCheck className="size-4" aria-hidden="true" />}
+          icon={ShieldCheck}
           label="Roles"
           value={roles.length}
           detail="Access profiles"
+          tone="success"
         />
         <Metric
-          icon={<CalendarClock className="size-4" aria-hidden="true" />}
+          icon={CalendarClock}
           label="Reviewer deadline"
           value={`${settings.availabilityDeadlineDays} day${settings.availabilityDeadlineDays === 1 ? "" : "s"}`}
           detail="Availability response window"
+          tone="warning"
         />
       </section>
 

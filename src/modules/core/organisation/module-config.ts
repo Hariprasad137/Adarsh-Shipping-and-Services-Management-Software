@@ -12,6 +12,7 @@ export const TOGGLEABLE_MODULE_SECTION_IDS = [
   "cha",
   "accounting",
   "recruit",
+  "alpha-testing",
 ] as const;
 
 export const ALWAYS_ENABLED_SECTION_IDS = [
@@ -62,6 +63,12 @@ export const MODULE_CONTROL_ITEMS: readonly ModuleControlItem[] = [
   { id: "cha", label: "CHA", description: "Custom house agent jobs, approvals, expenses, reports, and settings." },
   { id: "accounting", label: "Accounting", description: "Ledgers, journals, invoices, payment entries, and reports." },
   { id: "recruit", label: "Recruit", description: "Employer and job-seeker recruiting workspaces." },
+  {
+    id: "alpha-testing",
+    label: "Alpha Testing",
+    description:
+      "Issue tracker and threaded developer conversation for bugs, workflow gaps, and improvement suggestions found by human and virtual (AI) users.",
+  },
 ] as const;
 
 export const MODULE_FEATURE_CONTROL_ITEMS: readonly FeatureControlItem[] = [
@@ -90,6 +97,7 @@ const MANAGED_ROUTE_PREFIXES: Array<{ prefix: string; sectionId: ToggleableModul
   { prefix: "/expense", sectionId: "expense" },
   { prefix: "/cha", sectionId: "cha" },
   { prefix: "/accounting", sectionId: "accounting" },
+  { prefix: "/admin/alpha-testing", sectionId: "alpha-testing" },
 ] as const;
 
 const MANAGED_FEATURE_ROUTE_PREFIXES: Array<{ prefix: string; featureId: ManagedFeatureId }> = [

@@ -192,6 +192,17 @@ export const MODULE_REGISTRY: readonly ModuleManifest[] = [
     capabilities: ["ledger", "legal-entities", "numbering", "approvals", "currencies"],
   },
   {
+    id: "alpha-testing",
+    label: "Alpha Testing",
+    description:
+      "Issue tracker and threaded developer conversation for bugs, workflow gaps, and improvement suggestions found by human and virtual (AI) users.",
+    version: "1.0.0",
+    kind: "business",
+    dependsOn: [],
+    routePrefixes: ["/admin/alpha-testing"],
+    permissionGroups: ["AlphaTesting"],
+  },
+  {
     id: "recruit",
     label: "Recruit",
     description: "Employer and job-seeker recruiting workspaces.",

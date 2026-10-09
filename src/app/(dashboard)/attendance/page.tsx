@@ -4,6 +4,7 @@ import {
   CalendarClock,
   Clock3,
   Fingerprint,
+  Gauge,
   Settings2,
   ShieldCheck,
   TimerReset,
@@ -364,20 +365,40 @@ export default async function AttendancePage() {
 
   return (
     <>
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+          <Gauge aria-hidden size={22} />
+        </div>
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+            Workforce operations
+          </span>
+          <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            Attendance
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Daily capture, leave, overtime, and payroll-closure readiness.
+          </p>
+        </div>
+      </div>
+
       <PeopleSummaryGrid>
         <PeopleSummary
+          hue="success"
           icon={<Clock3 aria-hidden="true" />}
           label="Recorded punch days"
           value={myRecordedPunchDays}
           detail={`${formatMonth(now)} personal capture`}
         />
         <PeopleSummary
+          hue="warning"
           icon={<CalendarClock aria-hidden="true" />}
           label="My pending leaves"
           value={leaveStatusCounts.pending}
           detail={`${myLeaveRequests.length} requests in flight`}
         />
         <PeopleSummary
+          hue={canApprove && pendingApprovals.length > 0 ? "warning" : "primary"}
           icon={<ShieldCheck aria-hidden="true" />}
           label="Pending approvals"
           value={pendingApprovals.length}
@@ -388,12 +409,14 @@ export default async function AttendancePage() {
           }
         />
         <PeopleSummary
+          hue="info"
           icon={<Users aria-hidden="true" />}
           label="Workforce reported"
           value={`${coverageRate}%`}
           detail={`${employeesWithPunches}/${activeEmployees} active employees logged this month`}
         />
         <PeopleSummary
+          hue={biometricLastSync ? "success" : "danger"}
           icon={<Fingerprint aria-hidden="true" />}
           label="Biometric sync"
           value={biometricLastSync ? syncRecency : "Offline"}
@@ -404,6 +427,7 @@ export default async function AttendancePage() {
           }
         />
         <PeopleSummary
+          hue={pendingOtCount > 0 ? "warning" : "primary"}
           icon={<TimerReset aria-hidden="true" />}
           label="Pending OT review"
           value={pendingOtCount}

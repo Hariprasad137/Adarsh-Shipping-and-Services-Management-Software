@@ -1,0 +1,239 @@
+- generic [active] [ref=f5e1]:
+  - main [ref=f5e1015]:
+    - generic [ref=f5e1016]:
+      - generic [ref=f5e1017]:
+        - button "Toggle Sidebar" [ref=f5e1496] [cursor=pointer]
+        - generic [ref=f5e1018]: Monolith
+        - generic [ref=f5e1019]: /
+        - generic [ref=f5e1020]: Leads
+      - generic [ref=f5e1021]:
+        - button "Search workspaces… ⌘K" [ref=f5e1022] [cursor=pointer]:
+          - generic [ref=f5e1026]: Search workspaces…
+          - generic [ref=f5e1027]: ⌘K
+        - link "Notifications" [ref=f5e1028] [cursor=pointer]:
+          - /url: /notifications
+        - group "Dashboard theme" [ref=f5e1033]:
+          - button "Light" [pressed] [ref=f5e1034] [cursor=pointer]
+          - button "Dark" [ref=f5e1042] [cursor=pointer]
+    - main [ref=f5e1051]:
+      - generic [ref=f5e1052]:
+        - generic [ref=f5e1055]:
+          - generic [ref=f5e1056]: Demand qualification
+          - heading "Leads" [level=1] [ref=f5e1057]
+          - paragraph [ref=f5e1058]: Track prospects and qualification.
+        - generic [ref=f5e1060]:
+          - generic [ref=f5e1061]:
+            - generic [ref=f5e1062]:
+              - searchbox "Search leads" [ref=f5e1067]
+              - combobox "Filter by lead status" [ref=f5e1068]:
+                - option "All Statuses" [selected]
+                - option "NEW"
+                - option "CONTACTED"
+                - option "QUALIFIED"
+                - option "LOST"
+                - option "ATTEMPTED TO CONTACT"
+                - option "NOT INTERESTED"
+                - option "NOT PICKED"
+                - option "NOT REACHABLE"
+              - generic [ref=f5e1069]:
+                - link "Lead Sources" [ref=f5e1070] [cursor=pointer]:
+                  - /url: /crm/lead-sources
+                - link "Create Lead" [ref=f5e1075] [cursor=pointer]:
+                  - /url: /crm/leads/new
+            - generic [ref=f5e1078]:
+              - generic [ref=f5e1079]:
+                - link "Unopened / Due 17" [ref=f5e1080] [cursor=pointer]:
+                  - /url: /crm/leads?tab=unopened
+                  - text: Unopened / Due
+                  - generic [ref=f5e1081]: "17"
+                - link "Not Interested 1" [ref=f5e1082] [cursor=pointer]:
+                  - /url: /crm/leads?tab=not_interested
+                  - text: Not Interested
+                  - generic [ref=f5e1083]: "1"
+                - link "Unreachable 0" [ref=f5e1084] [cursor=pointer]:
+                  - /url: /crm/leads?tab=unreachable
+                  - text: Unreachable
+                  - generic [ref=f5e1085]: "0"
+              - generic [ref=f5e1086]: Showing 17 of 18
+          - generic [ref=f5e1087]:
+            - table [ref=f5e1088]:
+              - rowgroup [ref=f5e1089]:
+                - row [ref=f5e1090]:
+                  - columnheader "Lead Name" [ref=f5e1091]
+                  - columnheader "Company" [ref=f5e1092]
+                  - columnheader "Contact Info" [ref=f5e1093]
+                  - columnheader "Source" [ref=f5e1094]
+                  - columnheader "Lead Status" [ref=f5e1095]
+                  - columnheader "Owner" [ref=f5e1096]
+              - rowgroup [ref=f5e1097]:
+                - row [ref=f5e1098]:
+                  - cell [ref=f5e1099]:
+                    - link "Siddharth Sharma Supply Chain Manager" [ref=f5e1100] [cursor=pointer]:
+                      - /url: /crm/leads/cmtmsj58c000bk8bwkd8tg0v7
+                      - generic [ref=f5e1101]: Siddharth Sharma
+                      - generic [ref=f5e1102]: Supply Chain Manager
+                  - cell "Delhi Logistics Hub" [ref=f5e1103]
+                  - cell "siddharth@dlh.org.in +91 11 4987 1122" [ref=f5e1109]:
+                    - generic [ref=f5e1110]:
+                      - generic [ref=f5e1111]: siddharth@dlh.org.in
+                      - generic [ref=f5e1116]: +91 11 4987 1122
+                  - cell "Cold Call" [ref=f5e1120]
+                  - cell "CONTACTED" [ref=f5e1121]
+                  - cell "HR Administrator" [ref=f5e1124]
+                - row [ref=f5e1125]:
+                  - cell [ref=f5e1126]:
+                    - link "Aravind Ramanathan Import Coordinator" [ref=f5e1127] [cursor=pointer]:
+                      - /url: /crm/leads/cmtmsj563000ak8bwmdzicktz
+                      - generic [ref=f5e1128]: Aravind Ramanathan
+                      - generic [ref=f5e1129]: Import Coordinator
+                  - cell "Madras Steel & Tube Ltd" [ref=f5e1130]
+                  - cell "aravind@madrassteel.co.in +91 44 2434 8899" [ref=f5e1136]:
+                    - generic [ref=f5e1137]:
+                      - generic [ref=f5e1138]: aravind@madrassteel.co.in
+                      - generic [ref=f5e1143]: +91 44 2434 8899
+                  - cell "Web Enquiry" [ref=f5e1147]
+                  - cell "NEW" [ref=f5e1148]
+                  - cell "HR Administrator" [ref=f5e1151]
+                - row [ref=f5e1152]:
+                  - cell [ref=f5e1153]:
+                    - link "Muralidaaran" [ref=f5e1154] [cursor=pointer]:
+                      - /url: /crm/leads/cms5oi0np005tkobwgzdn85k3
+                  - cell "Justdial - Import Custom Clearing Agents" [ref=f5e1156]
+                  - cell "8124791193" [ref=f5e1162]
+                  - cell "Justdial" [ref=f5e1168]
+                  - cell "NEW" [ref=f5e1169]
+                  - cell "Poornima V" [ref=f5e1172]
+                - row [ref=f5e1173]:
+                  - cell [ref=f5e1174]:
+                    - link "Swetha Banu" [ref=f5e1175] [cursor=pointer]:
+                      - /url: /crm/leads/cms2ubpsq001btwbwtapkhxnj
+                  - cell "Justdial - Shipping Companies" [ref=f5e1177]
+                  - cell "8680900440" [ref=f5e1183]
+                  - cell "Justdial" [ref=f5e1189]
+                  - cell "NEW" [ref=f5e1190]
+                  - cell "Poornima V" [ref=f5e1193]
+                - row [ref=f5e1194]:
+                  - cell [ref=f5e1195]:
+                    - link "Jd Buyer" [ref=f5e1196] [cursor=pointer]:
+                      - /url: /crm/leads/cms2ubpmv001atwbw7ujtyoiy
+                  - cell "Justdial - International Freight Forwarding Agencies" [ref=f5e1198]
+                  - cell "9611911026" [ref=f5e1204]
+                  - cell "Justdial" [ref=f5e1210]
+                  - cell "NEW" [ref=f5e1211]
+                  - cell "Bhuvaneshwari S" [ref=f5e1214]
+                - row [ref=f5e1215]:
+                  - cell [ref=f5e1216]:
+                    - link "Jd Buyer" [ref=f5e1217] [cursor=pointer]:
+                      - /url: /crm/leads/cms2ubpgv0019twbwxb3n3lx7
+                  - cell "Justdial - Custom Clearing Agents" [ref=f5e1219]
+                  - cell "8176853340" [ref=f5e1225]
+                  - cell "Justdial" [ref=f5e1231]
+                  - cell "NEW" [ref=f5e1232]
+                  - cell "Poornima V" [ref=f5e1235]
+                - row [ref=f5e1236]:
+                  - cell [ref=f5e1237]:
+                    - link "Affo" [ref=f5e1238] [cursor=pointer]:
+                      - /url: /crm/leads/cms2ubpat0018twbw4x5lixdo
+                  - cell "Justdial - Cargo Agents" [ref=f5e1240]
+                  - cell "6395160744" [ref=f5e1246]
+                  - cell "Justdial" [ref=f5e1252]
+                  - cell "NEW" [ref=f5e1253]
+                  - cell "Bhuvaneshwari S" [ref=f5e1256]
+                - row [ref=f5e1257]:
+                  - cell [ref=f5e1258]:
+                    - link "Jayaraj" [ref=f5e1259] [cursor=pointer]:
+                      - /url: /crm/leads/cms2u4nt80009twbwgzgwx77w
+                  - cell "Justdial - Custom Clearing Agents" [ref=f5e1261]
+                  - cell "7092571947" [ref=f5e1267]
+                  - cell "Justdial" [ref=f5e1273]
+                  - cell "NEW" [ref=f5e1274]
+                  - cell "Poornima V" [ref=f5e1277]
+                - row [ref=f5e1278]:
+                  - cell [ref=f5e1279]:
+                    - link "Swetha Banu" [ref=f5e1280] [cursor=pointer]:
+                      - /url: /crm/leads/cms2u4nl80008twbwr7eprn7u
+                  - cell "Justdial - Shipping Companies" [ref=f5e1282]
+                  - cell "8680900440" [ref=f5e1288]
+                  - cell "Justdial" [ref=f5e1294]
+                  - cell "NEW" [ref=f5e1295]
+                  - cell "Bhuvaneshwari S" [ref=f5e1298]
+                - row [ref=f5e1299]:
+                  - cell [ref=f5e1300]:
+                    - link "Jd Buyer" [ref=f5e1301] [cursor=pointer]:
+                      - /url: /crm/leads/cms2u4ndd0007twbwrvkg2md8
+                  - cell "Justdial - International Freight Forwarding Agencies" [ref=f5e1303]
+                  - cell "9611911026" [ref=f5e1309]
+                  - cell "Justdial" [ref=f5e1315]
+                  - cell "NEW" [ref=f5e1316]
+                  - cell "Poornima V" [ref=f5e1319]
+                - row [ref=f5e1320]:
+                  - cell [ref=f5e1321]:
+                    - link "Jd Buyer" [ref=f5e1322] [cursor=pointer]:
+                      - /url: /crm/leads/cms2u4n5k0006twbwleax88ce
+                  - cell "Justdial - Custom Clearing Agents" [ref=f5e1324]
+                  - cell "8176853340" [ref=f5e1330]
+                  - cell "Justdial" [ref=f5e1336]
+                  - cell "NEW" [ref=f5e1337]
+                  - cell "Bhuvaneshwari S" [ref=f5e1340]
+                - row [ref=f5e1341]:
+                  - cell [ref=f5e1342]:
+                    - link "Affo" [ref=f5e1343] [cursor=pointer]:
+                      - /url: /crm/leads/cms2u4mxq0005twbw4kxlvkdj
+                  - cell "Justdial - Cargo Agents" [ref=f5e1345]
+                  - cell "6395160744" [ref=f5e1351]
+                  - cell "Justdial" [ref=f5e1357]
+                  - cell "NEW" [ref=f5e1358]
+                  - cell "Poornima V" [ref=f5e1361]
+                - row [ref=f5e1362]:
+                  - cell [ref=f5e1363]:
+                    - link "Jayaraj" [ref=f5e1364] [cursor=pointer]:
+                      - /url: /crm/leads/cms2tmk6v000di8wud34f7nnz
+                  - cell "Justdial - Custom Clearing Agents" [ref=f5e1366]
+                  - cell "7092571947" [ref=f5e1372]
+                  - cell "Justdial" [ref=f5e1378]
+                  - cell "NEW" [ref=f5e1379]
+                  - cell "Bhuvaneshwari S" [ref=f5e1382]
+                - row [ref=f5e1383]:
+                  - cell [ref=f5e1384]:
+                    - link "Swetha Banu" [ref=f5e1385] [cursor=pointer]:
+                      - /url: /crm/leads/cms2tmjyy000ai8wul2jscbb0
+                  - cell "Justdial - Shipping Companies" [ref=f5e1387]
+                  - cell "8680900440" [ref=f5e1393]
+                  - cell "Justdial" [ref=f5e1399]
+                  - cell "NEW" [ref=f5e1400]
+                  - cell "Poornima V" [ref=f5e1403]
+                - row [ref=f5e1404]:
+                  - cell [ref=f5e1405]:
+                    - link "Jd Buyer" [ref=f5e1406] [cursor=pointer]:
+                      - /url: /crm/leads/cms2tmjqz0007i8wuy5m2bpzb
+                  - cell "Justdial - International Freight Forwarding Agencies" [ref=f5e1408]
+                  - cell "9611911026" [ref=f5e1414]
+                  - cell "Justdial" [ref=f5e1420]
+                  - cell "NEW" [ref=f5e1421]
+                  - cell "Bhuvaneshwari S" [ref=f5e1424]
+                - row [ref=f5e1425]:
+                  - cell [ref=f5e1426]:
+                    - link "Jd Buyer" [ref=f5e1427] [cursor=pointer]:
+                      - /url: /crm/leads/cms2tmjis0004i8wuu92q3tc6
+                  - cell "Justdial - Custom Clearing Agents" [ref=f5e1429]
+                  - cell "8176853340" [ref=f5e1435]
+                  - cell "Justdial" [ref=f5e1441]
+                  - cell "NEW" [ref=f5e1442]
+                  - cell "Poornima V" [ref=f5e1445]
+                - row [ref=f5e1446]:
+                  - cell [ref=f5e1447]:
+                    - link "Affo" [ref=f5e1448] [cursor=pointer]:
+                      - /url: /crm/leads/cms2tmja80001i8wu8fe0a7f9
+                  - cell "Justdial - Cargo Agents" [ref=f5e1450]
+                  - cell "6395160744" [ref=f5e1456]
+                  - cell "Justdial" [ref=f5e1462]
+                  - cell "NEW" [ref=f5e1463]
+                  - cell "Bhuvaneshwari S" [ref=f5e1466]
+            - generic [ref=f5e1467]: Showing 1-17 of 17 leads
+  - complementary:
+    - button "Open Mona desktop pet controls" [ref=f5e1471]
+  - button "Open developer console" [ref=f5e1502]:
+    - generic [ref=f5e1503]: DEV
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f5e1491] [cursor=pointer]
+  - alert [ref=f5e1495]

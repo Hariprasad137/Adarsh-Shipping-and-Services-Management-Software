@@ -329,15 +329,20 @@ export default async function HrmsDashboardPage() {
     <div className="space-y-6">
       {/* Page header */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-(--frappe-primary-strong) uppercase bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) px-2.5 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-(--frappe-primary)" />
-            People Operations
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+            <Users aria-hidden size={22} />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">HRMS</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
-            Employees, hiring, payroll, and people services across active branches and departments.
-          </p>
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-(--frappe-primary-strong) uppercase bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) px-2.5 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-(--frappe-primary)" />
+              People Operations
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">HRMS</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
+              Employees, hiring, payroll, and people services across active branches and departments.
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <Link

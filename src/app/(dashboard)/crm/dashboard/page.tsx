@@ -17,9 +17,16 @@ import {
   Percent,
   AlertTriangle,
   Ship,
+  LayoutDashboard,
 } from "lucide-react";
 import { requirePermission } from "@/lib/rbac";
 import { DemoDataButton } from "./demo-data-button";
+import {
+  DashboardInsightCard,
+  DashboardInsightGrid,
+  DashboardMiniBarChart,
+  DashboardSegmentList,
+} from "@/components/data-display/dashboard-insights";
 
 const STAGE_LIST = ["PROSPECTING", "QUALIFICATION", "PROPOSAL", "NEGOTIATION", "WON", "LOST"];
 const ENQUIRY_STAGES: { key: string; label: string }[] = [
@@ -72,32 +79,47 @@ function ActionLink({
   );
 }
 
+const metricToneClass: Record<string, string> = {
+  neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  accent: "bg-(--frappe-primary-soft) text-(--frappe-primary)",
+  info: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400",
+  danger: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+  success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+};
+
 function MetricTile({
   href,
   label,
   value,
   detail,
-  icon,
+  icon: Icon,
+  tone = "neutral",
 }: {
   href: string;
   label: string;
   value: React.ReactNode;
   detail: string;
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ "aria-hidden"?: boolean; size?: number }>;
+  tone?: keyof typeof metricToneClass;
 }) {
   return (
     <Link
       href={href}
-      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4 hover:border-(--frappe-primary-soft-border) transition-colors block"
+      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-4 space-y-3 flex flex-col justify-between hover:border-(--frappe-primary-soft-border) transition-colors"
     >
-      <div className="flex items-center gap-2 mb-1 text-(--frappe-primary-strong)">
-        {icon}
+      <div className="flex items-start justify-between gap-2">
         <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
           {label}
         </span>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${metricToneClass[tone]}`}>
+          <Icon aria-hidden size={15} />
+        </span>
       </div>
-      <p className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+      <div>
+        <p className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail}</p>
+      </div>
     </Link>
   );
 }
@@ -144,6 +166,7 @@ export default async function CrmDashboardPage() {
     recentLeads,
     enquiryGroups,
     openEnquiryCount,
+    leadStatusGroups,
   ] = await Promise.all([
     db.crmLead.count({ where: { orgId, isConverted: false } }),
     db.crmLead.count({ where: { orgId, createdAt: { gte: monthStart } } }),
@@ -173,6 +196,11 @@ export default async function CrmDashboardPage() {
     db.crmServiceEnquiry.groupBy({ by: ["status"], where: { orgId }, _count: { _all: true } }),
     db.crmServiceEnquiry.count({
       where: { orgId, status: { notIn: ["JOB_CREATED", "CUSTOMER_REJECTED", "LOST"] } },
+    }),
+    db.crmLead.groupBy({
+      by: ["status"],
+      where: { orgId, isConverted: false },
+      _count: { _all: true },
     }),
   ]);
 
@@ -231,6 +259,20 @@ export default async function CrmDashboardPage() {
   for (const g of enquiryGroups) enquiryCountByStatus[g.status] = g._count._all;
   const totalEnquiries = enquiryGroups.reduce((s, g) => s + g._count._all, 0);
 
+  const leadStatusBars = [...leadStatusGroups]
+    .sort((a, b) => b._count._all - a._count._all)
+    .slice(0, 6)
+    .map((g, i) => ({
+      label: g.status.replaceAll("_", " "),
+      value: g._count._all,
+      tone: (["accent", "info", "success", "warning", "neutral", "danger"] as const)[i % 6],
+    }));
+
+  const activityTypeCount = { CALL: 0, TASK: 0, EVENT: 0 };
+  for (const a of activities) {
+    if (a.type in activityTypeCount) activityTypeCount[a.type as keyof typeof activityTypeCount] += 1;
+  }
+
   const glance: { label: string; value: string; href: string }[] = [
     { label: "Leads created", value: String(newLeadsThisMonth), href: "/crm/leads" },
     { label: "Leads converted", value: String(convertedLeadsThisMonth), href: "/crm/leads" },
@@ -242,21 +284,37 @@ export default async function CrmDashboardPage() {
 
   return (
     <div className="space-y-4">
-      {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <DemoDataButton />
-        <ActionLink href="/crm/leads/new" primary>
-          <span>+ New Lead</span>
-        </ActionLink>
-        <ActionLink href="/crm/enquiries/new">
-          <span>+ New Enquiry</span>
-        </ActionLink>
-        <ActionLink href="/crm/quotes/new">
-          <span>+ New Quote</span>
-        </ActionLink>
-        <ActionLink href="/crm/deals">
-          <span>Pipeline</span>
-        </ActionLink>
+      {/* Page header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+            <LayoutDashboard aria-hidden size={22} />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
+              Customer relationships
+            </span>
+            <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">CRM</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Pipeline, enquiries, quotes, and account activity at a glance.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DemoDataButton />
+          <ActionLink href="/crm/leads/new" primary>
+            <span>+ New Lead</span>
+          </ActionLink>
+          <ActionLink href="/crm/enquiries/new">
+            <span>+ New Enquiry</span>
+          </ActionLink>
+          <ActionLink href="/crm/quotes/new">
+            <span>+ New Quote</span>
+          </ActionLink>
+          <ActionLink href="/crm/deals">
+            <span>Pipeline</span>
+          </ActionLink>
+        </div>
       </div>
 
       {/* ─── KPI ROW ─────────────────────────────────────────────────── */}
@@ -266,58 +324,90 @@ export default async function CrmDashboardPage() {
           label="Open leads"
           value={totalLeads}
           detail={`+${newLeadsThisMonth} new · ${convertedLeadsThisMonth} converted this month`}
-          icon={<UserCheck size={16} aria-hidden="true" />}
+          icon={UserCheck}
+          tone="accent"
         />
         <MetricTile
           href="/crm/enquiries"
           label="Open enquiries"
           value={openEnquiryCount}
           detail={`${totalEnquiries} logged all-time`}
-          icon={<Ship size={16} aria-hidden="true" />}
+          icon={Ship}
+          tone="info"
         />
         <MetricTile
           href="/crm/deals"
           label="Pipeline value"
           value={inr(pipelineValue)}
           detail={`${openDeals.length} open deals`}
-          icon={<Target size={16} aria-hidden="true" />}
+          icon={Target}
+          tone="accent"
         />
         <MetricTile
           href="/crm/forecasts"
           label="Weighted forecast"
           value={inr(forecastValue)}
           detail="Probability-weighted open revenue"
-          icon={<TrendingUp size={16} aria-hidden="true" />}
+          icon={TrendingUp}
+          tone="info"
         />
         <MetricTile
           href="/crm/deals"
           label="Win rate"
           value={`${winRate}%`}
           detail={`${wonDeals.length} won · ${lostDeals.length} lost`}
-          icon={<Percent size={16} aria-hidden="true" />}
+          icon={Percent}
+          tone="success"
         />
         <MetricTile
           href="/crm/deals"
           label="Revenue won (YTD)"
           value={inr(revenueWonYtd)}
           detail={`${wonThisYear.length} deals closed this year`}
-          icon={<DollarSign size={16} aria-hidden="true" />}
+          icon={DollarSign}
+          tone="success"
         />
         <MetricTile
           href="/crm/quotes"
           label="Quotes accepted"
           value={quotesAccepted}
           detail={`${quotesSent} sent to customers`}
-          icon={<CheckSquare size={16} aria-hidden="true" />}
+          icon={CheckSquare}
+          tone="accent"
         />
         <MetricTile
           href="/crm/tasks"
           label="Overdue activities"
           value={overdueCount}
           detail={`${dueThisWeek} due within 7 days`}
-          icon={<Clock size={16} aria-hidden="true" />}
+          icon={Clock}
+          tone={overdueCount > 0 ? "danger" : "warning"}
         />
       </div>
+
+      {/* ─── Insight charts (real data) ────────────────────────────── */}
+      <DashboardInsightGrid className="lg:grid-cols-2 xl:grid-cols-2">
+        <DashboardInsightCard
+          eyebrow="Lead funnel"
+          title="Open leads by status"
+          detail="Live breakdown of currently open (unconverted) leads by their pipeline status."
+          chart={<DashboardMiniBarChart items={leadStatusBars} />}
+        />
+        <DashboardInsightCard
+          eyebrow="Follow-up load"
+          title="Pending activity mix"
+          detail="Calls, tasks, and events currently pending across the CRM."
+          chart={(
+            <DashboardSegmentList
+              items={[
+                { label: "Calls", value: activityTypeCount.CALL, tone: "warning" },
+                { label: "Tasks", value: activityTypeCount.TASK, tone: "accent" },
+                { label: "Events", value: activityTypeCount.EVENT, tone: "info" },
+              ]}
+            />
+          )}
+        />
+      </DashboardInsightGrid>
 
       {/* ─── ROW 2: pipeline + top deals | glance + activities ──────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

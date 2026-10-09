@@ -1,0 +1,687 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Monolith Operations Dashboard - Adarsh Shipping &amp; Services</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            sidebar: {
+              DEFAULT: '#0b0f17',
+              surface: '#111827',
+              hover: '#1e293b',
+              border: '#1f293d'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Lucide Icons CDN -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<style data-purpose="custom-scrollbar">
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark-sidebar::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex selection:bg-indigo-500 selection:text-white">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-[#0d121d] border-r border-slate-800/80 flex flex-col shrink-0 min-h-screen text-slate-300 select-none z-30">
+<!-- Workspace Branding Header -->
+<div class="p-4 border-b border-slate-800/60 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="h-9 w-9 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white font-bold text-base shadow-sm shadow-indigo-500/20">
+          M
+        </div>
+<div class="overflow-hidden">
+<h1 class="text-xs font-bold tracking-wider text-white uppercase truncate">MONOLITH</h1>
+<p class="text-[11px] text-slate-400 truncate">Adarsh Shipping &amp; Ser...</p>
+</div>
+</div>
+<button class="text-slate-400 hover:text-slate-200 p-1.5 rounded-md hover:bg-slate-800/70 transition-colors" title="Switch Organization" type="button">
+<i class="w-4 h-4" data-lucide="chevrons-up-down"></i>
+</button>
+</div>
+<!-- Navigation Menu -->
+<div class="flex-1 overflow-y-auto px-3 py-4 space-y-6 dark-sidebar">
+<!-- Workspaces Group -->
+<div>
+<div class="px-3 pb-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+          Workspaces
+        </div>
+<nav class="space-y-0.5">
+<!-- Active Item -->
+<a class="flex items-center gap-3 px-3 py-2 text-xs font-medium rounded-lg bg-indigo-600 text-white shadow-sm transition-colors" href="#">
+<i class="w-4 h-4 text-indigo-200" data-lucide="layout-dashboard"></i>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="package"></i>
+<span>Product Catalogue</span>
+</div>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="check-square"></i>
+<span>To-Do</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="bell"></i>
+<span>Notifications</span>
+</div>
+<span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-indigo-500/20 text-indigo-300">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="users"></i>
+<span>HRMS</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="receipt"></i>
+<span>Payroll</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="calendar-check"></i>
+<span>Attendance</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="archive"></i>
+<span>AMS</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="graduation-cap"></i>
+<span>LMS</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="user-check"></i>
+<span>CRM</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="ship"></i>
+<span>Freight Forwarding</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="wallet"></i>
+<span>Expense</span>
+</div>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="file-text"></i>
+<span>CHA</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="calculator"></i>
+<span>Accounting</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="user-plus"></i>
+<span>Recruit</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="messages-square"></i>
+<span>Communication</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+<a class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 rounded-lg transition-colors group" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 text-slate-400 group-hover:text-slate-200" data-lucide="shield"></i>
+<span>Admin</span>
+</div>
+<i class="w-3.5 h-3.5 text-slate-600 group-hover:text-slate-400" data-lucide="chevron-right"></i>
+</a>
+</nav>
+</div>
+</div>
+<!-- Bottom Account & Support Section -->
+<div class="p-3 border-t border-slate-800/60 space-y-2 bg-[#0a0e17]">
+<a class="flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 rounded-lg transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="help-circle"></i>
+<span>Help &amp; Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 rounded-lg transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="settings"></i>
+<span>Settings</span>
+</a>
+<!-- Active User Profile Pill -->
+<div class="mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between px-2.5 py-2 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-semibold text-xs shrink-0">
+            N
+          </div>
+<div class="truncate">
+<div class="text-xs font-medium text-slate-200 truncate">HR Administrator</div>
+<div class="text-[10px] text-slate-400 truncate">Operations workspace</div>
+</div>
+</div>
+<i class="w-3.5 h-3.5 text-slate-400 shrink-0" data-lucide="more-vertical"></i>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main Dashboard Area -->
+<div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+<!-- BEGIN: Top Navigation Bar -->
+<header class="h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumbs & Title -->
+<div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+<span class="hover:text-slate-700 cursor-pointer">Monolith</span>
+<span class="text-slate-300">/</span>
+<span class="text-slate-900 font-semibold">Dashboard</span>
+</div>
+<!-- Center / Right Top Controls -->
+<div class="flex items-center gap-4">
+<!-- Quick Spotlight Search -->
+<div class="relative w-64 md:w-80">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<i class="w-4 h-4" data-lucide="search"></i>
+</div>
+<input class="block w-full pl-9 pr-12 py-1.5 text-xs bg-slate-100/80 hover:bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 rounded-lg border border-transparent focus:border-slate-300 focus:ring-2 focus:ring-indigo-500/20 transition outline-none" placeholder="Search workspaces..." type="text">
+<div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+<kbd class="text-[10px] font-mono text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-2xs">⌘K</kbd>
+</div>
+</div>
+<!-- Notification Bell -->
+<button class="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="Notifications" type="button">
+<i class="w-4 h-4" data-lucide="bell"></i>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-600 ring-2 ring-white"></span>
+</button>
+<div class="h-4 w-px bg-slate-200"></div>
+<!-- Theme Mode Switcher -->
+<div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-xs">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs font-medium transition" type="button">
+<i class="w-3.5 h-3.5 text-amber-500" data-lucide="sun"></i>
+<span>Light</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition" type="button">
+<i class="w-3.5 h-3.5" data-lucide="moon"></i>
+<span>Dark</span>
+</button>
+</div>
+<!-- Accent Color Pickers -->
+<div class="hidden lg:flex items-center gap-2 pl-1">
+<span class="flex items-center gap-1 text-[11px] text-slate-600 font-medium">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-600 ring-2 ring-blue-600/20 ring-offset-1"></span> Blue
+          </span>
+<span class="flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Green
+          </span>
+<span class="flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amber
+          </span>
+<span class="flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer">
+<span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span> Violet
+          </span>
+</div>
+<div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
+<!-- Date Range Filter Dropdown -->
+<button class="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition" type="button">
+<i class="w-3.5 h-3.5 text-slate-500" data-lucide="calendar"></i>
+<span>Last 7 days</span>
+<i class="w-3.5 h-3.5 text-slate-400 ml-0.5" data-lucide="chevron-down"></i>
+</button>
+</div>
+</header>
+<!-- END: Top Navigation Bar -->
+<!-- BEGIN: Dashboard Content Body -->
+<main class="p-6 space-y-6 flex-1 max-w-[1720px] w-full mx-auto">
+<!-- BEGIN: KPI Metric Cards Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" data-purpose="metrics-row">
+<!-- Card 1: Product Catalogue -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs hover:shadow-xs transition duration-200 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<h3 class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Product Catalogue</h3>
+<span class="p-1.5 rounded-md bg-blue-50 text-blue-600">
+<i class="w-4 h-4" data-lucide="boxes"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold text-slate-900">9</span>
+<span class="text-[11px] font-medium text-emerald-600 flex items-center">
+<i class="w-3 h-3 mr-0.5" data-lucide="trending-up"></i> +12%
+              </span>
+</div>
+<p class="mt-1 text-xs text-slate-500 line-clamp-1">catalogued modules · Documented operational workspaces</p>
+</div>
+</div>
+<!-- Card 2: People Operations -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs hover:shadow-xs transition duration-200 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<h3 class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">People Operations</h3>
+<span class="p-1.5 rounded-md bg-indigo-50 text-indigo-600">
+<i class="w-4 h-4" data-lucide="user-check"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold text-slate-900">0</span>
+<span class="text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                Clear
+              </span>
+</div>
+<p class="mt-1 text-xs text-slate-500 line-clamp-1">my pending tasks · People-operations tasks assigned</p>
+</div>
+</div>
+<!-- Card 3: Attendance Control -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs hover:shadow-xs transition duration-200 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<h3 class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Attendance Control</h3>
+<span class="p-1.5 rounded-md bg-emerald-50 text-emerald-600">
+<i class="w-4 h-4" data-lucide="fingerprint"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold text-slate-900">0</span>
+<span class="text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                On Track
+              </span>
+</div>
+<p class="mt-1 text-xs text-slate-500 line-clamp-1">my attendance today · Your recorded check-in for today</p>
+</div>
+</div>
+<!-- Card 4: Performance Cycles -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs hover:shadow-xs transition duration-200 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<h3 class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Performance Cycles</h3>
+<span class="p-1.5 rounded-md bg-violet-50 text-violet-600">
+<i class="w-4 h-4" data-lucide="award"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold text-slate-900">0</span>
+<span class="text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                Idle
+              </span>
+</div>
+<p class="mt-1 text-xs text-slate-500 line-clamp-1">open appraisals · Appraisals moving through active stages</p>
+</div>
+</div>
+</section>
+<!-- END: KPI Metric Cards Grid -->
+<!-- BEGIN: Main Content 2-Column Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column: Operations & Activity (8 cols) -->
+<div class="lg:col-span-8 space-y-6">
+<!-- Card: Action Needed Table -->
+<div class="bg-white border border-slate-200/80 rounded-xl shadow-2xs overflow-hidden">
+<div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+<div>
+<h2 class="text-sm font-semibold text-slate-900">Action Needed</h2>
+<p class="text-xs text-slate-500">Items requiring immediate verification, signature or routing</p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                3 pending
+              </span>
+</div>
+<!-- Modern Table Layout -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider bg-slate-50/75 border-b border-slate-100">
+<th class="py-3 px-5">Action</th>
+<th class="py-3 px-4">Details</th>
+<th class="py-3 px-4">Module</th>
+<th class="py-3 px-5 text-right">Open</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+<!-- Row 1 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3.5 px-5 font-medium text-slate-900 align-top whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+<div>
+<span>Checklist Approved By Customer</span>
+<div class="text-[11px] font-mono text-slate-500">CHA-CHENNAI-0029</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600 align-middle">
+<p class="line-clamp-2">Customer approved the checklist. Filing is now ready for submission to customs portal.</p>
+</td>
+<td class="py-3.5 px-4 align-middle whitespace-nowrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-slate-100 text-slate-700 border border-slate-200/80 uppercase">
+                        NOTIFICATIONS
+                      </span>
+</td>
+<td class="py-3.5 px-5 text-right align-middle whitespace-nowrap">
+<button class="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-md transition shadow-2xs" type="button">
+<span>Review</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-up-right"></i>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3.5 px-5 font-medium text-slate-900 align-top whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+<div>
+<span>Customer Approval Required</span>
+<div class="text-[11px] font-mono text-slate-500">CHA-CHENNAI-0029</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600 align-middle">
+<p class="line-clamp-2">Job: CHA-CHENNAI-0029 | Customer: 5465656 | File: checklist-0029.txt | Internally approved...</p>
+</td>
+<td class="py-3.5 px-4 align-middle whitespace-nowrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-slate-100 text-slate-700 border border-slate-200/80 uppercase">
+                        NOTIFICATIONS
+                      </span>
+</td>
+<td class="py-3.5 px-5 text-right align-middle whitespace-nowrap">
+<button class="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-md transition shadow-2xs" type="button">
+<span>Review</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-up-right"></i>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-slate-50/60 transition-colors">
+<td class="py-3.5 px-5 font-medium text-slate-900 align-top whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+<div>
+<span>Checklist Review Required</span>
+<div class="text-[11px] font-mono text-slate-500">CHA-CHENNAI-0029</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-slate-600 align-middle">
+<p class="line-clamp-2">Concerned user submitted checklist file checklist-0029.txt for internal approval.</p>
+</td>
+<td class="py-3.5 px-4 align-middle whitespace-nowrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-slate-100 text-slate-700 border border-slate-200/80 uppercase">
+                        NOTIFICATIONS
+                      </span>
+</td>
+<td class="py-3.5 px-5 text-right align-middle whitespace-nowrap">
+<button class="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-md transition shadow-2xs" type="button">
+<span>Review</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-up-right"></i>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex justify-between items-center text-xs text-slate-500">
+<span>Showing 3 tasks awaiting sign-off</span>
+<a class="text-indigo-600 hover:text-indigo-700 font-medium inline-flex items-center gap-1" href="#">
+<span>View all actions</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-right"></i>
+</a>
+</div>
+</div>
+<!-- Sub 2-Card Row: Financial Attention & Recent Activity -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Card: Financial Attention -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<h3 class="text-sm font-semibold text-slate-900">Financial Attention</h3>
+<i class="w-4 h-4 text-slate-400" data-lucide="badge-percent"></i>
+</div>
+<!-- Zero State -->
+<div class="py-8 text-center flex flex-col items-center">
+<div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+<i class="w-5 h-5" data-lucide="check"></i>
+</div>
+<p class="text-xs font-medium text-slate-800">All balances are reconciled</p>
+<p class="text-[11px] text-slate-400 mt-1 max-w-xs">No financial items require attention or pending invoicing disputes.</p>
+</div>
+</div>
+<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+<span class="text-slate-500 text-[11px]">Ledger status: Balanced</span>
+<a class="text-indigo-600 hover:text-indigo-700 font-medium text-[11px]" href="#">Finance module →</a>
+</div>
+</div>
+<!-- Card: Recent Activity -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<h3 class="text-sm font-semibold text-slate-900">Recent Activity</h3>
+<span class="text-[11px] text-slate-400">Live feed</span>
+</div>
+<!-- Timeline List -->
+<div class="py-3 space-y-3">
+<div class="flex items-start gap-2.5 text-xs">
+<span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 tracking-wider">
+                      CHA
+                    </span>
+<div class="min-w-0 flex-1">
+<p class="text-slate-800 text-[11px] font-medium leading-tight truncate">
+                        Checklist Approved By Customer: CHA-CHENNAI-0029
+                      </p>
+<span class="text-[10px] text-slate-400">12m ago</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 text-xs">
+<span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 tracking-wider">
+                      CHA
+                    </span>
+<div class="min-w-0 flex-1">
+<p class="text-slate-800 text-[11px] font-medium leading-tight truncate">
+                        Customer Approval Required: CHA-CHENNAI-0029
+                      </p>
+<span class="text-[10px] text-slate-400">48m ago</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 text-xs">
+<span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 tracking-wider">
+                      CHA
+                    </span>
+<div class="min-w-0 flex-1">
+<p class="text-slate-800 text-[11px] font-medium leading-tight truncate">
+                        Checklist Review Required: CHA-CHENNAI-0029
+                      </p>
+<span class="text-[10px] text-slate-400">1h ago</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 text-xs">
+<span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 tracking-wider">
+                      CHA
+                    </span>
+<div class="min-w-0 flex-1">
+<p class="text-slate-800 text-[11px] font-medium leading-tight truncate">
+                        New Job Assigned: CHA-CHENNAI-0029
+                      </p>
+<span class="text-[10px] text-slate-400">3h ago</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 text-xs">
+<span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-violet-50 text-violet-700 border border-violet-200 shrink-0 tracking-wider">
+                      AM
+                    </span>
+<div class="min-w-0 flex-1">
+<p class="text-slate-800 text-[11px] font-medium leading-tight truncate">
+                        Abhilash D · ESCALATION:REVIEWERS_ASSIGNED:7:ADMIN
+                      </p>
+<span class="text-[10px] text-slate-400">Yesterday</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-slate-100 text-right">
+<a class="text-indigo-600 hover:text-indigo-700 font-medium text-[11px]" href="#">Audit log →</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Deadlines, Operational & Attendance (4 cols) -->
+<div class="lg:col-span-4 space-y-6">
+<!-- Card: Upcoming Deadlines -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<div class="flex items-center gap-2">
+<i class="w-4 h-4 text-indigo-600" data-lucide="clock"></i>
+<h3 class="text-sm font-semibold text-slate-900">Upcoming Deadlines</h3>
+</div>
+<button class="text-slate-400 hover:text-slate-600 text-xs">
+<i class="w-4 h-4" data-lucide="plus"></i>
+</button>
+</div>
+<!-- Zero State Deadlines -->
+<div class="py-7 text-center">
+<div class="w-9 h-9 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+<i class="w-4 h-4" data-lucide="calendar-off"></i>
+</div>
+<p class="text-xs font-medium text-slate-700">No urgent deadlines in the action queue.</p>
+<p class="text-[11px] text-slate-400 mt-0.5">SLAs are currently on schedule for all active contracts.</p>
+</div>
+</div>
+<!-- Card: Operational Attention & Attendance Signals -->
+<div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs space-y-5">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<div class="flex items-center gap-2">
+<i class="w-4 h-4 text-slate-500" data-lucide="activity"></i>
+<h3 class="text-sm font-semibold text-slate-900">Operational Attention</h3>
+</div>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="text-xs text-slate-500 mt-2">No operational blockers need action.</p>
+</div>
+<!-- Attendance Signals -->
+<div class="pt-4 border-t border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<h4 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Attendance signals</h4>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white tracking-widest">
+                  DEV
+                </span>
+</div>
+<!-- Metrics Stack -->
+<div class="space-y-2.5">
+<div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-slate-50">
+<div class="flex items-center gap-2 text-slate-600">
+<i class="w-3.5 h-3.5 text-slate-400" data-lucide="user-check"></i>
+<span>Checked in</span>
+</div>
+<span class="font-bold text-slate-800">0</span>
+</div>
+<div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-slate-50">
+<div class="flex items-center gap-2 text-slate-600">
+<i class="w-3.5 h-3.5 text-slate-400" data-lucide="coffee"></i>
+<span>On break</span>
+</div>
+<span class="font-bold text-slate-800">0</span>
+</div>
+<div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-slate-50">
+<div class="flex items-center gap-2 text-slate-600">
+<i class="w-3.5 h-3.5 text-slate-400" data-lucide="plane-takeoff"></i>
+<span>Leave queue</span>
+</div>
+<span class="font-bold text-slate-800">0</span>
+</div>
+<div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-slate-50">
+<div class="flex items-center gap-2 text-slate-600">
+<i class="w-3.5 h-3.5 text-slate-400" data-lucide="sparkles"></i>
+<span>Upcoming holidays</span>
+</div>
+<span class="font-bold text-indigo-600">2</span>
+</div>
+</div>
+<!-- Punch In Quick Action Button -->
+<div class="mt-4 pt-3 border-t border-slate-100">
+<button class="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition" type="button">
+<i class="w-3.5 h-3.5" data-lucide="log-in"></i>
+<span>Record Attendance Check-in</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Help / Support Float Widget Banner -->
+<div class="p-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-white flex items-start gap-3">
+<div class="p-2 rounded-lg bg-indigo-600 text-white shrink-0 shadow-2xs">
+<i class="w-4 h-4" data-lucide="help-circle"></i>
+</div>
+<div class="text-xs">
+<h5 class="font-semibold text-slate-900">Need operational assistance?</h5>
+<p class="text-slate-500 mt-0.5 text-[11px]">Contact internal CHA documentation desk or open a ticket directly.</p>
+<a class="inline-block mt-2 font-medium text-indigo-600 hover:text-indigo-800 text-[11px]" href="#">Open support chat →</a>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Main Content 2-Column Split -->
+</main>
+<!-- END: Dashboard Content Body -->
+</div>
+<!-- END: Main Dashboard Area -->
+<!-- Interactive script to initialize Lucide icons -->
+<script data-purpose="icon-initialization">
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body></html>

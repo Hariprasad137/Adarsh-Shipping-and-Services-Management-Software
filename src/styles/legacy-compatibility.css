@@ -636,7 +636,14 @@ html.light [class*="bg-[#00cec4]"]:not([class*="/"]),
 html.light [class~="bg-[#ef4444]"],
 html.light [class~="bg-red-500"],
 html.light [class~="bg-red-600"],
-html.light [class~="bg-red-700"] {
+html.light [class~="bg-red-700"],
+/* Inverted "dark chip" pattern (bg-slate-900/800/black + text-white) used across
+   the Stitch-rebuilt dashboard for solid dark buttons and active filter pills —
+   without this, the blanket text-white override above makes their text
+   invisible against the dark background. */
+html.light [class~="bg-slate-900"],
+html.light [class~="bg-slate-800"],
+html.light [class~="bg-black"] {
   color: #ffffff !important;
 }
 
