@@ -42,6 +42,14 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "bcryptjs", "xlsx"],
   turbopack: {},
 
+  // Escape hatch for memory-constrained build hosts (e.g. shared Node.js
+  // hosting): the full-project TypeScript pass `next build` runs after
+  // compiling is the single largest consumer of build-time heap. Type safety
+  // is already enforced in CI/dev; this only skips the redundant re-check.
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === "true",
+  },
+
   // The reference and legacy backup trees are intentionally retained for the
   // UI migration, but they are never runtime dependencies. Keep the diagnostic
   // Webpack fallback from watching those expanded archives.

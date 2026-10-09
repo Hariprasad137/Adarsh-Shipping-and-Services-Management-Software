@@ -9,6 +9,7 @@
     "dev:turbopack": "node scripts/start-local-dev.mjs --turbopack",
     "dev:preflight": "node scripts/start-local-dev.mjs --turbopack --with-preflight",
     "build": "npm run db:generate && next build",
+    "build:webpack": "npm run db:generate && next build --webpack",
     "start": "next start",
     "worker:justdial": "tsx scripts/justdial-worker.ts",
     "lint": "eslint",
@@ -86,6 +87,7 @@
     "quality": "npm run audit:structure && npm run design-system:verify && npm run lint && npm test && npm run build"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.127.0",
     "@carbon/icons-react": "^11.80.0",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.8.0",
