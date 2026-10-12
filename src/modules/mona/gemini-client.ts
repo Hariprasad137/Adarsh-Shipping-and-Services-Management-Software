@@ -86,7 +86,7 @@ export async function callGemini(opts: {
   }
 
   const url = `${GEMINI_API_BASE}/${modelId}:generateContent?key=${apiKey}`;
-  const MAX_RETRIES = 1; // Single attempt — don't retry on quota errors
+  const MAX_RETRIES = 2; // One retry on transient 429/500+ errors (quota exhaustion still fails fast)
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       try {
@@ -107,7 +107,7 @@ export async function callGemini(opts: {
           }
 
           // Transient rate limit (not quota exhaustion) — retry with backoff
-          if (res.status === 429 && attempt < MAX_RETRIES - 1) {
+          if (res.status === 429 && attempt < MAX_RETRIES) {
             const backoff = Math.pow(2, attempt) * 2000 + Math.random() * 1000;
             console.warn(`[Mona] ${modelId} rate limited, retrying in ${Math.round(backoff)}ms...`);
             await sleep(backoff);
@@ -115,7 +115,7 @@ export async function callGemini(opts: {
           }
 
           // Server errors — retry
-          if (res.status >= 500 && attempt < MAX_RETRIES - 1) {
+          if (res.status >= 500 && attempt < MAX_RETRIES) {
             const backoff = Math.pow(2, attempt) * 1000 + Math.random() * 500;
             await sleep(backoff);
             continue;

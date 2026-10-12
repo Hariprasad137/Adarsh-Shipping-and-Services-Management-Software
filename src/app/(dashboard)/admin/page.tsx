@@ -11,7 +11,6 @@ import {
   CalendarClock,
   Network,
   ShieldCheck,
-  ShieldEllipsis,
   Trash2,
 } from "lucide-react";
 import { AdminChaTestingAction } from "./admin-cha-testing-action";
@@ -136,23 +135,6 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
-          <ShieldEllipsis aria-hidden size={22} />
-        </div>
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
-            Organisation control
-          </span>
-          <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
-            Admin
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Organisation structure, roles, and administration workspaces.
-          </p>
-        </div>
-      </div>
-
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Admin summary">
         <Metric
           icon={Building2}

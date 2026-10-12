@@ -468,7 +468,7 @@ function buildDriveStoredFileName(label: string, originalFileName: string) {
     : `${sanitizedLabel}${extension}`;
 }
 
-async function resolveJobDriveUploadAccessToken(primaryOwnerId: string, actorId: string) {
+export async function resolveJobDriveUploadAccessToken(primaryOwnerId: string, actorId: string) {
   const preferredConnection = await db.googleWorkspaceConnection.findUnique({
     where: { userId: actorId },
     select: { userId: true, status: true, scopes: true },

@@ -10,6 +10,7 @@ import {
   freightForwardingCountries,
   freightForwardingPorts,
 } from "@/modules/freight-forwarding/booking-reference";
+import { getFfWorkflowInstance } from "@/modules/freight-forwarding/workflow-service";
 
 export const metadata = {
   title: "MBL Transaction | Freight Forwarding | Adarsh Shipping",
@@ -37,9 +38,12 @@ export default async function FreightForwardingMblTransactionPage({
 
   if (!transaction) notFound();
 
+  const ffWorkflowInstance = await getFfWorkflowInstance(orgId, transactionId);
+
   return (
     <FreightForwardingTransactionDetailClient
       bookingGroups={groupFreightBookingTransactions(transactions)}
+      ffWorkflowInstance={ffWorkflowInstance}
       reference={{
         ...reference,
         countries: freightForwardingCountries,

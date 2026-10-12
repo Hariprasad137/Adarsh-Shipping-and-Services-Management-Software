@@ -17,7 +17,6 @@ import {
   Percent,
   AlertTriangle,
   Ship,
-  LayoutDashboard,
 } from "lucide-react";
 import { requirePermission } from "@/lib/rbac";
 import { DemoDataButton } from "./demo-data-button";
@@ -284,22 +283,8 @@ export default async function CrmDashboardPage() {
 
   return (
     <div className="space-y-4">
-      {/* Page header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
-            <LayoutDashboard aria-hidden size={22} />
-          </div>
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
-              Customer relationships
-            </span>
-            <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">CRM</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Pipeline, enquiries, quotes, and account activity at a glance.
-            </p>
-          </div>
-        </div>
+      {/* Page actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <DemoDataButton />
           <ActionLink href="/crm/leads/new" primary>

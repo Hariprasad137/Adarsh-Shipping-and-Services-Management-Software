@@ -20,24 +20,31 @@ import {
 } from "@/modules/freight-forwarding/actions";
 import type { FreightBookingReferenceData } from "@/modules/freight-forwarding/booking-shared";
 import { FreightForwardingBookingPage } from "@/modules/freight-forwarding/components/freight-forwarding-booking-page";
+import { FfWorkflowStageTracker } from "@/modules/freight-forwarding/components/ff-workflow-stage-tracker";
+import { FfWorkflowStagePanel } from "@/modules/freight-forwarding/components/ff-workflow-stage-panel";
+import { FfWorkflowStatusBanner } from "@/modules/freight-forwarding/components/ff-workflow-status-banner";
 import type {
   FreightBookingGroup,
   FreightBookingTransaction,
 } from "@/modules/freight-forwarding/service";
+import type { getFfWorkflowInstance } from "@/modules/freight-forwarding/workflow-service";
 
 type FreightForwardingTransactionDetailClientProps = {
   bookingGroups: FreightBookingGroup[];
+  ffWorkflowInstance: Awaited<ReturnType<typeof getFfWorkflowInstance>>;
   reference: FreightBookingReferenceData;
   transaction: FreightBookingTransaction;
 };
 
 export function FreightForwardingTransactionDetailClient({
   bookingGroups,
+  ffWorkflowInstance,
   reference,
   transaction,
 }: FreightForwardingTransactionDetailClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [activeTab, setActiveTab] = useState<"DETAILS" | "WORKFLOW">("DETAILS");
   const [draft, setDraft] = useState(transaction.formData);
   const [containers, setContainers] = useState(transaction.containers);
   const [equipmentTypes, setEquipmentTypes] = useState(transaction.equipmentTypes);
@@ -162,6 +169,38 @@ export function FreightForwardingTransactionDetailClient({
         }
       />
 
+      <div className="ff-home-view-switch" aria-label="Transaction tab switch">
+        <FfAction type="button" variant={activeTab === "DETAILS" ? "primary" : "secondary"} onClick={() => setActiveTab("DETAILS")}>
+          Details
+        </FfAction>
+        <FfAction type="button" variant={activeTab === "WORKFLOW" ? "primary" : "secondary"} onClick={() => setActiveTab("WORKFLOW")}>
+          Workflow
+        </FfAction>
+      </div>
+
+      {activeTab === "WORKFLOW" ? (
+        ffWorkflowInstance ? (
+          <>
+            <FfWorkflowStatusBanner currentStage={ffWorkflowInstance.currentStage} status={ffWorkflowInstance.status} />
+            <FfPanel>
+              <FfPanelHeader eyebrow="Post-booking workflow" title="Import FCL stage tracker" />
+              <FfWorkflowStageTracker
+                currentStage={ffWorkflowInstance.currentStage}
+                stageRuns={ffWorkflowInstance.stageRuns}
+              />
+            </FfPanel>
+            <FfWorkflowStagePanel instance={ffWorkflowInstance} transactionId={transaction.id} />
+          </>
+        ) : (
+          <FfPanel>
+            <FfPanelHeader eyebrow="Post-booking workflow" title="No workflow tracker yet" />
+            <p>The workflow tracker starts automatically when a booking transaction is created.</p>
+          </FfPanel>
+        )
+      ) : null}
+
+      {activeTab === "DETAILS" ? (
+        <>
       <FfPanel>
         <FfPanelHeader
           eyebrow="Booking connection"
@@ -231,6 +270,8 @@ export function FreightForwardingTransactionDetailClient({
         reference={reference}
         saveButtonLabel={isPending ? "Saving..." : "Save Transaction"}
       />
+        </>
+      ) : null}
     </FfPage>
   );
 }

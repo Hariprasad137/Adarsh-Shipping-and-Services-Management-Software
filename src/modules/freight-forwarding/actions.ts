@@ -18,6 +18,7 @@ import {
   groupFreightBookingTransactions,
   listFreightBookingTransactions,
 } from "@/modules/freight-forwarding/service";
+import { startFfWorkflow } from "@/modules/freight-forwarding/workflow-service";
 
 function ensureArray<T>(value: T[] | undefined, fallback: T[]) {
   return Array.isArray(value) && value.length > 0 ? value : fallback;
@@ -149,6 +150,12 @@ async function createFreightTransaction(params: {
     invoiceId: record.id,
     note: auditEntry.note,
     orgId: params.orgId,
+  });
+
+  // Start the post-booking workflow tracker for this transaction. Additive —
+  // failures here must never block booking creation itself.
+  await startFfWorkflow(params.actorId, params.orgId, record.id).catch((error) => {
+    console.error("[FF Workflow] Failed to start workflow tracker:", error);
   });
 
   return record;

@@ -175,6 +175,7 @@ model Organisation {
   chaSettings                      ChaSettings?
   chaJobs                          ChaJob[]
   chaJobDeletionRequests           ChaJobDeletionRequest[]
+  ffWorkflowInstances              FfWorkflowInstance[]
   chaExpenseRequests               ChaExpenseRequest[]
   chaAuditLogs                     ChaAuditLog[]
   chaTeamGroups                    ChaTeamGroup[]
@@ -719,6 +720,12 @@ model User {
   chaJobsManaged               ChaJob[]                   @relation("ChaJobAssignedManager")
   chaJobsDeleted               ChaJob[]                   @relation("ChaJobDeletedBy")
   chaJobAssignments            ChaJobAssignment[]
+
+  // Freight Forwarding workflow relations
+  ffWorkflowInstancesCreated   FfWorkflowInstance[]       @relation("FfWorkflowCreatedBy")
+  ffStageRunsCompleted         FfStageRun[]
+  ffStageDraftConfirmations    FfStageDraftConfirmation[]
+  ffStageAttachmentsUploaded   FfStageAttachment[]
   chaJobDeletionRequests       ChaJobDeletionRequest[]    @relation("ChaJobDeletionRequester")
   chaJobDeletionApprovals      ChaJobDeletionRequest[]    @relation("ChaJobDeletionManager")
   chaJobDeletionExecutions     ChaJobDeletionRequest[]    @relation("ChaJobDeletionExecutor")
@@ -3128,6 +3135,8 @@ model CrmInvoice {
   vendor    CrmVendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
   crmLeadId String?
   crmLead   CrmLead?    @relation("CrmLeadQuotes", fields: [crmLeadId], references: [id], onDelete: SetNull)
+
+  ffWorkflowInstance FfWorkflowInstance? @relation("FfWorkflowBooking")
 
   bankDetails String?
   manualNotes String?
@@ -8085,6 +8094,7 @@ model ChaJob {
   customerPortalAuditLogs     CustomerPortalAuditLog[]
   customerPortalNotifications CustomerPortalNotification[]
   crmServiceEnquiries         CrmServiceEnquiry[]
+  ffWorkflowInstance          FfWorkflowInstance?
 
   @@unique([orgId, jobNumber])
   @@index([orgId, deletedAt])
@@ -11609,6 +11619,111 @@ model FilingSection49Extension {
   appliedBy User   @relation(fields: [appliedById], references: [id])
 
   @@index([jobId, createdAt])
+}
+
+// ─── Freight Forwarding — Post-Booking Workflow Tracker (Import FCL v1) ─────────
+// Fixed, code-defined stage sequence (NOT a configurable graph engine like Filing*
+// above) — only one flow is documented today; see FfWorkflowStage for the 10 stages.
+
+enum FfWorkflowFlowType {
+  IMPORT_FCL
+}
+
+enum FfWorkflowStage {
+  BOOKING_SO_CONFIRMATION
+  HBL_MBL_DRAFT_CONFIRMATION
+  CARGO_LOADING_PHOTOS
+  INVOICE_PACKING_LIST_TO_CB
+  DEPARTURE_CONFIRMATION
+  ONBOARD_HBL_MBL_COLLECTION
+  MANIFESTATION_REQUEST_SENT
+  MANIFESTATION_COMPLETION
+  TELEX_BL_COLLECTION
+  CUSTOMER_SATISFACTION
+}
+
+enum FfStageRunStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+model FfWorkflowInstance {
+  id               String             @id @default(cuid())
+  orgId            String
+  bookingInvoiceId String             @unique
+  flowType         FfWorkflowFlowType @default(IMPORT_FCL)
+  currentStage     FfWorkflowStage    @default(BOOKING_SO_CONFIRMATION)
+  status           String             @default("ACTIVE") // ACTIVE | COMPLETED | CANCELLED
+  chaJobId         String?            @unique
+  createdById      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  booking   CrmInvoice   @relation("FfWorkflowBooking", fields: [bookingInvoiceId], references: [id], onDelete: Cascade)
+  chaJob    ChaJob?      @relation(fields: [chaJobId], references: [id], onDelete: SetNull)
+  createdBy User         @relation("FfWorkflowCreatedBy", fields: [createdById], references: [id])
+  stageRuns FfStageRun[]
+
+  @@index([orgId, status])
+}
+
+model FfStageRun {
+  id                  String             @id @default(cuid())
+  instanceId          String
+  stage               FfWorkflowStage
+  status              FfStageRunStatus   @default(PENDING)
+  startedAt           DateTime           @default(now())
+  completedAt         DateTime?
+  completedById       String?
+  remarks             String?
+  dataJson            Json?
+  nudgeAt             DateTime?
+  expectedArrivalDate DateTime?
+  lastReminderSentAt  DateTime?
+
+  instance           FfWorkflowInstance         @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  completedBy        User?                      @relation(fields: [completedById], references: [id])
+  attachments         FfStageAttachment[]
+  draftConfirmations  FfStageDraftConfirmation[]
+
+  @@unique([instanceId, stage])
+  @@index([instanceId])
+  @@index([nudgeAt, lastReminderSentAt])
+  @@index([expectedArrivalDate, lastReminderSentAt])
+}
+
+model FfStageDraftConfirmation {
+  id             String     @id @default(cuid())
+  stageRunId     String
+  kind           String // "HBL_CLIENT" | "MBL_INHOUSE"
+  isConfirmed    Boolean    @default(false)
+  correctionNote String?
+  confirmedById  String?
+  confirmedAt    DateTime?
+
+  stageRun    FfStageRun @relation(fields: [stageRunId], references: [id], onDelete: Cascade)
+  confirmedBy User?      @relation(fields: [confirmedById], references: [id])
+
+  @@unique([stageRunId, kind])
+}
+
+model FfStageAttachment {
+  id           String   @id @default(cuid())
+  stageRunId   String
+  fileKey      String
+  fileName     String
+  fileSize     Int
+  fileType     String
+  uploadedById String
+  uploadedAt   DateTime @default(now())
+
+  stageRun   FfStageRun @relation(fields: [stageRunId], references: [id], onDelete: Cascade)
+  uploadedBy User       @relation(fields: [uploadedById], references: [id])
+
+  @@index([stageRunId])
 }
 
 // ─── HRMS Mobile Attendance & Tracking ──────────────────────────────────────────
