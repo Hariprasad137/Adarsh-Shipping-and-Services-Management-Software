@@ -1,8 +1,19 @@
+import { networkInterfaces } from "node:os";
+
+// LAN IP changes across networks/DHCP leases, so read it live at server start
+// instead of hardcoding one address that goes stale.
+function localNetworkIPs() {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((iface) => iface && iface.family === "IPv4" && !iface.internal)
+    .map((iface) => iface.address);
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: process.env.DOCKER_BUILD === "true" ? "standalone" : undefined,
   distDir: process.env.MONOLITH_NEXT_DIST_DIR || ".next",
-  allowedDevOrigins: ["192.168.1.33"],
+  allowedDevOrigins: ["127.0.0.1", ...localNetworkIPs()],
 
   experimental: {
     // Tree-shakes icon/motion packages so only the symbols actually imported

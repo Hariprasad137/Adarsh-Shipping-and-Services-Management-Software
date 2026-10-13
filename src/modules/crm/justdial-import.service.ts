@@ -18,6 +18,27 @@ if (!globalForScraper.justdialScreenshot) {
   globalForScraper.justdialScreenshot = {};
 }
 
+// Thrown only when we've positively confirmed the session is dead (redirected
+// to login). Every other failure — browser launch errors, a blank/short page,
+// a Cloudflare interstitial, a missing tooltip — is transient: it can clear up
+// on its own (server warming up, Justdial briefly rate-limiting, a slow
+// render) and gets retried automatically instead of demanding the user
+// re-paste cookies that were never the problem.
+class CookieExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CookieExpiredError";
+  }
+}
+
+// UI (src/app/(dashboard)/crm/lead-sources/page.tsx) looks for this exact
+// prefix to decide whether to show "Offline (Update Needed)" — keep both in
+// sync if you change it.
+const COOKIE_EXPIRED_TAG = "[COOKIE_EXPIRED]";
+
+const MAX_IMPORT_ATTEMPTS = 3;
+const RETRY_BACKOFF_MS = 5000;
+
 function getLocalCookiePath() {
   const configuredPath = process.env.JUSTDIAL_COOKIE_FILE?.trim();
   return configuredPath
@@ -63,7 +84,7 @@ async function captureScrapeScreenshot(orgId: string, page: any) {
   }
 }
 
-export async function runJustdialImport(orgId: string, sysUserId: string, logId: string) {
+async function attemptJustdialImport(orgId: string, sysUserId: string, logId: string, attempt: number) {
   let browser: any = null;
   let page: any = null;
   let successCount = 0;
@@ -90,7 +111,12 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
   };
 
   try {
-    updateProgress("Initializing browser context...", "Initializing Justdial Importer scraper...");
+    updateProgress(
+      "Initializing browser context...",
+      attempt === 1
+        ? "Initializing Justdial Importer scraper..."
+        : `Retrying after a transient failure (attempt ${attempt}/${MAX_IMPORT_ATTEMPTS})...`,
+    );
 
     const config = await getJustdialConfig(orgId);
     if (!config) {
@@ -195,12 +221,21 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
     page = await context.newPage();
 
     let targetUrl = dashboardUrl;
-    
-    // Unconditionally convert leaddashboard pages to enquiries and strip searchid snapshot constraints
-    targetUrl = targetUrl.replace(/leaddashboard/g, "enquiries");
+
     try {
       const urlObj = new URL(targetUrl);
+      // Fix the PATH only (old saved configs point at a bare /leaddashboard
+      // route) — this used to be a blind string replace on the whole URL,
+      // which also mangled `tab=leaddashboard` in the query string into
+      // `tab=enquiries`. That query param is how Justdial's SPA picks the
+      // "All" enquiries view; corrupting it silently landed the scraper on
+      // whatever filter (effectively "Unresponded") that broken value
+      // defaulted to. `tab=leaddashboard` is the confirmed "All" tab value.
+      if (urlObj.pathname.includes("leaddashboard")) {
+        urlObj.pathname = urlObj.pathname.replace("leaddashboard", "enquiries");
+      }
       urlObj.searchParams.delete("searchid");
+      urlObj.searchParams.set("tab", "leaddashboard");
       targetUrl = urlObj.toString();
     } catch (e) {}
     currentUrl = targetUrl;
@@ -234,10 +269,63 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
     const currentUrlCheck = page.url();
     if (currentUrlCheck.includes("/login") || currentUrlCheck.includes("/signin") || await page.locator('input[type="tel"]').count() > 0 && await page.locator('button:has-text("Login")').count() > 0) {
       updateScrapeProgress(orgId, "FAILED", "Session Expired", "Authentication expired. Redirection to login detected.", currentUrlCheck, 0, 0, scraperLogs);
-      throw new Error("Justdial session expired or invalid. Please refresh the Cookie JSON in Lead Sources settings.");
+      throw new CookieExpiredError("Justdial session expired or invalid. Please refresh the Cookie JSON in Lead Sources settings.");
     }
 
     updateProgress("Session verified. Loading leads container...", "Justdial session cookie verified. Locating leads grid...");
+
+    // Confirmed by manually watching the dashboard: Justdial's filter tabs
+    // (My City / Date / All / New / Missed / Unresponded / ...) are pure
+    // client-side state — the page always lands on "Unresponded" regardless
+    // of any `tab=` query param, and nothing but an actual click on the
+    // "All" pill switches it. This is not optional or best-effort: without
+    // it every run scrapes a near-empty filtered list.
+    try {
+      // Wait for the filter bar itself to render before hunting inside it —
+      // it's injected client-side after the initial page load.
+      await page.locator(':text-is("My City")').first().waitFor({ state: "visible", timeout: 15000 });
+    } catch (e: any) {
+      console.warn("[Justdial Scraper] Filter bar ('My City') never appeared, proceeding anyway:", e.message);
+    }
+
+    try {
+      const allTabCandidates = [
+        'button:text-is("All")',
+        '[role="tab"]:text-is("All")',
+        'a:text-is("All")',
+        'div:text-is("All")',
+        'span:text-is("All")',
+        ':text-is("All")',
+      ];
+      let allTab = null;
+      let allTabSelectorUsed: string | null = null;
+      for (const selector of allTabCandidates) {
+        const candidate = page.locator(selector).first();
+        if ((await candidate.count()) > 0) {
+          allTab = candidate;
+          allTabSelectorUsed = selector;
+          break;
+        }
+      }
+      if (allTab) {
+        updateProgress('Switching to "All" tab...', `Found "All" filter tab (matched: ${allTabSelectorUsed}), clicking to clear Unresponded/New/Missed filter.`);
+        await allTab.scrollIntoViewIfNeeded();
+        await allTab.click({ timeout: 10000 });
+        await page.waitForTimeout(2000);
+        await captureScrapeScreenshot(orgId, page);
+        updateProgress('"All" tab clicked', "Confirmed click on the All filter tab.");
+      } else {
+        updateProgress('"All" tab not found', 'WARNING: no "All" filter tab matched any selector — this run will likely only see the Unresponded list. The scraper needs its selectors updated.');
+        if (errors.length < 20) {
+          errors.push(`Could not find the "All" filter tab — likely scraping the Unresponded list only, not the full enquiry list.`);
+        }
+      }
+    } catch (e: any) {
+      console.warn("[Justdial Scraper] Could not switch to 'All' tab, proceeding with default filter:", e.message);
+      if (errors.length < 20) {
+        errors.push(`Failed to click the "All" filter tab (${e.message}) — this run may only cover the Unresponded list.`);
+      }
+    }
 
     // 3. Extract Lead Cards
     // Wait for the cards container to render
@@ -253,7 +341,7 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
         throw new Error("Empty response or blank page received from Justdial. Session cookies are expired or invalid.");
       }
       if (await page.locator('input[type="tel"]').count() > 0) {
-        throw new Error("Justdial redirected to login. Cookies are expired.");
+        throw new CookieExpiredError("Justdial redirected to login. Cookies are expired.");
       }
       throw new Error(`Leads container not found. HTML size: ${htmlContent.length} bytes.`);
     }
@@ -284,10 +372,29 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
       try {
         const card = cards[i];
 
-        // Name (inside styles_userInfo__cLXcm -> span.font14.fw-semibold)
-        const nameEl = card.locator('.styles_userInfo__cLXcm span.font14.fw-semibold');
-        if (await nameEl.count() === 0) continue;
-        const customerName = (await nameEl.innerText()).trim();
+        // Name. The `styles_userInfo__cLXcm` wrapper is a CSS-Modules build
+        // hash that changes on every Justdial frontend redeploy — querying
+        // scoped to it silently breaks extraction for every card the moment
+        // they ship a new build. `font14`/`fw-semibold` are plain utility
+        // classes on the same element, so drop the hashed scope and match
+        // those directly; if even that's gone, fall back to the first
+        // non-empty line of the card's visible text (name is always first).
+        let customerName = "";
+        const nameEl = card.locator('span.font14.fw-semibold').first();
+        if ((await nameEl.count()) > 0) {
+          customerName = (await nameEl.innerText()).trim();
+        } else {
+          const cardTextForName = (await card.innerText()).trim();
+          customerName = cardTextForName.split("\n").map((l: string) => l.trim()).find((l: string) => l.length > 0) || "";
+        }
+
+        if (!customerName) {
+          failedCount++;
+          if (errors.length < 20) {
+            errors.push(`Card ${i + 1}: could not find a customer name at all — Justdial's card markup likely changed, scraper needs a selector update.`);
+          }
+          continue;
+        }
 
         updateProgress(`Extracting lead ${i + 1}/${totalCount}: ${customerName}`, `Retrieving details for ${customerName}...`);
         
@@ -297,12 +404,12 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
           await captureScrapeScreenshot(orgId, page);
         } catch (e) {}
 
-        // Location (inside styles_userInfo__cLXcm -> p.font12.mb-0)
-        const locEl = card.locator('.styles_userInfo__cLXcm p.font12.mb-0');
+        // Location — same hashed-class fragility as name above, dropped.
+        const locEl = card.locator('p.font12.mb-0').first();
         const city = (await locEl.count() > 0) ? (await locEl.innerText()).trim() : "";
 
-        // Category (inside styles_userInfo__cLXcm -> span.font12.fw-medium)
-        const catEl = card.locator('.styles_userInfo__cLXcm span.font12.fw-medium');
+        // Category — same.
+        const catEl = card.locator('span.font12.fw-medium').first();
         const category = (await catEl.count() > 0) ? (await catEl.innerText()).trim() : "";
 
         // Date/Time (small text)
@@ -358,31 +465,83 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
           }
         }
 
-        // Click Call Button to get Phone
+        // Many enquiries already show the number in plain text (e.g. "Anitha
+        // connected via call on 9841136551") — check that first since it's
+        // instant and doesn't depend on a popover rendering correctly. Only
+        // fall back to clicking the Call button when nothing is visible.
         let mobile = "";
-        const callBtn = card.locator('button[aria-label="Make Call"]').first();
-        if (await callBtn.count() > 0) {
-          updateProgress(`Extracting lead ${i + 1}/${totalCount}: Clicking Call...`, `Clicking Call button for ${customerName}`);
+        const visibleCardText = await card.innerText();
+        const visiblePhoneMatch = visibleCardText.match(/(?:\+?91[-\s]?)?[6-9]\d{9}\b/);
+        if (visiblePhoneMatch) {
+          mobile = visiblePhoneMatch[0];
+          updateProgress(`Extracting lead ${i + 1}/${totalCount}: Phone found in enquiry text`, `Phone number already visible in enquiry text for ${customerName}: ${mobile}`);
+        }
+
+        // Click Call Button to get Phone. Justdial's markup for this control
+        // has changed before without warning, so try a few known shapes
+        // rather than hard-failing the moment the first one doesn't match.
+        const callBtnCandidates = [
+          'button[aria-label="Make Call"]',
+          'button[aria-label*="Call" i]',
+          'a[aria-label*="Call" i]',
+          '[class*="call" i] button',
+          'button:has(svg[class*="phone" i])',
+          'button:has(svg[class*="call" i])',
+        ];
+        let callBtn = null;
+        let callBtnSelectorUsed: string | null = null;
+        if (!mobile) {
+          for (const selector of callBtnCandidates) {
+            const candidate = card.locator(selector).first();
+            if ((await candidate.count()) > 0) {
+              callBtn = candidate;
+              callBtnSelectorUsed = selector;
+              break;
+            }
+          }
+        }
+
+        if (callBtn) {
+          updateProgress(`Extracting lead ${i + 1}/${totalCount}: Clicking Call...`, `Clicking Call button for ${customerName} (matched: ${callBtnSelectorUsed})`);
           await callBtn.click();
           await page.waitForTimeout(1500); // wait for popover rendering
           await captureScrapeScreenshot(orgId, page);
 
+          // Same story for the number reveal: try the known tooltip class,
+          // then fall back to scanning nearby text for an Indian mobile
+          // pattern in case Justdial swapped tooltip for inline text.
           const tooltip = page.locator('.tooltip-inner').last();
-          if (await tooltip.count() > 0) {
+          if ((await tooltip.count()) > 0) {
             mobile = (await tooltip.innerText()).trim();
+          } else {
+            const cardText = await card.innerText();
+            const phoneMatch = cardText.match(/(?:\+?91[-\s]?)?[6-9]\d{9}\b/);
+            if (phoneMatch) {
+              mobile = phoneMatch[0];
+            }
+          }
+
+          if (mobile) {
             updateProgress(`Extracting lead ${i + 1}/${totalCount}: Phone retrieved`, `Retrieved phone number for ${customerName}: ${mobile}`);
           } else {
-            updateProgress(`Extracting lead ${i + 1}/${totalCount}: Tooltip missing`, `Warning: Call tooltip not found for ${customerName}`);
+            updateProgress(`Extracting lead ${i + 1}/${totalCount}: Tooltip missing`, `Warning: call button clicked (${callBtnSelectorUsed}) but no phone number tooltip or pattern found for ${customerName}`);
           }
+        } else if (!mobile) {
+          updateProgress(`Extracting lead ${i + 1}/${totalCount}: Call button missing`, `Warning: no call button matched any known selector for ${customerName}`);
         }
 
         if (!mobile) {
           console.log(`[Justdial Scraper] Skipping lead ${customerName} because mobile number could not be retrieved.`);
           failedCount++;
+          if (errors.length < 20) {
+            errors.push(
+              `${customerName}: phone not extracted (${callBtn ? `call button matched "${callBtnSelectorUsed}" but no tooltip/number found` : "no call button matched any known selector"}) — Justdial's page markup likely changed and the scraper's selectors need updating.`,
+            );
+          }
           continue;
         }
 
-        const rawText = await card.innerText();
+        const rawText = visibleCardText;
 
         leadsData.push({
           customerName,
@@ -462,8 +621,8 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
     );
 
   } catch (err: any) {
-    console.error("[Justdial Scraper] Scrape operation failed: ", err);
-    
+    console.error(`[Justdial Scraper] Attempt ${attempt} failed: `, err);
+
     // Save error screenshot
     try {
       if (browser && page) {
@@ -473,28 +632,60 @@ export async function runJustdialImport(orgId: string, sysUserId: string, logId:
       console.error("[Justdial Scraper] Failed to save error screenshot: ", ssErr);
     }
 
-    await updateImportLog(logId, {
-      status: "FAILED",
-      errorMessage: err.message || "An unknown error occurred during Playwright execution."
-    });
-
     updateScrapeProgress(
       orgId,
       "FAILED",
       "Failed: " + (err.message || "Scraper error"),
-      `Crawl failure: ${err.message || "An unknown error occurred"}`,
+      `Crawl failure (attempt ${attempt}/${MAX_IMPORT_ATTEMPTS}): ${err.message || "An unknown error occurred"}`,
       currentUrl,
       successCount + updatedCount + failedCount + skippedCount,
       totalCount,
       scraperLogs
     );
 
+    // Caller (runJustdialImport) decides whether this is worth retrying and
+    // owns writing the final CrmLeadImportLog row.
     throw err;
   } finally {
     if (browser) {
       await browser.close();
     }
   }
+}
+
+export async function runJustdialImport(orgId: string, sysUserId: string, logId: string) {
+  let lastError: any = null;
+
+  for (let attempt = 1; attempt <= MAX_IMPORT_ATTEMPTS; attempt++) {
+    try {
+      await attemptJustdialImport(orgId, sysUserId, logId, attempt);
+      return;
+    } catch (err: any) {
+      lastError = err;
+
+      // A confirmed expired session won't fix itself on retry — fail fast
+      // and tag it so the UI can tell the user there's something to do.
+      if (err instanceof CookieExpiredError) break;
+
+      if (attempt < MAX_IMPORT_ATTEMPTS) {
+        console.warn(
+          `[Justdial Scraper] Attempt ${attempt}/${MAX_IMPORT_ATTEMPTS} failed transiently, retrying in ${RETRY_BACKOFF_MS}ms: ${err.message}`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, RETRY_BACKOFF_MS));
+      }
+    }
+  }
+
+  const isCookieExpired = lastError instanceof CookieExpiredError;
+  const rawMessage = lastError?.message || "An unknown error occurred during Playwright execution.";
+  const errorMessage = isCookieExpired ? `${COOKIE_EXPIRED_TAG} ${rawMessage}` : rawMessage;
+
+  await updateImportLog(logId, {
+    status: "FAILED",
+    errorMessage,
+  });
+
+  throw lastError;
 }
 
 export async function testJustdialSession(orgId: string): Promise<{ ok: boolean; title?: string; error?: string }> {

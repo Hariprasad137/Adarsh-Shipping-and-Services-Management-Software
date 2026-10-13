@@ -623,8 +623,12 @@ html:not([data-dashboard-shell="true"]) main:not(.mnx-public-shell) table td {
   animation: page-enter 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Global light mode: prevent text-white from becoming invisible on light surfaces */
-html.light [class*="text-white"],
+/* Global light mode: prevent text-white from becoming invisible on light surfaces.
+   `~=` matches a whole class token only, so a conditional variant like
+   `hover:text-white` is left alone — a `*=` substring match used to catch it too,
+   permanently forcing the resting (non-hover) color and breaking any element that
+   was only supposed to turn white on hover. */
+html.light [class~="text-white"],
 html.light [class*="text-[#ffffff]"],
 html.light [class*="text-[#fff]"] {
   color: var(--color-on-surface) !important;
@@ -640,10 +644,15 @@ html.light [class~="bg-red-700"],
 /* Inverted "dark chip" pattern (bg-slate-900/800/black + text-white) used across
    the Stitch-rebuilt dashboard for solid dark buttons and active filter pills —
    without this, the blanket text-white override above makes their text
-   invisible against the dark background. */
+   invisible against the dark background. Also restores text-white on any
+   descendant (e.g. a bold label inside a dark dropdown panel), not just the
+   dark-surface element itself. */
 html.light [class~="bg-slate-900"],
 html.light [class~="bg-slate-800"],
-html.light [class~="bg-black"] {
+html.light [class~="bg-black"],
+html.light [class~="bg-slate-900"] [class~="text-white"],
+html.light [class~="bg-slate-800"] [class~="text-white"],
+html.light [class~="bg-black"] [class~="text-white"] {
   color: #ffffff !important;
 }
 
@@ -798,6 +807,42 @@ html.light [class~="text-slate-500"],
 html.light [class~="text-slate-650"],
 html.light [class~="text-slate-600"] {
   color: var(--color-on-surface-variant) !important;
+}
+
+/* The two overrides above assume slate-toned text sits on a light surface, so
+   they force it dark. A panel that's deliberately dark regardless of theme
+   (e.g. the always-dark user-menu dropdown in the sidebar) uses those same
+   slate tokens for actual on-dark contrast — restore the original Tailwind
+   value for any such text nested inside a dark-surface container so it
+   doesn't go near-invisible under the light theme. */
+html.light [class~="bg-slate-900"] [class~="text-slate-100"],
+html.light [class~="bg-slate-800"] [class~="text-slate-100"],
+html.light [class~="bg-black"] [class~="text-slate-100"] {
+  color: #f1f5f9 !important;
+}
+
+html.light [class~="bg-slate-900"] [class~="text-slate-200"],
+html.light [class~="bg-slate-800"] [class~="text-slate-200"],
+html.light [class~="bg-black"] [class~="text-slate-200"] {
+  color: #e2e8f0 !important;
+}
+
+html.light [class~="bg-slate-900"] [class~="text-slate-300"],
+html.light [class~="bg-slate-800"] [class~="text-slate-300"],
+html.light [class~="bg-black"] [class~="text-slate-300"] {
+  color: #cbd5e1 !important;
+}
+
+html.light [class~="bg-slate-900"] [class~="text-slate-400"],
+html.light [class~="bg-slate-800"] [class~="text-slate-400"],
+html.light [class~="bg-black"] [class~="text-slate-400"] {
+  color: #94a3b8 !important;
+}
+
+html.light [class~="bg-slate-900"] [class~="text-slate-500"],
+html.light [class~="bg-slate-800"] [class~="text-slate-500"],
+html.light [class~="bg-black"] [class~="text-slate-500"] {
+  color: #64748b !important;
 }
 
 /* Background overrides for Dark Mode */

@@ -58,7 +58,17 @@ export default async function CrmLeadSourcesPage() {
     }
   }
 
-  const isOffline = config?.isActive && logs.length > 0 && logs[0].status === "FAILED";
+  // Scraper runs retry transient failures (blocked page, browser launch
+  // hiccup, etc.) on their own — see runJustdialImport in
+  // justdial-import.service.ts. Only a confirmed dead session, tagged with
+  // COOKIE_EXPIRED_TAG there, should ask the user to act.
+  const COOKIE_EXPIRED_TAG = "[COOKIE_EXPIRED]";
+  const lastLog = logs[0];
+  const isOffline =
+    Boolean(config?.isActive) &&
+    lastLog?.status === "FAILED" &&
+    Boolean(lastLog.errorMessage?.startsWith(COOKIE_EXPIRED_TAG));
+  const lastErrorMessage = lastLog?.errorMessage?.replace(`${COOKIE_EXPIRED_TAG} `, "") ?? null;
 
   return (
     <div className="space-y-4">
@@ -114,10 +124,10 @@ export default async function CrmLeadSourcesPage() {
                   <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                     The latest automation run failed:{" "}
                     <span className="text-rose-600 dark:text-rose-400">
-                      &quot;{logs[0].errorMessage || "Unknown scraper error"}&quot;
+                      &quot;{lastErrorMessage || "Unknown scraper error"}&quot;
                     </span>
-                    . This usually indicates that the session cookies have expired or the dashboard URL is
-                    invalid. Please configure the importer with updated parameters.
+                    . Justdial redirected the scraper to its login page, which means the saved session cookies
+                    are no longer valid. Please export fresh cookies and update the importer configuration.
                   </p>
                 </div>
               </div>
@@ -311,7 +321,7 @@ export default async function CrmLeadSourcesPage() {
                         className="px-4 py-3 text-slate-500 dark:text-slate-400 truncate max-w-xs"
                         title={log.errorMessage || undefined}
                       >
-                        {log.errorMessage || "-"}
+                        {log.errorMessage?.replace(`${COOKIE_EXPIRED_TAG} `, "") || "-"}
                       </td>
                     </tr>
                   );
