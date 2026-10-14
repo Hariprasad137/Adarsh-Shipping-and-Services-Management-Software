@@ -199,7 +199,7 @@ export function MonolithThemePicker({
             }`}
           >
             <Icon size={13} />
-            <span className="text-sm">{item.label}</span>
+            <span className="hidden text-sm sm:inline">{item.label}</span>
           </button>
         );
       })}
@@ -523,13 +523,13 @@ function MonolithAppShellBody({
 
       <SidebarInset className="mnx-dashboard-frame">
         <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center space-x-2.5 text-xs font-medium">
+          <div className="flex min-w-0 items-center space-x-2.5 text-xs font-medium">
             {isMobile ? (
               <SidebarTrigger className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" />
             ) : null}
-            <span className="text-slate-400 dark:text-slate-500">Monolith</span>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-slate-900 dark:text-white font-semibold tracking-wide">{contextLabel}</span>
+            <span className="hidden text-slate-400 dark:text-slate-500 sm:inline">Monolith</span>
+            <span className="hidden text-slate-300 dark:text-slate-600 sm:inline">/</span>
+            <span className="truncate text-slate-900 dark:text-white font-semibold tracking-wide">{contextLabel}</span>
           </div>
 
           <div className="flex items-center space-x-4">
@@ -538,13 +538,22 @@ function MonolithAppShellBody({
               type="button"
               data-workpet-target="topbar-global-search"
               onClick={() => setSearchOpen(true)}
-              className="relative w-64 lg:w-72 flex items-center text-xs pl-9 pr-8 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 transition-colors"
+              className="relative hidden sm:flex sm:w-64 lg:w-72 items-center text-xs pl-9 pr-8 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 text-slate-400 dark:text-slate-500 transition-colors"
             >
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
               <span>Search workspaces…</span>
               <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 px-1.5 py-0.5 rounded font-mono font-medium">
                 ⌘K
               </kbd>
+            </button>
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search workspaces"
+              className="sm:hidden p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <Search size={16} />
             </button>
 
             <Link
