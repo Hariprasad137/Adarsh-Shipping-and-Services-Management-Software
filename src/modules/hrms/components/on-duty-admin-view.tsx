@@ -18,9 +18,8 @@ import {
   Waypoints,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
 type PersonSummary = {
@@ -169,6 +168,15 @@ const inputClass =
 
 const textareaClass =
   "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const primaryButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-600/25 transition-all hover:from-indigo-700 hover:to-indigo-800 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+
+const outlineButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 disabled:pointer-events-none disabled:opacity-60";
+
+const destructiveButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-rose-600/25 transition-all hover:from-rose-700 hover:to-rose-800 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   success:
@@ -624,9 +632,9 @@ export function OnDutyAdminView() {
         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
           {errorMessage || "On-duty administration is unavailable right now."}
         </p>
-        <Button type="button" variant="outline" onClick={fetchData}>
+        <button type="button" onClick={fetchData} className={outlineButtonClass}>
           Retry
-        </Button>
+        </button>
       </div>
     );
   }
@@ -734,20 +742,20 @@ export function OnDutyAdminView() {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" onClick={openCreateRequest}>
+          <button type="button" onClick={openCreateRequest} className={primaryButtonClass}>
             <Plus className="size-4" aria-hidden="true" />
             <span className="whitespace-nowrap">Create request</span>
-          </Button>
-          <ButtonLink href="/hrms/tracking" variant="outline" size="sm">
+          </button>
+          <Link href="/hrms/tracking" className={outlineButtonClass}>
             Field tracking
-          </ButtonLink>
-          <ButtonLink href="/hrms/reimbursement" variant="outline" size="sm">
+          </Link>
+          <Link href="/hrms/reimbursement" className={outlineButtonClass}>
             Review claims
-          </ButtonLink>
-          <Button type="button" variant="outline" onClick={fetchData} disabled={loading}>
+          </Link>
+          <button type="button" onClick={fetchData} disabled={loading} className={outlineButtonClass}>
             <RefreshCw className="size-4" aria-hidden="true" />
             <span className="whitespace-nowrap">Refresh</span>
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -821,23 +829,24 @@ export function OnDutyAdminView() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Button
+                        <button
                           type="button"
                           onClick={() => handleAction(request.id, "approve")}
                           disabled={submittingAction != null}
+                          className={primaryButtonClass}
                         >
                           <Check className="size-3.5" aria-hidden="true" />
                           Approve request
-                        </Button>
-                        <Button
+                        </button>
+                        <button
                           type="button"
-                          variant="outline"
                           onClick={() => setRejectModalRequest(request)}
                           disabled={submittingAction != null}
+                          className={outlineButtonClass}
                         >
                           <X className="size-3.5" aria-hidden="true" />
                           Reject
-                        </Button>
+                        </button>
                       </div>
                     </article>
                   ))
@@ -903,14 +912,14 @@ export function OnDutyAdminView() {
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {formatDistance(trip.totalDistanceKm)}
                         </p>
-                        <Button
+                        <button
                           type="button"
-                          variant="outline"
                           onClick={() => openRouteReview(trip.id)}
+                          className={outlineButtonClass}
                         >
                           Review route
                           <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </Button>
+                        </button>
                       </div>
                     </article>
                   ))
@@ -1120,7 +1129,7 @@ export function OnDutyAdminView() {
             />
           </FieldWrap>
           <FieldWrap label="Status">
-            <NativeSelect
+            <select
               value={historyStatus}
               onChange={(event) =>
                 setHistoryStatus(event.target.value as HistoryStatusFilter)
@@ -1134,7 +1143,7 @@ export function OnDutyAdminView() {
               <option value="COMPLETED">Completed</option>
               <option value="REJECTED">Rejected</option>
               <option value="CANCELLED">Cancelled</option>
-            </NativeSelect>
+            </select>
           </FieldWrap>
         </div>
 
@@ -1195,14 +1204,14 @@ export function OnDutyAdminView() {
                         {formatDistance(request.totalDistanceKm)}
                       </td>
                       <td className="px-4 py-3">
-                        <Button
+                        <button
                           type="button"
-                          variant="outline"
                           onClick={() => openRouteReview(request.id)}
+                          className={outlineButtonClass}
                         >
                           <FileSearch className="size-3.5" aria-hidden="true" />
                           Review
-                        </Button>
+                        </button>
                       </td>
                     </tr>
                   ))
@@ -1245,7 +1254,7 @@ export function OnDutyAdminView() {
         <div className="space-y-6 p-4 sm:p-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <FieldWrap label="Employee" htmlFor="on-duty-create-user" required>
-              <NativeSelect
+              <select
                 id="on-duty-create-user"
                 value={createForm.userId}
                 onChange={(event) => updateCreateForm("userId", event.target.value)}
@@ -1257,7 +1266,7 @@ export function OnDutyAdminView() {
                     {user.name}{user.designation ? ` - ${user.designation}` : ""}
                   </option>
                 ))}
-              </NativeSelect>
+              </select>
             </FieldWrap>
 
             <FieldWrap label="From date" htmlFor="on-duty-create-from" required>
@@ -1381,17 +1390,22 @@ export function OnDutyAdminView() {
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-5">
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={() => setCreateModalOpen(false)}
               disabled={creatingRequest}
+              className={outlineButtonClass}
             >
               Cancel
-            </Button>
-            <Button type="button" onClick={() => void submitCreateRequest()} disabled={creatingRequest}>
+            </button>
+            <button
+              type="button"
+              onClick={() => void submitCreateRequest()}
+              disabled={creatingRequest}
+              className={primaryButtonClass}
+            >
               {creatingRequest ? "Submitting..." : "Submit on-duty"}
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>
@@ -1455,17 +1469,17 @@ export function OnDutyAdminView() {
           </FieldWrap>
 
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={() => {
                 setRejectModalRequest(null);
                 setRejectReason("");
               }}
+              className={outlineButtonClass}
             >
               Cancel
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
               onClick={() => {
                 if (rejectModalRequest) {
@@ -1473,10 +1487,10 @@ export function OnDutyAdminView() {
                 }
               }}
               disabled={submittingAction != null}
-              className="bg-rose-600 hover:bg-rose-700 focus-visible:ring-rose-300"
+              className={destructiveButtonClass}
             >
               Reject request
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>
