@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlertTriangle, LocateFixed, MapPin, RadioTower, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { LocationBadge } from "./location-badge";
 import { ageSecondsOf, fetchJson, freshnessBadgeVariant, freshnessLabel, mapsLink, type LatestLocationRow } from "./shared";
 
@@ -102,7 +101,9 @@ export function OverviewTab({ onSelectEmployee }: { onSelectEmployee?: (userId: 
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button onClick={load} className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">
+          Try again
+        </button>
       </div>
     );
   }
@@ -146,13 +147,13 @@ export function OverviewTab({ onSelectEmployee }: { onSelectEmployee?: (userId: 
           </div>
           <div className="flex gap-2">
             {drill ? (
-              <Button variant="outline" size="sm" onClick={() => setDrill(null)}>
+              <button onClick={() => setDrill(null)} className="py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                 Clear filter
-              </Button>
+              </button>
             ) : null}
-            <Button variant="outline" size="sm" onClick={load}>
+            <button onClick={load} className="py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
               Refresh
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -209,9 +210,9 @@ export function OverviewTab({ onSelectEmployee }: { onSelectEmployee?: (userId: 
                       <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{row.latestPoint?.speed != null ? `${(row.latestPoint.speed * 3.6).toFixed(0)} km/h` : "—"}</td>
                       <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{row.latestPoint?.batteryLevel != null ? `${Math.round(row.latestPoint.batteryLevel)}%` : "—"}</td>
                       <td className="px-4 py-2.5">
-                        <Button variant="outline" size="sm" onClick={() => onSelectEmployee?.(row.userId)}>
+                        <button onClick={() => onSelectEmployee?.(row.userId)} className="py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                           View timeline
-                        </Button>
+                        </button>
                       </td>
                     </tr>
                   );

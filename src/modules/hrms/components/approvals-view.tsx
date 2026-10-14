@@ -14,7 +14,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface ApprovalsViewProps {
@@ -254,23 +253,24 @@ function ApprovalRow({
             }
           />
           <div className="flex flex-wrap justify-end gap-2">
-            <Button
+            <button
               type="button"
-              variant="destructive"
               disabled={isBusy}
               onClick={() => void onDecision(requestId, type, "REJECTED")}
+              className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-rose-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
             >
               <XCircle className="size-4" />
               Reject
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
               disabled={isBusy}
               onClick={() => void onDecision(requestId, type, "APPROVED")}
+              className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
             >
               <CheckCircle2 className="size-4" />
               {isBusy ? "Saving..." : "Approve"}
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -396,10 +396,10 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
               : "Your team approval queue is clear. New requests will appear here when they are routed to you."}
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={() => void fetchApprovals()}>
+        <button type="button" onClick={() => void fetchApprovals()} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">
           <RefreshCw className="size-4" />
           Refresh inbox
-        </Button>
+        </button>
       </div>
     );
   }
@@ -423,14 +423,14 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
               </p>
             </div>
           </div>
-          <Button
+          <button
             type="button"
-            variant="outline"
             onClick={() => void fetchApprovals()}
+            className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
           >
             <RefreshCw className="size-4" />
             Refresh inbox
-          </Button>
+          </button>
         </div>
       </div>
 

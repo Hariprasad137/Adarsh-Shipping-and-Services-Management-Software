@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 
 type FieldType =
   | "TEXT"
@@ -297,11 +296,22 @@ export function EmployeeProfileFields() {
       </div>
 
       <div className="mt-4 flex gap-2">
-        <Button onClick={save} disabled={saving}>
+        <button
+          onClick={save}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+        >
           {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
           {editingId ? "Update field" : "Add field"}
-        </Button>
-        {editingId ? <Button variant="outline" onClick={reset}>Cancel</Button> : null}
+        </button>
+        {editingId ? (
+          <button
+            onClick={reset}
+            className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+          >
+            Cancel
+          </button>
+        ) : null}
       </div>
 
       <div className="mt-6 space-y-2 border-t border-slate-200/90 dark:border-slate-800 pt-5">
@@ -332,17 +342,20 @@ export function EmployeeProfileFields() {
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <Button size="icon" variant="outline" aria-label={`Edit ${field.label}`} onClick={() => edit(field)}>
+                <button
+                  aria-label={`Edit ${field.label}`}
+                  onClick={() => edit(field)}
+                  className="inline-flex items-center justify-center size-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
                   <Pencil className="size-4" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="destructive"
+                </button>
+                <button
                   aria-label={`Delete ${field.label}`}
                   onClick={() => remove(field)}
+                  className="inline-flex items-center justify-center size-9 rounded-lg border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
                 >
                   <Trash2 className="size-4" />
-                </Button>
+                </button>
               </div>
             </div>
           ))

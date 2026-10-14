@@ -2,7 +2,6 @@
 
 import { Loader2, X } from "lucide-react";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
-import { Button } from "@/components/ui/button";
 
 type LetterPdfPreviewModalProps = {
   open: boolean;
@@ -82,9 +81,13 @@ export function LetterPdfPreviewModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="icon" variant="outline" onClick={onClose} aria-label="Close preview">
+            <button
+              onClick={onClose}
+              aria-label="Close preview"
+              className="inline-flex items-center justify-center size-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
               <X className="size-5" />
-            </Button>
+            </button>
           </div>
         </header>
 

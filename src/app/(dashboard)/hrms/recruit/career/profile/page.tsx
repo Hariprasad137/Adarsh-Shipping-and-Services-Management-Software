@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect } from "react";
 
 type Profile = {
@@ -170,7 +168,7 @@ export default function CareerProfilePage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <FieldLabel>Workplace Preference</FieldLabel>
-                <NativeSelect
+                <select
                   value={profile.workplacePreference}
                   onChange={(e) => set("workplacePreference", e.target.value)}
                   className={selectClass}
@@ -179,11 +177,11 @@ export default function CareerProfilePage() {
                   <option value="REMOTE">Remote</option>
                   <option value="HYBRID">Hybrid</option>
                   <option value="ONSITE">On-site</option>
-                </NativeSelect>
+                </select>
               </div>
               <div>
                 <FieldLabel>Seniority</FieldLabel>
-                <NativeSelect
+                <select
                   value={profile.seniority ?? ""}
                   onChange={(e) => set("seniority", e.target.value || null)}
                   className={selectClass}
@@ -194,7 +192,7 @@ export default function CareerProfilePage() {
                   <option value="SENIOR">Senior</option>
                   <option value="LEAD">Lead / Manager</option>
                   <option value="EXECUTIVE">Executive</option>
-                </NativeSelect>
+                </select>
               </div>
             </div>
             <div>
@@ -231,7 +229,7 @@ export default function CareerProfilePage() {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <FieldLabel>Currency</FieldLabel>
-              <NativeSelect
+              <select
                 value={profile.compensationCcy}
                 onChange={(e) => set("compensationCcy", e.target.value)}
                 className={selectClass}
@@ -239,7 +237,7 @@ export default function CareerProfilePage() {
                 <option value="INR">INR</option>
                 <option value="USD">USD</option>
                 <option value="AED">AED</option>
-              </NativeSelect>
+              </select>
             </div>
             <div>
               <FieldLabel>Min (annual)</FieldLabel>
@@ -314,7 +312,7 @@ export default function CareerProfilePage() {
           {profile.alertsEnabled && (
             <div>
               <FieldLabel>Frequency</FieldLabel>
-              <NativeSelect
+              <select
                 value={profile.alertFrequency}
                 onChange={(e) => set("alertFrequency", e.target.value)}
                 className={selectClass}
@@ -322,15 +320,19 @@ export default function CareerProfilePage() {
                 <option value="INSTANT">Instant</option>
                 <option value="DAILY">Daily digest</option>
                 <option value="WEEKLY">Weekly digest</option>
-              </NativeSelect>
+              </select>
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={saving}>
+          <button
+            type="submit"
+            disabled={saving}
+            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+          >
             {saving ? "Saving..." : "Save Profile"}
-          </Button>
+          </button>
           {saved && (
             <span className="text-sm text-emerald-600 dark:text-emerald-400">Saved!</span>
           )}

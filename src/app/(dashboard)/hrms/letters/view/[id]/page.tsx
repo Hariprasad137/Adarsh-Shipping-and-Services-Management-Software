@@ -14,7 +14,6 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 
 const cardClass =
   "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
@@ -351,10 +350,10 @@ export default function EmployeeLetterViewPage({
                   />
                 </div>
 
-                <Button
+                <button
                   type="submit"
                   disabled={signing}
-                  className="w-full flex items-center justify-center gap-2"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
                 >
                   {signing ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -362,7 +361,7 @@ export default function EmployeeLetterViewPage({
                     <Signature className="size-4" />
                   )}
                   <span>Sign & Accept Document</span>
-                </Button>
+                </button>
               </form>
             ) : (
               <div className="border border-amber-200 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/20 rounded-xl p-4 text-center space-y-2 text-amber-700 dark:text-amber-400">

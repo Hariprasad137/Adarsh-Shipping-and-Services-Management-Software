@@ -6,7 +6,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, FilePenLine, Loader2, Plus } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { LetterPdfPreviewModal } from "@/modules/hrms/components/letter-pdf-preview-modal";
 import {
   type TemplateRecord,
@@ -180,10 +179,10 @@ export function LetterPreparationPage() {
             <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">Prepare letter</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Only HR letter managers can draft new document requests.</p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => router.push("/hrms/letters")}>
+          <button onClick={() => router.push("/hrms/letters")} className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60">
             <ArrowLeft className="size-4" />
             <span>Back to letters</span>
-          </Button>
+          </button>
         </div>
         <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-4 py-3 text-sm">
           You do not have permission to prepare new HR letters from this workspace.
@@ -204,15 +203,14 @@ export function LetterPreparationPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => router.push("/hrms/letters")}>
+            <button onClick={() => router.push("/hrms/letters")} className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60">
               <ArrowLeft className="size-4" />
               <span>Back</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
+            </button>
+            <button
               onClick={() => void handleOpenPreview()}
               disabled={!activeTemplate || !wizardUserId || previewing}
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60"
             >
               {previewing ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -220,12 +218,12 @@ export function LetterPreparationPage() {
                 <Eye className="size-4" />
               )}
               <span>{previewing ? "Opening preview..." : "Preview letter"}</span>
-            </Button>
-            <Button
-              size="sm"
+            </button>
+            <button
               type="submit"
               form="letter-preparation-form"
               disabled={submitting || !wizardUserId || !wizardTemplateId}
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -233,7 +231,7 @@ export function LetterPreparationPage() {
                 <Plus className="size-4" />
               )}
               <span>{submitting ? "Creating..." : "Create draft"}</span>
-            </Button>
+            </button>
           </div>
         </div>
 

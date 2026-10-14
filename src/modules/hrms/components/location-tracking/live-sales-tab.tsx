@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Navigation, PhoneCall, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { LocationBadge } from "./location-badge";
 import { ageSecondsOf, fetchJson, freshnessBadgeVariant, freshnessLabel, mapsLink, type LatestLocationRow } from "./shared";
 
@@ -52,7 +51,12 @@ export function LiveSalesTab() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button
+          onClick={load}
+          className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+        >
+          Try again
+        </button>
       </div>
     );
   }

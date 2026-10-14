@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { LocationBadge, type LocationBadgeTone } from "./location-badge";
 import { fetchJson } from "./shared";
 
@@ -65,7 +64,12 @@ export function ExceptionsTab() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button
+          onClick={load}
+          className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -122,15 +126,24 @@ export function ExceptionsTab() {
                     <div className="flex flex-col items-start gap-1.5">
                       {exc.status !== "RESOLVED" && exc.status !== "DISMISSED" ? (
                         <>
-                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "REQUEST_EXPLANATION")}>
+                          <button
+                            className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                            onClick={() => review(exc.id, "REQUEST_EXPLANATION")}
+                          >
                             Request explanation
-                          </Button>
-                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "RESOLVE")}>
+                          </button>
+                          <button
+                            className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                            onClick={() => review(exc.id, "RESOLVE")}
+                          >
                             Resolve
-                          </Button>
-                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => review(exc.id, "DISMISS")}>
+                          </button>
+                          <button
+                            className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                            onClick={() => review(exc.id, "DISMISS")}
+                          >
                             Dismiss
-                          </Button>
+                          </button>
                         </>
                       ) : (
                         "—"

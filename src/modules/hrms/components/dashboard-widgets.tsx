@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { Megaphone, Calendar, CheckSquare, Gift, Users, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface DashboardWidgetsProps {
   widgetsConfig: Array<{ key: string; title: string; visible: boolean; order: number; width: "sm" | "md" | "lg" | "full" }>;
@@ -31,16 +30,16 @@ export function DashboardWidgets({
         return (
           <div className="space-y-3">
             {data.announcements.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No announcements published yet.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">No announcements published yet.</p>
             ) : (
               data.announcements.map((item) => (
-                <div key={item.id} className="border-b border-slate-100 pb-2.5 last:border-0 last:pb-0">
-                  <h4 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                <div key={item.id} className="border-b border-slate-100 dark:border-slate-800 pb-2.5 last:border-0 last:pb-0">
+                  <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                     <Megaphone className="size-3.5 text-[#F9D972] shrink-0" />
                     {item.title}
                   </h4>
-                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">{item.body}</p>
-                  <span className="text-[9px] text-slate-400 mt-1 block">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{item.body}</p>
+                  <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 block">
                     Posted on {new Date(item.createdAt).toLocaleDateString()}
                   </span>
                 </div>
@@ -53,18 +52,18 @@ export function DashboardWidgets({
         return (
           <div className="space-y-3">
             {data.upcomingHolidays.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No upcoming holidays scheduled.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">No upcoming holidays scheduled.</p>
             ) : (
               data.upcomingHolidays.map((item) => (
-                <div key={item.id} className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <div key={item.id} className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
                   <div className="flex items-center gap-2.5">
                     <Calendar className="size-3.5 text-indigo-500 shrink-0" />
                     <div>
-                      <h4 className="text-xs font-semibold text-slate-700">{item.name}</h4>
-                      <p className="text-[10px] text-slate-400">{item.holidayType}</p>
+                      <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-200">{item.name}</h4>
+                      <p className="text-[10px] text-slate-400 dark:text-slate-500">{item.holidayType}</p>
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                     {new Date(item.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                   </span>
                 </div>
@@ -77,22 +76,22 @@ export function DashboardWidgets({
         return (
           <div className="space-y-3">
             {data.recentTasks.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No pending tasks. You are all caught up!</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">No pending tasks. You are all caught up!</p>
             ) : (
               data.recentTasks.map((item) => (
-                <div key={item.id} className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <div key={item.id} className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
                   <div className="flex items-center gap-2.5">
                     <CheckSquare className="size-3.5 text-[#F9D972] shrink-0" />
                     <div>
-                      <h4 className="text-xs font-semibold text-slate-700 line-clamp-1">{item.title}</h4>
+                      <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-200 line-clamp-1">{item.title}</h4>
                       <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
-                        item.priority === "HIGH" ? "bg-rose-50 text-rose-500 border border-rose-100" : "bg-slate-50 text-slate-500 border border-slate-200"
+                        item.priority === "HIGH" ? "bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 border border-rose-100 dark:border-rose-900" : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
                       }`}>
                         {item.priority}
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     Due: {new Date(item.dueDate).toLocaleDateString()}
                   </span>
                 </div>
@@ -105,29 +104,29 @@ export function DashboardWidgets({
         return (
           <div className="flex flex-col items-center justify-center py-6 text-center">
             <Gift className="size-8 text-pink-500 mb-2" />
-            <p className="text-xs font-semibold text-slate-700">Birthdays Today</p>
-            <p className="text-[11px] text-slate-400 mt-1">No colleague birthdays today.</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Birthdays Today</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">No colleague birthdays today.</p>
           </div>
         );
 
       case "QUICKLINKS":
         return (
           <div className="grid grid-cols-2 gap-2">
-            <Link href="/attendance/leaves" className="p-2.5 border border-slate-100 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 transition-all flex flex-col items-center">
+            <Link href="/attendance/leaves" className="p-2.5 border border-slate-100 dark:border-slate-800 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col items-center">
               <Calendar className="size-4 text-[#F9D972] mb-1" />
-              <span className="text-[10.5px] font-semibold text-slate-700">Apply Leave</span>
+              <span className="text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">Apply Leave</span>
             </Link>
-            <Link href="/hrms/helpdesk" className="p-2.5 border border-slate-100 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 transition-all flex flex-col items-center">
+            <Link href="/hrms/helpdesk" className="p-2.5 border border-slate-100 dark:border-slate-800 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col items-center">
               <Megaphone className="size-4 text-indigo-500 mb-1" />
-              <span className="text-[10.5px] font-semibold text-slate-700">Ask HR</span>
+              <span className="text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">Ask HR</span>
             </Link>
-            <Link href="/attendance/timesheets" className="p-2.5 border border-slate-100 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 transition-all flex flex-col items-center">
+            <Link href="/attendance/timesheets" className="p-2.5 border border-slate-100 dark:border-slate-800 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col items-center">
               <CheckSquare className="size-4 text-emerald-500 mb-1" />
-              <span className="text-[10.5px] font-semibold text-slate-700">Log Timesheet</span>
+              <span className="text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">Log Timesheet</span>
             </Link>
-            <Link href="/hrms/files" className="p-2.5 border border-slate-100 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 transition-all flex flex-col items-center">
+            <Link href="/hrms/files" className="p-2.5 border border-slate-100 dark:border-slate-800 hover:border-[#F9D972] rounded-xl text-center bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col items-center">
               <FileText className="size-4 text-amber-500 mb-1" />
-              <span className="text-[10.5px] font-semibold text-slate-700">My Files</span>
+              <span className="text-[10.5px] font-semibold text-slate-700 dark:text-slate-200">My Files</span>
             </Link>
           </div>
         );
@@ -136,8 +135,8 @@ export function DashboardWidgets({
         return (
           <div className="flex flex-col items-center justify-center py-6 text-center">
             <Users className="size-8 text-indigo-500 mb-2" />
-            <p className="text-xs font-semibold text-slate-700">{key}</p>
-            <p className="text-[11px] text-slate-400 mt-1">Ready for custom workflows.</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">{key}</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Ready for custom workflows.</p>
           </div>
         );
     }
@@ -158,15 +157,18 @@ export function DashboardWidgets({
       {sortedWidgets.map((widget) => (
         <div
           key={widget.key}
-          className={`${getWidthClass(widget.width)} bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col`}
+          className={`${getWidthClass(widget.width)} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col`}
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 shrink-0">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 shrink-0">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {widget.title}
             </h3>
-            <Button size="sm" variant="outline" onClick={() => onToggleWidget(widget.key)}>
+            <button
+              onClick={() => onToggleWidget(widget.key)}
+              className="py-1 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+            >
               Hide
-            </Button>
+            </button>
           </div>
           <div className="flex-1 overflow-y-auto">
             {renderWidgetContent(widget.key)}

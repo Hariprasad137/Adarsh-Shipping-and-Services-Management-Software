@@ -8,7 +8,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type IncentiveRow = {
@@ -212,10 +211,14 @@ export function HrmsIncentivesClient({
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Incentive approvals</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Review CRM-submitted incentive claims, confirm the payout decision, and keep payroll status current.</p>
             </div>
-            <Button variant="outline" size="sm" className="shrink-0" onClick={() => void refresh()} disabled={loading}>
+            <button
+              className="shrink-0 inline-flex items-center gap-1.5 py-2 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60"
+              onClick={() => void refresh()}
+              disabled={loading}
+            >
               <RefreshCcw size={14} aria-hidden="true" />
               <span className="whitespace-nowrap">Refresh</span>
-            </Button>
+            </button>
           </div>
           <div className="p-5 space-y-4">
             <div className="grid gap-4 md:grid-cols-[minmax(0,0.55fr)_minmax(0,0.45fr)]">
@@ -284,13 +287,16 @@ export function HrmsIncentivesClient({
                           <StatusBadge status={row.status} />
                         </td>
                         <td className="px-4 py-2.5 text-right">
-                          <Button
-                            size="sm"
-                            variant={selected?.id === row.id ? "default" : "outline"}
+                          <button
+                            className={
+                              selected?.id === row.id
+                                ? "py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all"
+                                : "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                            }
                             onClick={() => openRow(row)}
                           >
                             Open
-                          </Button>
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -374,10 +380,14 @@ export function HrmsIncentivesClient({
                   </div>
 
                   <div className="flex justify-end">
-                    <Button onClick={() => void save()} disabled={saving}>
+                    <button
+                      className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                      onClick={() => void save()}
+                      disabled={saving}
+                    >
                       <ShieldCheck size={14} aria-hidden="true" />
                       {saving ? "Saving..." : "Save decision"}
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </>

@@ -1,10 +1,8 @@
 "use client";
 
-import { Button, ButtonLink } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const cardClass =
   "space-y-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs";
@@ -121,7 +119,7 @@ export default function NewJobPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <FieldLabel>Workplace Type</FieldLabel>
-                <NativeSelect
+                <select
                   value={form.workplaceType}
                   onChange={(e) => set("workplaceType", e.target.value)}
                   className={selectClass}
@@ -129,11 +127,11 @@ export default function NewJobPage() {
                   <option value="ONSITE">On-site</option>
                   <option value="HYBRID">Hybrid</option>
                   <option value="REMOTE">Remote</option>
-                </NativeSelect>
+                </select>
               </div>
               <div>
                 <FieldLabel>Employment Type</FieldLabel>
-                <NativeSelect
+                <select
                   value={form.employmentType}
                   onChange={(e) => set("employmentType", e.target.value)}
                   className={selectClass}
@@ -142,7 +140,7 @@ export default function NewJobPage() {
                   <option value="PART_TIME">Part Time</option>
                   <option value="CONTRACT">Contract</option>
                   <option value="INTERNSHIP">Internship</option>
-                </NativeSelect>
+                </select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -158,10 +156,11 @@ export default function NewJobPage() {
               </div>
               <div>
                 <FieldLabel>Target Fill Date</FieldLabel>
-                <DateInput
+                <input
+                  type="date"
                   value={form.targetFillDate}
                   onChange={(e) => set("targetFillDate", e.target.value)}
-                  className="w-full"
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -199,7 +198,7 @@ export default function NewJobPage() {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <FieldLabel>Currency</FieldLabel>
-              <NativeSelect
+              <select
                 value={form.salaryCcy}
                 onChange={(e) => set("salaryCcy", e.target.value)}
                 className={selectClass}
@@ -208,7 +207,7 @@ export default function NewJobPage() {
                 <option value="USD">USD</option>
                 <option value="AED">AED</option>
                 <option value="EUR">EUR</option>
-              </NativeSelect>
+              </select>
             </div>
             <div>
               <FieldLabel>Min (annual)</FieldLabel>
@@ -242,12 +241,19 @@ export default function NewJobPage() {
         )}
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={saving}>
+          <button
+            type="submit"
+            disabled={saving}
+            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+          >
             {saving ? "Saving..." : "Post Job"}
-          </Button>
-          <ButtonLink href="/hrms/recruit/employer/jobs" variant="outline">
+          </button>
+          <Link
+            href="/hrms/recruit/employer/jobs"
+            className="py-2.5 px-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+          >
             Cancel
-          </ButtonLink>
+          </Link>
         </div>
       </form>
     </div>

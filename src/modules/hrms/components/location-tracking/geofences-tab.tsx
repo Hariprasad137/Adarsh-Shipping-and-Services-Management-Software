@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { LocationBadge } from "./location-badge";
@@ -158,7 +157,12 @@ export function GeofencesTab() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button
+          onClick={load}
+          className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -179,9 +183,12 @@ export function GeofencesTab() {
             Circular geofences for offices, branches, warehouses, ports, CFS, customers, worksites, sales territories and restricted zones. The data model also supports polygon shapes; the draw tool currently creates circles only.
           </p>
         </div>
-        <Button size="sm" onClick={() => setModalOpen(true)}>
+        <button
+          onClick={() => setModalOpen(true)}
+          className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99]"
+        >
           New geofence
-        </Button>
+        </button>
       </div>
 
       <div className="p-6 pb-0">
@@ -219,9 +226,12 @@ export function GeofencesTab() {
                   </td>
                   <td className="px-4 py-2.5">
                     {gf.isActive ? (
-                      <Button variant="outline" size="sm" onClick={() => deactivate(gf.id)}>
+                      <button
+                        onClick={() => deactivate(gf.id)}
+                        className="py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                      >
                         Deactivate
-                      </Button>
+                      </button>
                     ) : (
                       "—"
                     )}
@@ -256,14 +266,17 @@ export function GeofencesTab() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Draw on map</p>
-              <Button
+              <button
                 type="button"
-                variant={drawing ? "default" : "outline"}
-                size="sm"
                 onClick={() => setDrawing((d) => !d)}
+                className={
+                  drawing
+                    ? "py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all"
+                    : "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
+                }
               >
                 {drawing ? "Drawing… click map" : "Draw circle"}
-              </Button>
+              </button>
             </div>
             <GeofenceMap
               existing={geofences ?? []}
@@ -311,12 +324,20 @@ export function GeofencesTab() {
             <Input id="gf-address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />
           </Field>
           <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
-            <Button variant="outline" onClick={() => setModalOpen(false)} disabled={saving}>
+            <button
+              onClick={() => setModalOpen(false)}
+              disabled={saving}
+              className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
+            >
               Cancel
-            </Button>
-            <Button onClick={submit} disabled={saving}>
+            </button>
+            <button
+              onClick={submit}
+              disabled={saving}
+              className="py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+            >
               {saving ? "Creating…" : "Create geofence"}
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>

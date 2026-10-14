@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { LocationBadge } from "./location-badge";
@@ -163,7 +162,9 @@ export function SettingsTab() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button onClick={load} className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">
+          Try again
+        </button>
       </div>
     );
   }
@@ -207,9 +208,9 @@ export function SettingsTab() {
           Auto-checkout employee after consecutive capture failures (disabled by default — enable only if this matches an existing business rule)
         </label>
         <div className="mt-4">
-          <Button onClick={save} disabled={saving}>
+          <button onClick={save} disabled={saving} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
             {saving ? "Saving…" : "Save policy"}
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -221,9 +222,9 @@ export function SettingsTab() {
               Employee-specific overrides take priority over the org policy. Branch/department/designation scoping is supported by the API and data model but has no picker here yet — this org doesn&apos;t currently expose a branch/department list API for the UI to reuse.
             </p>
           </div>
-          <Button size="sm" onClick={() => setOverrideModalOpen(true)}>
+          <button onClick={() => setOverrideModalOpen(true)} className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99]">
             Add employee override
-          </Button>
+          </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -315,12 +316,12 @@ export function SettingsTab() {
             ))}
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
-            <Button variant="outline" onClick={() => setOverrideModalOpen(false)} disabled={overrideSaving}>
+            <button onClick={() => setOverrideModalOpen(false)} disabled={overrideSaving} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60">
               Cancel
-            </Button>
-            <Button onClick={saveOverride} disabled={overrideSaving}>
+            </button>
+            <button onClick={saveOverride} disabled={overrideSaving} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
               {overrideSaving ? "Saving…" : "Save override"}
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>

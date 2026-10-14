@@ -20,7 +20,6 @@ import {
   UsersRound,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
 
@@ -253,9 +252,9 @@ export function FilesView() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={() => void loadDocuments()}>
+        <button onClick={() => void loadDocuments()} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60">
           Try again
-        </Button>
+        </button>
       </div>
     );
   }
@@ -271,10 +270,10 @@ export function FilesView() {
           </p>
         </div>
         {data?.permissions.canUpload ? (
-          <Button onClick={() => setShowUpload((value) => !value)}>
+          <button onClick={() => setShowUpload((value) => !value)} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
             <Upload className="size-4" aria-hidden="true" />
             {showUpload ? "Close upload" : "Upload file"}
-          </Button>
+          </button>
         ) : null}
       </div>
 
@@ -288,16 +287,16 @@ export function FilesView() {
             const Icon = tab.icon;
             const active = category === tab.category;
             return (
-              <Button
+              <button
                 key={tab.category}
                 role="tab"
                 aria-selected={active}
-                variant={active ? "default" : "outline"}
                 onClick={() => changeCategory(tab.category)}
+                className={active ? "inline-flex items-center gap-1.5 py-2 px-3.5 bg-indigo-600 text-white font-semibold text-sm rounded-xl shadow-sm transition-all" : "inline-flex items-center gap-1.5 py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"}
               >
                 <Icon className="size-4" aria-hidden="true" />
                 {tab.label}
-              </Button>
+              </button>
             );
           })}
         </div>
@@ -364,23 +363,24 @@ export function FilesView() {
               helperText="PDF, image, spreadsheet, document, or other business file · maximum 25 MB"
             />
             <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
+              <button
                 disabled={uploading}
                 onClick={() => {
                   setShowUpload(false);
                   setSelectedFile(null);
                 }}
+                className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
               >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 disabled={!selectedFile || uploading}
                 onClick={() => void uploadSelectedFile()}
+                className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 <Upload className="size-4" aria-hidden="true" />
                 {uploading ? "Saving…" : "Save to Shared Drive"}
-              </Button>
+              </button>
             </div>
           </div>
         ) : null}
@@ -462,14 +462,14 @@ export function FilesView() {
                     <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{formatBytes(file.sizeBytes)}</td>
                     <td className="px-4 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <ButtonLink variant="outline" size="sm" href={file.downloadUrl} target="_blank" rel="noreferrer">
+                        <a href={file.downloadUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                           <Eye className="size-4" aria-hidden="true" />
                           Open
-                        </ButtonLink>
-                        <ButtonLink variant="outline" size="sm" href={`${file.downloadUrl}?download=true`}>
+                        </a>
+                        <a href={`${file.downloadUrl}?download=true`} className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                           <Download className="size-4" aria-hidden="true" />
                           Download
-                        </ButtonLink>
+                        </a>
                       </div>
                     </td>
                   </tr>

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { LocationBadge, type LocationBadgeTone } from "./location-badge";
@@ -160,7 +159,9 @@ export function VisitsTab() {
     return (
       <div className={`${cardClass} p-10 flex flex-col items-center text-center gap-3`}>
         <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-        <Button variant="outline" onClick={load}>Try again</Button>
+        <button onClick={load} className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">
+          Try again
+        </button>
       </div>
     );
   }
@@ -181,9 +182,9 @@ export function VisitsTab() {
             Auto-detected from customer geofence dwell time (never silently promoted to a verified meeting) plus manager-planned visits.
           </p>
         </div>
-        <Button size="sm" onClick={() => setModalOpen(true)}>
+        <button onClick={() => setModalOpen(true)} className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99]">
           New visit
-        </Button>
+        </button>
       </div>
 
       {readyForConfirmation.length > 0 ? (
@@ -231,18 +232,18 @@ export function VisitsTab() {
                     <div className="flex flex-col items-start gap-1.5">
                       {v.status === "DETECTED" ? (
                         <>
-                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => act(v.id, "confirm")}>
+                          <button onClick={() => act(v.id, "confirm")} className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                             Create Visit
-                          </Button>
-                          <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => act(v.id, "dismiss")}>
+                          </button>
+                          <button onClick={() => act(v.id, "dismiss")} className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                             Not a Visit
-                          </Button>
+                          </button>
                         </>
                       ) : null}
                       {v.status === "IN_PROGRESS" || v.status === "CONFIRMED" ? (
-                        <Button className="whitespace-nowrap" variant="outline" size="sm" onClick={() => setCompletingVisit(v)}>
+                        <button onClick={() => setCompletingVisit(v)} className="whitespace-nowrap py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all">
                           Complete
-                        </Button>
+                        </button>
                       ) : null}
                     </div>
                   </td>
@@ -293,12 +294,12 @@ export function VisitsTab() {
             <textarea id="visit-notes" rows={3} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} className={textareaClass} />
           </Field>
           <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
-            <Button variant="outline" onClick={() => setModalOpen(false)} disabled={saving}>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60">
               Cancel
-            </Button>
-            <Button onClick={submit} disabled={saving}>
+            </button>
+            <button onClick={submit} disabled={saving} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
               {saving ? "Saving…" : "Create visit"}
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>
@@ -321,12 +322,12 @@ export function VisitsTab() {
             <Input id="visit-followup" type="datetime-local" value={completeForm.followUpAt} onChange={(e) => setCompleteForm((f) => ({ ...f, followUpAt: e.target.value }))} />
           </Field>
           <div className="flex justify-end gap-2 border-t border-slate-200/90 dark:border-slate-800 pt-4">
-            <Button variant="outline" onClick={() => setCompletingVisit(null)} disabled={completing}>
+            <button onClick={() => setCompletingVisit(null)} disabled={completing} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60">
               Cancel
-            </Button>
-            <Button onClick={submitCompletion} disabled={completing}>
+            </button>
+            <button onClick={submitCompletion} disabled={completing} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
               {completing ? "Saving…" : "Mark completed"}
-            </Button>
+            </button>
           </div>
         </div>
       </WorkspaceDialogLayer>

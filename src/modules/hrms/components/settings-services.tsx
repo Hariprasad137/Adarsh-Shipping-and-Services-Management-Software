@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-
 import React, { useState, useEffect } from "react";
 import { Settings, Save } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
@@ -60,10 +58,15 @@ export function SettingsServices({
           <Settings className="size-5 text-(--frappe-primary)" />
           Custom Services Manager
         </h3>
-        <Button type="button" size="sm" disabled={updating || loading} onClick={handleSave}>
+        <button
+          type="button"
+          disabled={updating || loading}
+          onClick={handleSave}
+          className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
+        >
           <Save className="size-3.5" />
           Save Configurations
-        </Button>
+        </button>
       </div>
 
       {loading ? (

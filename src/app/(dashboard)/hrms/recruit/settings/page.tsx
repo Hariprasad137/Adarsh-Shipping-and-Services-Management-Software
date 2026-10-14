@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 
 type Settings = {
@@ -319,9 +318,13 @@ export default function RecruitSettingsPage() {
         )}
 
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={saving}>
+          <button
+            type="submit"
+            disabled={saving}
+            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+          >
             {saving ? "Saving..." : "Save Settings"}
-          </Button>
+          </button>
           {saved && (
             <span className="text-sm text-emerald-600 dark:text-emerald-400">Saved!</span>
           )}

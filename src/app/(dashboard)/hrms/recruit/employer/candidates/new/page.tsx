@@ -1,7 +1,5 @@
 "use client";
 
-import { Button, ButtonLink } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -126,14 +124,14 @@ export default function NewCandidatePage() {
               </li>
             ))}
           </ul>
-          <Button
+          <button
             type="button"
             onClick={proceedAnyway}
             disabled={saving}
-            className="bg-amber-500 hover:bg-amber-600 focus-visible:ring-amber-300"
+            className="py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl shadow-lg shadow-amber-500/25 transition-all active:scale-[0.99] disabled:opacity-60"
           >
             Create Anyway
-          </Button>
+          </button>
         </div>
       )}
 
@@ -215,7 +213,7 @@ export default function NewCandidatePage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <FieldLabel>Source</FieldLabel>
-              <NativeSelect
+              <select
                 value={form.source}
                 onChange={(e) => set("source", e.target.value)}
                 className={selectClass}
@@ -227,7 +225,7 @@ export default function NewCandidatePage() {
                 <option value="LINKEDIN">LinkedIn</option>
                 <option value="CAMPUS">Campus Hire</option>
                 <option value="OTHER">Other</option>
-              </NativeSelect>
+              </select>
             </div>
             <div>
               <FieldLabel>Source Details</FieldLabel>
@@ -248,12 +246,19 @@ export default function NewCandidatePage() {
         )}
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={saving}>
+          <button
+            type="submit"
+            disabled={saving}
+            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+          >
             {saving ? "Saving..." : "Add Candidate"}
-          </Button>
-          <ButtonLink href="/hrms/recruit/employer/candidates" variant="outline">
+          </button>
+          <Link
+            href="/hrms/recruit/employer/candidates"
+            className="py-2.5 px-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
+          >
             Cancel
-          </ButtonLink>
+          </Link>
         </div>
       </form>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import React, { useState, useEffect } from "react";
 import {
@@ -161,10 +160,10 @@ export function TasksView() {
             </div>
           </div>
 
-          <Button type="button" onClick={() => setShowForm(true)}>
+          <button type="button" onClick={() => setShowForm(true)} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
             <Plus className="size-4" />
             <span>Create Task</span>
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -251,12 +250,12 @@ export function TasksView() {
               </div>
             </div>
             <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200/90 dark:border-slate-800 pt-4">
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+              <button type="button" onClick={() => setShowForm(false)} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">
                 Cancel
-              </Button>
-              <Button type="submit" disabled={submitting}>
+              </button>
+              <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
                 {submitting ? "Saving..." : "Create Task"}
-              </Button>
+              </button>
             </div>
           </form>
         </div>
