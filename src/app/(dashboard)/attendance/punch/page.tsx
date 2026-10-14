@@ -27,6 +27,27 @@ async function fetchMonthSessions(
   const config = getEsslConfig();
   if (!config) return {};
 
+  // The eSSL box is a real network SQL Server and occasionally drops a single
+  // connection attempt. Without a retry, one transient failure here blanks
+  // every day's timeline bar for the whole month (every row relies on this
+  // one query), even though a per-day click succeeds moments later on its
+  // own fresh connection. One retry is cheap — it's the same single query.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetchMonthSessionsOnce(employeeNumber, year, month, config);
+    } catch {
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  return {};
+}
+
+async function fetchMonthSessionsOnce(
+  employeeNumber: number,
+  year: number,
+  month: number,
+  config: NonNullable<ReturnType<typeof getEsslConfig>>
+): Promise<Record<string, PunchSession[]>> {
   let pool: mssql.ConnectionPool | null = null;
   try {
     pool = await mssql.connect({ ...config, connectionTimeout: 5000, requestTimeout: 10000 });
@@ -76,8 +97,6 @@ async function fetchMonthSessions(
       out[date] = pairPunches(rawPunches);
     }
     return out;
-  } catch {
-    return {};
   } finally {
     if (pool) {
       try { await pool.close(); } catch {}
