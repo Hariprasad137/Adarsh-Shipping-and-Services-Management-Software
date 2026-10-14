@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect, useCallback } from "react";
 import { Search } from "@carbon/icons-react";
 import {
@@ -95,7 +93,7 @@ export default function RecruitAuditPage() {
             className={`${inputClass} pl-9`}
           />
         </div>
-        <NativeSelect
+        <select
           value={action}
           onChange={(e) => setAction(e.target.value)}
           className={selectClass}
@@ -108,7 +106,7 @@ export default function RecruitAuditPage() {
           <option value="recruit.screening">Screening events</option>
           <option value="recruit.interview">Interview events</option>
           <option value="recruit.settings">Settings changes</option>
-        </NativeSelect>
+        </select>
       </div>
 
       <OperationalDataTable>
@@ -190,9 +188,14 @@ export default function RecruitAuditPage() {
 
       {hasMore && (
         <div className="text-center">
-          <Button variant="outline" onClick={() => load(page + 1)} disabled={loading}>
+          <button
+            type="button"
+            onClick={() => load(page + 1)}
+            disabled={loading}
+            className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
+          >
             {loading ? "Loading..." : "Load more"}
-          </Button>
+          </button>
         </div>
       )}
     </div>

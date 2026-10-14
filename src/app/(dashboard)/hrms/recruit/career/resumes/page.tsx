@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { Add, DocumentAdd, Star, StarFilled } from "@carbon/icons-react";
 
@@ -20,6 +19,12 @@ const cardClass =
 
 const inputClass =
   "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const primaryBtnClass =
+  "inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+
+const secondaryBtnClass =
+  "py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -105,10 +110,10 @@ export default function CareerResumesPage() {
             Manage your resume versions — private to you
           </p>
         </div>
-        <Button type="button" onClick={() => setShowAdd(!showAdd)}>
+        <button type="button" onClick={() => setShowAdd(!showAdd)} className={primaryBtnClass}>
           <Add size={16} />
           Add Resume
-        </Button>
+        </button>
       </div>
 
       {showAdd && (
@@ -156,12 +161,12 @@ export default function CareerResumesPage() {
             Mark as base / master resume
           </label>
           <div className="flex gap-2">
-            <Button type="submit" disabled={adding}>
+            <button type="submit" disabled={adding} className={primaryBtnClass}>
               {adding ? "Saving..." : "Save"}
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setShowAdd(false)}>
+            </button>
+            <button type="button" onClick={() => setShowAdd(false)} className={secondaryBtnClass}>
               Cancel
-            </Button>
+            </button>
           </div>
         </form>
       )}

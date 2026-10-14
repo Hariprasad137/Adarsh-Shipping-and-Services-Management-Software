@@ -84,6 +84,20 @@ const getDurationHoursNoSeconds = (startIso: string, endIso: string) => {
   return Math.max(0, (e.getTime() - s.getTime()) / 3600000);
 };
 
+// Fallback estimate used only when no official OtRecord exists yet for the day
+// (e.g. the OT calculation job hasn't run). Purely a display estimate — never
+// written back, never treated as approved/payroll OT.
+const computeFallbackOtMinutes = (
+  firstIn: string | null | undefined,
+  lastOut: string | null | undefined,
+): number => {
+  if (!firstIn || !lastOut) return 0;
+  const outDate = new Date(lastOut);
+  if (Number.isNaN(outDate.getTime())) return 0;
+  const outMinutesOfDay = outDate.getHours() * 60 + outDate.getMinutes();
+  return Math.max(0, Math.round(outMinutesOfDay - WORK_END_MINUTES));
+};
+
 // Maps time to coordinates on the standard timeline grid.
 // Keep the raw percentage separate so OT and before/after-hours logic still work.
 const WORK_START_MINUTES = 9 * 60 + 30; // 9:30 AM
@@ -370,12 +384,13 @@ export function PunchCard({
     return { dayPunch, dayOt, dayMeta };
   }, [selectedDateStr, punches, otRecords, daysInMonth]);
 
-  const selectedDayOtMinutes = useMemo(() => {
-    if (!selectedDayMetrics.dayOt || selectedDayMetrics.dayOt.otHours <= 0) {
-      return 0;
-    }
-    return Math.round(selectedDayMetrics.dayOt.otHours * 60);
-  }, [selectedDayMetrics.dayOt]);
+  // True when there's any real evidence of attendance for the selected day —
+  // either the finalized daily summary (dayPunch) or a live/raw biometric
+  // session. Relying on dayPunch alone shows "Absent" even when the biometric
+  // feed clearly has a first-in/last-out, because the daily summary sync lags.
+  const hasAttendance = Boolean(
+    selectedDayMetrics.dayPunch?.inAt || timelineSessions.length > 0,
+  );
 
   const lastProperOutTime = useMemo(() => {
     if (timelineSessions.length > 0) {
@@ -387,6 +402,25 @@ export function PunchCard({
     }
     return selectedDayMetrics.dayPunch?.outAt || null;
   }, [timelineSessions, selectedDayMetrics.dayPunch]);
+
+  const officialOtMinutes = useMemo(() => {
+    if (!selectedDayMetrics.dayOt || selectedDayMetrics.dayOt.otHours <= 0) {
+      return 0;
+    }
+    return Math.round(selectedDayMetrics.dayOt.otHours * 60);
+  }, [selectedDayMetrics.dayOt]);
+
+  const selectedDayOtMinutes = useMemo(() => {
+    if (officialOtMinutes > 0) return officialOtMinutes;
+    const firstIn =
+      timelineSessions.length > 0
+        ? timelineSessions[0]!.in
+        : selectedDayMetrics.dayPunch?.inAt;
+    return computeFallbackOtMinutes(firstIn, lastProperOutTime);
+  }, [officialOtMinutes, timelineSessions, selectedDayMetrics.dayPunch, lastProperOutTime]);
+
+  const isSelectedDayOtEstimated =
+    officialOtMinutes === 0 && selectedDayOtMinutes > 0;
 
   const totalWorkedSelectedDay = useMemo(() => {
     const inAt =
@@ -509,7 +543,7 @@ export function PunchCard({
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-3 py-1.5 text-[10px] font-medium tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
+            <div className="flex items-center gap-1.5 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-3 py-1.5 text-[10px] font-medium tracking-[0.08em] text-(--frappe-primary-strong)">
               <span className="size-1.5 rounded-full bg-(--frappe-primary) animate-pulse" />
               <span>{syncLabel}</span>
             </div>
@@ -627,11 +661,17 @@ export function PunchCard({
                 firstIn && effectiveOutForDay
                   ? getDurationHoursNoSeconds(firstIn, effectiveOutForDay)
                   : 0;
-              const otMinutesForDay =
+              const officialOtMinutesForDay =
                 day.ot && day.ot.otHours > 0
                   ? Math.round(day.ot.otHours * 60)
                   : 0;
+              const otMinutesForDay =
+                officialOtMinutesForDay > 0
+                  ? officialOtMinutesForDay
+                  : computeFallbackOtMinutes(firstIn, effectiveOutForDay);
               const hasOt = otMinutesForDay > 0;
+              const isOtEstimatedForDay =
+                officialOtMinutesForDay === 0 && otMinutesForDay > 0;
 
               // The live-time line is rendered once as an overlay on the full table.
               // Do not render another per-row line here, otherwise the UI shows two lines.
@@ -726,7 +766,7 @@ export function PunchCard({
                       >
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--frappe-primary) opacity-75" />
                         <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-slate-200 dark:border-slate-800 bg-(--frappe-primary) shadow-ambient" />
-                        <span className="absolute left-[calc(100%+6px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-2 py-0.5 text-[8px] font-semibold tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
+                        <span className="absolute left-[calc(100%+6px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-2 py-0.5 text-[8px] font-semibold tracking-[0.08em] text-(--frappe-primary-strong)">
                           INSIDE
                         </span>
                       </span>
@@ -780,8 +820,8 @@ export function PunchCard({
                   className={cn(
                     "grid cursor-pointer grid-cols-[88px_minmax(0,1fr)_72px_112px] items-center gap-4 border-l-2 px-6 py-3 transition select-none",
                     isSelected
-                      ? "border-l-primary bg-(--frappe-primary-strong)"
-                      : "border-l-transparent hover:bg-slate-50/80 dark:bg-slate-900/80",
+                      ? "border-l-(--frappe-primary) bg-(--frappe-primary-soft)"
+                      : "border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-800",
                   )}
                 >
                   {/* Day column */}
@@ -822,7 +862,8 @@ export function PunchCard({
                             <span className="absolute inline-flex h-full w-full rounded-full bg-amber-600 dark:bg-amber-400 opacity-35" />
                             <span className="relative inline-flex size-2 rounded-full bg-amber-600 dark:bg-amber-400" />
                           </span>
-                          +{otMinutesForDay}M
+                          {isOtEstimatedForDay ? "~" : "+"}
+                          {otMinutesForDay}M
                         </span>
                         <span className="text-[8px] font-semibold tracking-[0.12em] text-amber-600/80 dark:text-amber-400/80">
                           AFTER HOURS
@@ -885,12 +926,11 @@ export function PunchCard({
                 <span className="text-[0.95rem] font-medium tracking-[0.04em] text-slate-900 dark:text-slate-100">
                   Attendance Status
                 </span>
-                {selectedDayMetrics.dayPunch?.inAt ? (
+                {hasAttendance ? (
                   <span
-                    className={`inline-flex items-center gap-2 rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-4 py-2 text-base font-medium text-(--frappe-primary) dark:text-(--frappe-primary) ${!selectedDayMetrics.dayPunch?.outAt && selectedDateStr === todayStr ? "animate-pulse" : ""}`}
+                    className={`inline-flex items-center gap-2 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-4 py-2 text-base font-medium text-(--frappe-primary-strong) ${!lastProperOutTime && selectedDateStr === todayStr ? "animate-pulse" : ""}`}
                   >
-                    {!selectedDayMetrics.dayPunch?.outAt &&
-                    selectedDateStr === todayStr ? (
+                    {!lastProperOutTime && selectedDateStr === todayStr ? (
                       <span className="relative flex size-2 shrink-0">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--frappe-primary) opacity-75" />
                         <span className="relative inline-flex rounded-full size-2 bg-(--frappe-primary)" />
@@ -1039,7 +1079,7 @@ export function PunchCard({
                         {/* Session Footer Details */}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/25 dark:border-slate-800/25 pt-3 text-[0.85rem] font-medium text-slate-500 dark:text-slate-400">
                           <span>Session {idx + 1}</span>
-                          <span className="inline-flex select-none items-center rounded-full border border-(--frappe-primary) bg-(--frappe-primary) px-3 py-1.5 font-mono text-[0.95rem] font-medium text-(--frappe-primary) dark:text-(--frappe-primary)">
+                          <span className="inline-flex select-none items-center rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-3 py-1.5 font-mono text-[0.95rem] font-medium text-(--frappe-primary-strong)">
                             {durationText}
                           </span>
                         </div>
@@ -1059,7 +1099,8 @@ export function PunchCard({
                 </div>
                 {selectedDayOtMinutes > 0 ? (
                   <span className="inline-flex items-center rounded-full border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/12 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                    +{selectedDayOtMinutes} min
+                    {isSelectedDayOtEstimated ? "~" : "+"}
+                    {selectedDayOtMinutes} min
                   </span>
                 ) : null}
               </div>
@@ -1070,7 +1111,7 @@ export function PunchCard({
                   </p>
                   <p className="font-mono text-xl font-medium text-amber-600 dark:text-amber-400">
                     {selectedDayOtMinutes > 0
-                      ? `${selectedDayOtMinutes} Mins`
+                      ? `${selectedDayOtMinutes} Mins${isSelectedDayOtEstimated ? " (est.)" : ""}`
                       : "0 Mins"}
                   </p>
                 </div>
@@ -1079,11 +1120,11 @@ export function PunchCard({
                     OT Amount
                   </p>
                   <p className="font-mono text-xl font-medium text-amber-600 dark:text-amber-400">
-                    ₹
-                    {selectedDayMetrics.dayOt &&
-                    selectedDayMetrics.dayOt.otHours > 0
-                      ? selectedDayMetrics.dayOt.otAmount.toFixed(0)
-                      : "0"}
+                    {officialOtMinutes > 0
+                      ? `₹${selectedDayMetrics.dayOt!.otAmount.toFixed(0)}`
+                      : isSelectedDayOtEstimated
+                        ? "Pending"
+                        : "₹0"}
                   </p>
                 </div>
               </div>
@@ -1114,8 +1155,8 @@ export function PunchCard({
                 </div>
               </div>
 
-              {selectedDayMetrics.dayPunch?.inAt && (
-                <div className="flex select-none items-center justify-center gap-1.5 rounded-xl border border-(--frappe-primary) bg-(--frappe-primary) py-2.5 text-[11px] font-medium tracking-[0.08em] text-(--frappe-primary) dark:text-(--frappe-primary)">
+              {hasAttendance && (
+                <div className="flex select-none items-center justify-center gap-1.5 rounded-xl border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) py-2.5 text-[11px] font-medium tracking-[0.08em] text-(--frappe-primary-strong)">
                   <CheckCircle className="size-3.5" />
                   <span>Approved</span>
                 </div>

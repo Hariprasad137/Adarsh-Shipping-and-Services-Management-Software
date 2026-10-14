@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import { Send, Add } from "@carbon/icons-react";
 
@@ -129,9 +128,13 @@ export default function CareerAssistantPage() {
               AI-powered career advice — completely private. Start a new chat or
               select a previous conversation.
             </p>
-            <Button type="button" onClick={newConversation}>
+            <button
+              type="button"
+              onClick={newConversation}
+              className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+            >
               Start Chat
-            </Button>
+            </button>
           </div>
         ) : (
           <>
@@ -178,9 +181,13 @@ export default function CareerAssistantPage() {
                 className={`flex-1 ${inputClass}`}
                 disabled={sending}
               />
-              <Button type="submit" disabled={!input.trim() || sending}>
+              <button
+                type="submit"
+                disabled={!input.trim() || sending}
+                className="flex items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 px-4 text-white shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+              >
                 <Send size={16} />
-              </Button>
+              </button>
             </form>
           </>
         )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { ButtonLink } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Add, Search } from "@carbon/icons-react";
@@ -59,10 +58,13 @@ export default function CandidatesPage() {
             Talent pool and candidate profiles
           </p>
         </div>
-        <ButtonLink href="/hrms/recruit/employer/candidates/new">
+        <Link
+          href="/hrms/recruit/employer/candidates/new"
+          className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+        >
           <Add size={16} />
           Add Candidate
-        </ButtonLink>
+        </Link>
       </div>
 
       <div className="relative max-w-sm">

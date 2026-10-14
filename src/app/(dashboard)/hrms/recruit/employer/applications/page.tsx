@@ -1,6 +1,5 @@
 "use client";
 
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Search } from "@carbon/icons-react";
@@ -103,7 +102,7 @@ export default function ApplicationsPage() {
             className={`${inputClass} pl-9`}
           />
         </div>
-        <NativeSelect
+        <select
           value={stage}
           onChange={(e) => setStage(e.target.value)}
           className={selectClass}
@@ -114,7 +113,7 @@ export default function ApplicationsPage() {
               {s.replace(/_/g, " ")}
             </option>
           ))}
-        </NativeSelect>
+        </select>
       </div>
 
       <OperationalDataTable>
