@@ -34,10 +34,7 @@ import {
   OperationalTableEmpty,
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
-import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
-import { DateInput } from "@/components/ui/date-input";
-import { NativeSelect } from "@/components/ui/native-select";
 
 type OnboardingChecklistItem = {
   key: string;
@@ -243,6 +240,12 @@ const inputClass =
 
 const textareaClass =
   "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
+
+const primaryButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-(--frappe-primary) px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none";
+
+const outlineButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none";
 
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   success:
@@ -715,9 +718,9 @@ export function OnboardingView() {
       <div className={`flex flex-col items-center gap-3 p-12 text-center ${cardClass}`}>
         <AlertTriangle className="size-5 text-rose-500" />
         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{errorMessage}</p>
-        <Button type="button" variant="outline" onClick={() => void loadWorkspace()}>
+        <button type="button" onClick={() => void loadWorkspace()} className={outlineButtonClass}>
           Retry
-        </Button>
+        </button>
       </div>
     );
   }
@@ -766,14 +769,14 @@ export function OnboardingView() {
               description="Reframed as a real lifecycle workspace with candidate-to-employee flow control, checklist orchestration, ownership tracking, compliance gates, and first-30-day readiness."
               actions={
                 <>
-                  <Button type="button" variant="outline" onClick={() => void loadWorkspace(true)} disabled={refreshing}>
+                  <button type="button" onClick={() => void loadWorkspace(true)} disabled={refreshing} className={outlineButtonClass}>
                     <RefreshCw className="size-4" aria-hidden="true" />
                     <span className="whitespace-nowrap">{refreshing ? "Refreshing" : "Refresh"}</span>
-                  </Button>
-                  <Button type="button" onClick={() => launchAction("Onboarding journey launch")}>
+                  </button>
+                  <button type="button" onClick={() => launchAction("Onboarding journey launch")} className={primaryButtonClass}>
                     <UserRoundPlus className="size-4" aria-hidden="true" />
                     <span className="whitespace-nowrap">Launch journey</span>
-                  </Button>
+                  </button>
                 </>
               }
             />
@@ -854,12 +857,12 @@ export function OnboardingView() {
             </FieldWrap>
 
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => launchAction("Portal reminder automation")}>
+              <button type="button" onClick={() => launchAction("Portal reminder automation")} className={outlineButtonClass}>
                 Trigger reminder set
-              </Button>
-              <Button type="button" onClick={() => launchAction("Checklist governance pack")}>
+              </button>
+              <button type="button" onClick={() => launchAction("Checklist governance pack")} className={primaryButtonClass}>
                 Save rollout framing
-              </Button>
+              </button>
             </div>
           </div>
         </div>
@@ -961,17 +964,17 @@ export function OnboardingView() {
                 />
               </FieldWrap>
               <FieldWrap label="Stage view">
-                <NativeSelect value={journeyFilter} onChange={(event) => setJourneyFilter(event.target.value)} className={selectClass}>
+                <select value={journeyFilter} onChange={(event) => setJourneyFilter(event.target.value)} className={selectClass}>
                   <option value="all">All journeys</option>
                   <option value="ready">Ready for day one</option>
                   <option value="in-flight">In flight</option>
                   <option value="risk">Blocked / at risk</option>
-                </NativeSelect>
+                </select>
               </FieldWrap>
               <div className="flex items-end">
-                <Button type="button" variant="outline" className="w-full" onClick={() => launchAction("Bulk launch checklist pack")}>
+                <button type="button" onClick={() => launchAction("Bulk launch checklist pack")} className={`${outlineButtonClass} w-full`}>
                   Bulk action
-                </Button>
+                </button>
               </div>
             </div>
           </Section>
@@ -1115,9 +1118,9 @@ export function OnboardingView() {
               title="Role-based onboarding blueprints"
               description="Use reusable checklist packs instead of one generic onboarding form."
               actions={
-                <Button type="button" onClick={() => launchAction("New onboarding template")}>
+                <button type="button" onClick={() => launchAction("New onboarding template")} className={primaryButtonClass}>
                   Create template
-                </Button>
+                </button>
               }
             />
             <div className="grid gap-4 xl:grid-cols-3">
@@ -1141,12 +1144,12 @@ export function OnboardingView() {
                     </div>
                   </dl>
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" onClick={() => launchAction(`${template.name} preview`)}>
+                    <button type="button" onClick={() => launchAction(`${template.name} preview`)} className={outlineButtonClass}>
                       Preview flow
-                    </Button>
-                    <Button type="button" onClick={() => launchAction(`${template.name} launch`)}>
+                    </button>
+                    <button type="button" onClick={() => launchAction(`${template.name} launch`)} className={primaryButtonClass}>
                       Use template
-                    </Button>
+                    </button>
                   </div>
                 </article>
               ))}
@@ -1302,9 +1305,9 @@ export function OnboardingView() {
               title="Complete and manage profile details"
               description="This section is wired to the existing onboarding API so progress updates are real, not just presentation."
               actions={
-                <Button type="button" onClick={saveRecord} disabled={saving}>
+                <button type="button" onClick={saveRecord} disabled={saving} className={primaryButtonClass}>
                   {saving ? "Saving..." : "Save onboarding record"}
-                </Button>
+                </button>
               }
             />
 
@@ -1323,15 +1326,15 @@ export function OnboardingView() {
                     <input value={form.personal.lastName} onChange={(event) => updateSection("personal", "lastName", event.target.value)} className={inputClass} />
                   </FieldWrap>
                   <FieldWrap label="Date of birth">
-                    <DateInput value={form.personal.dob} onChange={(event) => updateSection("personal", "dob", event.target.value)} className="w-full" />
+                    <input type="date" value={form.personal.dob} onChange={(event) => updateSection("personal", "dob", event.target.value)} className={inputClass} />
                   </FieldWrap>
                   <FieldWrap label="Gender">
-                    <NativeSelect value={form.personal.gender} onChange={(event) => updateSection("personal", "gender", event.target.value)} className={selectClass}>
+                    <select value={form.personal.gender} onChange={(event) => updateSection("personal", "gender", event.target.value)} className={selectClass}>
                       <option value="">Select gender</option>
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                       <option value="Other">Other</option>
-                    </NativeSelect>
+                    </select>
                   </FieldWrap>
                 </div>
               </div>
