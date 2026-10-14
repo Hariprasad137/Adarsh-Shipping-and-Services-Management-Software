@@ -21,8 +21,6 @@ import {
   Workflow,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 
 type HelpDeskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 type ServiceDeskKind = "HR" | "IT";
@@ -210,6 +208,21 @@ const inputClass =
 
 const textareaClass =
   "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft) disabled:opacity-50";
+
+const primaryButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-(--frappe-primary) px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none";
+
+const outlineButtonClass =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none";
+
+const pillButtonClass =
+  "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors";
+
+const pillButtonActiveClass =
+  "border-(--frappe-primary) bg-(--frappe-primary) text-white";
+
+const pillButtonInactiveClass =
+  "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-(--frappe-primary) hover:text-(--frappe-primary)";
 
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   success:
@@ -847,9 +860,9 @@ export function HelpDeskView() {
       <div className={`flex flex-col items-center gap-3 p-12 text-center ${cardClass}`}>
         <CircleAlert className="size-5 text-rose-500" />
         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{error}</p>
-        <Button type="button" variant="outline" onClick={() => void loadCases()}>
+        <button type="button" onClick={() => void loadCases()} className={outlineButtonClass}>
           Retry
-        </Button>
+        </button>
       </div>
     );
   }
@@ -944,7 +957,7 @@ export function HelpDeskView() {
             <form className="space-y-4" onSubmit={submitCase}>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FieldWrap label="Category" htmlFor="hr-case-category" required>
-                  <NativeSelect
+                  <select
                     id="hr-case-category"
                     value={form.categoryId}
                     onChange={(event) =>
@@ -965,11 +978,11 @@ export function HelpDeskView() {
                     ) : (
                       <option value="">No {selectedDesk} categories configured</option>
                     )}
-                  </NativeSelect>
+                  </select>
                 </FieldWrap>
 
                 <FieldWrap label="Priority" htmlFor="hr-case-priority" required>
-                  <NativeSelect
+                  <select
                     id="hr-case-priority"
                     value={form.priority}
                     onChange={(event) =>
@@ -986,7 +999,7 @@ export function HelpDeskView() {
                         {priority}
                       </option>
                     ))}
-                  </NativeSelect>
+                  </select>
                 </FieldWrap>
               </div>
 
@@ -1083,7 +1096,7 @@ export function HelpDeskView() {
               ) : null}
 
               <div className="flex justify-end">
-                <Button
+                <button
                   type="submit"
                   disabled={
                     submitting ||
@@ -1091,6 +1104,7 @@ export function HelpDeskView() {
                     !form.title.trim() ||
                     !form.description.trim()
                   }
+                  className={primaryButtonClass}
                 >
                   <Send className="size-4" aria-hidden="true" />
                   <span className="whitespace-nowrap">
@@ -1100,7 +1114,7 @@ export function HelpDeskView() {
                         ? "Raise IT request"
                         : "Raise HR case"}
                   </span>
-                </Button>
+                </button>
               </div>
             </form>
           </div>
@@ -1210,10 +1224,10 @@ export function HelpDeskView() {
           title={`${selectedDesk === "IT" ? "IT support" : "HR"} request register`}
           description="Track queue health, search live requests, and prioritise items that need triage or escalation."
           actions={
-            <Button type="button" variant="outline" onClick={() => void loadCases()} disabled={loading}>
+            <button type="button" onClick={() => void loadCases()} disabled={loading} className={outlineButtonClass}>
               <RefreshCcw className="size-4" aria-hidden="true" />
               <span className="whitespace-nowrap">Refresh</span>
-            </Button>
+            </button>
           }
         />
         <div className="space-y-4">
@@ -1321,13 +1335,15 @@ export function HelpDeskView() {
                           {formatDateTime(item.updatedAt)}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <Button
+                          <button
                             type="button"
-                            variant={activeCaseId === item.id ? undefined : "outline"}
                             onClick={() => setSelectedCaseId(item.id)}
+                            className={`${pillButtonClass} ${
+                              activeCaseId === item.id ? pillButtonActiveClass : pillButtonInactiveClass
+                            }`}
                           >
                             Open
-                          </Button>
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -1467,10 +1483,14 @@ export function HelpDeskView() {
                   />
                 </FieldWrap>
                 <div className="flex justify-end">
-                  <Button type="submit" variant="outline" disabled={commenting || !commentMessage.trim()}>
+                  <button
+                    type="submit"
+                    disabled={commenting || !commentMessage.trim()}
+                    className={outlineButtonClass}
+                  >
                     <Send className="size-4" aria-hidden="true" />
                     <span className="whitespace-nowrap">{commenting ? "Saving..." : "Add update"}</span>
-                  </Button>
+                  </button>
                 </div>
               </form>
             </div>
