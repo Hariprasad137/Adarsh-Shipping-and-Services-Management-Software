@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useCan } from "@/lib/caps-context";
-import { NativeSelect } from "@/components/ui/native-select";
 
 const INPUT_CLASS =
   "w-full py-2 px-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors disabled:opacity-60";
@@ -1458,7 +1457,7 @@ function CurrencyField({
 
 function Select({ value, onChange, options, placeholder, disabled }: { value: string; onChange: (value: string) => void; options: { id: string; name: string }[]; placeholder: string; disabled?: boolean }) {
   return (
-    <NativeSelect
+    <select
       aria-label={placeholder}
       disabled={disabled}
       value={value}
@@ -1471,13 +1470,13 @@ function Select({ value, onChange, options, placeholder, disabled }: { value: st
           {option.name}
         </option>
       ))}
-    </NativeSelect>
+    </select>
   );
 }
 
 function TextSelect({ value, onChange, options, placeholder, labels = {} }: { value: string; onChange: (value: string) => void; options: string[]; placeholder: string; labels?: Record<string, string> }) {
   return (
-    <NativeSelect
+    <select
       aria-label={placeholder}
       value={value}
       onChange={(event) => onChange(event.target.value)}
@@ -1489,7 +1488,7 @@ function TextSelect({ value, onChange, options, placeholder, labels = {} }: { va
           {labels[option] ?? option}
         </option>
       ))}
-    </NativeSelect>
+    </select>
   );
 }
 
