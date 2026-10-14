@@ -3,10 +3,14 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import { PeopleTableCell, PeopleTableRow } from "@/modules/people/components";
 import { markForm16GeneratedAction, markForm16FiledAction } from "@/modules/payroll/form16-filing-actions";
+
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnPrimarySm =
+  "py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-xs transition-all active:scale-[0.99] disabled:opacity-60";
 
 function Badge({
   children,
@@ -88,9 +92,9 @@ export function Form16EmployeeRow({
       </PeopleTableCell>
       <PeopleTableCell>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={isBusy} onClick={() => void handleDownload()}>
+          <button type="button" disabled={isBusy} onClick={() => void handleDownload()} className={btnSecondarySm}>
             Download PDF
-          </Button>
+          </button>
           {status !== "FILED" ? (
             showAckInput ? (
               <>
@@ -100,14 +104,14 @@ export function Form16EmployeeRow({
                   value={ackNumber}
                   onChange={(e) => setAckNumber(e.target.value)}
                 />
-                <Button type="button" size="sm" disabled={isBusy} onClick={() => void handleMarkFiled()}>
+                <button type="button" disabled={isBusy} onClick={() => void handleMarkFiled()} className={btnPrimarySm}>
                   Save
-                </Button>
+                </button>
               </>
             ) : (
-              <Button type="button" variant="inverse" size="sm" onClick={() => setShowAckInput(true)}>
+              <button type="button" onClick={() => setShowAckInput(true)} className={btnSecondarySm}>
                 Mark Filed
-              </Button>
+              </button>
             )
           ) : null}
         </div>

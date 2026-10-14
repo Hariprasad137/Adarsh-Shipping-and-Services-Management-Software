@@ -60,7 +60,7 @@ export function ChaDueDateWarningIndicator({
         size="sm"
         variant="outline"
         disabled={isPending}
-        className="justify-center gap-1.5 mnx-border mnx-bg-surface px-3 mnx-text-muted mnx-hover-accent mnx-hover-accent"
+        className="justify-center gap-1.5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary-soft-border) hover:bg-(--frappe-primary-soft)"
         onClick={() => {
           startTransition(async () => {
             const response = await fetch(`/api/notifications/${warning.notificationId}/ack`, { method: "POST" });
@@ -83,7 +83,7 @@ export function ChaDueDateWarningIndicator({
       <Button
         type="button"
         size="sm"
-        className="justify-center gap-1.5 border mnx-border-warning mnx-bg-warning px-3 mnx-text-warning mnx-hover-warning mnx-hover-warning"
+        className="justify-center gap-1.5 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950/60"
         onClick={() => {
           router.push(warning.link);
         }}

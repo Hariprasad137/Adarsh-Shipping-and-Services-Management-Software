@@ -9,8 +9,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   formatPayrollDate,
   formatPayrollMoney,
@@ -204,16 +202,20 @@ export default async function PayrollEmployeesPage({
             placeholder="Search by name, number, or department"
             className="min-w-60 flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)"
           />
-          <NativeSelect name="status" defaultValue={status} className="w-auto">
+          <select
+            name="status"
+            defaultValue={status}
+            className="w-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)"
+          >
             <option value="">All eligibility</option>
             <option value="PAYROLL_ACTIVE">Payroll active</option>
             <option value="ON_HOLD">On hold</option>
             <option value="EXITED">Exited</option>
             <option value="NOT_ELIGIBLE">Not eligible</option>
-          </NativeSelect>
-          <Button type="submit" variant="inverse">
+          </select>
+          <button type="submit" className={secondaryButtonClass}>
             Apply
-          </Button>
+          </button>
           {(q || status) && (
             <Link className={secondaryButtonClass} href="/payroll/employees">
               Clear

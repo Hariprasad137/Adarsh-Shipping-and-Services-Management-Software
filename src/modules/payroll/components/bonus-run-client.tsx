@@ -3,7 +3,6 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import {
   PeopleTable,
@@ -15,6 +14,9 @@ import {
 } from "@/modules/people/components";
 import { previewStatutoryBonusAction, createStatutoryBonusPayrollRunAction } from "@/modules/hrms/bonus-actions";
 import type { BonusPreviewEntry } from "@/modules/hrms/bonus-payroll";
+
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 function defaultFiscalYear() {
   const now = new Date();
@@ -80,9 +82,9 @@ export function BonusRunClient() {
           <span className="text-slate-500 dark:text-slate-400">Fiscal Year</span>
           <PeopleControlInput value={fiscalYear} onChange={(e) => setFiscalYear(e.target.value)} placeholder="2026-27" />
         </label>
-        <Button type="button" onClick={() => void handlePreview()} disabled={isLoading}>
+        <button type="button" onClick={() => void handlePreview()} disabled={isLoading} className={btnPrimary}>
           {isLoading ? "Computing…" : "Preview"}
-        </Button>
+        </button>
       </div>
 
       {preview && preview.length > 0 ? (
@@ -133,9 +135,9 @@ export function BonusRunClient() {
               <span className="text-slate-500 dark:text-slate-400">Pay Date</span>
               <PeopleControlInput type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} />
             </label>
-            <Button type="button" onClick={() => void handleConfirm()} disabled={isSubmitting || included.length === 0}>
+            <button type="button" onClick={() => void handleConfirm()} disabled={isSubmitting || included.length === 0} className={btnPrimary}>
               {isSubmitting ? "Confirming…" : "Confirm Bonus Run"}
-            </Button>
+            </button>
           </div>
         </div>
       ) : null}

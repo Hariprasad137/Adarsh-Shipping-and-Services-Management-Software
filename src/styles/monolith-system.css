@@ -1306,6 +1306,17 @@ html[data-dashboard-shell="true"] body {
   opacity: 0.95;
 }
 
+html[data-theme="dark"] .mnx-mona-pet-halo {
+  /* The light-theme halo leans on a hardcoded "white" highlight gradient to
+     fake glass glare — on a dark background that same white mix reads as a
+     flat, hard-edged glowing rectangle instead of a soft round glow. Drop
+     the white highlight and let the accent-color glow alone, dimmed so it
+     doesn't blow out against the dark shell. */
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--mnx-accent) 38%, transparent), transparent 62%);
+  filter: blur(14px);
+  opacity: 0.65;
+}
+
 .mnx-mona-pet-shell {
   position: relative;
   width: 3.95rem;
@@ -1324,6 +1335,21 @@ html[data-dashboard-shell="true"] body {
     0 18px 36px color-mix(in srgb, var(--mnx-accent) 18%, transparent);
   transform: perspective(420px) rotateX(10deg);
   overflow: hidden;
+}
+
+html[data-theme="dark"] .mnx-mona-pet-shell {
+  /* Same hardcoded-white-glass-highlight issue as .mnx-mona-pet-halo above —
+     the literal "white" glare gradients that sell a glassy look on a light
+     shell just look like a muddy bright patch on dark. Use the dark surface
+     token instead of white for the glass base, keep a much fainter glare. */
+  background:
+    radial-gradient(circle at 18% 16%, color-mix(in srgb, white 22%, transparent), transparent 16%),
+    radial-gradient(circle at 84% 18%, color-mix(in srgb, white 14%, transparent), transparent 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--mnx-accent-soft) 24%, var(--mnx-surface)) 0%, var(--mnx-surface) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 12%, transparent),
+    inset 0 -10px 24px color-mix(in srgb, var(--mnx-accent-soft) 14%, transparent),
+    0 18px 36px color-mix(in srgb, var(--mnx-accent) 22%, transparent);
 }
 
 .mnx-mona-pet-core.is-alert .mnx-mona-pet-shell {

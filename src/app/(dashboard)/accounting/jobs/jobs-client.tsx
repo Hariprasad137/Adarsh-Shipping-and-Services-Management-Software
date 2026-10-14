@@ -10,7 +10,6 @@ import {
   type SelectHTMLAttributes,
   useState,
 } from "react";
-import { DateInput } from "@/components/ui/date-input";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { cn } from "@/lib/utils";
 import {
@@ -600,14 +599,14 @@ export function JobsClient({
           </AccountingField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <AccountingField label="Start date" required>
-              <DateInput
+              <AccountingInput type="date"
                 required
                 value={startDate}
                 onChange={(event) => setStartDate(event.target.value)}
               />
             </AccountingField>
             <AccountingField label="Expected end date">
-              <DateInput
+              <AccountingInput type="date"
                 value={expectedEndDate}
                 onChange={(event) => setExpectedEndDate(event.target.value)}
               />

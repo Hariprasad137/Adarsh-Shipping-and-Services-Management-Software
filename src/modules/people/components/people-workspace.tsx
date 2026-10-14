@@ -37,7 +37,6 @@ import type {
   ThHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/utils";
-import { ButtonLink } from "@/components/ui/button";
 import {
   WorkspaceAction,
   WorkspaceBadge,
@@ -45,8 +44,6 @@ import {
   WorkspaceField,
   WorkspaceInput,
   WorkspacePage,
-  WorkspacePanel,
-  WorkspacePanelHeader,
   WorkspaceSelect,
   WorkspaceState,
   WorkspaceTextarea,
@@ -379,7 +376,7 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
 
   return (
     <WorkspacePage
-      className="mnx-people-page"
+      className="w-full max-w-400 mx-auto"
       data-people-route={workspaceRoute}
       data-people-workspace="true"
     >
@@ -403,7 +400,7 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
           </div>
         </section>
       )}
-      <div className="mnx-people-content">{children}</div>
+      <div className="grid min-w-0 gap-6">{children}</div>
     </WorkspacePage>
   );
 }
@@ -413,7 +410,13 @@ export function PeopleSummaryGrid({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <section className={cn("mnx-people-summary-grid", className)} {...props} />
+    <section
+      className={cn(
+        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -426,6 +429,41 @@ export type SemanticHue =
   | "violet"
   | "orange"
   | "teal";
+
+const HUE_TONE: Record<SemanticHue, { icon: string; value: string }> = {
+  primary: {
+    icon: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  info: {
+    icon: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  success: {
+    icon: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  warning: {
+    icon: "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  danger: {
+    icon: "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  violet: {
+    icon: "bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  orange: {
+    icon: "bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+  teal: {
+    icon: "bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400",
+    value: "text-slate-900 dark:text-slate-100",
+  },
+};
 
 export function PeopleSummary({
   detail,
@@ -441,14 +479,40 @@ export function PeopleSummary({
   label: ReactNode;
   value: ReactNode;
 }) {
+  const tone = HUE_TONE[hue ?? "primary"];
   return (
-    <article className="mnx-people-summary" data-hue={hue}>
-      <div className="mnx-people-summary-heading">
-        {icon ? <span>{icon}</span> : null}
-        <p>{label}</p>
+    <article
+      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs grid min-h-36 content-between gap-3"
+      data-hue={hue}
+    >
+      <div className="flex items-center justify-between gap-3">
+        {icon ? (
+          <span
+            className={cn(
+              "w-8 h-8 rounded-lg grid place-items-center shrink-0 [&_svg]:size-4",
+              tone.icon,
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+        <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase truncate">
+          {label}
+        </p>
       </div>
-      <strong>{value}</strong>
-      {detail ? <small>{detail}</small> : null}
+      <strong
+        className={cn(
+          "block text-2xl lg:text-3xl font-extrabold font-mono tracking-tight not-italic",
+          tone.value,
+        )}
+      >
+        {value}
+      </strong>
+      {detail ? (
+        <small className="text-xs text-slate-500 dark:text-slate-400">
+          {detail}
+        </small>
+      ) : null}
     </article>
   );
 }
@@ -458,8 +522,11 @@ export function PeopleSection({
   ...props
 }: HTMLAttributes<HTMLElement>) {
   return (
-    <WorkspacePanel
-      className={cn("mnx-people-section", className)}
+    <section
+      className={cn(
+        "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden min-w-0 p-5 space-y-5",
+        className,
+      )}
       {...props}
     />
   );
@@ -477,13 +544,28 @@ export function PeopleSectionHeader({
   title: ReactNode;
 }) {
   return (
-    <WorkspacePanelHeader
-      className="mnx-people-section-header"
-      eyebrow={eyebrow}
-      title={title}
-      description={description}
-      actions={actions}
-    />
+    <header className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 -mx-5 -mt-5 px-5 pt-5 border-b border-slate-100 dark:border-slate-800">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <span className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+            {eyebrow}
+          </span>
+        ) : null}
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+          {title}
+        </h2>
+        {description ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-3xl">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {actions}
+        </div>
+      ) : null}
+    </header>
   );
 }
 
@@ -497,9 +579,15 @@ export function PeopleActionLink({
   href: string;
 }) {
   return (
-    <ButtonLink className={className} href={href} variant="inverse">
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all active:scale-[0.99]",
+        className,
+      )}
+    >
       {children}
-    </ButtonLink>
+    </Link>
   );
 }
 
@@ -511,7 +599,10 @@ export function PeopleRecordLink({
   href: string;
 }) {
   return (
-    <Link className="mnx-people-record-link" href={href}>
+    <Link
+      className="hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors"
+      href={href}
+    >
       {children}
     </Link>
   );
@@ -521,7 +612,15 @@ export function PeopleLinkGrid({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-people-link-grid", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function PeopleLinkCard({
@@ -536,15 +635,25 @@ export function PeopleLinkCard({
   title: ReactNode;
 }) {
   return (
-    <Link className="mnx-people-link-card" href={href}>
-      <span className="mnx-people-link-icon">
+    <Link
+      className="group flex items-center gap-3 min-h-26 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-colors"
+      href={href}
+    >
+      <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 grid place-items-center shrink-0 [&_svg]:size-4">
         {icon ?? <ArrowRight aria-hidden="true" />}
       </span>
-      <span>
-        <strong>{title}</strong>
-        <small>{description}</small>
+      <span className="min-w-0">
+        <strong className="block text-sm font-bold text-slate-900 dark:text-slate-100">
+          {title}
+        </strong>
+        <small className="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {description}
+        </small>
       </span>
-      <ArrowRight className="mnx-people-link-arrow" aria-hidden="true" />
+      <ArrowRight
+        className="ml-auto size-4 text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
@@ -559,9 +668,20 @@ export function PeopleTable({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("mnx-people-table-shell", className)}>
-      <div className="mnx-table-wrap">
-        <table className={cn("mnx-workspace-table", tableClassName)} {...props}>
+    <div
+      className={cn(
+        "-mx-5 -mb-5 mt-2 overflow-hidden rounded-b-2xl border-t border-slate-100 dark:border-slate-800",
+        className,
+      )}
+    >
+      <div className="overflow-x-auto">
+        <table
+          className={cn(
+            "w-full text-sm text-slate-700 dark:text-slate-300",
+            tableClassName,
+          )}
+          {...props}
+        >
           {children}
         </table>
       </div>
@@ -572,7 +692,7 @@ export function PeopleTable({
 export function PeopleTableHeader(
   props: HTMLAttributes<HTMLTableSectionElement>,
 ) {
-  return <thead {...props} />;
+  return <thead className="bg-slate-50 dark:bg-slate-800/60" {...props} />;
 }
 
 export function PeopleTableBody(
@@ -585,21 +705,39 @@ export function PeopleTableRow({
   className,
   ...props
 }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("mnx-people-table-row", className)} {...props} />;
+  return (
+    <tr
+      className={cn(
+        "border-t border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function PeopleTableHead({
   className,
   ...props
 }: ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th className={cn("mnx-people-table-head", className)} {...props} />;
+  return (
+    <th
+      className={cn(
+        "px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function PeopleTableCell({
   className,
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("mnx-people-table-cell", className)} {...props} />;
+  return (
+    <td className={cn("px-5 py-3 align-middle", className)} {...props} />
+  );
 }
 
 export function PeopleTableEmpty({
@@ -631,11 +769,22 @@ export function PeoplePerson({
       .join("") || "?";
 
   return (
-    <span className="mnx-people-person">
-      <span aria-hidden="true">{initials}</span>
-      <span>
-        <strong>{name}</strong>
-        {secondary ? <small>{secondary}</small> : null}
+    <span className="inline-flex items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold grid place-items-center shrink-0"
+      >
+        {initials}
+      </span>
+      <span className="min-w-0">
+        <strong className="block text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+          {name}
+        </strong>
+        {secondary ? (
+          <small className="block text-xs text-slate-500 dark:text-slate-400 truncate">
+            {secondary}
+          </small>
+        ) : null}
       </span>
     </span>
   );
@@ -645,7 +794,15 @@ export function PeopleTableToolbar({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-people-toolbar", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-3 -mx-5 -mt-5 px-5 py-4 mb-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function PeopleLoadingState({
@@ -659,7 +816,7 @@ export function PeopleLoadingState({
       eyebrow="People operations"
       title="Loading workspace"
       description={description}
-      icon={<LoaderCircle className="mnx-state-spinner" aria-hidden="true" />}
+      icon={<LoaderCircle className="animate-spin" aria-hidden="true" />}
     />
   );
 }

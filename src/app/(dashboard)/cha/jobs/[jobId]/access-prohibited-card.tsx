@@ -62,25 +62,25 @@ export function AccessProhibitedCard({ message, fallbackHref = "/cha/jobs" }: Ac
             type="button"
             aria-label="Close permission message"
             onClick={dismiss}
-            className="absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-xl border mnx-border mnx-bg-surface mnx-text-muted shadow-sm transition-all mnx-hover-danger mnx-hover-danger mnx-shadow-panel"
+            className="absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400 shadow-sm transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:border-rose-800 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
           >
             <X className="size-4" />
           </Button>
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border mnx-border-danger mnx-bg-danger mnx-text-danger mnx-shadow-panel">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 shadow-sm dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400">
             <LockKeyhole className="size-7" strokeWidth={1.8} />
           </div>
 
           <h1
             id="permission-denied-title"
-            className="mt-5 font-[family:var(--mn-font-sans)] text-xl uppercase tracking-[0.16em] mnx-text-primary"
+            className="mt-5 text-xl uppercase tracking-[0.16em] text-slate-900 dark:text-slate-100"
           >
             Permission Denied
           </h1>
-          <p id="permission-denied-description" className="mx-auto mt-3 max-w-sm text-sm mnx-text-muted">
+          <p id="permission-denied-description" className="mx-auto mt-3 max-w-sm text-sm text-slate-500 dark:text-slate-400">
             You do not have permission to perform this action. You will be returned to the previous page in 3 seconds.
           </p>
-          <p className="mx-auto mt-2 max-w-sm text-xs mnx-text-muted">{message}</p>
+          <p className="mx-auto mt-2 max-w-sm text-xs text-slate-500 dark:text-slate-400">{message}</p>
 
           <div className="mt-6 flex justify-center">
             <Button onClick={dismiss} className="gap-2 uppercase tracking-[0.14em]">

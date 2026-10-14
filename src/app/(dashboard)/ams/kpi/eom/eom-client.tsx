@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   PerformanceTable,
   PerformanceTableBody,
@@ -70,11 +69,15 @@ export function EomClient({
       </div>
 
       <form action={computeAction} className="flex flex-wrap items-end gap-3">
-        <NativeSelect name="periodId" required>
+        <select
+          name="periodId"
+          required
+          className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+        >
           {periods.map((p) => (
             <option key={p.id} value={p.id}>{p.label} ({p.status})</option>
           ))}
-        </NativeSelect>
+        </select>
         <Button type="submit" disabled={computing}>
           {computing ? "Computing…" : "Compute candidates"}
         </Button>

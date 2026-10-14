@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { OperationalTableCell } from "@/components/data-display/operational-data-table";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -43,15 +42,15 @@ export function DueThisMonthRow({ row }: { row: DueRow }) {
       </OperationalTableCell>
       <OperationalTableCell>
         {row.kind ? (
-          <Badge
+          <span
             className={
               row.kind === "INTERMEDIATE"
-                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
-                : "bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)"
+                ? "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                : "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
             }
           >
             {row.kind}
-          </Badge>
+          </span>
         ) : (
           <span className="text-xs text-slate-500 dark:text-slate-400">-</span>
         )}
@@ -63,7 +62,7 @@ export function DueThisMonthRow({ row }: { row: DueRow }) {
         <Link
           href={href}
           aria-label={`${row.appraisalId ? "Open" : "Start appraisal for"} ${row.employeeName}`}
-          className="inline-flex text-outline-variant transition-colors hover:text-(--frappe-primary-strong)"
+          className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary-strong)"
         >
           <ChevronRight className="h-4 w-4" />
         </Link>

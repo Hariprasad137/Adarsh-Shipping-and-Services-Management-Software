@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import {
   PeopleActionLink,
   PeoplePerson,
@@ -417,7 +418,7 @@ export default async function AttendancePage() {
         />
       </PeopleSummaryGrid>
 
-      <PeopleSection className="mnx-attendance-command-centre">
+      <PeopleSection>
         <PeopleSectionHeader
           eyebrow="Executive workspace"
           title="Attendance command centre"
@@ -428,8 +429,8 @@ export default async function AttendancePage() {
             </PeopleActionLink>
           }
         />
-        <div className="mnx-attendance-command-grid">
-          <DashboardInsightGrid className="mnx-attendance-command-primary">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_minmax(18rem,1fr)] gap-4">
+          <DashboardInsightGrid className="content-start">
             <DashboardInsightCard
               eyebrow="Personal rhythm"
               title="Attendance trend this month"
@@ -516,29 +517,44 @@ export default async function AttendancePage() {
             />
           </DashboardInsightGrid>
 
-          <div className="mnx-attendance-command-rail">
+          <div className="grid gap-4">
             {priorityCards.map((card) => (
-              <article className="mnx-attendance-priority-card" key={card.title}>
-                <div className="mnx-attendance-priority-top">
-                  <div>
-                    <p>{card.eyebrow}</p>
-                    <strong>{card.title}</strong>
+              <article
+                className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-linear-to-b from-indigo-50/40 dark:from-indigo-500/5 to-transparent"
+                key={card.title}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="grid gap-1 min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {card.eyebrow}
+                    </p>
+                    <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {card.title}
+                    </strong>
                   </div>
-                  <span>{card.value}</span>
+                  <span className="shrink-0 min-w-13 min-h-13 px-3 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100 text-lg font-bold grid place-items-center text-center">
+                    {card.value}
+                  </span>
                 </div>
-                <p className="mnx-attendance-priority-copy">{card.description}</p>
-                <div className="mnx-attendance-priority-metrics">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {card.description}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
                   {card.metrics.map((metric) => (
-                    <div key={metric.label}>
-                      <span>{metric.label}</span>
-                      <strong>{metric.value}</strong>
+                    <div
+                      key={metric.label}
+                      className="grid gap-1 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60"
+                    >
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        {metric.label}
+                      </span>
+                      <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {metric.value}
+                      </strong>
                     </div>
                   ))}
                 </div>
-                <PeopleActionLink
-                  className="mnx-attendance-priority-action"
-                  href={card.href}
-                >
+                <PeopleActionLink className="w-fit" href={card.href}>
                   {card.cta}
                 </PeopleActionLink>
               </article>
@@ -553,26 +569,38 @@ export default async function AttendancePage() {
           title="Manage attendance by control lane"
           description="The module is grouped the way advanced attendance systems are worked in practice: daily capture, leave exceptions, OT and rules, then sync plus reporting."
         />
-        <div className="mnx-attendance-lane-grid">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {lanes.map((lane) => (
-            <article className="mnx-attendance-lane-card" key={lane.title}>
-              <div className="mnx-attendance-lane-top">
-                <div>
-                  <strong>{lane.title}</strong>
-                  <p>{lane.description}</p>
+            <article
+              className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-linear-to-b from-indigo-50/40 dark:from-indigo-500/5 to-transparent"
+              key={lane.title}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {lane.title}
+                  </strong>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    {lane.description}
+                  </p>
                 </div>
-                <PeopleActionLink
-                  className="mnx-attendance-priority-action"
-                  href={lane.href}
-                >
+                <PeopleActionLink className="w-fit shrink-0" href={lane.href}>
                   {lane.cta}
                 </PeopleActionLink>
               </div>
-              <div className="mnx-attendance-lane-links">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {lane.links.map((link) => (
-                  <Link className="mnx-attendance-lane-link" href={link.href} key={link.href}>
-                    <span>{link.label}</span>
-                    <small>{link.description}</small>
+                  <Link
+                    className="grid gap-1 p-3 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-colors"
+                    href={link.href}
+                    key={link.href}
+                  >
+                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      {link.label}
+                    </span>
+                    <small className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {link.description}
+                    </small>
                   </Link>
                 ))}
               </div>
@@ -587,14 +615,14 @@ export default async function AttendancePage() {
           title="Keep approvals and attendance leaders visible"
           description="A command centre is more useful when the next requests to clear and the workforce patterns to watch are visible without opening secondary pages."
         />
-        <div className="mnx-attendance-watch-grid">
-          <article className="mnx-attendance-watch-card">
-            <div className="mnx-attendance-watch-card-head">
-              <div>
-                <strong>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <article className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <div className="flex items-start justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {canApprove ? "Pending leave approvals" : "My recent leave requests"}
                 </strong>
-                <p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {canApprove
                     ? "Clear pending attendance exceptions before payroll closure and downstream employee questions build up."
                     : "Your latest attendance exceptions stay visible here so follow-up is quick."}
@@ -606,7 +634,7 @@ export default async function AttendancePage() {
                 {canApprove ? `${pendingApprovals.length} waiting` : `${myLeaveRequests.length} total`}
               </PeopleStatus>
             </div>
-            <PeopleTable className="mnx-attendance-watch-table">
+            <PeopleTable className="mx-0 mb-0 mt-0 rounded-none border-t border-slate-100 dark:border-slate-800">
               <PeopleTableHeader>
                 <tr>
                   <PeopleTableHead>Employee</PeopleTableHead>
@@ -643,10 +671,10 @@ export default async function AttendancePage() {
                             />
                           </PeopleRecordLink>
                         </PeopleTableCell>
-                        <PeopleTableCell className="mnx-people-muted">
+                        <PeopleTableCell className="text-slate-500 dark:text-slate-400">
                           {request.leaveType.name}
                         </PeopleTableCell>
-                        <PeopleTableCell className="mnx-people-muted">
+                        <PeopleTableCell className="text-slate-500 dark:text-slate-400">
                           {formatDateRange(request.fromDate, request.toDate)}
                         </PeopleTableCell>
                       </PeopleTableRow>
@@ -656,11 +684,13 @@ export default async function AttendancePage() {
             </PeopleTable>
           </article>
 
-          <article className="mnx-attendance-watch-card">
-            <div className="mnx-attendance-watch-card-head">
-              <div>
-                <strong>Month-to-date attendance leaders</strong>
-                <p>
+          <article className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <div className="flex items-start justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  Month-to-date attendance leaders
+                </strong>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Reported employees with the strongest presence totals stay visible here so HR can quickly spot coverage patterns.
                 </p>
               </div>
@@ -668,7 +698,7 @@ export default async function AttendancePage() {
                 {employeesWithPunches}/{activeEmployees} active
               </PeopleStatus>
             </div>
-            <PeopleTable className="mnx-attendance-watch-table">
+            <PeopleTable className="mx-0 mb-0 mt-0 rounded-none border-t border-slate-100 dark:border-slate-800">
               <PeopleTableHeader>
                 <tr>
                   <PeopleTableHead>Employee</PeopleTableHead>
@@ -693,7 +723,7 @@ export default async function AttendancePage() {
                           />
                         </PeopleRecordLink>
                       </PeopleTableCell>
-                      <PeopleTableCell className="mnx-people-muted">
+                      <PeopleTableCell className="text-slate-500 dark:text-slate-400">
                         {entry.user.designation ?? "—"}
                       </PeopleTableCell>
                       <PeopleTableCell>{entry.days}</PeopleTableCell>
@@ -712,57 +742,72 @@ export default async function AttendancePage() {
           title="Policy, sync, and closure checkpoints"
           description="These checkpoint cards frame the same capabilities ERP attendance suites emphasize: policy readiness, shift or OT control, biometric reliability, and closing reports."
         />
-        <div className="mnx-attendance-check-grid">
-          <article className="mnx-attendance-check-card">
-            <div className="mnx-attendance-check-icon">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
+            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
               <Settings2 aria-hidden="true" />
             </div>
-            <div>
-              <strong>Working rules</strong>
-              <p>
+            <div className="min-w-0">
+              <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Working rules
+              </strong>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {workingCalendar
                   ? `Configured around ${workingCalendar.workStart} to ${workingCalendar.workEnd} with ${workingCalendar.workingDays.split(",").length} working-day slots.`
                   : "Working calendar rules still need configuration before attendance closure becomes reliable."}
               </p>
             </div>
           </article>
-          <article className="mnx-attendance-check-card">
-            <div className="mnx-attendance-check-icon">
+          <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
+            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
               <Clock3 aria-hidden="true" />
             </div>
-            <div>
-              <strong>Overtime control</strong>
-              <p>
+            <div className="min-w-0">
+              <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Overtime control
+              </strong>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {otSettings
                   ? `OT is configured with ${otSettings.standardHours} standard hours and a ${otSettings.otRate}x overtime rate.`
                   : "OT rates and slabs are still missing, so payroll-facing OT review is not fully governed yet."}
               </p>
             </div>
           </article>
-          <article className="mnx-attendance-check-card">
-            <div className="mnx-attendance-check-icon">
+          <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
+            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
               <Fingerprint aria-hidden="true" />
             </div>
-            <div>
-              <strong>Biometric trust</strong>
-              <p>
+            <div className="min-w-0">
+              <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Biometric trust
+              </strong>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {biometricLastSync
                   ? `Latest biometric sync was ${syncRecency}; ${todayBiometricCount} employees are already synced today.`
                   : "No biometric sync log has been recorded, so attendance capture is relying on manual or unsurfaced channels."}
               </p>
             </div>
           </article>
-          <article className="mnx-attendance-check-card">
-            <div className="mnx-attendance-check-icon">
+          <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
+            <div
+              className={cn(
+                "w-10 h-10 rounded-lg grid place-items-center [&_svg]:size-4",
+                nextHoliday
+                  ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                  : "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400",
+              )}
+            >
               {nextHoliday ? (
                 <CalendarCheck2 aria-hidden="true" />
               ) : (
                 <AlertTriangle aria-hidden="true" />
               )}
             </div>
-            <div>
-              <strong>Holiday and report closure</strong>
-              <p>
+            <div className="min-w-0">
+              <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Holiday and report closure
+              </strong>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {nextHoliday
                   ? `${nextHoliday.name} is the next recorded holiday on ${formatShortDate(nextHoliday.date)}.`
                   : "No upcoming holiday is currently recorded in the attendance calendar."}

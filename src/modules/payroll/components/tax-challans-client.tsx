@@ -3,11 +3,18 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
 import { PeopleControlInput } from "@/modules/people/components";
 import { associateChallanAction, recordTaxChallanAction } from "@/modules/payroll/tax-challan-actions";
+
+const selectClass =
+  "w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20";
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
   return (
@@ -124,9 +131,9 @@ export function TaxChallansClient({
           index="01"
           title="Unassociated"
           actions={
-            <Button type="button" onClick={() => setRecordOpen(true)}>
+            <button type="button" onClick={() => setRecordOpen(true)} className={btnPrimary}>
               Record Challan
-            </Button>
+            </button>
           }
         />
         {unassociated.length === 0 ? (
@@ -145,18 +152,17 @@ export function TaxChallansClient({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-slate-900 dark:text-slate-100">{c.challanNumber} · {formatDate(c.paymentDate)}</span>
                   <span className="text-slate-900 dark:text-slate-100">{formatMoney(c.amount)} (unassociated {formatMoney(c.unassociatedAmount)})</span>
-                  <Button
+                  <button
                     type="button"
-                    variant="inverse"
-                    size="sm"
                     onClick={() => {
                       setAssociateChallanId(c.id);
                       setAssociateAmount(String(c.unassociatedAmount));
                     }}
                     disabled={liabilityOptions.length === 0}
+                    className={btnSecondarySm}
                   >
                     Associate
-                  </Button>
+                  </button>
                 </div>
               </li>
             ))}
@@ -195,12 +201,12 @@ export function TaxChallansClient({
             <PeopleControlInput value={reference} onChange={(e) => setReference(e.target.value)} />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="inverse" onClick={() => setRecordOpen(false)}>
+            <button type="button" onClick={() => setRecordOpen(false)} className={btnSecondary}>
               Cancel
-            </Button>
-            <Button type="button" onClick={() => void handleRecord()} disabled={isSubmitting || !(Number(amount) > 0)}>
+            </button>
+            <button type="button" onClick={() => void handleRecord()} disabled={isSubmitting || !(Number(amount) > 0)} className={btnPrimary}>
               {isSubmitting ? "Saving…" : "Save"}
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
@@ -209,25 +215,25 @@ export function TaxChallansClient({
         <div className="space-y-4">
           <label className="block space-y-1 text-sm">
             <span className="font-medium text-slate-900 dark:text-slate-100">Liability period</span>
-            <NativeSelect value={associateMonth} onChange={(e) => setAssociateMonth(e.target.value)}>
+            <select value={associateMonth} onChange={(e) => setAssociateMonth(e.target.value)} className={selectClass}>
               {liabilityOptions.map((opt) => (
                 <option key={opt.month} value={opt.month}>
                   {opt.label} (outstanding {formatMoney(opt.outstanding)})
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </label>
           <label className="block space-y-1 text-sm">
             <span className="font-medium text-slate-900 dark:text-slate-100">Amount to associate</span>
             <PeopleControlInput type="number" value={associateAmount} onChange={(e) => setAssociateAmount(e.target.value)} />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="inverse" onClick={() => setAssociateChallanId(null)}>
+            <button type="button" onClick={() => setAssociateChallanId(null)} className={btnSecondary}>
               Cancel
-            </Button>
-            <Button type="button" onClick={() => void handleAssociate()} disabled={isSubmitting || !(Number(associateAmount) > 0)}>
+            </button>
+            <button type="button" onClick={() => void handleAssociate()} disabled={isSubmitting || !(Number(associateAmount) > 0)} className={btnPrimary}>
               {isSubmitting ? "Saving…" : "Associate"}
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>

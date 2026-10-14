@@ -562,7 +562,7 @@ export function CriteriaRatingTable({
                     onChange={(value) => onChange(criterion.id, value)}
                   />
                 ) : (
-                  <span className="mnx-numeric font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono tabular-nums tracking-tight font-semibold text-slate-900 dark:text-slate-100">
                     {ratings[criterion.id] ?? "-"}
                   </span>
                 )}
@@ -750,7 +750,7 @@ export function ReviewerCriteriaSection({
         >
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">{criterion.label}</h3>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{criterion.label}</h3>
               <Badge variant="secondary">{criterion.weightage}%</Badge>
               {hasInvalid && (
                 <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
@@ -778,7 +778,7 @@ export function ReviewerCriteriaSection({
               <p className="text-xs uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 Overall Rating
               </p>
-              <p className="mnx-numeric text-lg font-semibold text-(--frappe-primary-strong)">
+              <p className="font-mono tabular-nums tracking-tight text-lg font-semibold text-(--frappe-primary-strong)">
                 {value.categoryScore || "-"}
               </p>
             </div>
@@ -1646,7 +1646,7 @@ export function CriteriaPointsView({
           return (
             <div key={section.id} className="space-y-0">
               <div className="mb-1 flex flex-wrap items-start justify-between gap-3 border-l-4 border-slate-200 dark:border-slate-800 pl-3">
-                <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">{section.title}</h3>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{section.title}</h3>
               </div>
               {content}
             </div>
@@ -1690,12 +1690,12 @@ export function CriteriaPointsView({
                     }
                     className="text-left transition hover:text-(--frappe-primary-strong) hover:underline"
                   >
-                    <h3 className="mnx-title-3 text-current">
+                    <h3 className="text-base font-semibold text-current">
                       {criterion.label}
                     </h3>
                   </button>
                 ) : (
-                  <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {criterion.label}
                   </h3>
                 )}
@@ -1760,7 +1760,7 @@ export function CriteriaPointsView({
                   <p
                     className={cn(
                       "text-sm font-semibold text-slate-900 dark:text-slate-100",
-                      question.type === "number" && "mnx-numeric",
+                      question.type === "number" && "font-mono tabular-nums tracking-tight",
                     )}
                   >
                     {display}

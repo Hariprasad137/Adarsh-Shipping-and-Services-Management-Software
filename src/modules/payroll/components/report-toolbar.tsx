@@ -3,8 +3,10 @@
 import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
+
+const btnSecondary =
+  "inline-flex items-center gap-1.5 py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
 
 function shiftMonth(period: string, delta: number) {
   const match = period.match(/^(\d{4})-(\d{2})$/);
@@ -84,28 +86,27 @@ export function ReportToolbar({
             }}
             className="w-40"
           />
-          <Button
+          <button
             type="button"
-            variant="outline"
             disabled={pending}
             onClick={() => goToPeriod(shiftMonth(period, -1))}
+            className={btnSecondary}
           >
             Previous Month
-          </Button>
+          </button>
         </div>
       ) : (
         <span />
       )}
-      <Button
+      <button
         type="button"
-        variant="outline"
-        className="inline-flex items-center gap-1.5"
         onClick={exportCsv}
         disabled={csvRows.length === 0}
+        className={btnSecondary}
       >
         <Download className="size-4" aria-hidden="true" />
         Export CSV
-      </Button>
+      </button>
     </div>
   );
 }

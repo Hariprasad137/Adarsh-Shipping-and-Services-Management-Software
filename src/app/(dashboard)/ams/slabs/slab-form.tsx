@@ -1,6 +1,5 @@
 "use client";
 
-import { NativeSelect } from "@/components/ui/native-select";
 import { useActionState, useState } from "react";
 import { createSlabAction } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -35,7 +34,7 @@ export function SlabForm() {
       <div>
         <Label>Grade</Label>
         <div className="mt-1.5">
-          <NativeSelect
+          <select
             value={grade}
             onChange={(e) => setGrade(e.target.value)}
             className={selectClass}
@@ -45,7 +44,7 @@ export function SlabForm() {
                 {g}
               </option>
             ))}
-          </NativeSelect>
+          </select>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">

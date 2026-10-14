@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   PerformanceTable,
   PerformanceTableBody,
@@ -73,48 +72,48 @@ export function ManualClient({
         <form action={submitAction} className="grid gap-4 rounded-lg border p-4 md:grid-cols-3">
           <div>
             <Label>Period</Label>
-            <NativeSelect name="periodId" required className="mt-1.5">
+            <select name="periodId" required className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               {periods.map((p) => (
                 <option key={p.id} value={p.id}>{MONTHS[p.month - 1]} {p.year} ({p.status})</option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Employee</Label>
-            <NativeSelect name="employeeId" required className="mt-1.5">
+            <select name="employeeId" required className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Kind</Label>
-            <NativeSelect name="kind" defaultValue="MANUAL_KPI_SCORE" className="mt-1.5">
+            <select name="kind" defaultValue="MANUAL_KPI_SCORE" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="MANUAL_KPI_SCORE">Manual KPI score</option>
               <option value="OVERRIDE">Override an automatic score</option>
               <option value="ADJUSTMENT">Signed adjustment</option>
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>KPI (for score / override)</Label>
-            <NativeSelect name="kpiDefinitionId" className="mt-1.5">
+            <select name="kpiDefinitionId" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="">—</option>
               {definitions.map((d) => <option key={d.id} value={d.id}>{d.code} — {d.name}</option>)}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Points</Label>
-            <Input name="proposedValue" type="number" required className="mt-1.5" />
+            <Input name="proposedValue" type="number" required className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Your role</Label>
-            <NativeSelect name="submitterRole" defaultValue="MANAGER" className="mt-1.5">
+            <select name="submitterRole" defaultValue="MANAGER" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="MANAGER">Manager</option>
               <option value="TL">Team Leader</option>
               <option value="HR">HR</option>
-            </NativeSelect>
+            </select>
           </div>
           <div className="md:col-span-3">
             <Label>Reason (mandatory, audited)</Label>
-            <Input name="reason" required minLength={8} className="mt-1.5" />
+            <Input name="reason" required minLength={8} className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div className="md:col-span-3">
             <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit"}</Button>

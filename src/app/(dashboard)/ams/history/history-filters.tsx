@@ -4,7 +4,6 @@ import {
   PerformanceControlButton,
   PerformanceControlInput,
 } from "@/modules/performance/components/performance-workspace";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarIcon, X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -246,7 +245,7 @@ export function HistoryFilters({
         onClear={handleDateClear}
       />
 
-      <NativeSelect
+      <select
         value={stage}
         onChange={(e) => setStage(e.target.value)}
         className="border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-slate-200 dark:border-slate-800 transition"
@@ -259,7 +258,7 @@ export function HistoryFilters({
             {s.replace(/_/g, " ")}
           </option>
         ))}
-      </NativeSelect>
+      </select>
 
       <PerformanceControlButton
         type="submit"

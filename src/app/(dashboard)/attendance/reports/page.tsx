@@ -45,7 +45,7 @@ export default async function AttendanceReportsPage({
         title={monthName}
         description="Attendance presence totals returned by the production attendance service."
         actions={
-          <form className="mnx-people-filter-form">
+          <form className="flex flex-wrap items-end gap-3">
             <AttendanceReportFilters month={month} now={now} year={year} />
             <PeopleAction type="submit">View report</PeopleAction>
           </form>
@@ -70,12 +70,12 @@ export default async function AttendanceReportsPage({
             report.map((r) => (
               <PeopleTableRow key={r.user.id}>
                 <PeopleTableCell>{r.user.name}</PeopleTableCell>
-                <PeopleTableCell className="mnx-people-muted">
+                <PeopleTableCell className="text-slate-500 dark:text-slate-400">
                   {r.user.designation ?? "—"}
                 </PeopleTableCell>
                 <PeopleTableCell>{r.days}</PeopleTableCell>
-                <PeopleTableCell className="mnx-people-muted">{r.halfDays}</PeopleTableCell>
-                <PeopleTableCell className="mnx-people-muted">{r.lateCount}</PeopleTableCell>
+                <PeopleTableCell className="text-slate-500 dark:text-slate-400">{r.halfDays}</PeopleTableCell>
+                <PeopleTableCell className="text-slate-500 dark:text-slate-400">{r.lateCount}</PeopleTableCell>
               </PeopleTableRow>
             ))
           )}

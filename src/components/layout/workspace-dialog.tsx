@@ -4,13 +4,19 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MonolithIconAction, MonolithSpecLabel } from "@/components/ui/foundation";
 
 export type WorkspaceDialogSize =
   | "compact"
   | "default"
   | "wide"
   | "workspace";
+
+const DIALOG_SIZE_CLASSES: Record<WorkspaceDialogSize, string> = {
+  compact: "max-w-md",
+  default: "max-w-lg",
+  wide: "max-w-3xl",
+  workspace: "max-w-6xl",
+};
 
 interface WorkspaceDialogLayerProps {
   children: React.ReactNode;
@@ -169,18 +175,17 @@ export function WorkspaceDialogLayer({
   if (!open || !mounted || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="mnx-dialog-layer">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="mnx-dialog-backdrop"
+        className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm"
         aria-hidden="true"
         onMouseDown={onClose}
       />
       <section
         ref={surfaceRef}
         className={cn(
-          "mnx-floating-surface",
-          "mnx-dialog-surface",
-          `mnx-dialog-surface-${size}`,
+          "relative w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xl flex flex-col max-h-[90vh] overflow-hidden",
+          DIALOG_SIZE_CLASSES[size],
           className,
         )}
         role="dialog"
@@ -216,25 +221,42 @@ export function WorkspaceDialog({
 
   return (
     <WorkspaceDialogLayer
-      className={cn("mnx-dialog", className)}
+      className={className}
       describedBy={descriptionId}
       labelledBy={titleId}
       onClose={onClose}
       open={open}
       size={size}
     >
-      <header>
-        <div>
-          <MonolithSpecLabel>{eyebrow}</MonolithSpecLabel>
-          <h2 id={titleId}>{title}</h2>
-          {description ? <p id={descriptionId}>{description}</p> : null}
+      <header className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div className="min-w-0">
+          <span className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+            {eyebrow}
+          </span>
+          <h2 id={titleId} className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">
+            {title}
+          </h2>
+          {description ? (
+            <p id={descriptionId} className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {description}
+            </p>
+          ) : null}
         </div>
-        <MonolithIconAction onClick={onClose} aria-label="Close dialog">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close dialog"
+          className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+        >
           <X size={17} />
-        </MonolithIconAction>
+        </button>
       </header>
-      <div className="mnx-dialog-content">{children}</div>
-      {footer ? <footer>{footer}</footer> : null}
+      <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
+      {footer ? (
+        <footer className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+          {footer}
+        </footer>
+      ) : null}
     </WorkspaceDialogLayer>
   );
 }

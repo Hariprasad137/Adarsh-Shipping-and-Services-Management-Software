@@ -5,7 +5,6 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { formatPayrollMoney, formatPayrollDate } from "@/modules/payroll/service";
 import { MarkPaidControl } from "@/modules/payroll/components/mark-paid-control";
 import { SummaryCardGrid, PeriodCostCard, PayDayCard, TaxesDeductionsCard } from "@/modules/payroll/components/pay-run-summary-header";
@@ -274,15 +273,14 @@ export default async function PayrollBatchDetailPage({
           {/* No bank-advice/payment-file generator exists in this codebase yet
               (grepped for "bank advice"/"payment advice" — no hits). Left as a
               clearly-labeled disabled stub instead of faking a download. */}
-          <Button
+          <button
             type="button"
-            variant="outline"
             disabled
             title="No bank-advice file generator is wired up yet"
-            className="cursor-not-allowed opacity-60"
+            className="py-3 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl cursor-not-allowed opacity-60"
           >
             Download Bank Advice
-          </Button>
+          </button>
         </div>
         <Alert>
           No bank-transfer provider is integrated — &quot;Initiate Payment&quot; records that this

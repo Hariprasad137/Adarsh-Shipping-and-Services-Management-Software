@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
 import {
   createLoanCustomFieldAction,
   deleteLoanCustomFieldAction,
@@ -50,6 +49,12 @@ const tableHeadClass =
   "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
 const tableCellClass =
   "px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-200/90 dark:border-slate-800 align-top";
+const btnPrimary =
+  "py-1.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnDestructiveSm =
+  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
 
 // Zoho reference settings_loan_custom-field_list. Reuses the existing
 // AccountingCustomFieldDefinition table (scope="PAYROLL_LOAN") rather than a
@@ -148,7 +153,7 @@ export default async function PayrollLoanCustomFieldsSettingsPage() {
             Active
           </label>
           <div className="md:col-span-4">
-            <Button type="submit">Add field</Button>
+            <button type="submit" className={btnPrimary}>Add field</button>
           </div>
         </form>
 
@@ -179,15 +184,15 @@ export default async function PayrollLoanCustomFieldsSettingsPage() {
                       <form action={toggleAction}>
                         <input name="id" type="hidden" value={field.id} />
                         <input name="nextActive" type="hidden" value={(!field.isActive).toString()} />
-                        <Button size="sm" type="submit" variant="inverse">
+                        <button type="submit" className={btnSecondarySm}>
                           {field.isActive ? "Deactivate" : "Activate"}
-                        </Button>
+                        </button>
                       </form>
                       <form action={deleteAction}>
                         <input name="id" type="hidden" value={field.id} />
-                        <Button size="sm" type="submit" variant="destructive">
+                        <button type="submit" className={btnDestructiveSm}>
                           Delete
-                        </Button>
+                        </button>
                       </form>
                     </td>
                   </tr>

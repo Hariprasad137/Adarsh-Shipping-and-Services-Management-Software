@@ -2,12 +2,11 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { MonolithIcon } from "@/components/ui/monolith-icon";
-import {
-  MonolithPage,
-  MonolithSpecLabel,
-  MonolithSurface,
-} from "@/components/ui/foundation";
 
+// Info popover ("!" trigger) — see docs/STITCH_UI_DESIGN_SYSTEM.md §3
+// "no stacked duplicate headings": overflow copy for a card/metric goes here
+// instead of a second heading. Group-hover/focus reveal, shared popover shell
+// (bg-white rounded-xl border border-slate-200/90 shadow-xl) per §2/§3 rule 10.
 function WorkspaceCardInfo({
   ariaLabel = "Show details",
   children,
@@ -18,12 +17,16 @@ function WorkspaceCardInfo({
   className?: string;
 }) {
   return (
-    <div className={cn("mnx-card-info", className)}>
-      <button type="button" aria-label={ariaLabel} className="mnx-card-info-trigger">
+    <div className={cn("relative group/info inline-flex", className)}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40"
+      >
         <span aria-hidden="true">!</span>
       </button>
-      <div className="mnx-card-info-popover">
-        <div className="mnx-card-info-content">{children}</div>
+      <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xl z-50 p-3 text-xs text-slate-600 dark:text-slate-300 opacity-0 invisible group-hover/info:opacity-100 group-hover/info:visible group-focus-within/info:opacity-100 group-focus-within/info:visible transition-opacity">
+        <div>{children}</div>
       </div>
     </div>
   );
@@ -34,8 +37,8 @@ export function WorkspacePage({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <MonolithPage
-      className={cn("mnx-workspace-page", className)}
+    <div
+      className={cn("p-6 lg:p-8 space-y-6 bg-[#fafbff] dark:bg-slate-950", className)}
       data-workspace-surface="single"
       {...props}
     />
@@ -129,22 +132,31 @@ export function WorkspaceSectionHeading({
   }
 
   return (
-    <header className={cn("mnx-section-heading", className)} {...props}>
-      <div className="mnx-section-heading-title">
-        <Heading>
+    <header
+      className={cn(
+        "flex flex-col md:flex-row md:items-center justify-between gap-3",
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex items-center gap-2 min-w-0">
+        <Heading className="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-slate-100 min-w-0">
           {index !== undefined && index !== null && index !== false && index !== "" ? (
-            <span className="mnx-section-heading-index" aria-hidden="true">
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold shrink-0"
+            >
               {index}
             </span>
           ) : null}
-          <span className="mnx-section-heading-text">{title}</span>
-          {badge ? <span className="mnx-section-heading-badge">{badge}</span> : null}
+          <span className="truncate">{title}</span>
+          {badge ? <span className="shrink-0">{badge}</span> : null}
         </Heading>
       </div>
       {description || actions ? (
-        <div className="mnx-section-heading-aside">
-          {description ? <p>{description}</p> : null}
-          {actions ? <div className="mnx-section-heading-actions">{actions}</div> : null}
+        <div className="flex items-center gap-3 shrink-0">
+          {description ? <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p> : null}
+          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </div>
       ) : null}
     </header>
@@ -157,10 +169,13 @@ export function WorkspacePanel({
   ...props
 }: React.HTMLAttributes<HTMLElement> & { interactive?: boolean }) {
   return (
-    <MonolithSurface
-      as="section"
-      className={className}
-      interactive={interactive}
+    <section
+      className={cn(
+        "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs",
+        interactive && "transition-colors hover:border-indigo-300 dark:hover:border-indigo-700 cursor-pointer",
+        className,
+      )}
+      data-interactive={interactive ? "true" : undefined}
       {...props}
     />
   );
@@ -189,44 +204,47 @@ export function WorkspaceMetric({
 }: WorkspaceMetricProps) {
   const metricInfo =
     detail && !href ? (
-      <WorkspaceCardInfo
-        ariaLabel="Show metric details"
-        className="mnx-workspace-metric-info"
-      >
-        <p className="mnx-workspace-metric-detail">{detail}</p>
+      <WorkspaceCardInfo ariaLabel="Show metric details">
+        <p className="text-xs text-slate-600 dark:text-slate-300">{detail}</p>
       </WorkspaceCardInfo>
     ) : null;
 
   const content = (
     <>
-      <div className="mnx-workspace-metric-header">
-        <span className="mnx-workspace-metric-label">
-          {icon ? <span className="mnx-workspace-metric-icon">{icon}</span> : null}
-          <MonolithSpecLabel>{label}</MonolithSpecLabel>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 min-w-0">
+          {icon ? (
+            <span className="text-slate-400 dark:text-slate-500 shrink-0 [&_svg]:size-4">{icon}</span>
+          ) : null}
+          <span className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase truncate">
+            {label}
+          </span>
         </span>
         {actionIcon || metricInfo ? (
-          <div className="mnx-workspace-metric-controls">
+          <div className="flex items-center gap-1.5 shrink-0">
             {metricInfo}
             {actionIcon ? (
-              <span className="mnx-workspace-metric-action" aria-hidden="true">
+              <span aria-hidden="true" className="text-slate-400 dark:text-slate-500 [&_svg]:size-4">
                 {actionIcon}
               </span>
             ) : null}
           </div>
         ) : null}
       </div>
-      <div className="mnx-workspace-metric-body">
-        <strong className="mnx-workspace-metric-value">{value}</strong>
+      <div className="mt-2">
+        <strong className="block text-2xl font-extrabold font-mono text-slate-900 dark:text-slate-100 not-italic">
+          {value}
+        </strong>
         {detail && href ? (
-          <p className="mnx-workspace-metric-detail">{detail}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</p>
         ) : null}
       </div>
     </>
   );
 
   const metricClassName = cn(
-    "mnx-workspace-metric",
-    href ? "is-actionable" : null,
+    "block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs",
+    href && "transition-colors hover:border-indigo-300 dark:hover:border-indigo-700",
     className,
   );
 
@@ -270,16 +288,19 @@ export function WorkspaceField({
   ...props
 }: WorkspaceFieldProps) {
   return (
-    <div className={cn("mnx-field", className)} {...props}>
-      <label htmlFor={htmlFor}>
+    <div className={cn("space-y-1.5", className)} {...props}>
+      <label htmlFor={htmlFor} className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
         {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
+        {required ? <span aria-hidden="true" className="text-rose-500"> *</span> : null}
       </label>
       {children}
-      {hint ? <p>{hint}</p> : null}
+      {hint ? <p className="text-[11px] text-slate-400 dark:text-slate-500">{hint}</p> : null}
     </div>
   );
 }
+
+const FIELD_CONTROL_CLASSES =
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
 
 export const WorkspaceInput = React.forwardRef<
   HTMLInputElement,
@@ -288,7 +309,7 @@ export const WorkspaceInput = React.forwardRef<
   <input
     ref={ref}
     type={type}
-    className={cn("mnx-field-control", className)}
+    className={cn(FIELD_CONTROL_CLASSES, className)}
     {...props}
   />
 ));
@@ -301,7 +322,7 @@ export const WorkspaceTextarea = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <textarea
     ref={ref}
-    className={cn("mnx-field-control mnx-field-textarea", className)}
+    className={cn(FIELD_CONTROL_CLASSES, "min-h-24 resize-y", className)}
     {...props}
   />
 ));
@@ -314,7 +335,7 @@ export const WorkspaceSelect = React.forwardRef<
 >(({ children, className, ...props }, ref) => (
   <select
     ref={ref}
-    className={cn("mnx-field-control mnx-field-select", className)}
+    className={cn(FIELD_CONTROL_CLASSES, "pr-8", className)}
     {...props}
   >
     {children}
@@ -332,10 +353,9 @@ export const WorkspaceCheckbox = React.forwardRef<
   HTMLInputElement,
   WorkspaceCheckboxProps
 >(({ className, label, ...props }, ref) => (
-  <label className={cn("mnx-checkbox", className)}>
-    <input ref={ref} type="checkbox" {...props} />
-    <span aria-hidden="true" />
-    {label ? <em>{label}</em> : null}
+  <label className={cn("inline-flex items-center gap-2.5 cursor-pointer", className)}>
+    <input ref={ref} type="checkbox" className="w-4 h-4 accent-indigo-600" {...props} />
+    {label ? <em className="not-italic text-sm font-medium text-slate-800 dark:text-slate-200">{label}</em> : null}
   </label>
 ));
 
@@ -352,14 +372,17 @@ export function WorkspaceProgress({
 
   return (
     <div
-      className="mnx-progress"
+      className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={normalizedValue}
     >
-      <span style={{ width: `${normalizedValue}%` }} />
+      <span
+        className="block h-full rounded-full bg-indigo-600 transition-all"
+        style={{ width: `${normalizedValue}%` }}
+      />
     </div>
   );
 }
@@ -391,17 +414,31 @@ export function WorkspacePanelHeader({
     !(title === undefined || title === null || title === false || title === "");
 
   return (
-    <header className={cn("mnx-table-toolbar", className)} {...props}>
+    <header
+      className={cn(
+        "flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800",
+        className,
+      )}
+      {...props}
+    >
       {hasIdentity ? (
-        <div className="mnx-panel-header-copy">
-          {eyebrow ? <MonolithSpecLabel>{eyebrow}</MonolithSpecLabel> : null}
-          {title ? <h2>{title}</h2> : null}
+        <div className="min-w-0">
+          {eyebrow ? (
+            <span className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+              {eyebrow}
+            </span>
+          ) : null}
+          {title ? (
+            <h2 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mt-0.5">
+              {title}
+            </h2>
+          ) : null}
         </div>
       ) : (
         <div aria-hidden="true" />
       )}
       {panelInfo || actions ? (
-        <div className="mnx-panel-actions">
+        <div className="flex items-center gap-2 shrink-0">
           {panelInfo}
           {actions}
         </div>
@@ -410,25 +447,32 @@ export function WorkspacePanelHeader({
   );
 }
 
-const workspaceActionVariants = cva("mnx-button", {
-  variants: {
-    variant: {
-      primary: "mnx-button-primary",
-      accent: "mnx-button-accent",
-      secondary: "mnx-button-secondary",
-      outline: "mnx-button-outline",
-      destructive: "mnx-button-destructive",
+const workspaceActionVariants = cva(
+  "inline-flex items-center justify-center gap-1.5 font-semibold rounded-xl transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100",
+  {
+    variants: {
+      variant: {
+        primary:
+          "bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg shadow-indigo-600/25",
+        accent: "bg-indigo-600 hover:bg-indigo-700 text-white",
+        secondary:
+          "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200",
+        outline:
+          "bg-transparent border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200",
+        destructive:
+          "bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 hover:from-rose-700 hover:to-rose-800 text-white shadow-lg shadow-rose-600/25",
+      },
+      size: {
+        default: "py-3 px-4 text-sm",
+        compact: "py-1.5 px-3 text-xs",
+      },
     },
-    size: {
-      default: "",
-      compact: "mnx-button-compact",
+    defaultVariants: {
+      variant: "primary",
+      size: "default",
     },
   },
-  defaultVariants: {
-    variant: "primary",
-    size: "default",
-  },
-});
+);
 
 export interface WorkspaceActionProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -448,20 +492,23 @@ export const WorkspaceAction = React.forwardRef<
 
 WorkspaceAction.displayName = "WorkspaceAction";
 
-const workspaceBadgeVariants = cva("mnx-badge", {
-  variants: {
-    variant: {
-      accent: "mnx-badge-accent",
-      neutral: "mnx-badge-neutral",
-      success: "mnx-badge-success",
-      warning: "mnx-badge-warning",
-      danger: "mnx-badge-danger",
+const workspaceBadgeVariants = cva(
+  "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border",
+  {
+    variants: {
+      variant: {
+        accent: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+        neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
+        success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
+        warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
+        danger: "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900",
+      },
+    },
+    defaultVariants: {
+      variant: "neutral",
     },
   },
-  defaultVariants: {
-    variant: "neutral",
-  },
-});
+);
 
 export interface WorkspaceBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
@@ -480,19 +527,22 @@ export function WorkspaceBadge({
   );
 }
 
-const workspaceAlertVariants = cva("mnx-workspace-alert", {
-  variants: {
-    variant: {
-      danger: "mnx-workspace-alert-danger",
-      info: "mnx-workspace-alert-info",
-      success: "mnx-workspace-alert-success",
-      warning: "mnx-workspace-alert-warning",
+const workspaceAlertVariants = cva(
+  "flex items-start gap-2.5 px-4 py-3 rounded-xl border text-xs",
+  {
+    variants: {
+      variant: {
+        danger: "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300",
+        info: "bg-indigo-50/60 dark:bg-indigo-950/40 border-indigo-100 dark:border-indigo-900 text-indigo-900 dark:text-indigo-300",
+        success: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300",
+        warning: "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300",
+      },
+    },
+    defaultVariants: {
+      variant: "info",
     },
   },
-  defaultVariants: {
-    variant: "info",
-  },
-});
+);
 
 export interface WorkspaceAlertProps
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -521,12 +571,22 @@ export function WorkspaceTable({
 }) {
   return (
     <div
-      className="mnx-table-wrap"
+      className="overflow-x-auto rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
       role={scrollLabel ? "region" : undefined}
       aria-label={scrollLabel}
       tabIndex={scrollLabel ? 0 : undefined}
     >
-      <table className={cn("mnx-workspace-table", className)} {...props} />
+      <table
+        className={cn(
+          "w-full text-sm text-slate-700 dark:text-slate-300",
+          "[&_thead]:bg-slate-50 dark:[&_thead]:bg-slate-800/60",
+          "[&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-slate-500 dark:[&_th]:text-slate-400",
+          "[&_tbody_tr]:border-t [&_tbody_tr]:border-slate-100 dark:[&_tbody_tr]:border-slate-800 [&_tbody_tr]:hover:bg-slate-50 dark:[&_tbody_tr]:hover:bg-slate-800/60 [&_tbody_tr]:transition-colors",
+          "[&_td]:px-4 [&_td]:py-3 [&_td]:align-middle",
+          className,
+        )}
+        {...props}
+      />
     </div>
   );
 }
@@ -541,25 +601,40 @@ export function WorkspaceEmptyTableRow({
   return (
     <tr>
       <td colSpan={colSpan}>
-        <div className="mnx-empty-state mnx-table-empty-state">{children}</div>
+        <div className="flex flex-col items-center justify-center py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+          {children}
+        </div>
       </td>
     </tr>
   );
 }
 
-const workspaceStateVariants = cva("mnx-workspace-state", {
-  variants: {
-    variant: {
-      danger: "mnx-workspace-state-danger",
-      empty: "mnx-workspace-state-empty",
-      loading: "mnx-workspace-state-loading",
-      permission: "mnx-workspace-state-permission",
+const workspaceStateVariants = cva(
+  "flex flex-col items-center justify-center text-center py-16 px-6 rounded-2xl border bg-white dark:bg-slate-900",
+  {
+    variants: {
+      variant: {
+        danger: "border-rose-200 dark:border-rose-900",
+        empty: "border-slate-200/90 dark:border-slate-800",
+        loading: "border-slate-200/90 dark:border-slate-800",
+        permission: "border-amber-200 dark:border-amber-900",
+      },
+    },
+    defaultVariants: {
+      variant: "empty",
     },
   },
-  defaultVariants: {
-    variant: "empty",
-  },
-});
+);
+
+const WORKSPACE_STATE_ICON_TONE: Record<
+  NonNullable<VariantProps<typeof workspaceStateVariants>["variant"]>,
+  string
+> = {
+  danger: "bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400",
+  empty: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+  loading: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-500 dark:text-indigo-400",
+  permission: "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400",
+};
 
 interface WorkspaceStateProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "title">,
@@ -586,11 +661,20 @@ export function WorkspaceState({
       className={cn(workspaceStateVariants({ variant }), className)}
       {...props}
     >
-      <span className="mnx-workspace-state-icon">{icon}</span>
-      <MonolithSpecLabel as="p">{eyebrow}</MonolithSpecLabel>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      {action ? <div className="mnx-workspace-state-action">{action}</div> : null}
+      <span
+        className={cn(
+          "w-14 h-14 rounded-full flex items-center justify-center mb-4 [&_svg]:size-6",
+          WORKSPACE_STATE_ICON_TONE[variant ?? "empty"],
+        )}
+      >
+        {icon}
+      </span>
+      <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+        {eyebrow}
+      </p>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-1.5">{title}</h2>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm">{description}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
     </section>
   );
 }

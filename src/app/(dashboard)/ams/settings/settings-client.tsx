@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   PerformanceSection,
   PerformanceSectionHeader,
@@ -132,7 +131,7 @@ export function AppraisalSettingsForm({ settings }: { settings: AppraisalSetting
           />
           <div>
             <Label>Weekly digest day</Label>
-            <NativeSelect
+            <select
               name="digestDayOfWeek"
               defaultValue={String(settings.digestDayOfWeek)}
               className="mt-1.5 flex h-11 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/15"
@@ -142,7 +141,7 @@ export function AppraisalSettingsForm({ settings }: { settings: AppraisalSetting
                   {day}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Day the pending-actions digest email is sent.</p>
           </div>
         </div>

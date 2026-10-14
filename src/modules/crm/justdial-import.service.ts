@@ -379,13 +379,32 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
         // classes on the same element, so drop the hashed scope and match
         // those directly; if even that's gone, fall back to the first
         // non-empty line of the card's visible text (name is always first).
+        //
+        // CONFIRMED BUG (2026-10-13): Justdial also puts `font14 fw-semibold`
+        // on the status badge span (e.g. "Read"), and it can appear before
+        // the real name in DOM order, so `.first()` silently grabbed the
+        // badge instead — every card ended up with customerName === "READ".
+        // Fix: skip badge elements and reject known badge/status strings at
+        // every extraction step, not just the primary selector.
+        const BADGE_TEXT = new Set([
+          "read", "new", "missed enquiry", "hot",
+          "very high", "high", "medium", "low",
+        ]);
+        const looksLikeBadge = (t: string) => BADGE_TEXT.has(t.trim().toLowerCase());
+
         let customerName = "";
-        const nameEl = card.locator('span.font14.fw-semibold').first();
-        if ((await nameEl.count()) > 0) {
-          customerName = (await nameEl.innerText()).trim();
-        } else {
+        const nameCandidates = card.locator('span.font14.fw-semibold:not(.badge)');
+        const nameCandidateCount = await nameCandidates.count();
+        for (let n = 0; n < nameCandidateCount; n++) {
+          const text = (await nameCandidates.nth(n).innerText()).trim();
+          if (text && !looksLikeBadge(text)) {
+            customerName = text;
+            break;
+          }
+        }
+        if (!customerName) {
           const cardTextForName = (await card.innerText()).trim();
-          customerName = cardTextForName.split("\n").map((l: string) => l.trim()).find((l: string) => l.length > 0) || "";
+          customerName = cardTextForName.split("\n").map((l: string) => l.trim()).find((l: string) => l.length > 0 && !looksLikeBadge(l)) || "";
         }
 
         if (!customerName) {

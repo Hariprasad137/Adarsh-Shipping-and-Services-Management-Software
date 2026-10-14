@@ -4,7 +4,6 @@ import { useActionState, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { NeonCheckbox } from "@/components/ui/neon-checkbox";
 import {
   PerformanceTable,
@@ -116,113 +115,113 @@ export function DefinitionsClient({
         <form action={createAction} className="grid gap-4 rounded-lg border p-4 md:grid-cols-2">
           <div>
             <Label>Code</Label>
-            <Input name="code" required placeholder="SALES_FOLLOWUPS" className="mt-1.5" />
+            <Input name="code" required placeholder="SALES_FOLLOWUPS" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Name</Label>
-            <Input name="name" required className="mt-1.5" />
+            <Input name="name" required className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div className="md:col-span-2">
             <Label>Description</Label>
-            <Input name="description" className="mt-1.5" />
+            <Input name="description" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
 
           <div>
             <Label>Scope</Label>
-            <NativeSelect name="scope" value={scope} onChange={(e) => setScope(e.target.value)} className="mt-1.5">
+            <select name="scope" value={scope} onChange={(e) => setScope(e.target.value)} className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="ORG">Organisation-wide</option>
               <option value="DEPARTMENT">Department</option>
               <option value="ROLE">Role</option>
               <option value="EMPLOYEE">Individual employee</option>
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Department {scope !== "DEPARTMENT" && "(scope = department only)"}</Label>
-            <NativeSelect name="departmentId" className="mt-1.5" disabled={scope !== "DEPARTMENT"}>
+            <select name="departmentId" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" disabled={scope !== "DEPARTMENT"}>
               <option value="">—</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Applies to role level</Label>
-            <NativeSelect name="roleLevel" defaultValue="ALL" className="mt-1.5">
+            <select name="roleLevel" defaultValue="ALL" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="ALL">All</option>
               <option value="MANAGER">Managers</option>
               <option value="TL">Team Leaders</option>
               <option value="EMPLOYEE">Employees</option>
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Weightage</Label>
-            <Input name="weightage" type="number" step="0.1" defaultValue={1} className="mt-1.5" />
+            <Input name="weightage" type="number" step="0.1" defaultValue={1} className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
 
           <div>
             <Label>Source module</Label>
-            <NativeSelect name="sourceModule" defaultValue="task" className="mt-1.5">
+            <select name="sourceModule" defaultValue="task" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               {SOURCE_MODULES.map((m) => <option key={m} value={m}>{m}</option>)}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Source function</Label>
-            <Input name="sourceFunction" placeholder="Sales Follow-up" className="mt-1.5" />
+            <Input name="sourceFunction" placeholder="Sales Follow-up" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Source activity (collector key)</Label>
-            <Input name="sourceActivity" placeholder="followups-completed" className="mt-1.5" />
+            <Input name="sourceActivity" placeholder="followups-completed" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Measurement</Label>
-            <NativeSelect name="measurement" defaultValue="COUNT" className="mt-1.5">
+            <select name="measurement" defaultValue="COUNT" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               {["COUNT", "SUM", "RATIO", "DURATION_AVG", "BOOLEAN", "MANUAL"].map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Unit</Label>
-            <Input name="unit" defaultValue="count" className="mt-1.5" />
+            <Input name="unit" defaultValue="count" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Direction</Label>
-            <NativeSelect name="direction" defaultValue="POSITIVE" className="mt-1.5">
+            <select name="direction" defaultValue="POSITIVE" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               <option value="POSITIVE">Positive (more is better)</option>
               <option value="NEGATIVE">Negative (penalty)</option>
-            </NativeSelect>
+            </select>
           </div>
           <NeonCheckbox name="isAutomatic" defaultChecked label="Automatically collected" />
 
           <div className="md:col-span-2 border-t pt-3">
             <Label>Scoring formula</Label>
-            <NativeSelect name="pbMode" value={pbMode} onChange={(e) => setPbMode(e.target.value)} className="mt-1.5">
+            <select name="pbMode" value={pbMode} onChange={(e) => setPbMode(e.target.value)} className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
               {PB_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </NativeSelect>
+            </select>
           </div>
           <div>
             <Label>Allocation points</Label>
-            <Input name="pbAllocation" type="number" placeholder="3000" className="mt-1.5" />
+            <Input name="pbAllocation" type="number" placeholder="3000" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Points per unit</Label>
-            <Input name="pbPerUnit" type="number" placeholder="200" className="mt-1.5" />
+            <Input name="pbPerUnit" type="number" placeholder="200" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Deduction per unit</Label>
-            <Input name="pbDeduction" type="number" placeholder="500" className="mt-1.5" />
+            <Input name="pbDeduction" type="number" placeholder="500" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Target</Label>
-            <Input name="pbTarget" type="number" step="0.01" placeholder="0.95" className="mt-1.5" />
+            <Input name="pbTarget" type="number" step="0.01" placeholder="0.95" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Cap</Label>
-            <Input name="pbCap" type="number" step="0.01" placeholder="4000" className="mt-1.5" />
+            <Input name="pbCap" type="number" step="0.01" placeholder="4000" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
           <div>
             <Label>Bonus %</Label>
-            <Input name="pbBonusPct" type="number" step="0.01" placeholder="0.10" className="mt-1.5" />
+            <Input name="pbBonusPct" type="number" step="0.01" placeholder="0.10" className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100" />
           </div>
 
           <div className="md:col-span-2">

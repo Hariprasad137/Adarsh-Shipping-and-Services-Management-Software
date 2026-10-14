@@ -3,9 +3,13 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import { submitDeclarationAction } from "@/modules/payroll/investment-declaration-actions";
+
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 type DeclarationLine = {
   id: string;
@@ -109,18 +113,18 @@ export function InvestmentDeclarationClient({
             placeholder="Declared amount"
             className="w-40"
           />
-          <Button type="button" variant="inverse" size="sm" onClick={() => setRows(rows.filter((_, i) => i !== index))} disabled={rows.length === 1}>
+          <button type="button" onClick={() => setRows(rows.filter((_, i) => i !== index))} disabled={rows.length === 1} className={btnSecondarySm}>
             Remove
-          </Button>
+          </button>
         </div>
       ))}
-      <Button type="button" variant="inverse" size="sm" onClick={() => setRows([...rows, { category: "", declaredAmount: "" }])}>
+      <button type="button" onClick={() => setRows([...rows, { category: "", declaredAmount: "" }])} className={btnSecondarySm}>
         Add line
-      </Button>
+      </button>
       <div>
-        <Button type="button" onClick={() => void handleSubmit()} disabled={isSubmitting}>
+        <button type="button" onClick={() => void handleSubmit()} disabled={isSubmitting} className={btnPrimary}>
           {isSubmitting ? "Submitting…" : "Submit Declaration"}
-        </Button>
+        </button>
       </div>
     </div>
   );

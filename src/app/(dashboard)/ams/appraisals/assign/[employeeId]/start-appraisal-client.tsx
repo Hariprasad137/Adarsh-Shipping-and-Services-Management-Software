@@ -98,7 +98,7 @@ function SectionHeader({
     <div className="flex items-start gap-3">
       {icon}
       <div className="min-w-0">
-        <h2 className={`mnx-title-3 ${titleClassName}`}>{title}</h2>
+        <h2 className={`text-base font-bold ${titleClassName}`}>{title}</h2>
         {description ? (
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {description}
@@ -164,7 +164,7 @@ function InlineMetric({ label, value }: { label: string; value: string }) {
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </p>
-      <p className="mnx-numeric mt-1 text-[1.05rem] text-slate-900 dark:text-slate-100">
+      <p className="font-mono tabular-nums tracking-tight mt-1 text-[1.05rem] text-slate-900 dark:text-slate-100">
         {value}
       </p>
     </div>
@@ -237,7 +237,7 @@ function EmployeeCard({
             <CircleUserRound className="size-5" />
           </IconBadge>
           <div className="min-w-0">
-            <h2 className="mnx-title-3 truncate text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-bold truncate text-slate-900 dark:text-slate-100">
               {employee.name}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -328,7 +328,7 @@ function SalaryHistoryCard({
       <div className={`${CARD} flex items-center gap-3`}>
         <RupeeBadge />
         <div>
-          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Salary &amp; Revision History
           </h2>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -344,7 +344,7 @@ function SalaryHistoryCard({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <RupeeBadge />
-          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Salary &amp; Revision History
           </h2>
         </div>
@@ -424,18 +424,18 @@ function SalaryHistoryCard({
                   <PerformanceTableCell className="py-3 text-slate-700 dark:text-slate-300">
                     {revision.effectiveLabel}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-slate-700 dark:text-slate-300">
+                  <PerformanceTableCell className="font-mono tabular-nums tracking-tight py-3 text-slate-700 dark:text-slate-300">
                     {formatINR(
                       revision.revisedGrossAnnual ?? revision.grossAnnual,
                     )}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-slate-700 dark:text-slate-300">
+                  <PerformanceTableCell className="font-mono tabular-nums tracking-tight py-3 text-slate-700 dark:text-slate-300">
                     {formatINR(revision.ctcAnnual)}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 font-semibold text-slate-900 dark:text-slate-100">
+                  <PerformanceTableCell className="font-mono tabular-nums tracking-tight py-3 font-semibold text-slate-900 dark:text-slate-100">
                     {formatINR(revision.revisedCtcAnnual)}
                   </PerformanceTableCell>
-                  <PerformanceTableCell className="mnx-numeric py-3 text-emerald-700 dark:text-emerald-300">
+                  <PerformanceTableCell className="font-mono tabular-nums tracking-tight py-3 text-emerald-700 dark:text-emerald-300">
                     {formatPercent(revision.revisionPercent)}
                   </PerformanceTableCell>
                   <PerformanceTableCell className="py-3">

@@ -1133,7 +1133,7 @@ function PhaseHeader({ phase }: { phase: Phase }) {
       <div className="flex items-center gap-3">
         {phaseIcon[phase]}
         <div>
-          <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">{meta.label} Criteria</h2>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{meta.label} Criteria</h2>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{meta.description}</p>
         </div>
       </div>
@@ -1291,7 +1291,7 @@ function SandboxEvaluator({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-(--frappe-primary-strong)" />
-            <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">Live Sandbox</h3>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Live Sandbox</h3>
           </div>
           <div className="flex items-center gap-2">
             <PerformanceControlButton
@@ -2135,7 +2135,7 @@ export function CriteriaClient({
           <div className="flex items-center justify-between border-b border-slate-200/30 dark:border-slate-800/30 pb-3">
             <div className="flex items-center gap-2.5">
               <Edit3 className="h-4 w-4 text-(--frappe-primary-strong)" />
-              <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">Configure Criteria</h2>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Configure Criteria</h2>
             </div>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-mono bg-slate-50 dark:bg-slate-900/60 py-1 px-2.5 rounded-lg border border-slate-200/40 dark:border-slate-800/40">
               {topics.length} criterion{topics.length !== 1 ? "a" : ""}

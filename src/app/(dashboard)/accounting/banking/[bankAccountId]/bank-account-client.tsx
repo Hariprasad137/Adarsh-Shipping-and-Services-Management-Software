@@ -15,7 +15,6 @@ import {
 } from "react";
 
 import { cn } from "@/lib/utils";
-import { DateInput } from "@/components/ui/date-input";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import {
   markBankAccountInactiveAction,
@@ -642,13 +641,13 @@ export function BankAccountClient({
             />
           </AccountingField>
           <AccountingField label="Date from">
-            <DateInput
+            <AccountingInput type="date"
               value={currentQuery.dateFrom}
               onChange={(event) => updateQuery({ dateFrom: event.target.value })}
             />
           </AccountingField>
           <AccountingField label="Date to">
-            <DateInput
+            <AccountingInput type="date"
               value={currentQuery.dateTo}
               onChange={(event) => updateQuery({ dateTo: event.target.value })}
             />

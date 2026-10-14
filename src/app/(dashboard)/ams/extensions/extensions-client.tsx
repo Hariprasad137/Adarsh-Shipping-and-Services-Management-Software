@@ -9,7 +9,6 @@ import {
   PerformanceTableHeader,
   PerformanceTableRow,
 } from "@/modules/performance/components/performance-workspace";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useState, useTransition, FormEvent } from "react";
 import { toast } from "@/modules/notifications/client";
 import {
@@ -297,7 +296,7 @@ export function ExtensionsClient({
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Active Appraisal Cycle
                   </label>
-                  <NativeSelect
+                  <select
                     value={appraisalId}
                     onChange={(e) => setAppraisalId(e.target.value)}
                     className="w-full rounded-lg border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-200 dark:border-slate-800 transition"
@@ -308,7 +307,7 @@ export function ExtensionsClient({
                         {a.employee.name} — {a.cycle.name}
                       </option>
                     ))}
-                  </NativeSelect>
+                  </select>
                 </div>
 
                 <div className="space-y-1.5">

@@ -3,11 +3,14 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { savePayrollScheduleAction } from "@/modules/payroll/schedule-actions";
 
 const fieldInputClass =
   "mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)";
+const btnPrimary =
+  "py-2 px-4 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-(--frappe-primary-foreground) font-semibold text-sm rounded-xl shadow-lg transition-all active:scale-[0.99] disabled:opacity-60";
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
 
 const DAYS = [
   { value: "MON", label: "Mon" },
@@ -135,12 +138,12 @@ export function PayScheduleClient({
         />
       </label>
       <div className="flex gap-2">
-        <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
+        <button type="button" onClick={() => void handleSave()} disabled={isSaving} className={btnPrimary}>
           {isSaving ? "Saving…" : "Save"}
-        </Button>
-        <Button type="button" variant="inverse" onClick={() => setEditing(false)}>
+        </button>
+        <button type="button" onClick={() => setEditing(false)} className={btnSecondary}>
           Cancel
-        </Button>
+        </button>
       </div>
     </div>
   );

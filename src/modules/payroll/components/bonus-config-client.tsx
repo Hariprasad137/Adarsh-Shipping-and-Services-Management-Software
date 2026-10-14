@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import { saveBonusConfigAction } from "@/modules/payroll/statutory-bonus-actions";
 
@@ -72,9 +71,14 @@ export function BonusConfigClient({ initial }: { initial: BonusConfigValue }) {
         review the run preview before confirming.
       </p>
 
-      <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
+      <button
+        type="button"
+        onClick={() => void handleSave()}
+        disabled={isSaving}
+        className="py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+      >
         {isSaving ? "Saving…" : "Save"}
-      </Button>
+      </button>
     </div>
   );
 }

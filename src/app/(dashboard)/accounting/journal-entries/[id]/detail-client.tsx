@@ -81,7 +81,7 @@ export function JournalEntryDetailClient({ jv }: { jv: any }) {
         title="Journal summary"
         description="Header dimensions, narration, balance, and posting state."
         actions={
-          <div className="mnx-accounting-inline-actions">
+          <div className="flex flex-wrap items-center gap-2">
             <AccountingStatus status={jv.status} />
             {jv.status === "DRAFT" ? (
               <AccountingAction disabled={isSubmitting} onClick={handleSubmit}>
@@ -157,12 +157,12 @@ export function JournalEntryDetailClient({ jv }: { jv: any }) {
                     ? `${line.partyType}: ${line.partyId || "—"}`
                     : "—"}
                 </td>
-                <td className="mnx-accounting-amount">
+                <td className="text-right font-mono tabular-nums">
                   {line.debit > 0
                     ? `₹${line.debit.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
                     : "—"}
                 </td>
-                <td className="mnx-accounting-amount">
+                <td className="text-right font-mono tabular-nums">
                   {line.credit > 0
                     ? `₹${line.credit.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
                     : "—"}
@@ -201,12 +201,12 @@ export function JournalEntryDetailClient({ jv }: { jv: any }) {
                   <td>
                     {new Date(entry.postingDate).toLocaleDateString("en-IN")}
                   </td>
-                  <td className="mnx-accounting-amount">
+                  <td className="text-right font-mono tabular-nums">
                     {entry.debit > 0
                       ? `₹${entry.debit.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
                       : "—"}
                   </td>
-                  <td className="mnx-accounting-amount">
+                  <td className="text-right font-mono tabular-nums">
                     {entry.credit > 0
                       ? `₹${entry.credit.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
                       : "—"}

@@ -45,13 +45,13 @@ export function ChaDueDateWarningsIndicator({
       {warnings.map((warning) => (
         <div
           key={warning.notificationId}
-          className="rounded-xl border mnx-border mnx-bg-soft p-3"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3"
         >
           <div className="space-y-1.5">
-            <p className="mnx-label mnx-text-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {warning.type === "DELIVERY_ORDER" ? "DELIVERY ORDER" : "SECTION 49"}
             </p>
-            <p className="text-sm leading-relaxed mnx-text-primary">{warning.message}</p>
+            <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100">{warning.message}</p>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -60,7 +60,7 @@ export function ChaDueDateWarningsIndicator({
               size="sm"
               variant="outline"
               disabled={isPending}
-              className="justify-center gap-1.5 mnx-border mnx-bg-surface px-3 mnx-text-muted mnx-hover-accent mnx-hover-accent"
+              className="justify-center gap-1.5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary-soft-border) hover:bg-(--frappe-primary-soft)"
               onClick={() => {
                 startTransition(async () => {
                   const response = await fetch(`/api/notifications/${warning.notificationId}/ack`, { method: "POST" });
@@ -83,7 +83,7 @@ export function ChaDueDateWarningsIndicator({
             <Button
               type="button"
               size="sm"
-              className="justify-center gap-1.5 border mnx-border-warning mnx-bg-warning px-3 mnx-text-warning mnx-hover-warning mnx-hover-warning"
+              className="justify-center gap-1.5 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950/60"
               onClick={() => {
                 router.push(warning.link);
               }}

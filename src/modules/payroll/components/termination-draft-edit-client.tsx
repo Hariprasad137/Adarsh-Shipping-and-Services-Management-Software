@@ -5,8 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
+
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
+const btnSecondarySm =
+  "inline-flex items-center gap-1 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+const btnIcon =
+  "inline-flex items-center justify-center size-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-all disabled:opacity-60";
 import {
   updateTerminationDraftAction,
   finalizeTerminationDraftAction,
@@ -286,26 +294,24 @@ export function TerminationDraftEditClient({
                     }}
                     className="w-32"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    mode="icon"
                     onClick={() => updateEntry(entry.employeeId, { deductions: entry.deductions.filter((_, i) => i !== index) })}
                     aria-label="Remove deduction"
+                    className={btnIcon}
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
+                  </button>
                 </div>
               ))}
-              <Button
+              <button
                 type="button"
-                variant="inverse"
-                size="sm"
                 onClick={() => updateEntry(entry.employeeId, { deductions: [...entry.deductions, { label: "", amount: 0 }] })}
+                className={btnSecondarySm}
               >
                 <Plus className="size-3.5" aria-hidden="true" />
                 Add Deduction
-              </Button>
+              </button>
             </div>
           </section>
 
@@ -352,19 +358,19 @@ export function TerminationDraftEditClient({
       </InfoAlert>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" onClick={handleDiscard} disabled={isDiscarding}>
+        <button type="button" onClick={handleDiscard} disabled={isDiscarding} className={btnSecondary}>
           {isDiscarding ? "Discarding…" : "Discard Draft"}
-        </Button>
+        </button>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" onClick={handleReset}>
+          <button type="button" onClick={handleReset} className={btnSecondary}>
             Reset
-          </Button>
-          <Button type="button" variant="inverse" onClick={() => void handleSaveDraft()} disabled={isSavingDraft}>
+          </button>
+          <button type="button" onClick={() => void handleSaveDraft()} disabled={isSavingDraft} className={btnSecondary}>
             {isSavingDraft ? "Saving…" : "Save Draft"}
-          </Button>
-          <Button type="button" onClick={() => void handleSaveAndContinue()} disabled={isFinalizing}>
+          </button>
+          <button type="button" onClick={() => void handleSaveAndContinue()} disabled={isFinalizing} className={btnPrimary}>
             {isFinalizing ? "Finalizing…" : "Save and Continue"}
-          </Button>
+          </button>
         </div>
       </div>
     </div>

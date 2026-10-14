@@ -69,7 +69,7 @@ function Card({
 }) {
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
-      <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">{title}</h2>
+      <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h2>
       {children}
     </div>
   );

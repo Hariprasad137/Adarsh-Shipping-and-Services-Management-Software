@@ -13,7 +13,6 @@ import {
   DashboardMiniBarChart,
   DashboardSegmentList,
 } from "@/components/data-display/dashboard-insights";
-import { Badge } from "@/components/ui/badge";
 import { getSession } from "@/lib/auth";
 import { getNow } from "@/lib/clock";
 import { db } from "@/lib/db";
@@ -249,9 +248,9 @@ export default async function AMSPage() {
           title="Action lanes"
           description="All AMS tools remain available, but they now sit below the dashboard summary instead of replacing it."
           actions={
-            <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)">
               {quickLinks.length} role-visible lanes
-            </Badge>
+            </span>
           }
         />
         <PerformanceGrid className="px-5 pb-5">
@@ -262,7 +261,7 @@ export default async function AMSPage() {
                 <span className="">
                   <Icon aria-hidden="true" />
                 </span>
-                <h2 className="mnx-title-3 mt-5">{item.label}</h2>
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-5">{item.label}</h2>
                 <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm leading-6">
                   {item.description}
                 </p>

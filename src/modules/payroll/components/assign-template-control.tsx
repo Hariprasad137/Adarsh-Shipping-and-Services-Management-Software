@@ -3,8 +3,6 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { assignSalaryTemplateToEmployeeAction } from "@/modules/payroll/salary-template-actions";
 
 export function AssignTemplateControl({
@@ -38,14 +36,23 @@ export function AssignTemplateControl({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <NativeSelect value={templateId} onChange={(e) => setTemplateId(e.target.value)} className="w-auto">
+      <select
+        value={templateId}
+        onChange={(e) => setTemplateId(e.target.value)}
+        className="w-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20"
+      >
         {templates.map((t) => (
           <option key={t.id} value={t.id}>{t.name}</option>
         ))}
-      </NativeSelect>
-      <Button type="button" variant="inverse" onClick={() => void handleAssign()} disabled={isAssigning}>
+      </select>
+      <button
+        type="button"
+        onClick={() => void handleAssign()}
+        disabled={isAssigning}
+        className="py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
+      >
         {isAssigning ? "Assigning…" : "Assign Template"}
-      </Button>
+      </button>
     </div>
   );
 }

@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { ChevronDown, ChevronRight, ListFilter } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
@@ -58,15 +56,32 @@ export function FilterMenu({
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="mnx-filter-button filter-button" aria-label={ariaLabel}>
-          <ListFilter aria-hidden="true" />
+        <button
+          type="button"
+          aria-label={ariaLabel}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          <ListFilter size={14} aria-hidden="true" />
           {label ? <span>{label}</span> : null}
-          {typeof activeCount === "number" ? (
-            <i aria-label={`${activeCount} active filters`}>{activeCount}</i>
+          {typeof activeCount === "number" && activeCount > 0 ? (
+            <i
+              aria-label={`${activeCount} active filters`}
+              className="not-italic inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold"
+            >
+              {activeCount}
+            </i>
           ) : null}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="bottom" sideOffset={8} className={cn("w-[360px] p-4 shadow-xl z-50 mnx-filter-popover", contentClassName)}>
+      <DropdownMenuContent
+        align="start"
+        side="bottom"
+        sideOffset={8}
+        className={cn(
+          "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xl z-50 p-4",
+          contentClassName,
+        )}
+      >
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -93,79 +108,77 @@ export function CategorizedFilterMenuPanel({
   title?: React.ReactNode;
 }) {
   return (
-    <div className={cn("mnx-filter-menu-panel", className)}>
-      <div className="mnx-filter-menu-panel-header">
-        <div className="mnx-filter-menu-panel-heading">
-          <h3 className="mnx-filter-menu-panel-title">{title}</h3>
-          {headerActionLabel ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mnx-filter-menu-panel-header-action"
-              onClick={onHeaderAction}
-            >
-              {headerActionLabel}
-            </Button>
-          ) : null}
-        </div>
+    <div className={cn("w-full", className)}>
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+          {title}
+        </h3>
+        {headerActionLabel ? (
+          <button
+            type="button"
+            onClick={onHeaderAction}
+            className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          >
+            {headerActionLabel}
+          </button>
+        ) : null}
       </div>
-      <div className="mnx-filter-menu-panel-categories">
+      <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {sections.map((section) => {
           const isOpen = section.key === activeCategoryKey;
 
           return (
-            <section
-              key={section.key}
-              className={cn(
-                "mnx-filter-menu-panel-category",
-                isOpen && "is-open",
-              )}
-            >
+            <section key={section.key}>
               <button
                 type="button"
-                className={cn(
-                  "mnx-filter-menu-panel-category-trigger",
-                  isOpen && "is-open",
-                )}
+                className="w-full flex items-center justify-between gap-3 py-2.5 text-left"
                 aria-expanded={isOpen}
                 onClick={() => onActiveCategoryChange(isOpen ? "" : section.key)}
               >
-                <span className="mnx-filter-menu-panel-category-meta">
-                  {isOpen ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
-                  <span className="mnx-filter-menu-panel-category-label">
-                    {section.label}
-                  </span>
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                  {isOpen ? (
+                    <ChevronDown size={14} className="text-slate-400 dark:text-slate-500" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight size={14} className="text-slate-400 dark:text-slate-500" aria-hidden="true" />
+                  )}
+                  <span>{section.label}</span>
                 </span>
-                <span className="mnx-filter-menu-panel-category-summary">
-                  {section.active ? <span className="mnx-state-dot" /> : null}
-                  <span className="mnx-filter-menu-panel-category-value">
-                    {section.value}
-                  </span>
+                <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                  {section.active ? (
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                  ) : null}
+                  <span className="truncate max-w-36">{section.value}</span>
                 </span>
               </button>
               {isOpen ? (
-                <div className="mnx-filter-menu-panel-section">
-                  <div className="mnx-filter-menu-panel-options">
+                <div className="pb-3">
+                  <div className="space-y-1 max-h-56 overflow-y-auto">
                     {section.options.length > 0 ? (
                       section.options.map((option) => (
-                        <label key={option.key} className="mnx-filter-menu-panel-option-row">
-                          <Input
+                        <label
+                          key={option.key}
+                          className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          <input
                             type="checkbox"
                             checked={option.selected}
                             onChange={option.onSelect}
-                            className="mnx-choice-control"
+                            className="w-4 h-4 accent-indigo-600 shrink-0"
                           />
                           <span className="min-w-0">
-                            <span className="mnx-filter-menu-panel-option-label">{option.label}</span>
+                            <span className="block text-sm text-slate-800 dark:text-slate-200 truncate">
+                              {option.label}
+                            </span>
                             {option.note ? (
-                              <span className="mnx-filter-menu-panel-option-note">{option.note}</span>
+                              <span className="block text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                                {option.note}
+                              </span>
                             ) : null}
                           </span>
                         </label>
                       ))
                     ) : (
-                      <p className="mnx-filter-menu-panel-empty">
+                      <p className="text-xs text-slate-400 dark:text-slate-500 px-2 py-1.5">
                         {section.emptyLabel ?? "No filters found."}
                       </p>
                     )}
@@ -173,8 +186,8 @@ export function CategorizedFilterMenuPanel({
                   {section.viewAllLabel ? (
                     <button
                       type="button"
-                      className="mnx-plain mnx-filter-menu-panel-view-all"
                       onClick={section.onViewAll}
+                      className="mt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-2"
                     >
                       {section.viewAllLabel}
                     </button>
@@ -185,9 +198,7 @@ export function CategorizedFilterMenuPanel({
           );
         })}
       </div>
-      {footer ? (
-        <div className="mnx-filter-menu-panel-footer">{footer}</div>
-      ) : null}
+      {footer ? <div className="pt-3 border-t border-slate-100 dark:border-slate-800">{footer}</div> : null}
     </div>
   );
 }
@@ -208,18 +219,21 @@ export function FilterActiveLinks({
   }
 
   return (
-    <div className={cn("mnx-filter-active-links", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {links.map((link) => (
         <Link
           key={link.key}
           href={link.href}
-          className="mnx-filter-active-link"
+          className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
         >
           {link.label}
         </Link>
       ))}
       {clearHref ? (
-        <Link href={clearHref} className="mnx-filter-active-link">
+        <Link
+          href={clearHref}
+          className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+        >
           {clearLabel}
         </Link>
       ) : null}

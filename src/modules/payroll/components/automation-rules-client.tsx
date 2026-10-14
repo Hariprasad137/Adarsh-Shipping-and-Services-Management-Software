@@ -3,8 +3,6 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   createAutomationRuleAction,
   toggleAutomationRuleAction,
@@ -15,6 +13,15 @@ const tableHeadClass =
   "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
 const tableCellClass =
   "px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-200/90 dark:border-slate-800 align-top";
+
+const selectClass =
+  "w-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
+const btnDestructiveSm =
+  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
 
 const TRIGGER_LABELS: Record<string, string> = {
   LOAN_FULLY_REPAID: "Loan fully repaid",
@@ -107,23 +114,23 @@ export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]
         <div className="flex flex-wrap items-end gap-3">
           <label className="block space-y-1 text-sm">
             <span className="text-slate-500 dark:text-slate-400">When</span>
-            <NativeSelect value={trigger} onChange={(e) => setTrigger(e.target.value)}>
+            <select value={trigger} onChange={(e) => setTrigger(e.target.value)} className={selectClass}>
               {Object.entries(TRIGGER_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
               ))}
-            </NativeSelect>
+            </select>
           </label>
           <label className="block space-y-1 text-sm">
             <span className="text-slate-500 dark:text-slate-400">Then</span>
-            <NativeSelect value={actionType} onChange={(e) => setActionType(e.target.value)}>
+            <select value={actionType} onChange={(e) => setActionType(e.target.value)} className={selectClass}>
               {Object.entries(ACTION_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
               ))}
-            </NativeSelect>
+            </select>
           </label>
-          <Button type="button" onClick={() => void handleCreate()} disabled={isSaving}>
+          <button type="button" onClick={() => void handleCreate()} disabled={isSaving} className={btnPrimary}>
             {isSaving ? "Adding…" : "Add Rule"}
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -150,12 +157,12 @@ export function AutomationRulesClient({ rules, logs }: { rules: AutomationRule[]
                   </td>
                   <td className={tableCellClass}>
                     <div className="flex gap-2">
-                      <Button type="button" variant="inverse" size="sm" disabled={busyId === rule.id} onClick={() => void handleToggle(rule.id, !rule.enabled)}>
+                      <button type="button" disabled={busyId === rule.id} onClick={() => void handleToggle(rule.id, !rule.enabled)} className={btnSecondarySm}>
                         {rule.enabled ? "Disable" : "Enable"}
-                      </Button>
-                      <Button type="button" variant="destructive" size="sm" disabled={busyId === rule.id} onClick={() => void handleDelete(rule.id)}>
+                      </button>
+                      <button type="button" disabled={busyId === rule.id} onClick={() => void handleDelete(rule.id)} className={btnDestructiveSm}>
                         Remove
-                      </Button>
+                      </button>
                     </div>
                   </td>
                 </tr>

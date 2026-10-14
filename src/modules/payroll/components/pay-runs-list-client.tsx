@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { OffCycleCreateModal } from "@/modules/payroll/components/off-cycle-client";
 import { TerminationCreateModal } from "@/modules/payroll/components/termination-client";
@@ -162,9 +161,9 @@ export function PayRunsListClient({
         </nav>
 
         <div className="relative">
-          <Button type="button" onClick={() => setNewMenuOpen((v) => !v)}>
+          <button type="button" onClick={() => setNewMenuOpen((v) => !v)} className={primaryButtonClass}>
             New <ChevronDown className="ml-1 inline size-4" aria-hidden="true" />
-          </Button>
+          </button>
           {newMenuOpen ? (
             <div className="absolute right-0 z-10 mt-1 w-52 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-lg">
               <Link

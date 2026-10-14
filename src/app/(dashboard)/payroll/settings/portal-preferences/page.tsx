@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
 import {
   getPayrollPortalPreferences,
   savePayrollPortalPreferencesAction,
@@ -49,6 +48,9 @@ function Alert({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 const TOGGLES: { key: keyof PayrollPortalPreferences; label: string; description: string }[] = [
   {
@@ -138,7 +140,7 @@ export default async function PayrollPortalPreferencesSettingsPage() {
               </span>
             </label>
           ))}
-          <Button type="submit">Save preferences</Button>
+          <button type="submit" className={btnPrimary}>Save preferences</button>
         </form>
       </Panel>
     </div>

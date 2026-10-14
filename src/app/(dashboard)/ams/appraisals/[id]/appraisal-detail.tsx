@@ -580,7 +580,7 @@ function UpdateReviewersCard({
             <Users className="size-4.5" />
           </span>
           <div>
-            <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">Assign Reviewers</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Assign Reviewers</h2>
           </div>
         </div>
 
@@ -847,7 +847,7 @@ function StageActions({
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="mnx-title-2 text-slate-900 dark:text-slate-100">Update Reviewers</h2>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Update Reviewers</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Adjust the reviewer chain after assignment if a reviewer needs
                   to change.
@@ -1946,7 +1946,7 @@ function Card({
 }) {
   return (
     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 sm:p-6">
-      {title && <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">{title}</h2>}
+      {title && <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h2>}
       {children}
     </div>
   );

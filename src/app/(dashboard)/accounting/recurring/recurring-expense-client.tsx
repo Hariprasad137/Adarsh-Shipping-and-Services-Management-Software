@@ -14,7 +14,6 @@ import {
 } from "react";
 import { toast } from "@/modules/notifications/client";
 import { cn } from "@/lib/utils";
-import { DateInput } from "@/components/ui/date-input";
 import {
   cancelRecurringExpenseProfileAction,
   createRecurringExpenseProfileAction,
@@ -421,13 +420,13 @@ export function RecurringExpenseClient({
               </AccountingSelect>
             </AccountingField>
             <AccountingField label="Start date" required>
-              <DateInput value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              <AccountingInput type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="Next due date">
-              <DateInput value={nextDueDate} onChange={(event) => setNextDueDate(event.target.value)} />
+              <AccountingInput type="date" value={nextDueDate} onChange={(event) => setNextDueDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="End date">
-              <DateInput value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              <AccountingInput type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="Payment method">
               <AccountingInput value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} placeholder="BANK_TRANSFER / UPI / etc." />

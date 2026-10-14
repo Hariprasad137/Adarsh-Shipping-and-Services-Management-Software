@@ -1,8 +1,5 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
-import { ChaTable } from "@/modules/cha/components/workspace/cha-workspace";
-import { DateInput } from "@/components/ui/date-input";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,6 +7,14 @@ import { toast } from "@/modules/notifications/client";
 import { ExternalLink, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as actions from "@/modules/cha/actions";
+
+/* Stitch local helpers — match job-workspace-client.tsx's drop-in pattern. */
+const cardClass =
+  "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
+const inputClass =
+  "h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-(--frappe-primary) focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft)";
+const tableClass =
+  "w-full text-sm border-collapse [&_th]:text-left [&_th]:text-[11px] [&_th]:uppercase [&_th]:tracking-wider [&_th]:font-semibold [&_th]:text-slate-500 [&_th]:dark:text-slate-400 [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2.5 [&_tr]:border-b [&_tr]:border-slate-100 [&_tr]:dark:border-slate-800 [&_tbody_tr:last-child]:border-b-0";
 
 type DoExtension = {
   id: string;
@@ -94,14 +99,14 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
   };
 
   return (
-    <div className="mnx-form-section space-y-4">
-      <h3 className="mnx-heading-3">Delivery Order Document &amp; Extension</h3>
+    <div className="space-y-4">
+      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Delivery Order Document &amp; Extension</h3>
 
       <div className="space-y-4">
         <div>
           <div>
-            <span className="mnx-label">DO Document Upload</span>
-            <p className="mt-0.5 text-xs mnx-text-muted">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">DO Document Upload</span>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Attach the Delivery Order document here. Uploading a new file replaces the current one.
             </p>
           </div>
@@ -133,21 +138,22 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
             onInputChange={(e) => void handleUpload(e.target.files?.[0] ?? null)}
           />
           {!additionalData.doDocumentFileKey ? (
-            <span className="text-xs mnx-text-muted">No Delivery Order document uploaded yet.</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">No Delivery Order document uploaded yet.</span>
           ) : null}
         </div>
 
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <label className="space-y-1.5">
-              <span className="mnx-label">Delivery Order Extension Date</span>
-              <DateInput
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Delivery Order Extension Date</span>
+              <input
+                type="date"
                 id="deliveryOrderExtensionDate"
                 value={extensionDate}
                 onChange={(e) => setExtensionDate(e.target.value)}
                 min={additionalData.deliveryOrderValidity?.slice(0, 10)}
                 disabled={busy || !canUpdateJob || !additionalData.deliveryOrderValidity}
-                className="w-full mnx-numeric"
+                className={inputClass}
               />
             </label>
             <Button
@@ -160,22 +166,22 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
               {busy ? "Saving..." : "Save Extension Date"}
             </Button>
           </div>
-          <div className="grid grid-cols-1 gap-2 text-xs mnx-text-muted md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 text-xs text-slate-500 dark:text-slate-400 md:grid-cols-2">
             <p>
               Original validity:{" "}
-              <span className="mnx-numeric mnx-text-primary">
+              <span className="font-medium text-slate-800 dark:text-slate-100">
                 {originalValidity ? originalValidity.toLocaleDateString("en-IN") : "—"}
               </span>
             </p>
             <p>
               Effective validity:{" "}
-              <span className="mnx-numeric mnx-text-primary">
+              <span className="font-medium text-slate-800 dark:text-slate-100">
                 {effectiveValidity ? effectiveValidity.toLocaleDateString("en-IN") : "—"}
               </span>
             </p>
           </div>
           {!additionalData.deliveryOrderValidity ? (
-            <p className="text-xs mnx-text-warning">
+            <p className="text-xs text-amber-600 dark:text-amber-400">
               Set the original Delivery Order validity first before saving an extension date.
             </p>
           ) : null}
@@ -183,14 +189,14 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
 
         {/* Extension history — reflected column */}
         {extensions.length > 0 ? (
-          <div className="space-y-2 border-t mnx-border pt-4">
-            <span className="mnx-label inline-flex items-center gap-1.5">
+          <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
               <History size={12} />
               Extension History
             </span>
-            <Card className="overflow-hidden">
+            <div className={cardClass + " overflow-hidden"}>
               <div className="overflow-x-auto">
-                <ChaTable className="mnx-cha-table">
+                <table className={tableClass}>
                   <thead>
                     <tr>
                       <th>Applied On</th>
@@ -202,13 +208,13 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
                   <tbody>
                     {extensions.map((ext) => (
                       <tr key={ext.id}>
-                        <td className="mnx-numeric">{new Date(ext.createdAt).toLocaleDateString("en-IN")}</td>
-                        <td className="mnx-numeric">
+                        <td>{new Date(ext.createdAt).toLocaleDateString("en-IN")}</td>
+                        <td>
                           {ext.previousValidity
                             ? new Date(ext.previousValidity).toLocaleDateString("en-IN")
                             : "—"}
                         </td>
-                        <td className="mnx-numeric font-medium">
+                        <td className="font-medium">
                           {new Date(ext.extensionDate).toLocaleDateString("en-IN")}
                         </td>
                         <td>
@@ -217,21 +223,21 @@ export function DoValidityPanel({ jobId, canUpdateJob, additionalData, extension
                               href={ext.fileKey}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 mnx-text-accent hover:underline"
+                              className="inline-flex items-center gap-1 text-(--frappe-primary) hover:underline"
                             >
                               <ExternalLink size={12} />
                               {ext.fileName || "View"}
                             </a>
                           ) : (
-                            <span className="mnx-text-muted">—</span>
+                            <span className="text-slate-500 dark:text-slate-400">—</span>
                           )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </ChaTable>
+                </table>
               </div>
-            </Card>
+            </div>
           </div>
         ) : null}
       </div>

@@ -3,7 +3,6 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import {
   PeopleTable,
@@ -14,6 +13,11 @@ import {
   PeopleTableRow,
 } from "@/modules/people/components";
 import { savePtSlabAction, deletePtSlabAction } from "@/modules/payroll/statutory-pt-actions";
+
+const btnDestructiveSm =
+  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export type PtSlab = {
   id: string;
@@ -93,15 +97,14 @@ export function PtSlabsClient({ slabs }: { slabs: PtSlab[] }) {
                 <PeopleTableCell>{slab.maxGross == null ? "No limit" : `₹${slab.maxGross.toLocaleString("en-IN")}`}</PeopleTableCell>
                 <PeopleTableCell>₹{slab.monthlyAmount.toLocaleString("en-IN")}</PeopleTableCell>
                 <PeopleTableCell>
-                  <Button
+                  <button
                     type="button"
-                    variant="destructive"
-                    size="sm"
                     disabled={deletingId === slab.id}
                     onClick={() => void handleDelete(slab.id)}
+                    className={btnDestructiveSm}
                   >
                     {deletingId === slab.id ? "Removing…" : "Remove"}
-                  </Button>
+                  </button>
                 </PeopleTableCell>
               </PeopleTableRow>
             ))}
@@ -129,9 +132,9 @@ export function PtSlabsClient({ slabs }: { slabs: PtSlab[] }) {
             <PeopleControlInput type="number" value={form.monthlyAmount} onChange={(e) => setForm((f) => ({ ...f, monthlyAmount: e.target.value }))} />
           </label>
         </div>
-        <Button type="button" className="mt-3" onClick={() => void handleAdd()} disabled={isSaving || !form.state.trim()}>
+        <button type="button" onClick={() => void handleAdd()} disabled={isSaving || !form.state.trim()} className={`${btnPrimary} mt-3`}>
           {isSaving ? "Adding…" : "Add Slab"}
-        </Button>
+        </button>
       </div>
     </div>
   );

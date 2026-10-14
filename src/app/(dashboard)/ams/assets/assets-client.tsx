@@ -10,8 +10,6 @@ import {
   PerformanceTableHeader,
   PerformanceTableRow,
 } from "@/modules/performance/components/performance-workspace";
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
 import React, { useState } from "react";
 import { toast } from "@/modules/notifications/client";
 import Link from "next/link";
@@ -202,7 +200,7 @@ export function AssetsClient({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <NativeSelect
+                <select
                   value={deprecMonth}
                   onChange={(e) => setDeprecMonth(parseInt(e.target.value))}
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3 py-1.5 text-xs font-semibold"
@@ -212,15 +210,15 @@ export function AssetsClient({
                       {m}
                     </option>
                   ))}
-                </NativeSelect>
-                <NativeSelect
+                </select>
+                <select
                   value={deprecYear}
                   onChange={(e) => setDeprecYear(parseInt(e.target.value))}
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-xl px-3 py-1.5 text-xs font-semibold"
                 >
                   <option value={2026}>2026</option>
                   <option value={2027}>2027</option>
-                </NativeSelect>
+                </select>
               </div>
             </div>
 
@@ -233,7 +231,7 @@ export function AssetsClient({
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <PerformanceTable className="mnx-workspace-table">
+                  <PerformanceTable className="min-w-[940px]">
                     <PerformanceTableHeader>
                       <PerformanceTableRow>
                         <PerformanceTableHead>
@@ -281,20 +279,20 @@ export function AssetsClient({
                               "en-IN",
                             )}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric text-slate-900 dark:text-slate-100">
+                          <PerformanceTableCell className="font-mono tabular-nums tracking-tight text-slate-900 dark:text-slate-100">
                             ₹
                             {asset.purchaseValue.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
                             })}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric text-slate-500 dark:text-slate-400">
+                          <PerformanceTableCell className="font-mono tabular-nums tracking-tight text-slate-500 dark:text-slate-400">
                             ₹
                             {asset.accumulatedDepreciation.toLocaleString(
                               "en-IN",
                               { minimumFractionDigits: 2 },
                             )}
                           </PerformanceTableCell>
-                          <PerformanceTableCell className="mnx-numeric font-bold text-(--frappe-primary-strong)">
+                          <PerformanceTableCell className="font-mono tabular-nums tracking-tight font-bold text-(--frappe-primary-strong)">
                             ₹
                             {asset.bookValue.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
@@ -355,12 +353,12 @@ export function AssetsClient({
         {activeTab === "NEW" && (
           <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-[800px] mx-auto">
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="mnx-form-section space-y-4">
+              <div className="grid gap-4 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-4">
                 <h3 className="text-slate-900 dark:text-slate-100">Asset Core Profiler</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="mnx-label">Asset Name *</label>
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Asset Name *</label>
                     <PerformanceControlInput
                       type="text"
                       required
@@ -373,7 +371,7 @@ export function AssetsClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-label">Asset Code / Serial *</label>
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Asset Code / Serial *</label>
                     <PerformanceControlInput
                       type="text"
                       required
@@ -389,8 +387,8 @@ export function AssetsClient({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="mnx-label">Purchase Date *</label>
-                    <DateInput
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Purchase Date *</label>
+                    <input type="date"
                       required
                       value={formData.purchaseDate}
                       onChange={(e) =>
@@ -403,7 +401,7 @@ export function AssetsClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-label">Purchase Value (₹) *</label>
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Purchase Value (₹) *</label>
                     <PerformanceControlInput
                       type="number"
                       required
@@ -420,7 +418,7 @@ export function AssetsClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-label">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Depreciation Rate (% per annum)
                     </label>
                     <PerformanceControlInput
@@ -440,8 +438,8 @@ export function AssetsClient({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="mnx-label">Branch Mapping</label>
-                    <NativeSelect
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Branch Mapping</label>
+                    <select
                       value={formData.branchId}
                       onChange={(e) =>
                         setFormData({ ...formData, branchId: e.target.value })
@@ -454,12 +452,12 @@ export function AssetsClient({
                           {b.name}
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
                 </div>
               </div>
 
-              <div className="mnx-form-section space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="grid gap-4 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
                 <h3 className="text-slate-900 dark:text-slate-100">
                   Custom Accounting Bindings (Optional)
                 </h3>
@@ -470,10 +468,10 @@ export function AssetsClient({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="mnx-label">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Asset Account (Fixed Asset)
                     </label>
-                    <NativeSelect
+                    <select
                       value={formData.assetAccount}
                       onChange={(e) =>
                         setFormData({
@@ -489,14 +487,14 @@ export function AssetsClient({
                           {a.accountName} ({a.accountCode})
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="mnx-label">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Depreciation Account (Expense)
                     </label>
-                    <NativeSelect
+                    <select
                       value={formData.depreciationAccount}
                       onChange={(e) =>
                         setFormData({
@@ -512,14 +510,14 @@ export function AssetsClient({
                           {a.accountName} ({a.accountCode})
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="mnx-label">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Accumulated Depr. (Asset Offset)
                     </label>
-                    <NativeSelect
+                    <select
                       value={formData.accumulatedDepreciationAccount}
                       onChange={(e) =>
                         setFormData({
@@ -535,7 +533,7 @@ export function AssetsClient({
                           {a.accountName} ({a.accountCode})
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
                 </div>
               </div>

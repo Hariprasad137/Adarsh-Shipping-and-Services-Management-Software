@@ -14,7 +14,6 @@ import {
 } from "react";
 import { toast } from "@/modules/notifications/client";
 import { cn } from "@/lib/utils";
-import { DateInput } from "@/components/ui/date-input";
 import {
   cancelRecurringSalesInvoiceProfileAction,
   createRecurringSalesInvoiceProfileAction,
@@ -483,13 +482,13 @@ export function RecurringSalesClient({
               </AccountingSelect>
             </AccountingField>
             <AccountingField label="Start date">
-              <DateInput value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              <AccountingInput type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="End date">
-              <DateInput value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              <AccountingInput type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="Next invoice date">
-              <DateInput value={nextInvoiceDate} onChange={(event) => setNextInvoiceDate(event.target.value)} />
+              <AccountingInput type="date" value={nextInvoiceDate} onChange={(event) => setNextInvoiceDate(event.target.value)} />
             </AccountingField>
             <AccountingField label="Payment term">
               <AccountingInput value={paymentTermName} onChange={(event) => setPaymentTermName(event.target.value)} placeholder="Net 30" />

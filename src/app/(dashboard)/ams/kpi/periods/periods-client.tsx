@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   PerformanceTable,
   PerformanceTableBody,
@@ -94,11 +93,11 @@ export function PeriodsClient({
         </div>
         <div>
           <Label>Month</Label>
-          <NativeSelect name="month" defaultValue={defaultMonth} className="mt-1.5">
+          <select name="month" defaultValue={defaultMonth} className="mt-1.5 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100">
             {MONTHS.map((m, i) => (
               <option key={m} value={i + 1}>{m}</option>
             ))}
-          </NativeSelect>
+          </select>
         </div>
         <Button type="submit" disabled={running}>
           {running ? "Running…" : "Run / recalculate"}

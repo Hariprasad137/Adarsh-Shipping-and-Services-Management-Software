@@ -42,7 +42,7 @@ export function AccountingDeleteAction({
         });
       }}
     >
-      {pending ? <Loader2 className="mnx-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
+      {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
     </AccountingAction>
   );
 }

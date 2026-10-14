@@ -826,7 +826,7 @@ export function AccountingItemsList() {
                   <td>
                     <Link
                       href={`/accounting/items/${item.id}`}
-                      className="flex min-w-[260px] items-center gap-3 text-[var(--mnx-text)] no-underline"
+                      className="flex min-w-[260px] items-center gap-3 text-slate-900 dark:text-slate-100 no-underline"
                     >
                       {item.imageDataUrl ? (
                         <Image
@@ -835,15 +835,15 @@ export function AccountingItemsList() {
                           width={36}
                           height={36}
                           unoptimized
-                          className="size-9 rounded-lg border border-[var(--mnx-border)] object-cover"
+                          className="size-9 rounded-lg border border-slate-200/90 dark:border-slate-800 object-cover"
                         />
                       ) : (
-                        <span className="flex size-9 items-center justify-center rounded-lg border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-slate-500 dark:text-slate-400">
+                        <span className="flex size-9 items-center justify-center rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400">
                           <FileImage className="size-4" />
                         </span>
                       )}
                       <div className="space-y-0.5">
-                        <div className="font-semibold text-[var(--mnx-text)]">
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">
                           {item.name}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -879,7 +879,7 @@ export function AccountingItemsList() {
           </tbody>
         </AccountingTable>
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--mnx-border)] pt-4 text-sm text-slate-500 dark:text-slate-400 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-4 flex flex-col gap-3 border-t border-slate-200/90 dark:border-slate-800 pt-4 text-sm text-slate-500 dark:text-slate-400 lg:flex-row lg:items-center lg:justify-between">
           <span>
             Showing {visible.length} of {filtered.length} items
           </span>
@@ -1021,8 +1021,8 @@ export function AccountingNewItemForm({
                 </AccountingField>
 
                 <AccountingField label="Type" required>
-                  <div className="flex h-[44px] items-center gap-5 rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] px-4">
-                    <label className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+                  <div className="flex h-[44px] items-center gap-5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4">
+                    <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                       <input
                         type="radio"
                         checked={draft.type === "Goods"}
@@ -1030,7 +1030,7 @@ export function AccountingNewItemForm({
                       />
                       Goods
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-[var(--mnx-text)]">
+                    <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
                       <input
                         type="radio"
                         checked={draft.type === "Service"}
@@ -1122,7 +1122,7 @@ export function AccountingNewItemForm({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] px-4 py-6 text-center transition hover:border-[var(--mnx-accent)]"
+                className="flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-6 text-center transition hover:border-indigo-300 dark:hover:border-indigo-700"
               >
                 {draft.imageDataUrl ? (
                   <Image
@@ -1135,11 +1135,11 @@ export function AccountingNewItemForm({
                   />
                 ) : (
                   <>
-                    <span className="flex size-14 items-center justify-center rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface)] text-slate-500 dark:text-slate-400">
+                    <span className="flex size-14 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">
                       <UploadCloud className="size-6" />
                     </span>
                     <div className="space-y-1">
-                      <div className="text-sm font-medium text-[var(--mnx-text)]">
+                      <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
                         Drag image here or browse
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1291,7 +1291,7 @@ export function AccountingNewItemForm({
         <AccountingPanel className="p-6">
           <div className="space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-[var(--mnx-text)]">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Default tax rates
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -1300,19 +1300,19 @@ export function AccountingNewItemForm({
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] px-4 py-3">
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Intra State Tax Rate
                 </div>
-                <div className="mt-1 text-sm text-[var(--mnx-text)]">
+                <div className="mt-1 text-sm text-slate-900 dark:text-slate-100">
                   {defaultTaxLabels.intra}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] px-4 py-3">
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
                 <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Inter State Tax Rate
                 </div>
-                <div className="mt-1 text-sm text-[var(--mnx-text)]">
+                <div className="mt-1 text-sm text-slate-900 dark:text-slate-100">
                   {defaultTaxLabels.inter}
                 </div>
               </div>
@@ -1323,7 +1323,7 @@ export function AccountingNewItemForm({
         <AccountingPanel className="p-6">
           <div className="space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-[var(--mnx-text)]">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Additional information
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -1378,7 +1378,7 @@ export function AccountingNewItemForm({
               </AccountingField>
             </div>
 
-            <div className="rounded-2xl border border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] p-4">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
               <AccountingCheckbox
                 checked={draft.inventoryTracking}
                 onChange={(event) =>
@@ -1645,7 +1645,7 @@ export function AccountingItemDetail({ itemId }: { itemId: string }) {
 
         <AccountingPanel className="p-6">
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-[var(--mnx-text)]">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Item thumbnail
             </h3>
             {item.imageDataUrl ? (
@@ -1655,10 +1655,10 @@ export function AccountingItemDetail({ itemId }: { itemId: string }) {
                 width={256}
                 height={256}
                 unoptimized
-                className="w-full rounded-2xl border border-[var(--mnx-border)] object-cover"
+                className="w-full rounded-2xl border border-slate-200/90 dark:border-slate-800 object-cover"
               />
             ) : (
-              <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-[var(--mnx-border)] bg-[var(--mnx-surface-muted)] text-slate-500 dark:text-slate-400">
+              <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400">
                 <div className="flex flex-col items-center gap-2 text-center">
                   <FileImage className="size-8" />
                   <span className="text-sm">No image uploaded</span>

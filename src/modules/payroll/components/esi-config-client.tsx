@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import { saveEsiConfigAction } from "@/modules/payroll/statutory-esi-actions";
 
@@ -85,9 +84,14 @@ export function EsiConfigClient({ initial }: { initial: EsiConfigValue }) {
         salary structure entry always overrides this calculation.
       </p>
 
-      <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
+      <button
+        type="button"
+        onClick={() => void handleSave()}
+        disabled={isSaving}
+        className="py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+      >
         {isSaving ? "Saving…" : "Save"}
-      </Button>
+      </button>
     </div>
   );
 }

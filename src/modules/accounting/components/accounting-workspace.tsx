@@ -476,19 +476,13 @@ export function AccountingWorkspaceFrame({
 }: {
   children: ReactNode;
 }) {
-  const pathname = usePathname();
-  const isFlatPaymentsPage = normalizePathname(pathname) === "/accounting/payments";
-
   return (
     <WorkspacePage
-      className={cn(
-        "mnx-accounting-page",
-        isFlatPaymentsPage ? "mnx-accounting-page-flat" : null,
-      )}
+      className="w-full max-w-400 mx-auto"
       data-workspace-surface="single"
       data-accounting-workspace="true"
     >
-      <div className="mnx-accounting-content">{children}</div>
+      <div className="grid gap-6 min-w-0 *:min-w-0">{children}</div>
     </WorkspacePage>
   );
 }
@@ -515,17 +509,27 @@ export function AccountingRoutePageHeader({
 
   return (
     <>
-      <nav className="mnx-accounting-breadcrumbs" aria-label="Breadcrumb">
-        <ol>
+      <nav className="min-w-0 text-xs font-semibold text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+        <ol className="flex items-center gap-2 min-w-0 overflow-x-auto">
           {breadcrumbs.map((breadcrumb, index) => {
             const isCurrent = index === breadcrumbs.length - 1;
             return (
-              <li key={`${breadcrumb.href ?? "current"}-${breadcrumb.label}`}>
-                {index > 0 ? <ChevronRight aria-hidden="true" /> : null}
+              <li
+                key={`${breadcrumb.href ?? "current"}-${breadcrumb.label}`}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap"
+              >
+                {index > 0 ? (
+                  <ChevronRight aria-hidden="true" size={14} className="text-slate-300 dark:text-slate-700" />
+                ) : null}
                 {breadcrumb.href && !isCurrent ? (
-                  <Link href={breadcrumb.href}>{breadcrumb.label}</Link>
+                  <Link href={breadcrumb.href} className="hover:text-indigo-600 dark:hover:text-indigo-400">
+                    {breadcrumb.label}
+                  </Link>
                 ) : (
-                  <span aria-current={isCurrent ? "page" : undefined}>
+                  <span
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={isCurrent ? "text-slate-900 dark:text-slate-100" : undefined}
+                  >
                     {breadcrumb.label}
                   </span>
                 )}
@@ -535,7 +539,7 @@ export function AccountingRoutePageHeader({
         </ol>
       </nav>
       <WorkspacePageHeader
-        className={cn("mnx-accounting-page-header", className)}
+        className={className}
         eyebrow={eyebrow ?? meta.eyebrow}
         title={title ?? meta.title}
         description={description ?? meta.description}
@@ -552,7 +556,7 @@ export function AccountingMetrics({
 }: HTMLAttributes<HTMLElement>) {
   return (
     <section
-      className={cn("mnx-workspace-metrics mnx-accounting-metrics", className)}
+      className={cn("grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4", className)}
       {...props}
     />
   );
@@ -584,15 +588,14 @@ export function AccountingSection({
 
   return (
     <AccountingSectionTableLabelContext.Provider value={tableLabel}>
-      <WorkspacePanel className={cn("mnx-accounting-section", className)}>
+      <WorkspacePanel className={cn("overflow-hidden", className)}>
         <WorkspacePanelHeader
-          className="mnx-accounting-section-header"
           eyebrow={eyebrow}
           title={title}
           description={description}
           actions={actions}
         />
-        <div className="mnx-accounting-section-content">{children}</div>
+        <div className="min-w-0 p-5 has-[table]:p-0">{children}</div>
       </WorkspacePanel>
     </AccountingSectionTableLabelContext.Provider>
   );
@@ -604,7 +607,7 @@ export function AccountingPanel({
 }: HTMLAttributes<HTMLElement>) {
   return (
     <WorkspacePanel
-      className={cn("mnx-accounting-panel", className)}
+      className={cn("overflow-hidden", className)}
       {...props}
     />
   );
@@ -614,7 +617,17 @@ export function AccountingToolbar({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mnx-accounting-toolbar", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4",
+        "[&>form]:flex [&>form]:flex-1 [&>form]:basis-96 [&>form]:flex-wrap [&>form]:items-end [&>form]:gap-3",
+        "[&>div]:flex [&>div]:flex-1 [&>div]:basis-96 [&>div]:flex-wrap [&>div]:items-end [&>div]:gap-3",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function AccountingRecordCard({
@@ -623,7 +636,10 @@ export function AccountingRecordCard({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={cn("mnx-accounting-record-card", className)}
+      className={cn(
+        "rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-indigo-300 dark:hover:border-indigo-700",
+        className,
+      )}
       type="button"
       {...props}
     />
@@ -641,7 +657,10 @@ export function AccountingTable({
 
   return (
     <WorkspaceTable
-      className={cn("mnx-accounting-table", className)}
+      className={cn(
+        "min-w-208 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-white dark:[&_thead_th]:bg-slate-900 [&_tbody_tr:focus-within]:bg-indigo-50/40 dark:[&_tbody_tr:focus-within]:bg-indigo-500/10",
+        className,
+      )}
       scrollLabel={scrollLabel ?? sectionTableLabel ?? "Accounting records"}
       {...props}
     />
@@ -715,7 +734,6 @@ export function AccountingDialog({
 }) {
   return (
     <WorkspaceDialog
-      className="mnx-accounting-dialog"
       description={description}
       eyebrow="Accounting action"
       footer={footer}
@@ -735,7 +753,16 @@ export function AccountingDetailList({
   ...props
 }: HTMLAttributes<HTMLDListElement>) {
   return (
-    <dl className={cn("mnx-accounting-detail-list", className)} {...props}>
+    <dl
+      className={cn(
+        "grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-px overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-200/70 dark:bg-slate-800",
+        "*:min-w-0 *:bg-slate-50 dark:*:bg-slate-900 *:p-4",
+        "[&_dt]:text-[11px] [&_dt]:font-bold [&_dt]:uppercase [&_dt]:tracking-wider [&_dt]:text-slate-500 dark:[&_dt]:text-slate-400",
+        "[&_dd]:mt-2 [&_dd]:text-sm [&_dd]:wrap-break-word [&_dd]:text-slate-800 dark:[&_dd]:text-slate-200 [&_dd]:[font-variant-numeric:tabular-nums]",
+        className,
+      )}
+      {...props}
+    >
       {children}
     </dl>
   );
@@ -794,7 +821,12 @@ export function AccountingMoney({
   className?: string;
 }) {
   return (
-    <span className={cn("mnx-accounting-amount", className)}>
+    <span
+      className={cn(
+        "font-mono tabular-nums tracking-tight",
+        className,
+      )}
+    >
       {formatAccountingMoney(amount, currencyCode)}
     </span>
   );

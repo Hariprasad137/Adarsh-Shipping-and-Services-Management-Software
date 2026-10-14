@@ -119,14 +119,14 @@ export default async function CrmEnquiriesPage({
             <tbody>
               <OperationalTableEmpty colSpan={6}>
                 <div className="flex flex-col items-center justify-center gap-4 p-14 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-[var(--mnx-soft)] text-[var(--mnx-muted)]">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <AlertTriangle className="size-6" />
                   </div>
                   <div className="space-y-2">
-                    <p className="text-sm mnx-text-primary">
+                    <p className="text-sm text-slate-700 dark:text-slate-200">
                       No active enquiries found
                     </p>
-                    <p className="mx-auto max-w-sm text-xs mnx-text-muted">
+                    <p className="mx-auto max-w-sm text-xs text-slate-500 dark:text-slate-400">
                       {type === "perishable"
                         ? "No perishable cargo enquiries logged yet."
                         : type === "future_follow"
@@ -202,7 +202,7 @@ export default async function CrmEnquiriesPage({
                       }
                     >
                       {serviceEnquiries.length > 1 ? (
-                        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[var(--mnx-accent)]/20 bg-[var(--mnx-accent)]/8 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--mnx-accent)]">
+                        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
                           <GitBranch className="size-3" />
                           Split route
                         </span>
@@ -218,7 +218,7 @@ export default async function CrmEnquiriesPage({
                           <OperationalMode icon={<Ship size={13} />}>
                             {String(details.pol || "POL")} - {String(details.pod || "POD")}
                           </OperationalMode>
-                          <span className="block text-xs mnx-text-muted">
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
                             {String(details.commodity || "Commodity pending")} - {String(details.weight || "Weight pending")} - {String(details.seaLclFcl || "Mode pending")}
                           </span>
                         </div>
@@ -227,19 +227,19 @@ export default async function CrmEnquiriesPage({
                           <OperationalMode icon={<Plane size={13} />}>
                             {String(details.aol || "AOL")} - {String(details.aod || "AOD")}
                           </OperationalMode>
-                          <span className="block text-xs mnx-text-muted">
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
                             {String(details.commodity || "Commodity pending")} - {String(details.weight || "Weight pending")} - {String(details.packages || "Package count pending")}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-xs mnx-text-muted">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           No specific route logged
                         </span>
                       )}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <div className="space-y-1 text-xs">
-                        <div className="flex items-center gap-1.5 mnx-text-muted">
+                        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                           <User className="size-3.5" />
                           <span>{enquiry.owner?.name || "Unassigned"}</span>
                         </div>
@@ -258,7 +258,7 @@ export default async function CrmEnquiriesPage({
                         ) : null}
                       </div>
                       {enquiry.isFutureFollowUp && enquiry.followUpReminderDate ? (
-                        <span className="mt-2 flex items-center gap-1.5 text-[11px] mnx-text-muted">
+                        <span className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                           <Calendar className="size-3.5" />
                           <span>
                             {new Date(enquiry.followUpReminderDate).toLocaleDateString("en-IN")}
@@ -274,7 +274,7 @@ export default async function CrmEnquiriesPage({
                           {enquiry.status === "FOLLOW_UP" ? "Follow Up" : "Interested"}
                         </OperationalStatus>
                         {enquiry.isFutureFollowUp && enquiry.followUpReminderDate ? (
-                          <span className="flex items-center gap-1.5 text-[11px] mnx-text-muted">
+                          <span className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                             <Clock3 className="size-3.5" />
                             <span>
                               {new Date(enquiry.followUpReminderDate).toLocaleString("en-IN")}

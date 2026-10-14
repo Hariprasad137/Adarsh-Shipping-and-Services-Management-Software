@@ -136,11 +136,15 @@ export function MyReviewsClient({ appraisals }: { appraisals: ReviewEntry[] }) {
               return (
                 <tr key={a.id}>
                   <OperationalTableCell>
-                    <span className="mnx-people-person">
-                      <span>
-                        <strong>{a.employee.name}</strong>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="min-w-0">
+                        <strong className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {a.employee.name}
+                        </strong>
                         {a.employee.designation ? (
-                          <small>{a.employee.designation}</small>
+                          <small className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                            {a.employee.designation}
+                          </small>
                         ) : null}
                       </span>
                     </span>

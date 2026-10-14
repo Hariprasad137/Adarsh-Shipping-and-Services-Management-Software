@@ -184,7 +184,7 @@ export function CycleProgressCard({
     <section className={cardClassName(className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="mnx-title-3 text-slate-900 dark:text-slate-100">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Cycle Progress
           </h2>
           {cycleLabel && (

@@ -4,7 +4,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useTransition, useMemo, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { cn } from "@/lib/utils";
 import {
@@ -517,15 +516,14 @@ export function PunchCard({
 
             {/* Date Navigation Control */}
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="size-8 rounded-xl p-0 text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-900"
+              <button
+                type="button"
+                className="size-8 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center p-0 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors"
                 disabled={isPending}
                 onClick={handlePrevMonth}
               >
                 <ChevronLeft className="size-4" />
-              </Button>
+              </button>
               <span className="min-w-[110px] select-none px-1 text-center text-xs font-medium tracking-[0.04em] text-slate-900 dark:text-slate-100">
                 {new Date(selectedYear, selectedMonth - 1).toLocaleString(
                   "en-IN",
@@ -535,15 +533,14 @@ export function PunchCard({
                   },
                 )}
               </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="size-8 rounded-xl p-0 text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-900"
+              <button
+                type="button"
+                className="size-8 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center p-0 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors"
                 disabled={isPending}
                 onClick={handleNextMonth}
               >
                 <ChevronRight className="size-4" />
-              </Button>
+              </button>
             </div>
           </div>
         </div>

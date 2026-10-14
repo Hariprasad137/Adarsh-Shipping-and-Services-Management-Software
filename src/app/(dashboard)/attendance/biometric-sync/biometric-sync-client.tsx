@@ -261,7 +261,7 @@ function StatCard({
       </div>
 
       <div
-        className={`text-3xl font-extrabold tracking-tight mnx-numeric ${color}`}
+        className={`text-3xl font-extrabold tracking-tight tabular-nums tracking-tight ${color}`}
       >
         {value}
       </div>
@@ -797,7 +797,7 @@ export function BiometricSyncClient() {
                                 <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 transition-colors group-hover:text-(--frappe-primary-strong) text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:text-blue-400">
                                   {emp.name}
                                 </div>
-                                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mnx-numeric mt-0.5">
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono tabular-nums tracking-tight mt-0.5">
                                   EMP-
                                   {String(emp.employeeNumber ?? "—").padStart(
                                     3,
@@ -832,7 +832,7 @@ export function BiometricSyncClient() {
                             <div className="text-right shrink-0">
                               {emp.checkIn ? (
                                 <div>
-                                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 mnx-numeric font-mono text-slate-500 dark:text-slate-400">
+                                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums tracking-tight font-mono text-slate-500 dark:text-slate-400">
                                     {fmtTimeShort(emp.checkIn)}
                                   </div>
                                   <div
@@ -843,7 +843,7 @@ export function BiometricSyncClient() {
                                   </div>
                                 </div>
                               ) : (
-                                <div className="text-xs text-slate-900 dark:text-slate-100 font-bold mnx-numeric">
+                                <div className="text-xs text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight">
                                   —
                                 </div>
                               )}
@@ -853,7 +853,7 @@ export function BiometricSyncClient() {
                             <div className="text-right shrink-0">
                               {emp.checkOut ? (
                                 <div>
-                                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 mnx-numeric font-mono text-slate-500 dark:text-slate-400">
+                                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums tracking-tight font-mono text-slate-500 dark:text-slate-400">
                                     {fmtTimeShort(emp.checkOut)}
                                   </div>
                                   <div
@@ -869,7 +869,7 @@ export function BiometricSyncClient() {
                                   Still inside
                                 </div>
                               ) : (
-                                <div className="text-xs text-slate-900 dark:text-slate-100 font-bold mnx-numeric">
+                                <div className="text-xs text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight">
                                   —
                                 </div>
                               )}
@@ -878,7 +878,7 @@ export function BiometricSyncClient() {
                             {/* Hours spent */}
                             <div className="text-right shrink-0">
                               {emp.workingHours ? (
-                                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 font-mono mnx-numeric text-slate-500 dark:text-slate-400">
+                                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums tracking-tight text-slate-500 dark:text-slate-400">
                                   {fmtHours(emp.workingHours)}
                                 </div>
                               ) : (
@@ -987,7 +987,7 @@ export function BiometricSyncClient() {
                         key={i}
                         className={`border-b border-slate-200/30 dark:border-slate-800/30 transition-colors hover:bg-slate-50/70 dark:bg-slate-900/70 border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-50/20 dark:bg-slate-900/20 ${i === 0 ? "bg-emerald-500/[0.03] bg-emerald-500/[0.01]" : ""}`}
                       >
-                        <td className="px-4 py-3 mnx-numeric text-xs text-slate-900 dark:text-slate-100 font-mono whitespace-nowrap text-slate-500 dark:text-slate-400">
+                        <td className="px-4 py-3 tabular-nums tracking-tight text-xs text-slate-900 dark:text-slate-100 font-mono whitespace-nowrap text-slate-500 dark:text-slate-400">
                           <div className="flex items-center gap-1.5">
                             {i === 0 && (
                               <span className="size-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
@@ -1005,7 +1005,7 @@ export function BiometricSyncClient() {
                             getPeriodLabel(log)
                           )}
                         </td>
-                        <td className="px-4 py-3 mnx-numeric text-[11px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
+                        <td className="px-4 py-3 tabular-nums tracking-tight text-[11px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
                           {log.punchTable}
                         </td>
                         <td className="px-4 py-3 text-right text-xs font-semibold text-slate-900 dark:text-slate-100 font-mono text-slate-500 dark:text-slate-400">
@@ -1048,7 +1048,7 @@ export function BiometricSyncClient() {
                             {log.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-xs text-right mnx-numeric text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-right tabular-nums tracking-tight text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
                           {log.timeTakenMs < 1000
                             ? `${log.timeTakenMs}ms`
                             : `${(log.timeTakenMs / 1000).toFixed(1)}s`}
@@ -1126,7 +1126,7 @@ export function BiometricSyncClient() {
                   ? formatRelativeTime(status.lastSync)
                   : "Never synced"}
               </div>
-              <p className="mt-1.5 text-[10px] text-slate-500/80 dark:text-slate-400/80 mnx-numeric font-mono text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-[10px] text-slate-500/80 dark:text-slate-400/80 tabular-nums tracking-tight font-mono text-slate-500 dark:text-slate-400">
                 {status?.lastSync ? fmtTime(status.lastSync) : "—"}
               </p>
             </div>
@@ -1149,7 +1149,7 @@ export function BiometricSyncClient() {
 
           {/* Trigger panel */}
           <div className="w-full max-w-[92rem] mx-auto border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 p-6 shadow-sm border-slate-200/80 dark:border-slate-800/80 bg-slate-50/30 dark:bg-slate-900/30 dark:shadow-2xl dark:backdrop-blur-md">
-            <h2 className="mnx-form-section-heading mb-1 text-slate-900 dark:text-slate-100 select-none">
+            <h2 className="text-sm font-bold uppercase tracking-wider mb-1 text-slate-900 dark:text-slate-100 select-none">
               Trigger Manual Sync
             </h2>
             <p className="mb-5 text-xs leading-relaxed text-slate-500 dark:text-slate-400 select-none text-slate-500 dark:text-slate-400">
@@ -1244,11 +1244,11 @@ export function BiometricSyncClient() {
                 ) : (
                   <Warning className="size-5 text-rose-600 dark:text-rose-400" />
                 )}
-                <h2 className="mnx-form-section-heading text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                   {lastResult.success ? "Sync Completed" : "Sync Failed"}
                 </h2>
                 {lastResult.punchTable && (
-                  <span className="rounded border border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400 mnx-numeric border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+                  <span className="rounded border border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums tracking-tight border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
                     {lastResult.punchTable}
                   </span>
                 )}
@@ -1307,7 +1307,7 @@ export function BiometricSyncClient() {
                         className={`text-center p-4 ${item.bg} border ${item.border} rounded-2xl`}
                       >
                         <div
-                          className={`text-2xl font-black mnx-numeric ${item.color}`}
+                          className={`text-2xl font-black tabular-nums tracking-tight ${item.color}`}
                         >
                           {item.value}
                         </div>

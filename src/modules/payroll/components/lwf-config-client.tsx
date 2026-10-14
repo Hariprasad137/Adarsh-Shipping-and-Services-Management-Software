@@ -3,7 +3,6 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import {
   PeopleTable,
@@ -14,6 +13,11 @@ import {
   PeopleTableRow,
 } from "@/modules/people/components";
 import { saveLwfConfigAction, deleteLwfConfigAction } from "@/modules/payroll/statutory-lwf-actions";
+
+const btnDestructiveSm =
+  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export type LwfConfigRow = {
   id: string;
@@ -92,15 +96,14 @@ export function LwfConfigClient({ configs }: { configs: LwfConfigRow[] }) {
                 <PeopleTableCell>₹{config.employeeAmount.toLocaleString("en-IN")}</PeopleTableCell>
                 <PeopleTableCell>₹{config.employerAmount.toLocaleString("en-IN")}</PeopleTableCell>
                 <PeopleTableCell>
-                  <Button
+                  <button
                     type="button"
-                    variant="destructive"
-                    size="sm"
                     disabled={deletingId === config.id}
                     onClick={() => void handleDelete(config.id)}
+                    className={btnDestructiveSm}
                   >
                     {deletingId === config.id ? "Removing…" : "Remove"}
-                  </Button>
+                  </button>
                 </PeopleTableCell>
               </PeopleTableRow>
             ))}
@@ -124,9 +127,9 @@ export function LwfConfigClient({ configs }: { configs: LwfConfigRow[] }) {
             <PeopleControlInput type="number" value={form.employerAmount} onChange={(e) => setForm((f) => ({ ...f, employerAmount: e.target.value }))} />
           </label>
         </div>
-        <Button type="button" className="mt-3" onClick={() => void handleAdd()} disabled={isSaving || !form.state.trim()}>
+        <button type="button" onClick={() => void handleAdd()} disabled={isSaving || !form.state.trim()} className={`${btnPrimary} mt-3`}>
           {isSaving ? "Saving…" : "Save"}
-        </Button>
+        </button>
       </div>
     </div>
   );

@@ -3,7 +3,6 @@
 import * as React from "react";
 import * as XLSX from "xlsx";
 import { toast } from "@/modules/notifications/client";
-import { Button } from "@/components/ui/button";
 import {
   PeopleTable,
   PeopleTableBody,
@@ -26,6 +25,11 @@ function Panel({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) 
     />
   );
 }
+
+const btnPrimary =
+  "py-2 px-4 bg-(--frappe-primary) hover:bg-(--frappe-primary-hover) text-(--frappe-primary-foreground) font-semibold text-sm rounded-xl shadow-lg transition-all active:scale-[0.99] disabled:opacity-60";
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
 
 function SectionHeading({
   index,
@@ -267,12 +271,12 @@ export function PayrollImportClient() {
           </PeopleTable>
         </div>
         <div className="flex gap-2">
-          <Button type="button" onClick={() => void handleImport()} disabled={isImporting}>
+          <button type="button" onClick={() => void handleImport()} disabled={isImporting} className={btnPrimary}>
             {isImporting ? "Importing…" : `Import ${rows.length} rows`}
-          </Button>
-          <Button type="button" variant="inverse" onClick={() => setStep("select")}>
+          </button>
+          <button type="button" onClick={() => setStep("select")} className={btnSecondary}>
             Cancel
-          </Button>
+          </button>
         </div>
       </Panel>
     );
@@ -314,18 +318,18 @@ export function PayrollImportClient() {
           ) : null}
         </>
       ) : null}
-      <Button
+      <button
         type="button"
-        variant="inverse"
         onClick={() => {
           setStep("select");
           setRows([]);
           setResult(null);
           setFileName(null);
         }}
+        className={btnSecondary}
       >
         Import another file
-      </Button>
+      </button>
     </Panel>
   );
 }

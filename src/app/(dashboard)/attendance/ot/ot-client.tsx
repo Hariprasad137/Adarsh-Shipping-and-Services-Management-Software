@@ -1308,14 +1308,14 @@ export function OtClient({
             </CardHeader>
             <CardContent className="p-0">
               {legacyEntries.length === 0 ? (
-                <div className="text-center text-slate-500/60 dark:text-slate-400/60/80 py-16 text-sm font-medium">
+                <div className="text-center text-slate-500/60 dark:text-slate-400/60 py-16 text-sm font-medium">
                   No overtime entries requested yet.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <OperationalTable className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 dark:bg-slate-50/50 dark:bg-slate-900/50 text-left">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/50 text-left">
                         <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                           Date
                         </th>
@@ -1334,26 +1334,26 @@ export function OtClient({
                       {legacyEntries.map((entry) => (
                         <tr
                           key={entry.id}
-                          className="hover:bg-slate-50/20 dark:bg-slate-900/20 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
+                          className="hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                         >
-                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
+                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100 dark:text-slate-400/40">
                             {new Date(entry.date).toLocaleDateString("en-IN", {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
                             })}
                           </td>
-                          <td className="px-4 text-slate-500 dark:text-slate-400 dark:text-slate-500/60 dark:text-slate-400/60 font-bold">
+                          <td className="px-4 text-slate-500 dark:text-slate-400/60 font-bold">
                             {entry.hours} hrs
                           </td>
                           <td className="px-4">
                             <span
                               className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border capitalize ${
                                 entry.status === "approved"
-                                  ? "bg-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-500/40 text-emerald-600 dark:text-emerald-400 border-emerald-600 dark:border-emerald-400"
+                                  ? "bg-emerald-500 text-emerald-600 dark:text-emerald-400 border-emerald-600 dark:border-emerald-400"
                                   : entry.status === "rejected"
-                                    ? "bg-rose-500 text-rose-600 dark:text-rose-400 bg-rose-500/40 text-rose-600 dark:text-rose-400 border-rose-600 dark:border-rose-400"
-                                    : "bg-amber-500 text-amber-600 dark:text-amber-400 bg-amber-500/40 text-amber-600 dark:text-amber-400 border-amber-600 dark:border-amber-400"
+                                    ? "bg-rose-500 text-rose-600 dark:text-rose-400 border-rose-600 dark:border-rose-400"
+                                    : "bg-amber-500 text-amber-600 dark:text-amber-400 border-amber-600 dark:border-amber-400"
                               }`}
                             >
                               {entry.status}
@@ -1630,7 +1630,7 @@ export function OtClient({
                     onClick={handleClearMonthRecords}
                     disabled={isPending}
                     variant="outline"
-                    className="flex items-center gap-2 !border-rose-600 dark:border-rose-400 !bg-transparent !text-rose-600 dark:text-rose-400 hover:!bg-rose-500 hover:!text-rose-600 dark:text-rose-400"
+                    className="flex items-center gap-2 !border-rose-600 dark:border-rose-400 !bg-transparent !text-rose-600 hover:!bg-rose-500 hover:!text-rose-600 dark:text-rose-400"
                   >
                     <Trash className="size-4" />
                     Clear Month OT & Punches
@@ -1810,7 +1810,7 @@ export function OtClient({
                   size="sm"
                   onClick={() => handleBulkDecide("REJECTED")}
                   variant="outline"
-                  className="border-rose-600 dark:border-rose-400 text-rose-600 dark:text-rose-400 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs px-3 h-8 flex items-center gap-1.5"
+                  className="border-rose-600 dark:border-rose-400 text-rose-600 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs px-3 h-8 flex items-center gap-1.5"
                 >
                   <X className="size-3.5" /> Reject Selected
                 </Button>
@@ -2217,7 +2217,7 @@ export function OtClient({
                   <div className="overflow-x-auto">
                     <OperationalTable className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
+                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                           <th className="p-3.5">Date</th>
                           <th className="p-3.5">Name</th>
                           <th className="p-3.5">Type</th>
@@ -2229,7 +2229,7 @@ export function OtClient({
                         {holidays.map((h) => (
                           <tr
                             key={h.id}
-                            className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
+                            className="hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                           >
                             <td className="p-3.5 font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
                               {new Date(h.date).toLocaleDateString("en-IN", {
@@ -2239,7 +2239,7 @@ export function OtClient({
                                 weekday: "short",
                               })}
                             </td>
-                            <td className="p-3.5 font-medium text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
+                            <td className="p-3.5 font-medium text-slate-900 dark:text-slate-100 dark:text-slate-400/40">
                               {h.name}
                             </td>
                             <td className="p-3.5">
@@ -2374,7 +2374,7 @@ export function OtClient({
                   <div className="overflow-x-auto">
                     <OperationalTable className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
+                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                           <th className="p-3.5">Employee</th>
                           <th className="p-3.5 text-right">LOP Days</th>
                           <th className="p-3.5">Remarks</th>
@@ -2385,11 +2385,11 @@ export function OtClient({
                         {lopRecords.map((r) => (
                           <tr
                             key={r.id}
-                            className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
+                            className="hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                           >
                             <td className="p-3.5">
                               <div className="flex items-center gap-2">
-                                <span className="p-1 bg-slate-50 dark:bg-slate-900 bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 rounded shrink-0">
+                                <span className="p-1 bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 rounded shrink-0">
                                   <User className="size-4" />
                                 </span>
                                 <div>
@@ -2404,7 +2404,7 @@ export function OtClient({
                                 </div>
                               </div>
                             </td>
-                            <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
+                            <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400">
                               {r.lopDays.toFixed(1)} days
                             </td>
                             <td className="p-3.5 text-xs text-slate-500 dark:text-slate-400 font-semibold max-w-[200px] truncate">
@@ -2518,7 +2518,7 @@ export function OtClient({
               <Button
                 onClick={handleExportCsv}
                 disabled={payrollRows.length === 0}
-                className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 hover:bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 dark:hover:bg-slate-50 dark:bg-slate-900 text-xs px-3 h-9 rounded-lg"
+                className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3 h-9 rounded-lg"
               >
                 <Download className="size-4" />
                 Export to CSV
@@ -2534,7 +2534,7 @@ export function OtClient({
                 <div className="overflow-x-auto">
                   <OperationalTable className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/10 dark:bg-slate-900/10 text-left text-xs text-slate-500/60 dark:text-slate-400/60 font-bold uppercase">
                         <th className="p-3.5">Employee ID</th>
                         <th className="p-3.5">Name</th>
                         <th className="p-3.5">Department</th>
@@ -2550,7 +2550,7 @@ export function OtClient({
                       {payrollRows.map((r, i) => (
                         <tr
                           key={i}
-                          className="hover:bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
+                          className="hover:bg-slate-50/10 dark:bg-slate-900/10 transition"
                         >
                           <td className="p-3.5 font-semibold text-slate-500 dark:text-slate-400">
                             #{r.employeeNumber || "N/A"}
@@ -2561,10 +2561,10 @@ export function OtClient({
                           <td className="p-3.5 text-slate-500 dark:text-slate-400 font-semibold">
                             {r.department || "No Department"}
                           </td>
-                          <td className="p-3.5 text-right font-extrabold text-slate-900 dark:text-slate-100 dark:text-slate-500/40 dark:text-slate-400/40">
+                          <td className="p-3.5 text-right font-extrabold text-slate-900 dark:text-slate-100 dark:text-slate-400/40">
                             {r.totalOtHours.toFixed(2)} hrs
                           </td>
-                          <td className="p-3.5 text-right font-extrabold text-emerald-600 dark:text-emerald-400 text-emerald-600 dark:text-emerald-400">
+                          <td className="p-3.5 text-right font-extrabold text-emerald-600 dark:text-emerald-400">
                             ₹
                             {r.totalOtAmount.toLocaleString("en-IN", {
                               minimumFractionDigits: 2,
@@ -2573,7 +2573,7 @@ export function OtClient({
                           <td className="p-3.5 text-right font-bold text-(--frappe-primary)">
                             {r.totalCompOffDays.toFixed(1)} days
                           </td>
-                          <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
+                          <td className="p-3.5 text-right font-black text-rose-600 dark:text-rose-400">
                             {r.lopDays.toFixed(1)} days
                           </td>
                         </tr>
@@ -3259,7 +3259,7 @@ export function OtClient({
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 {/* Upload File Input */}
-                <div className="border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 hover:border-(--frappe-primary) rounded-2xl p-8 text-center transition bg-slate-50/20 dark:bg-slate-900/20 bg-slate-50/10 dark:bg-slate-900/10 cursor-pointer relative">
+                <div className="border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 hover:border-(--frappe-primary) rounded-2xl p-8 text-center transition bg-slate-50/10 dark:bg-slate-900/10 cursor-pointer relative">
                   <MnxInput
                     type="file"
                     accept=".csv,.xls,.xlsx"
@@ -3267,7 +3267,7 @@ export function OtClient({
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                   <div className="space-y-2">
-                    <div className="mx-auto w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-900 bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-500/60 dark:text-slate-400/60">
+                    <div className="mx-auto w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-500/60 dark:text-slate-400/60">
                       <Download className="size-6 rotate-180 text-(--frappe-primary)" />
                     </div>
                     <div className="text-sm font-bold text-slate-900 dark:text-slate-100 text-slate-500 dark:text-slate-400">
@@ -3285,7 +3285,7 @@ export function OtClient({
                 {/* Column Mapping Section */}
                 {csvHeaders.length > 0 && (
                   <div className="space-y-4 border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-4 bg-white dark:bg-slate-900">
-                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                       <Sliders className="size-4 text-(--frappe-primary)" />{" "}
                       Map Imported Columns to Attendance Variables
                     </h4>
@@ -3524,7 +3524,7 @@ export function OtClient({
                     Import Information
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500/60 dark:text-slate-400/60 space-y-2 leading-relaxed font-semibold">
+                <CardContent className="text-xs text-slate-500 dark:text-slate-400/60 space-y-2 leading-relaxed font-semibold">
                   <p>
                     • Employees are matched dynamically using a fallback
                     hierarchy: first by **Employee Number / ID**, then by
@@ -3567,7 +3567,7 @@ export function OtClient({
                   <CardContent className="space-y-3">
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div className="p-2 bg-emerald-500/10 rounded-lg">
-                        <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 text-emerald-600 dark:text-emerald-400">
+                        <div className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                           {importSummary.imported}
                         </div>
                         <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
@@ -3575,7 +3575,7 @@ export function OtClient({
                         </div>
                       </div>
                       <div className="p-2 bg-blue-500/10 rounded-lg">
-                        <div className="text-lg font-black text-blue-600 dark:text-blue-400 text-blue-600 dark:text-blue-400">
+                        <div className="text-lg font-black text-blue-600 dark:text-blue-400">
                           {importSummary.updated}
                         </div>
                         <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
@@ -3583,7 +3583,7 @@ export function OtClient({
                         </div>
                       </div>
                       <div className="p-2 bg-rose-500/10 rounded-lg">
-                        <div className="text-lg font-black text-rose-600 dark:text-rose-400 text-rose-600 dark:text-rose-400">
+                        <div className="text-lg font-black text-rose-600 dark:text-rose-400">
                           {importSummary.skipped}
                         </div>
                         <div className="text-[10px] text-slate-500/60 dark:text-slate-400/60 font-bold">
@@ -3715,7 +3715,7 @@ export function OtClient({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Overtime Minutes</span>
-                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
+                <span className="text-slate-900 dark:text-slate-100 font-black">
                   {adjustedMins} mins ({(adjustedMins / 60).toFixed(2)} hrs)
                 </span>
               </div>
@@ -3733,7 +3733,7 @@ export function OtClient({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Early Leaving Minutes</span>
-                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
+                <span className="text-slate-900 dark:text-slate-100 font-black">
                   {adjustedEarlyMins} mins
                 </span>
               </div>
@@ -3753,7 +3753,7 @@ export function OtClient({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                 <span>Comp-Off Days</span>
-                <span className="text-slate-900 dark:text-slate-100 text-slate-900 dark:text-slate-100 font-black">
+                <span className="text-slate-900 dark:text-slate-100 font-black">
                   {adjustedCompOff.toFixed(1)} days
                 </span>
               </div>

@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { FilterMenu } from "@/components/forms/filter-menu";
-import { Input } from "@/components/ui/input";
 
 type CycleOption = {
   id: string;
@@ -180,11 +179,11 @@ export function EligibleAppraisalFilterMenu() {
         title="Filter eligible employees"
       >
         <div className="space-y-4">
-          <Input
+          <input
             type="month"
             value={draftMonth}
             onChange={(event) => setDraftMonth(event.target.value)}
-            className="h-10 py-2 text-sm"
+            className="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)"
           />
           <div className="flex items-center justify-between gap-2">
             <PerformanceControlButton

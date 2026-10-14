@@ -150,7 +150,7 @@ export function DropdownSelect({
   }
 
   return (
-    <div className={cn("mnx-select-shell", className)}>
+    <div className={cn("relative", className)}>
       {name ? (
         <select
           aria-hidden="true"
@@ -185,11 +185,13 @@ export function DropdownSelect({
             disabled={disabled}
             onKeyDown={handleTriggerKeyDown}
             className={cn(
-              "mnx-field-control mnx-select-trigger",
+              "flex items-center justify-between gap-2 w-full px-3 py-2.5 text-sm text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed [&_svg]:size-4 [&_svg]:text-slate-400 dark:[&_svg]:text-slate-500 [&_svg]:shrink-0",
               triggerClassName,
             )}
           >
-            <span>{selectedOption?.label ?? placeholder}</span>
+            <span className={cn("truncate", !selectedOption && "text-slate-400 dark:text-slate-500")}>
+              {selectedOption?.label ?? placeholder}
+            </span>
             <ChevronDown aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
@@ -197,12 +199,12 @@ export function DropdownSelect({
           align="start"
           ref={contentRef}
           className={cn(
-            "mnx-select-content w-[var(--radix-dropdown-menu-trigger-width)]",
+            "w-(--radix-dropdown-menu-trigger-width) bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xl z-50 p-1.5",
             contentClassName,
           )}
         >
           {searchable ? (
-            <div className="mnx-select-search">
+            <div className="px-1 pb-1.5 mb-1 border-b border-slate-100 dark:border-slate-800">
               <label className="sr-only" htmlFor={searchInputId}>
                 Filter options
               </label>
@@ -212,7 +214,7 @@ export function DropdownSelect({
                 type="text"
                 value={searchQuery}
                 placeholder={searchPlaceholder}
-                className="mnx-select-search-input"
+                className="w-full px-2.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 onChange={(event) => setSearchQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
               />
@@ -225,7 +227,7 @@ export function DropdownSelect({
             {filteredOptions.map((option) => (
               <DropdownMenuRadioItem
                 key={option.value}
-                className="mnx-select-item"
+                className="px-2.5 py-2 rounded-lg text-sm text-slate-700 dark:text-slate-200 cursor-pointer data-highlighted:bg-slate-100 dark:data-highlighted:bg-slate-800 data-[state=checked]:bg-indigo-50 dark:data-[state=checked]:bg-indigo-500/10 data-[state=checked]:font-semibold data-[state=checked]:text-indigo-700 dark:data-[state=checked]:text-indigo-400"
                 value={option.value}
                 disabled={option.disabled}
               >
@@ -234,7 +236,11 @@ export function DropdownSelect({
             ))}
           </DropdownMenuRadioGroup>
           {filteredOptions.length === 0 ? (
-            <div className="mnx-select-empty" role="status" aria-live="polite">
+            <div
+              className="px-2.5 py-2 text-xs text-slate-400 dark:text-slate-500"
+              role="status"
+              aria-live="polite"
+            >
               {emptyMessage}
             </div>
           ) : null}

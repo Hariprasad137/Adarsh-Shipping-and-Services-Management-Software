@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
 import {
   getOrganisationProfile,
   saveOrganisationProfileAction,
@@ -50,6 +49,8 @@ const fieldInputClass =
   "mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary)";
 const secondaryButtonClass =
   "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 // Zoho reference settings_orgprofile (non-tax half — name, address, logo).
 // Payroll's settings/organization page already covers the tax half
@@ -146,7 +147,7 @@ export default async function PayrollOrgProfileSettingsPage() {
             />
           </label>
           <div className="md:col-span-2">
-            <Button type="submit">Save profile</Button>
+            <button type="submit" className={btnPrimary}>Save profile</button>
           </div>
         </form>
       </Panel>

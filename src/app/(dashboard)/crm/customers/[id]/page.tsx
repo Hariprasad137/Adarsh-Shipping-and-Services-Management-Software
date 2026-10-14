@@ -63,7 +63,7 @@ export default async function AccountDetailPage({ params, searchParams }: Accoun
   if (!account) notFound();
 
   return (
-    <Suspense fallback={<div className="p-8 text-center text-[var(--mnx-muted)] text-xs animate-pulse">Loading Customer Profile...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 animate-pulse">Loading Customer Profile...</div>}>
       <AccountDetailWrapper
         account={account}
         notes={notes}

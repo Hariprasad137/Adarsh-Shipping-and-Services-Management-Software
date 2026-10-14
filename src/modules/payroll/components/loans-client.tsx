@@ -5,9 +5,16 @@ import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui/modal";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { createPayrollLoanAction, recordLoanRepaymentAction } from "@/modules/payroll/loan-actions";
+
+const selectClass =
+  "w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-(--frappe-primary)";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
+const btnSecondarySm =
+  "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
 
 function Badge({
   variant = "neutral",
@@ -131,9 +138,9 @@ export function LoansClient({
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button type="button" onClick={() => setAddOpen(true)} disabled={employees.length === 0}>
+        <button type="button" onClick={() => setAddOpen(true)} disabled={employees.length === 0} className={btnPrimary}>
           Add
-        </Button>
+        </button>
       </div>
 
       {loans.length === 0 ? (
@@ -175,9 +182,9 @@ export function LoansClient({
                   <td className="px-3 py-2 text-slate-900 dark:text-slate-100">{formatMoney(loan.remainingAmount)}</td>
                   <td className="px-3 py-2">
                     {loan.status === "OPEN" ? (
-                      <Button type="button" variant="inverse" size="sm" onClick={() => setRepayLoanId(loan.id)}>
+                      <button type="button" onClick={() => setRepayLoanId(loan.id)} className={btnSecondarySm}>
                         Record Repayment
-                      </Button>
+                      </button>
                     ) : null}
                   </td>
                 </tr>
@@ -192,11 +199,11 @@ export function LoansClient({
           {!fixedEmployeeId ? (
             <label className="block space-y-1 text-sm">
               <span className="font-medium text-slate-900 dark:text-slate-100">Employee</span>
-              <NativeSelect value={form.employeeId} onChange={(e) => setForm((f) => ({ ...f, employeeId: e.target.value }))}>
+              <select value={form.employeeId} onChange={(e) => setForm((f) => ({ ...f, employeeId: e.target.value }))} className={selectClass}>
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>{emp.name} · #{emp.employeeNumber}</option>
                 ))}
-              </NativeSelect>
+              </select>
             </label>
           ) : null}
           <label className="block space-y-1 text-sm">
@@ -218,12 +225,12 @@ export function LoansClient({
             <Input type="date" value={form.disbursedAt} onChange={(e) => setForm((f) => ({ ...f, disbursedAt: e.target.value }))} />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="inverse" onClick={() => setAddOpen(false)}>
+            <button type="button" onClick={() => setAddOpen(false)} className={btnSecondary}>
               Cancel
-            </Button>
-            <Button type="button" onClick={() => void handleCreate()} disabled={isSubmitting}>
+            </button>
+            <button type="button" onClick={() => void handleCreate()} disabled={isSubmitting} className={btnPrimary}>
               {isSubmitting ? "Saving…" : "Save"}
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
@@ -239,16 +246,17 @@ export function LoansClient({
             <Input type="date" value={repayForm.repaymentDate} onChange={(e) => setRepayForm((f) => ({ ...f, repaymentDate: e.target.value }))} />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="inverse" onClick={() => setRepayLoanId(null)}>
+            <button type="button" onClick={() => setRepayLoanId(null)} className={btnSecondary}>
               Cancel
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
               onClick={() => void handleRepay()}
               disabled={isSubmitting || !(Number(repayForm.amount) > 0)}
+              className={btnPrimary}
             >
               {isSubmitting ? "Saving…" : "Record"}
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>

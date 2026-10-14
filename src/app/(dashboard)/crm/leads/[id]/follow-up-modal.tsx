@@ -1,11 +1,11 @@
 "use client";
 
-import { CrmButton, CrmDialog, CrmTextarea } from "@/modules/crm/components/workspace/crm-workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import { toast } from "@/modules/notifications/client";
 import { updateLeadStatusAction } from "@/modules/crm/actions";
-import { Clock } from "lucide-react";
+import { Clock, X } from "lucide-react";
 
 interface FollowUpModalProps {
   leadId: string;
@@ -62,7 +62,7 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
     }
   }, [remarks]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -96,32 +96,34 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
   };
 
   return (
-    <CrmDialog
-      open
-      onClose={onClose}
-      title={`Mark lead as ${statusLabel}`}
-      description="Record the call outcome and schedule the controlled follow-up."
-      size="default"
-      footer={
-        <div className="flex justify-end gap-3">
-          <CrmButton type="button" onClick={onClose} variant="secondary">
-            Cancel
-          </CrmButton>
-          <CrmButton
-            type="submit"
-            form="lead-follow-up-form"
-            disabled={isSubmitting}
+    <WorkspaceDialogLayer open onClose={onClose} size="default" labelledBy="lead-follow-up-title">
+      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+        <div className="flex items-start justify-between p-4 border-b border-slate-200/90 dark:border-slate-800">
+          <div>
+            <span
+              id="lead-follow-up-title"
+              className="font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wider"
+            >
+              Mark lead as {statusLabel}
+            </span>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Record the call outcome and schedule the controlled follow-up.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
           >
-            {isSubmitting ? "Scheduling..." : "Confirm and schedule"}
-          </CrmButton>
+            <X className="size-4" />
+          </button>
         </div>
-      }
-    >
-        <form id="lead-follow-up-form" onSubmit={handleSubmit}>
+
+        <form id="lead-follow-up-form" onSubmit={handleSubmit} className="p-5">
           <div className="space-y-5">
             {/* Info/Warning alert matching the design system */}
-            <div className="p-4 bg-[var(--mnx-accent)]/5 border border-[var(--mnx-accent)]/20 rounded-xl space-y-2 text-[var(--mnx-muted)]">
-              <div className="flex items-center gap-2 text-[var(--mnx-accent)] font-semibold text-xs uppercase tracking-wider">
+            <div className="p-4 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 rounded-xl space-y-2 text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold text-xs uppercase tracking-wider">
                 <Clock className="size-4" />
                 <span>Follow-up Alert Workflow</span>
               </div>
@@ -129,9 +131,9 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
                 This action will automatically schedule a follow-up alert in 2 hours. If the alert falls outside normal working hours (9:30 AM - 5:30 PM), it will be scheduled for tomorrow morning at 9:30 AM.
               </p>
               {scheduledTime && (
-                <div className="pt-2 flex items-center gap-2 border-t border-[var(--mnx-accent)]/10 text-xs">
-                  <span className="text-[var(--mnx-muted)]">Scheduled for:</span>
-                  <span className="font-bold text-[var(--mnx-accent)] bg-[var(--mnx-accent)]/10 px-2 py-0.5 rounded">
+                <div className="pt-2 flex items-center gap-2 border-t border-indigo-200/70 dark:border-indigo-800/60 text-xs">
+                  <span className="text-slate-500 dark:text-slate-400">Scheduled for:</span>
+                  <span className="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded">
                     {formatScheduledTime(scheduledTime)}
                   </span>
                 </div>
@@ -139,10 +141,10 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[var(--mnx-muted)] uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 Call Remarks / Reason for Status (Required) *
               </label>
-              <CrmTextarea
+              <textarea
                 ref={textareaRef}
                 required
                 rows={2}
@@ -150,15 +152,33 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
                 placeholder="e.g. Number busy, switched off, customer asked to call back later..."
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
-                className="w-full p-3 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] placeholder:text-[var(--mnx-muted)] min-h-[60px]"
+                className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 placeholder:text-slate-400 min-h-[60px]"
               />
-              <p className="text-[10px] text-[var(--mnx-muted)] mt-1.5 leading-relaxed">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
                 These remarks will be attached to the scheduled follow-up activity task and audit logs.
               </p>
             </div>
           </div>
-
         </form>
-    </CrmDialog>
+
+        <div className="flex justify-end gap-3 p-4 border-t border-slate-200/90 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="lead-follow-up-form"
+            disabled={isSubmitting}
+            className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {isSubmitting ? "Scheduling..." : "Confirm and schedule"}
+          </button>
+        </div>
+      </div>
+    </WorkspaceDialogLayer>
   );
 }

@@ -14,7 +14,6 @@ import {
   Users,
 } from "lucide-react";
 import { redirect } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import {
   OperationalDataTableWrap,
   OperationalTable,
@@ -39,6 +38,22 @@ import { DueThisMonthRow } from "./due-this-month-row";
 
 type Appraisals = Awaited<ReturnType<typeof listAppraisals>>;
 type Cycles = Awaited<ReturnType<typeof listCycles>>;
+
+function StatusChip({
+  className,
+  children,
+}: {
+  className: string;
+  children: import("react").ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border border-transparent ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
 
 const STAGE_COLOR: Record<string, string> = {
   DUE_NOTIFIED: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300",
@@ -195,9 +210,9 @@ export default async function AppraisalsPage({
           description={`Appraisal items due in ${MONTH_NAMES[defaultMonth]} ${defaultYear}.`}
           actions={
             dueThisMonthRowsSafe.length > 0 ? (
-              <Badge className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
+              <StatusChip className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
                 {dueThisMonthRowsSafe.length} due
-              </Badge>
+              </StatusChip>
             ) : undefined
           }
         />
@@ -251,16 +266,16 @@ export default async function AppraisalsPage({
         {sp.cycleId || sp.stage ? (
           <div className="flex flex-wrap gap-2 px-4 sm:px-6">
             {sp.cycleId ? (
-              <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
+              <StatusChip className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
                 Cycle:{" "}
                 {(cycles as Cycles).find((cycle) => cycle.id === sp.cycleId)
                   ?.name ?? "Selected"}
-              </Badge>
+              </StatusChip>
             ) : null}
             {sp.stage ? (
-              <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
+              <StatusChip className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
                 Stage: {sp.stage.replace(/_/g, " ")}
-              </Badge>
+              </StatusChip>
             ) : null}
           </div>
         ) : null}
@@ -298,14 +313,14 @@ export default async function AppraisalsPage({
                       {appraisal.cycle.name}
                     </OperationalTableCell>
                     <OperationalTableCell>
-                      <Badge
+                      <StatusChip
                         className={
                           STAGE_COLOR[appraisal.stage] ??
                           "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                         }
                       >
                         {appraisal.stage.replace(/_/g, " ")}
-                      </Badge>
+                      </StatusChip>
                     </OperationalTableCell>
                     <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {dueDateFormatter.format(new Date(appraisal.dueDate))}
@@ -318,7 +333,7 @@ export default async function AppraisalsPage({
                             : `/ams/appraisals/${appraisal.id}`
                         }
                         aria-label={`${appraisal.stage === "DUE_NOTIFIED" ? "Assign reviewers for" : "Manage"} ${appraisal.employee.name}`}
-                        className="inline-flex text-outline-variant transition-colors hover:text-(--frappe-primary-strong)"
+                        className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary-strong)"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Link>
@@ -345,9 +360,9 @@ export default async function AppraisalsPage({
 
         {eligibleRowsToShow.length > 0 ? (
           <div className="px-4 sm:px-6">
-            <Badge className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
+            <StatusChip className="bg-(--frappe-primary-soft)/10 text-(--frappe-primary-strong)">
               {eligibleRowsToShow.length} visible
-            </Badge>
+            </StatusChip>
           </div>
         ) : null}
 

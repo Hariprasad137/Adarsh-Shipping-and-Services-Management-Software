@@ -3,9 +3,13 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { PeopleControlInput } from "@/modules/people/components";
 import { updatePayrollEmployeeStatutoryDetailsAction } from "@/modules/payroll/employee-personal-statutory-actions";
+
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export type StatutoryDetailsFormInitial = {
   employeeId: string;
@@ -110,12 +114,12 @@ export function EditStatutoryDetailsForm({ initial }: { initial: StatutoryDetail
       </fieldset>
 
       <div className="flex justify-end gap-2 pt-2">
-        <Button type="button" variant="inverse" onClick={() => router.push(backHref)}>
+        <button type="button" onClick={() => router.push(backHref)} className={btnSecondary}>
           Cancel
-        </Button>
-        <Button type="button" onClick={() => void handleSave()} disabled={isSaving}>
+        </button>
+        <button type="button" onClick={() => void handleSave()} disabled={isSaving} className={btnPrimary}>
           {isSaving ? "Saving…" : "Save"}
-        </Button>
+        </button>
       </div>
     </div>
   );

@@ -32,7 +32,6 @@ import type {
 } from "react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ButtonLink } from "@/components/ui/button";
 import {
   WorkspaceAction,
   type WorkspaceActionProps,
@@ -319,7 +318,7 @@ export function PerformanceWorkspaceFrame({
 
   return (
     <WorkspacePage
-      className="mnx-performance-page"
+      className="max-w-400 mx-auto"
       data-performance-workspace="true"
     >
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -340,7 +339,7 @@ export function PerformanceWorkspaceFrame({
           </div>
         </div>
       </section>
-      <div className="mnx-performance-content">{children}</div>
+      <div className="grid gap-6 min-w-0 *:min-w-0">{children}</div>
     </WorkspacePage>
   );
 }
@@ -512,9 +511,15 @@ export function PerformanceActionLink({
   href: string;
 }) {
   return (
-    <ButtonLink className={className} href={href} variant="inverse">
+    <Link
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-white border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all active:scale-[0.99]",
+        className,
+      )}
+      href={href}
+    >
       {children}
-    </ButtonLink>
+    </Link>
   );
 }
 
@@ -665,7 +670,7 @@ export function PerformanceLoadingState({
       eyebrow="Performance operations"
       title="Loading workspace"
       description={description}
-      icon={<LoaderCircle className="mnx-state-spinner" aria-hidden="true" />}
+      icon={<LoaderCircle className="animate-spin" aria-hidden="true" />}
     />
   );
 }

@@ -90,7 +90,7 @@ export default async function AssetDetailPage({
                   <Settings aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="mnx-title-3">Asset profile</h2>
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Asset profile</h2>
                   <p className="text-slate-500 dark:text-slate-400 text-sm">
                     Key ownership, acquisition, and value details.
                   </p>
@@ -106,7 +106,7 @@ export default async function AssetDetailPage({
                 </div>
                 <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <dt className="text-slate-500 dark:text-slate-400">Original cost</dt>
-                  <dd className="mnx-numeric font-semibold">
+                  <dd className="font-mono tabular-nums tracking-tight font-semibold">
                     Rs.{" "}
                     {purchaseValue.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
@@ -119,7 +119,7 @@ export default async function AssetDetailPage({
                 </div>
                 <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <dt className="text-slate-500 dark:text-slate-400">Accumulated depreciation</dt>
-                  <dd className="mnx-numeric font-semibold">
+                  <dd className="font-mono tabular-nums tracking-tight font-semibold">
                     Rs.{" "}
                     {accumulatedDepreciation.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
@@ -130,7 +130,7 @@ export default async function AssetDetailPage({
                   <dt className="font-semibold text-(--frappe-primary-strong)">
                     Net book value
                   </dt>
-                  <dd className="mnx-numeric font-semibold text-(--frappe-primary-strong)">
+                  <dd className="font-mono tabular-nums tracking-tight font-semibold text-(--frappe-primary-strong)">
                     Rs.{" "}
                     {bookValue.toLocaleString("en-IN", {
                       minimumFractionDigits: 2,
@@ -146,7 +146,7 @@ export default async function AssetDetailPage({
                   <Calendar aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="mnx-title-3">Depreciation journal history</h2>
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Depreciation journal history</h2>
                   <p className="text-slate-500 dark:text-slate-400 text-sm">
                     Monthly straight-line depreciation postings linked to this asset.
                   </p>
@@ -187,7 +187,7 @@ export default async function AssetDetailPage({
                             <PerformanceTableCell className="font-medium">
                               {monthStr}
                             </PerformanceTableCell>
-                            <PerformanceTableCell className="mnx-numeric font-semibold">
+                            <PerformanceTableCell className="font-mono tabular-nums tracking-tight font-semibold">
                               Rs.{" "}
                               {Number(entry.depreciationAmount).toLocaleString(
                                 "en-IN",

@@ -3,11 +3,15 @@
 import * as React from "react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { createTerminationDraftAction } from "@/modules/hrms/termination-actions";
 
 type ExitingEmployee = { id: string; name: string; employeeNumber: string; lastWorkingDay: string };
+
+const btnSecondary =
+  "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
+const btnPrimary =
+  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value));
@@ -83,12 +87,12 @@ export function TerminationCreateModal({
         )}
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="inverse" onClick={onClose}>
+          <button type="button" onClick={onClose} className={btnSecondary}>
             Cancel
-          </Button>
-          <Button type="button" onClick={() => void handleContinue()} disabled={isSubmitting || selectedIds.length === 0}>
+          </button>
+          <button type="button" onClick={() => void handleContinue()} disabled={isSubmitting || selectedIds.length === 0} className={btnPrimary}>
             {isSubmitting ? "Preparing…" : `Continue (${selectedIds.length})`}
-          </Button>
+          </button>
         </div>
       </div>
     </Modal>

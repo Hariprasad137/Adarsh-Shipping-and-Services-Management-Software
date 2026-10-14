@@ -54,10 +54,10 @@ describe("People operations production components", () => {
       </>,
     );
 
-    expect(markup).toContain("mnx-people-summary-grid");
-    expect(markup).toContain("mnx-people-link-card");
-    expect(markup).toContain("mnx-people-person");
-    expect(markup).toContain("mnx-workspace-state-empty");
+    expect(markup).toContain("grid-cols-1");
+    expect(markup).toContain("/hrms/employees");
+    expect(markup).toContain("Asha Rao");
+    expect(markup).toContain("Coming soon");
   });
 
   it("renders standard controls through the people production contracts", () => {

@@ -51,7 +51,7 @@ function MetaRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="mnx-label text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 text-slate-500 dark:text-slate-400">{label}</span>
       <span className="text-slate-900 dark:text-slate-100">{value || "-"}</span>
     </div>
   );
@@ -92,7 +92,7 @@ export function FormPreviewModal({
           <section className="space-y-4 rounded-2xl border border-slate-200/35 dark:border-slate-800/35 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">Self Assessment</h3>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Self Assessment</h3>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Employee submitted responses and self ratings.
                 </p>
@@ -146,7 +146,7 @@ export function FormPreviewModal({
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="mnx-title-3 text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {preview.reviewerName}
                   </h3>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Phone, Mail, Search, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { DeleteRecordButton } from "@/modules/crm/components/delete-record-button";
 import { deleteVendorAction } from "@/modules/crm/actions";
 import { listVendors } from "@/modules/crm/service";
@@ -174,12 +173,15 @@ export default async function AccountingVendorMasterPage({
                     </td>
                     <td>{vendor.gstin || "Not configured"}</td>
                     <td>
-                      <Badge
-                        variant={vendor.status === "ACTIVE" ? "success" : "secondary"}
-                        className="uppercase"
+                      <span
+                        className={
+                          vendor.status === "ACTIVE"
+                            ? "inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase text-emerald-700"
+                            : "inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase text-slate-600"
+                        }
                       >
                         {vendor.status || "ACTIVE"}
-                      </Badge>
+                      </span>
                     </td>
                     {canManageVendors ? (
                       <td className="text-right">

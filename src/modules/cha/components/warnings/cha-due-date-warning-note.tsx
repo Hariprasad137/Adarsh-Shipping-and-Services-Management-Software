@@ -19,21 +19,21 @@ export function ChaDueDateWarningNote({
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="mnx-bg-surface mnx-border mnx-border-warning rounded-xl border mnx-border-warning mnx-bg-surface">
+    <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
-          <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border mnx-border-warning mnx-bg-warning mnx-text-warning shadow-sm">
+          <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 shadow-sm">
             <AlertTriangle size={14} strokeWidth={2.2} />
           </div>
           <div className="space-y-2">
-            <p className="mnx-label mnx-text-warning">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
               {warning.type === "DELIVERY_ORDER"
                 ? "DELIVERY ORDER VALIDITY ALERT"
                 : warning.type === "FILING_ATTACHMENT"
                   ? "DOCUMENT VALIDITY ALERT"
                   : "SECTION 49 VALIDITY ALERT"}
             </p>
-            <p className="text-sm leading-relaxed mnx-text-primary">{warning.message}</p>
+            <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100">{warning.message}</p>
           </div>
         </div>
 
@@ -43,7 +43,7 @@ export function ChaDueDateWarningNote({
             size="sm"
             variant="outline"
             disabled={isPending}
-            className="justify-center gap-1.5 mnx-border mnx-bg-surface px-3 mnx-text-muted mnx-hover-accent mnx-hover-accent"
+            className="justify-center gap-1.5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-slate-500 dark:text-slate-400 hover:border-(--frappe-primary-soft-border) hover:bg-(--frappe-primary-soft)"
             onClick={() => {
               startTransition(async () => {
                 const response = await fetch(`/api/notifications/${warning.notificationId}/ack`, { method: "POST" });
@@ -66,7 +66,7 @@ export function ChaDueDateWarningNote({
           <Button
             type="button"
             size="sm"
-            className="justify-center gap-1.5 border mnx-border-warning mnx-bg-warning px-3 mnx-text-warning mnx-hover-warning mnx-hover-warning"
+            className="justify-center gap-1.5 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950/60"
             onClick={() => router.push(warning.link)}
           >
             <ArrowUpRight size={14} />

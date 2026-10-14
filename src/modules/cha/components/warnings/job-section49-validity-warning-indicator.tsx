@@ -32,7 +32,7 @@ export function JobSection49ValidityWarningIndicator({
       <Button
         type="button"
         size="sm"
-        className="w-full justify-start border mnx-border-warning mnx-bg-warning mnx-text-warning mnx-hover-warning mnx-hover-warning"
+        className="w-full justify-start border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950/60"
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
