@@ -23,7 +23,6 @@ import {
   VolumeOff,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPathLabel } from "@/lib/route-labels";
 import {
@@ -209,6 +208,48 @@ function getBehaviorAmplitude(intensity: MonaPetBehaviorIntensity) {
     return { lift: 10, sway: 20 };
   }
   return { lift: 7, sway: 14 };
+}
+
+const PET_OUTLINE_BUTTON_CLASSES =
+  "flex shrink-0 items-center gap-1.5 rounded-full border border-mono-border bg-mono-page px-2.5 py-1 text-[11px] font-medium text-mono-text transition-colors hover:bg-mono-soft";
+
+function PetOutlineButton({
+  children,
+  className,
+  onClick,
+  ...props
+}: React.ComponentPropsWithoutRef<"button">) {
+  return (
+    // eslint-disable-next-line no-restricted-syntax -- compact outline action matches the existing floating panel button pattern
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(PET_OUTLINE_BUTTON_CLASSES, className)}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+function PetAccentButton({
+  children,
+  onClick,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    // eslint-disable-next-line no-restricted-syntax -- accent CTA uses the module's own accent-gradient token, matching mona-input.tsx's send button
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold"
+      style={{ background: "var(--mn-gradient-accent)", color: "var(--mn-color-on-accent)" }}
+    >
+      {children}
+    </button>
+  );
 }
 
 function ChoiceButton({
@@ -579,8 +620,25 @@ export function MonaDesktopPet() {
       </div>
 
       <div className={styles.toolbar}>
-        <Button size="sm" variant="outline" onClick={toggleChat} aria-label="Talk to pet"><MessageSquareText size={16} /></Button>
-        <Button size="sm" variant="outline" onClick={() => setIsExpanded((current) => !current)} aria-expanded={isExpanded} aria-label="Pet controls"><Settings2 size={16} /></Button>
+        {/* eslint-disable-next-line no-restricted-syntax -- compact icon toggle keeps the pet toolbar footprint small */}
+        <button
+          type="button"
+          onClick={toggleChat}
+          aria-label="Talk to pet"
+          className="rounded-lg p-1.5 text-mono-muted transition-colors hover:bg-mono-soft"
+        >
+          <MessageSquareText size={16} />
+        </button>
+        {/* eslint-disable-next-line no-restricted-syntax -- compact icon toggle keeps the pet toolbar footprint small */}
+        <button
+          type="button"
+          onClick={() => setIsExpanded((current) => !current)}
+          aria-expanded={isExpanded}
+          aria-label="Pet controls"
+          className="rounded-lg p-1.5 text-mono-muted transition-colors hover:bg-mono-soft"
+        >
+          <Settings2 size={16} />
+        </button>
       </div>
       <AnimatePresence initial={false}>
         {isExpanded && !isOpen ? (
@@ -601,27 +659,23 @@ export function MonaDesktopPet() {
             </div>
 
             <div className="mnx-mona-pet-actions">
-              <Button size="sm" variant="accent" onClick={() => void handleAssistHere()}>
+              <PetAccentButton onClick={() => void handleAssistHere()}>
                 <MessageSquareText size={14} />
                 <span>{message.actionLabel ?? primaryLabel}</span>
-              </Button>
-              <Button size="sm" variant="outline" onClick={dispatchMonaPetOpenSearch}>
+              </PetAccentButton>
+              <PetOutlineButton onClick={dispatchMonaPetOpenSearch}>
                 <Search size={14} />
                 <span>Search</span>
-              </Button>
-              <Button size="sm" variant="outline" onClick={toggleChat}>
+              </PetOutlineButton>
+              <PetOutlineButton onClick={toggleChat}>
                 <Sparkles size={14} />
                 <span>{isOpen ? "Hide chat" : "Open chat"}</span>
-              </Button>
+              </PetOutlineButton>
               {guidanceTargets.length > 0 ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => startGuidance()}
-                >
+                <PetOutlineButton onClick={() => startGuidance()}>
                   <Sparkles size={14} />
                   <span>Guide page</span>
-                </Button>
+                </PetOutlineButton>
               ) : null}
               <Link className="mnx-mona-pet-link" href="/notifications">
                 <Bell size={14} />
@@ -630,9 +684,7 @@ export function MonaDesktopPet() {
             </div>
 
             <div className="mnx-mona-pet-utility-row">
-              <Button
-                size="sm"
-                variant="outline"
+              <PetOutlineButton
                 className="mnx-mona-pet-utility"
                 onClick={() =>
                   updatePreferences({ voiceEnabled: !preferences.voiceEnabled })
@@ -640,25 +692,21 @@ export function MonaDesktopPet() {
               >
                 {preferences.voiceEnabled ? <Volume2 size={13} /> : <VolumeOff size={13} />}
                 <span>{preferences.voiceEnabled ? "Voice on" : "Voice off"}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
+              </PetOutlineButton>
+              <PetOutlineButton
                 className="mnx-mona-pet-utility"
                 onClick={() => setSettingsOpen((current) => !current)}
               >
                 <Settings2 size={13} />
                 <span>{settingsOpen ? "Hide settings" : "Settings"}</span>
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
+              </PetOutlineButton>
+              <PetOutlineButton
                 className="mnx-mona-pet-utility"
                 onClick={() => setIsExpanded(false)}
               >
                 <Minus size={13} />
                 <span>Minimize</span>
-              </Button>
+              </PetOutlineButton>
             </div>
 
             <AnimatePresence initial={false}>

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useMonaChat } from "@/modules/mona/components/mona-provider";
 
 type OverlayRect = {
@@ -127,9 +126,15 @@ export function MonaGuidanceOverlay() {
               {currentTarget.label}
             </h3>
           </div>
-          <Button mode="icon" variant="inverse" onClick={clearGuidance} aria-label="Close guided help">
+          {/* eslint-disable-next-line no-restricted-syntax -- compact icon action matches the existing floating panel header pattern */}
+          <button
+            type="button"
+            onClick={clearGuidance}
+            aria-label="Close guided help"
+            className="rounded-lg p-1.5 text-mono-muted transition-colors hover:bg-mono-soft"
+          >
             <X size={14} />
-          </Button>
+          </button>
         </div>
 
         <p className="mt-2 text-[12px] leading-6 text-mono-text">
@@ -140,19 +145,35 @@ export function MonaGuidanceOverlay() {
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button size="sm" variant="accent" onClick={() => void handleAskMona()}>
+          {/* eslint-disable-next-line no-restricted-syntax -- accent CTA uses the module's own accent-gradient token, matching mona-input.tsx's send button */}
+          <button
+            type="button"
+            onClick={() => void handleAskMona()}
+            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold"
+            style={{ background: "var(--mn-gradient-accent)", color: "var(--mn-color-on-accent)" }}
+          >
             <Sparkles size={14} />
             <span>Ask Mona</span>
-          </Button>
+          </button>
           {nextTarget ? (
-            <Button size="sm" variant="outline" onClick={() => startGuidance(nextTarget.id)}>
+            // eslint-disable-next-line no-restricted-syntax -- compact outline action matches the existing floating panel button pattern
+            <button
+              type="button"
+              onClick={() => startGuidance(nextTarget.id)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-mono-border bg-mono-page px-2.5 py-1 text-[11px] font-medium text-mono-text transition-colors hover:bg-mono-soft"
+            >
               <ArrowRight size={14} />
               <span>Next target</span>
-            </Button>
+            </button>
           ) : (
-            <Button size="sm" variant="outline" onClick={clearGuidance}>
+            // eslint-disable-next-line no-restricted-syntax -- compact outline action matches the existing floating panel button pattern
+            <button
+              type="button"
+              onClick={clearGuidance}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-mono-border bg-mono-page px-2.5 py-1 text-[11px] font-medium text-mono-text transition-colors hover:bg-mono-soft"
+            >
               <span>Done</span>
-            </Button>
+            </button>
           )}
         </div>
       </section>

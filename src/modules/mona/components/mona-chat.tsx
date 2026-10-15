@@ -13,7 +13,6 @@ import {
   VolumeOff,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useMonaChat } from "@/modules/mona/components/mona-provider";
 import { MonaAvatar } from "@/modules/mona/components/mona-avatar";
 import { MonaMessage } from "@/modules/mona/components/mona-message";
@@ -348,10 +347,15 @@ export function MonaChat() {
                             Resume a previous thread or start fresh in this workspace.
                           </p>
                         </div>
-                        <Button size="sm" variant="outline" onClick={() => void clearChat()}>
+                        {/* eslint-disable-next-line no-restricted-syntax -- compact outline action matches the existing floating panel button pattern */}
+                        <button
+                          type="button"
+                          className="flex shrink-0 items-center gap-1.5 rounded-full border border-mono-border bg-mono-page px-2.5 py-1 text-[11px] font-medium text-mono-text transition-colors hover:bg-mono-soft"
+                          onClick={() => void clearChat()}
+                        >
                           <MessageSquarePlus size={14} />
                           <span>New chat</span>
-                        </Button>
+                        </button>
                       </div>
 
                       <div className="mt-3 space-y-2">

@@ -9,10 +9,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { DemoFillButton } from "@/components/forms/development/demo-fill-button";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { PublicActions, PublicBrand, PublicFooter, PublicHeader, PublicInset, PublicMonolithShell, PublicPanel, PublicStage, PublicStatus, PublicStatusBadge } from "@/modules/auth/components/public-workspace";
-import { WorkspaceField } from "@/components/layout/workspace";
+import { WorkspaceField, WorkspaceInput } from "@/components/layout/workspace";
 import { getSetupDemoValues } from "@/lib/demo-fill";
 
 export default function SetupPage() {
@@ -73,8 +71,8 @@ export default function SetupPage() {
     <PublicMonolithShell data-public-route="setup">
       <PublicBrand subtitle="Organisation provisioning" />
 
-      <PublicStage className="mnx-public-stage-compact">
-        <PublicPanel className="mnx-public-form-panel">
+      <PublicStage className="grid-cols-1! max-w-195 justify-self-center">
+        <PublicPanel>
           <PublicHeader
             badge={<PublicStatusBadge tone="warning">One-time setup</PublicStatusBadge>}
             eyebrow="Platform foundation"
@@ -83,12 +81,12 @@ export default function SetupPage() {
             description="Provision the first organisation and its platform administrator account."
           />
 
-          <form className="mnx-public-form" onSubmit={handleSubmit}>
-            <div className="mnx-public-form-toolbar">
+          <form className="mt-7 grid gap-4.5" onSubmit={handleSubmit}>
+            <div className="flex min-h-8.5 justify-end">
               <DemoFillButton disabled={loading} onClick={fillDemoData} />
             </div>
 
-            <div className="mnx-public-form-grid">
+            <div className="grid grid-cols-2 gap-4">
               <SetupField
                 label="Organisation name"
                 name="orgName"
@@ -137,28 +135,28 @@ export default function SetupPage() {
             ) : null}
 
             <PublicActions>
-              <Button
+              <button
                 type="submit"
                 disabled={loading}
-                className="mnx-public-primary-action"
+                className="flex w-full items-center justify-center gap-1.5 py-3.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {loading ? (
                   <>
-                    <LoaderCircle className="mnx-public-spinner" />
+                    <LoaderCircle className="size-4 animate-spin" />
                     Creating organisation
                   </>
                 ) : (
                   <>
                     Create account
-                    <ArrowRight />
+                    <ArrowRight className="size-4" />
                   </>
                 )}
-              </Button>
+              </button>
             </PublicActions>
           </form>
 
-          <PublicInset className="mnx-public-security-note">
-            <ShieldCheck />
+          <PublicInset className="mt-4.5 flex items-center gap-2.5 text-[10px] leading-[1.55]">
+            <ShieldCheck className="size-4.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
             <span>
               Setup is blocked after the first platform administrator exists.
             </span>
@@ -200,7 +198,7 @@ function SetupField({
       label={label}
       required={required}
     >
-      <Input
+      <WorkspaceInput
         id={`setup-${name}`}
         name={name}
         type={type}
