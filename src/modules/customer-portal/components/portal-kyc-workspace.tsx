@@ -17,11 +17,8 @@ import {
   type WorkflowDocumentRequirement,
   type WorkflowDocumentVersion,
 } from "@/modules/cha/components";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
-import { Input } from "@/components/ui/input";
-import { Modal } from "@/components/ui/modal";
+import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
 import {
   CustomerPortalMetrics,
   CustomerPortalPage,
@@ -75,6 +72,9 @@ type ShipmentRequirementCategoryGroup = {
   categoryName: string;
   requirements: ShipmentDocumentRequirement[];
 };
+
+const FIELD_CLASSES =
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
 
 function getRequirementStatus(requirement: PortalDocumentRequirementSummary) {
   const submissionStatus = requirement.customerSubmissions[0]?.status;
@@ -440,18 +440,18 @@ export function PortalKycWorkspace({
         />
       </CustomerPortalMetrics>
 
-      <section className="rounded-xl border border-mono-border/55 bg-mono-card p-5 shadow-sm">
+      <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative min-w-0 flex-1 lg:max-w-md">
             <Search
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mono-muted"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
             />
-            <Input
+            <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by shipment or document name"
-              className="pl-10"
+              className={`pl-10 ${FIELD_CLASSES}`}
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -460,21 +460,28 @@ export function PortalKycWorkspace({
               { key: "pending", label: "Pending" },
               { key: "uploaded", label: "Uploaded" },
               { key: "exceptions", label: "N/A / Exempt" },
-            ].map((item) => (
-              <Button
-                key={item.key}
-                type="button"
-                variant={filterMode === item.key ? "default" : "outline"}
-                onClick={() => setFilterMode(item.key as FilterMode)}
-              >
-                {item.label}
-              </Button>
-            ))}
+            ].map((item) => {
+              const isActive = filterMode === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setFilterMode(item.key as FilterMode)}
+                  className={
+                    isActive
+                      ? "py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all"
+                      : "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+                  }
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {!kycUploadsAllowed ? (
-          <div className="mt-4 rounded-xl border mnx-portal-warning-border mnx-portal-warning-surface p-4 text-sm mnx-portal-warning-text">
+          <div className="mt-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm text-amber-700 dark:text-amber-300">
             Uploads are currently disabled for this customer by the CHA
             operations team.
           </div>
@@ -482,18 +489,18 @@ export function PortalKycWorkspace({
       </section>
 
       {filteredShipments.length === 0 ? (
-        <section className="rounded-xl border border-mono-border/55 bg-mono-card p-6 text-center shadow-sm">
-          <UploadCloud className="mx-auto size-10 mnx-portal-accent-text opacity-60" />
-          <h3 className="mnx-portal-title-3 mt-4 text-mono-text">
+        <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center shadow-xs">
+          <UploadCloud className="mx-auto size-10 text-indigo-500 dark:text-indigo-400 opacity-60" />
+          <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">
             No matching shipments
           </h3>
-          <p className="mt-2 text-sm text-mono-muted">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Try another search term or switch filters to view shipment
             requirements.
           </p>
         </section>
       ) : (
-        <section className="rounded-xl border border-mono-border/55 bg-mono-card shadow-sm">
+        <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
           <div className="space-y-0">
             {filteredShipments.map((group) => {
               const isExpanded = expandedShipmentId === group.shipment.id;
@@ -505,16 +512,16 @@ export function PortalKycWorkspace({
               return (
                 <div
                   key={group.shipment.id}
-                  className="border-b border-mono-border/20 p-4 last:border-b-0 sm:p-5"
+                  className="border-b border-slate-100 dark:border-slate-800 p-4 last:border-b-0 sm:p-5"
                 >
                   <button
                     type="button"
                     onClick={() => toggleShipment(group.shipment.id)}
-                    className="mnx-portal-interactive w-full rounded-xl border border-mono-border/35 bg-mono-soft/35 p-4 text-left transition hover:bg-mono-card"
+                    className="w-full rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-left transition-colors hover:bg-white dark:hover:bg-slate-900 hover:border-indigo-300 dark:hover:border-indigo-700"
                   >
                     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                       <div className="flex items-start gap-3">
-                        <span className="mt-1 flex h-9 w-9 items-center justify-center rounded-xl border border-mono-border/35 bg-mono-card mnx-portal-accent-text">
+                        <span className="mt-1 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400">
                           {isExpanded ? (
                             <ChevronDown size={18} />
                           ) : (
@@ -523,51 +530,53 @@ export function PortalKycWorkspace({
                         </span>
                         <div className="min-w-0 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="mnx-portal-eyebrow mnx-portal-accent-text">
+                            <p className="text-[11px] font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
                               {group.shipment.jobNumber}
                             </p>
-                            <Badge variant="secondary">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent">
                               {group.shipment.currentStage.toUpperCase()}
-                            </Badge>
-                            <Badge variant="secondary">
+                            </span>
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent">
                               {group.shipment.clearanceType.toUpperCase()}
-                            </Badge>
+                            </span>
                             {group.uploadLocked ? (
-                              <Badge variant="success">PREVIEW ONLY</Badge>
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900">
+                                PREVIEW ONLY
+                              </span>
                             ) : null}
                           </div>
                           <div className="min-w-0">
-                            <h3 className="mnx-portal-title-3 truncate text-mono-text">
+                            <h3 className="text-sm font-bold truncate text-slate-900 dark:text-slate-100">
                               {group.shipment.customerRef ||
                                 group.shipment.title ||
                                 group.shipment.jobNumber}
                             </h3>
-                            <p className="mt-1 text-sm text-mono-muted">
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                               {group.shipment.shipmentType} •{" "}
                               {group.shipment.contactName ||
                                 "Assigned coordinator visible in shipment view"}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-3 text-sm">
-                            <span className="rounded-full mnx-portal-accent-surface px-3 py-1 font-semibold mnx-portal-accent-text">
-                              <span className="mnx-portal-number">
+                            <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1 font-semibold text-indigo-700 dark:text-indigo-400">
+                              <span className="font-mono">
                                 {group.uploadedCount}
                               </span>{" "}
                               /{" "}
-                              <span className="mnx-portal-number">
+                              <span className="font-mono">
                                 {group.totalCount}
                               </span>{" "}
                               documents uploaded
                             </span>
-                            <span className="text-mono-muted">
+                            <span className="text-slate-500 dark:text-slate-400">
                               Pending{" "}
-                              <span className="mnx-portal-number text-mono-text">
+                              <span className="font-mono text-slate-900 dark:text-slate-100">
                                 {group.pendingCount}
                               </span>
                             </span>
-                            <span className="text-mono-muted">
+                            <span className="text-slate-500 dark:text-slate-400">
                               N/A / Exempt{" "}
-                              <span className="mnx-portal-number text-mono-text">
+                              <span className="font-mono text-slate-900 dark:text-slate-100">
                                 {group.exceptionCount}
                               </span>
                             </span>
@@ -576,17 +585,21 @@ export function PortalKycWorkspace({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3 xl:justify-end">
-                        <div className="rounded-xl border border-mono-border/35 bg-mono-card px-4 py-3">
-                          <p className="mnx-portal-eyebrow">Completion</p>
-                          <p className="mt-1 mnx-portal-number text-lg text-mono-text">
+                        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                          <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                            Completion
+                          </p>
+                          <p className="mt-1 font-mono font-bold text-lg text-slate-900 dark:text-slate-100">
                             {group.completedCount}/{group.totalCount}
                           </p>
                         </div>
-                        <div className="rounded-xl border border-mono-border/35 bg-mono-card px-4 py-3">
-                          <p className="mnx-portal-eyebrow">Shipment File</p>
+                        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+                          <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                            Shipment File
+                          </p>
                           <Link
                             href={`/customer-portal/shipments/${group.shipment.id}?tab=documents`}
-                            className="mnx-button mnx-button-outline mt-2"
+                            className="mt-2 inline-flex items-center justify-center py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
                           >
                             Open shipment file
                           </Link>
@@ -598,7 +611,7 @@ export function PortalKycWorkspace({
                   {isExpanded ? (
                     <div className="mt-4 space-y-4">
                       {group.uploadLocked ? (
-                        <div className="mnx-portal-success-surface mnx-portal-success-border rounded-xl border p-4 text-sm text-mono-text">
+                        <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm text-slate-900 dark:text-slate-100">
                           All required documentation for this shipment is
                           already completed. You can preview files here, and
                           upload actions are locked.
@@ -609,13 +622,13 @@ export function PortalKycWorkspace({
                         {categoryGroups.map((categoryGroup) => (
                           <section
                             key={`${group.shipment.id}-${categoryGroup.categoryName}`}
-                            className="space-y-4 rounded-xl border border-mono-border/45 bg-mono-card p-5 shadow-sm"
+                            className="space-y-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs"
                           >
-                            <div className="space-y-1 border-b border-mono-border/20 pb-4">
-                              <p className="text-lg font-semibold text-mono-text">
+                            <div className="space-y-1 border-b border-slate-100 dark:border-slate-800 pb-4">
+                              <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                                 {categoryGroup.categoryName}
                               </p>
-                              <p className="text-sm text-mono-muted">
+                              <p className="text-sm text-slate-500 dark:text-slate-400">
                                 {categoryGroup.requirements.length} requirement
                                 {categoryGroup.requirements.length === 1
                                   ? ""
@@ -671,11 +684,11 @@ export function PortalKycWorkspace({
                                       helperContent={
                                         status === "UPLOADED" ? (
                                           <div className="space-y-1.5">
-                                            <p className="text-sm font-semibold text-mono-text">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                               Verify this upload before CHA
                                               review
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               Confirm it if everything looks
                                               correct, or upload a corrected
                                               file from the same card.
@@ -683,10 +696,10 @@ export function PortalKycWorkspace({
                                           </div>
                                         ) : status === "UNDER_REVIEW" ? (
                                           <div className="space-y-1.5">
-                                            <p className="text-sm font-semibold text-mono-text">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                               Submitted for verification
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               The CHA team is reviewing this
                                               file now. You can still preview it
                                               from this card.
@@ -694,19 +707,19 @@ export function PortalKycWorkspace({
                                           </div>
                                         ) : submission?.reviewerComment ? (
                                           <div className="space-y-1.5">
-                                            <p className="text-sm font-semibold text-mono-text">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                               Review feedback
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               {submission.reviewerComment}
                                             </p>
                                           </div>
                                         ) : submission?.customerComment ? (
                                           <div className="space-y-1.5">
-                                            <p className="text-sm font-semibold text-mono-text">
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                               Your upload note
                                             </p>
-                                            <p className="text-xs text-mono-muted">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                               {submission.customerComment}
                                             </p>
                                           </div>
@@ -715,22 +728,21 @@ export function PortalKycWorkspace({
                                       footerActions={
                                         status === "UPLOADED" &&
                                         !uploadsDisabled ? (
-                                          <Button
+                                          <button
                                             type="button"
-                                            size="sm"
-                                            className="gap-2"
                                             disabled={uploading || isConfirming}
                                             onClick={() =>
                                               void handleConfirmUpload(
                                                 requirement,
                                               )
                                             }
+                                            className="inline-flex items-center gap-2 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
                                           >
                                             <CheckCircle2 size={14} />
                                             {isConfirming
                                               ? "Sending..."
                                               : "Confirm & Send"}
-                                          </Button>
+                                          </button>
                                         ) : null
                                       }
                                       onPreview={() =>
@@ -816,7 +828,7 @@ export function PortalKycWorkspace({
         </section>
       )}
 
-      <Modal
+      <WorkspaceDialog
         open={Boolean(uploadTarget)}
         onClose={() => {
           if (uploading) return;
@@ -824,6 +836,7 @@ export function PortalKycWorkspace({
           setSelectedFile(null);
           setComment("");
         }}
+        eyebrow="Document upload"
         title={
           uploadTarget
             ? `Upload ${uploadTarget.requirement.name}`
@@ -834,23 +847,23 @@ export function PortalKycWorkspace({
             ? `Shipment ${uploadTarget.jobNumber} • Use the same document workflow pattern as the CHA workspace.`
             : undefined
         }
-        className="max-w-3xl"
+        size="wide"
       >
         {uploadTarget ? (
           <div className="space-y-5">
-            <div className="rounded-xl border border-mono-border/35 bg-mono-soft/55 p-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="mnx-portal-eyebrow mnx-portal-accent-text">
+                <span className="text-[11px] font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
                   {uploadTarget.jobNumber}
                 </span>
-                <Badge variant="secondary">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent">
                   {uploadTarget.requirement.currentStage.toUpperCase()}
-                </Badge>
+                </span>
               </div>
-              <p className="mt-2 text-sm font-semibold text-mono-text">
+              <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {uploadTarget.requirement.shipmentTitle}
               </p>
-              <p className="mt-1 text-xs text-mono-muted">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {uploadTarget.requirement.clearanceType} •{" "}
                 {uploadTarget.requirement.shipmentType}
               </p>
@@ -881,38 +894,42 @@ export function PortalKycWorkspace({
             />
 
             <div className="space-y-2">
-              <label className="mnx-portal-eyebrow block">Upload Remark</label>
-              <Input
+              <label className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Upload Remark
+              </label>
+              <input
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 placeholder="Add an upload remark for the CHA team (optional)"
+                className={FIELD_CLASSES}
               />
             </div>
 
-            <div className="flex flex-wrap justify-end gap-3 border-t border-mono-border/20 pt-4">
-              <Button
+            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => {
                   setUploadTarget(null);
                   setSelectedFile(null);
                   setComment("");
                 }}
                 disabled={uploading}
+                className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
               >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
                 onClick={handleUploadSubmit}
                 disabled={uploading || !selectedFile}
+                className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {uploading ? "Uploading..." : "Upload Document"}
-              </Button>
+              </button>
             </div>
           </div>
         ) : null}
-      </Modal>
+      </WorkspaceDialog>
     </CustomerPortalPage>
   );
 }

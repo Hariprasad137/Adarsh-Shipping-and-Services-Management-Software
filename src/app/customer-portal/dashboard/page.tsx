@@ -11,9 +11,7 @@ import {
   Star,
   TriangleAlert,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { BadgeVariant } from "@/components/ui/badge";
 import {
   CustomerPortalMetrics,
   CustomerPortalPage,
@@ -32,6 +30,60 @@ import {
 } from "@/components/data-display/operational-data-table";
 import { requirePortalSession } from "@/modules/customer-portal/auth";
 import { getCustomerPortalDashboardData } from "@/modules/customer-portal/dashboard";
+
+const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
+  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
+  success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
+  secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
+  destructive: "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900",
+};
+
+function Pill({ variant, children }: { variant: BadgeVariant; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${BADGE_TONE_CLASSES[variant]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function SecondaryLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function PanelHeader({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
+  return (
+    <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+      <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        {icon}
+      </span>
+      <div>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">{title}</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      </div>
+    </div>
+  );
+}
 
 export default async function CustomerPortalDashboardPage() {
   const session = await requirePortalSession();
@@ -52,18 +104,14 @@ export default async function CustomerPortalDashboardPage() {
         icon={<BriefcaseBusiness size={22} />}
         actions={
           <>
-            <Link href="/customer-portal/shipments">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                Shipments
-                <ExternalLink className="size-3.5" />
-              </Button>
-            </Link>
-            <Link href="/customer-portal/notifications">
-              <Button size="sm" className="gap-1.5">
-                Notifications
-                <Bell className="size-3.5" />
-              </Button>
-            </Link>
+            <SecondaryLink href="/customer-portal/shipments">
+              Shipments
+              <ExternalLink className="size-3.5" />
+            </SecondaryLink>
+            <PrimaryLink href="/customer-portal/notifications">
+              Notifications
+              <Bell className="size-3.5" />
+            </PrimaryLink>
           </>
         }
       />
@@ -157,7 +205,9 @@ function StatCard({
       value={value}
       detail={helper}
       className={
-        tone === "warning" && value > 0 ? "mnx-portal-panel-warning" : undefined
+        tone === "warning" && value > 0
+          ? "border-amber-200/80 dark:border-amber-900 border-l-[3.5px] border-l-amber-500 bg-amber-50/40 dark:bg-amber-500/10"
+          : undefined
       }
     />
   );
@@ -175,13 +225,7 @@ function ActionRequiredTable({
       <OperationalDataTableHeader
         eyebrow="Needs attention"
         title="Action Required"
-        actions={
-          <Link href="/customer-portal/shipments">
-            <Button variant="outline" size="sm">
-              Open Shipments
-            </Button>
-          </Link>
-        }
+        actions={<SecondaryLink href="/customer-portal/shipments">Open Shipments</SecondaryLink>}
       />
       {error ? (
         <OperationalDataTableWrap>
@@ -218,30 +262,30 @@ function ActionRequiredTable({
                     <OperationalTableCell className="font-medium">
                       <Link
                         href={item.href}
-                        className="mnx-portal-accent-text transition-colors "
+                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                       >
                         {item.jobNumber}
                       </Link>
                     </OperationalTableCell>
                     <OperationalTableCell>
-                      <div className="font-medium text-mono-text">
+                      <div className="font-medium text-slate-900 dark:text-slate-100">
                         {item.title}
                       </div>
-                      <div className="mt-1 text-xs text-mono-muted">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {truncate(item.detail, 52)}
                       </div>
                     </OperationalTableCell>
                     <OperationalTableCell>
-                      <Badge
+                      <Pill
                         variant={badgeVariantForStatus(
                           item.status,
                           item.tone === "warning",
                         )}
                       >
                         {item.status}
-                      </Badge>
+                      </Pill>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       <div>{formatDateTime(item.updatedAt)}</div>
                     </OperationalTableCell>
                   </tr>
@@ -263,21 +307,13 @@ function RecentUpdatesPanel({
   const error = data.sectionErrors.recentUpdates;
 
   return (
-    <Card className="mnx-portal-panel rounded-xl border border-mono-border/45">
-      <CardHeader className="pb-4">
-        <div className="flex items-center gap-3">
-          <span className="mnx-portal-leading-icon">
-            <PackageCheck size={16} />
-          </span>
-          <div>
-            <CardTitle>Recent Shipment Updates</CardTitle>
-            <p className="text-xs text-mono-muted">
-              Latest customer-safe activity from your CHA workflow.
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <PanelHeader
+        icon={<PackageCheck size={16} />}
+        title="Recent Shipment Updates"
+        description="Latest customer-safe activity from your CHA workflow."
+      />
+      <div className="space-y-3 pt-4">
         {error ? (
           <SectionFallback message={error} />
         ) : data.recentUpdates.length === 0 ? (
@@ -287,27 +323,27 @@ function RecentUpdatesPanel({
             <Link
               key={item.id}
               href={item.href}
-              className="mnx-portal-panel block rounded-xl border border-mono-border/45 bg-mono-soft/30 p-4 transition-all mnx-portal-interactive"
+              className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-mono-text">
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                     {item.title}
                   </p>
-                  <p className="text-xs text-mono-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {item.jobNumber} • {item.stageLabel}
                   </p>
-                  <p className="text-sm text-mono-muted">{item.detail}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{item.detail}</p>
                 </div>
-                <span className="text-[11px] uppercase tracking-[0.16em] text-mono-muted">
+                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                   {formatDateTime(item.occurredAt)}
                 </span>
               </div>
             </Link>
           ))
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -358,48 +394,48 @@ function OutstandingQueriesTable({
                     <OperationalTableCell className="font-medium">
                       <Link
                         href={query.href}
-                        className="mnx-portal-accent-text transition-colors "
+                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                       >
                         {query.jobNumber}
                       </Link>
-                      <div className="mt-1 text-xs text-mono-muted">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {query.jobTitle}
                       </div>
                     </OperationalTableCell>
                     <OperationalTableCell>
-                      <div className="font-medium text-mono-text">
+                      <div className="font-medium text-slate-900 dark:text-slate-100">
                         {query.title}
                       </div>
-                      <div className="mt-1 text-xs text-mono-muted">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {query.detail}
                       </div>
                       {query.lastMessagePreview ? (
-                        <div className="mt-1 text-xs text-mono-muted">
+                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           Latest: {truncate(query.lastMessagePreview, 88)}
                         </div>
                       ) : null}
                     </OperationalTableCell>
                     <OperationalTableCell>
                       <div className="flex flex-col gap-2">
-                        <Badge
+                        <Pill
                           variant={badgeVariantForStatus(
                             query.status,
                             query.requiresCustomerAction,
                           )}
                         >
                           {query.status}
-                        </Badge>
-                        <span className="text-[11px] uppercase tracking-[0.16em] text-mono-muted">
+                        </Pill>
+                        <span className="text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                           {query.priority} • {query.stageLabel}
                         </span>
                         {query.requiredResponseBy ? (
-                          <span className="text-xs text-mono-muted">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             Due {formatDate(query.requiredResponseBy)}
                           </span>
                         ) : null}
                       </div>
                     </OperationalTableCell>
-                    <OperationalTableCell className="text-mono-muted">
+                    <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                       {query.lastMessageAt
                         ? formatDateTime(query.lastMessageAt)
                         : query.requiredResponseBy
@@ -426,56 +462,24 @@ function DocumentStatusCard({
   const counts = data.documentStatus.counts;
 
   return (
-    <Card className="mnx-portal-panel rounded-xl border border-mono-border/45">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <span className="mnx-portal-leading-icon">
-            <FileSearch size={16} />
-          </span>
-          <div>
-            <CardTitle>Additional Documents Shared</CardTitle>
-            <p className="text-xs text-mono-muted">
-              Status of extra customer files that were shared from the portal.
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <PanelHeader
+        icon={<FileSearch size={16} />}
+        title="Additional Documents Shared"
+        description="Status of extra customer files that were shared from the portal."
+      />
+      <div className="space-y-4 pt-4">
         {error ? (
           <SectionFallback message={error} />
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
-              <StatusCount
-                label="Uploaded"
-                count={counts.uploaded}
-                variant="default"
-              />
-              <StatusCount
-                label="Under Review"
-                count={counts.underReview}
-                variant="secondary"
-              />
-              <StatusCount
-                label="Accepted"
-                count={counts.accepted}
-                variant="success"
-              />
-              <StatusCount
-                label="Rejected"
-                count={counts.rejected}
-                variant="destructive"
-              />
-              <StatusCount
-                label="Clarification"
-                count={counts.clarificationRequired}
-                variant="warning"
-              />
-              <StatusCount
-                label="Re-upload"
-                count={counts.reuploadRequired}
-                variant="warning"
-              />
+              <StatusCount label="Uploaded" count={counts.uploaded} variant="default" />
+              <StatusCount label="Under Review" count={counts.underReview} variant="secondary" />
+              <StatusCount label="Accepted" count={counts.accepted} variant="success" />
+              <StatusCount label="Rejected" count={counts.rejected} variant="destructive" />
+              <StatusCount label="Clarification" count={counts.clarificationRequired} variant="warning" />
+              <StatusCount label="Re-upload" count={counts.reuploadRequired} variant="warning" />
             </div>
 
             <OperationalDataTableWrap>
@@ -498,30 +502,28 @@ function DocumentStatusCard({
                         <OperationalTableCell className="font-medium">
                           <Link
                             href={item.href}
-                            className="mnx-portal-accent-text transition-colors "
+                            className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                           >
                             {item.jobNumber}
                           </Link>
-                          <div className="mt-1 text-xs text-mono-muted">
+                          <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                             {formatDateTime(item.updatedAt)}
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell>
-                          <div className="font-medium text-mono-text">
+                          <div className="font-medium text-slate-900 dark:text-slate-100">
                             {item.requirementName}
                           </div>
                           {item.reviewerComment ? (
-                            <div className="mt-1 text-xs text-mono-muted">
+                            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                               {truncate(item.reviewerComment, 88)}
                             </div>
                           ) : null}
                         </OperationalTableCell>
                         <OperationalTableCell>
-                          <Badge
-                            variant={badgeVariantForStatus(item.status, true)}
-                          >
+                          <Pill variant={badgeVariantForStatus(item.status, true)}>
                             {item.status}
-                          </Badge>
+                          </Pill>
                         </OperationalTableCell>
                       </tr>
                     ))
@@ -531,8 +533,8 @@ function DocumentStatusCard({
             </OperationalDataTableWrap>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -544,36 +546,34 @@ function NotificationSummaryCard({
   const error = data.sectionErrors.notificationSummary;
 
   return (
-    <Card className="mnx-portal-panel rounded-xl border border-mono-border/45">
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="mnx-portal-leading-icon">
-              <Bell size={16} />
-            </span>
-            <div>
-              <CardTitle>Notifications Summary</CardTitle>
-              <p className="text-xs text-mono-muted">
-                Recent portal alerts for this signed-in customer contact.
-              </p>
-            </div>
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <Bell size={16} />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Notifications Summary
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Recent portal alerts for this signed-in customer contact.
+            </p>
           </div>
-          <Link href="/customer-portal/notifications">
-            <Button variant="outline" size="sm">
-              Open
-            </Button>
-          </Link>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        <SecondaryLink href="/customer-portal/notifications">Open</SecondaryLink>
+      </div>
+      <div className="space-y-4 pt-4">
         {error ? (
           <SectionFallback message={error} />
         ) : (
           <>
-            <div className="rounded-xl border border-mono-border/40 bg-mono-soft/50 px-4 py-3">
-              <p className="mnx-portal-eyebrow">Unread Alerts</p>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
+              <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Unread Alerts
+              </p>
               <p
-                className={`mt-2 text-3xl mnx-portal-number ${data.notificationSummary.unreadCount > 0 ? "mnx-portal-warning-text" : "text-mono-text"}`}
+                className={`mt-2 text-3xl font-mono font-bold ${data.notificationSummary.unreadCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-slate-100"}`}
               >
                 {data.notificationSummary.unreadCount}
               </p>
@@ -586,30 +586,28 @@ function NotificationSummaryCard({
                   <Link
                     key={notification.id}
                     href={notification.href || "/customer-portal/notifications"}
-                    className={`block rounded-xl border px-4 py-3 transition-all mnx-portal-interactive ${
+                    className={`block rounded-xl border px-4 py-3 transition-all hover:-translate-y-0.5 hover:shadow-sm ${
                       notification.readAt
-                        ? "border-mono-border/40 bg-mono-soft/25"
-                        : "mnx-portal-panel mnx-portal-panel-warning mnx-portal-warning-border bg-mono-card"
+                        ? "border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40"
+                        : "border-amber-200/80 dark:border-amber-900 border-l-[3.5px] border-l-amber-500 bg-amber-50/40 dark:bg-amber-500/10"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <p className="text-sm font-medium text-mono-text">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                           {notification.title}
                         </p>
                         {notification.body ? (
-                          <p className="text-xs text-mono-muted">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {truncate(notification.body, 96)}
                           </p>
                         ) : null}
                       </div>
-                      <Badge
-                        variant={notification.readAt ? "secondary" : "warning"}
-                      >
+                      <Pill variant={notification.readAt ? "secondary" : "warning"}>
                         {notification.readAt ? "Read" : "Unread"}
-                      </Badge>
+                      </Pill>
                     </div>
-                    <div className="mt-2 text-[11px] uppercase tracking-[0.16em] text-mono-muted">
+                    <div className="mt-2 text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                       {notification.kind.replaceAll("_", " ")} •{" "}
                       {formatDateTime(notification.createdAt)}
                     </div>
@@ -619,8 +617,8 @@ function NotificationSummaryCard({
             )}
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -635,22 +633,13 @@ function ServiceFeedbackCard({
     data.serviceFeedback.recentSubmitted.length === 0;
 
   return (
-    <Card className="mnx-portal-panel rounded-xl border border-mono-border/45">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <span className="mnx-portal-leading-icon">
-            <Star size={16} />
-          </span>
-          <div>
-            <CardTitle>Service Feedback</CardTitle>
-            <p className="text-xs text-mono-muted">
-              Completed shipments waiting for rating, plus recent submitted
-              feedback.
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <PanelHeader
+        icon={<Star size={16} />}
+        title="Service Feedback"
+        description="Completed shipments waiting for rating, plus recent submitted feedback."
+      />
+      <div className="space-y-5 pt-4">
         {error ? (
           <SectionFallback message={error} />
         ) : hasNoFeedback ? (
@@ -658,9 +647,11 @@ function ServiceFeedbackCard({
         ) : (
           <>
             <div className="space-y-3">
-              <p className="mnx-portal-eyebrow">Awaiting Rating</p>
+              <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Awaiting Rating
+              </p>
               {data.serviceFeedback.pending.length === 0 ? (
-                <p className="text-sm text-mono-muted">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   No completed shipments are waiting for a rating.
                 </p>
               ) : (
@@ -668,18 +659,18 @@ function ServiceFeedbackCard({
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="mnx-portal-panel block rounded-xl border border-mono-border/45 bg-mono-card px-4 py-3 transition-all mnx-portal-interactive"
+                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium text-mono-text">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                           {item.jobNumber}
                         </p>
-                        <p className="text-xs text-mono-muted">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {item.jobTitle} • {item.stageLabel}
                         </p>
                       </div>
-                      <Badge variant="warning">Pending Rating</Badge>
+                      <Pill variant="warning">Pending Rating</Pill>
                     </div>
                   </Link>
                 ))
@@ -687,9 +678,11 @@ function ServiceFeedbackCard({
             </div>
 
             <div className="space-y-3">
-              <p className="mnx-portal-eyebrow">Recently Submitted</p>
+              <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Recently Submitted
+              </p>
               {data.serviceFeedback.recentSubmitted.length === 0 ? (
-                <p className="text-sm text-mono-muted">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   No shipment ratings have been submitted by this contact yet.
                 </p>
               ) : (
@@ -697,14 +690,14 @@ function ServiceFeedbackCard({
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="block rounded-xl border border-mono-border/45 bg-mono-soft/30 px-4 py-3 transition-all mnx-portal-interactive"
+                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium text-mono-text">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                           {item.jobNumber}
                         </p>
-                        <p className="text-xs text-mono-muted">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {item.overallRating
                             ? `${item.overallRating}/5 rating`
                             : "Rating submitted"}
@@ -714,15 +707,13 @@ function ServiceFeedbackCard({
                             : ""}
                         </p>
                       </div>
-                      <Badge
+                      <Pill
                         variant={
-                          item.followUpStatus === "CLOSED"
-                            ? "success"
-                            : "secondary"
+                          item.followUpStatus === "CLOSED" ? "success" : "secondary"
                         }
                       >
                         {item.followUpStatus || "Submitted"}
-                      </Badge>
+                      </Pill>
                     </div>
                   </Link>
                 ))
@@ -730,8 +721,8 @@ function ServiceFeedbackCard({
             </div>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -742,18 +733,18 @@ function StatusCount({
 }: {
   label: string;
   count: number;
-  variant: React.ComponentProps<typeof Badge>["variant"];
+  variant: BadgeVariant;
 }) {
   return (
-    <Badge variant={variant}>
-      {label}: <span className="ml-1 mnx-portal-number">{count}</span>
-    </Badge>
+    <Pill variant={variant}>
+      {label}: <span className="ml-1 font-mono font-bold">{count}</span>
+    </Pill>
   );
 }
 
 function SectionFallback({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-mono-border/60 bg-mono-soft/20 px-4 py-6 text-sm text-mono-muted">
+    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-6 text-sm text-slate-500 dark:text-slate-400">
       {message}
     </div>
   );
@@ -762,7 +753,7 @@ function SectionFallback({ message }: { message: string }) {
 function badgeVariantForStatus(
   status: string,
   emphasizeWarning = false,
-): React.ComponentProps<typeof Badge>["variant"] {
+): BadgeVariant {
   const normalized = status.toUpperCase();
   if (normalized.includes("REJECT") || normalized.includes("FAILED"))
     return "destructive";

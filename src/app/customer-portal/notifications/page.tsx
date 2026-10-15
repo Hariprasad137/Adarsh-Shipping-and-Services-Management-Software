@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Bell, CheckSquare, Clock } from "lucide-react";
 import {
   CustomerPortalPanel,
@@ -6,8 +7,6 @@ import {
   CustomerPortalSectionHeading,
 } from "@/components/monolith";
 import { WorkspaceEmptyState } from "@/components/feedback/workspace-states";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
 import { requirePortalSession } from "@/modules/customer-portal/auth";
 import { getCustomerPortalApprovalQueue } from "@/modules/customer-portal/shipments";
 import { listPortalNotifications } from "@/modules/customer-portal/service";
@@ -62,23 +61,21 @@ export default async function CustomerPortalNotificationsPage() {
       />
 
       {notificationRows.length === 0 ? (
-        <CustomerPortalPanel className="mnx-customer-portal-empty">
-          <div className="mnx-panel-state">
-            <WorkspaceEmptyState
-              title="No notifications"
-              description="There are no customer portal notifications for this account right now."
-            />
-          </div>
+        <CustomerPortalPanel>
+          <WorkspaceEmptyState
+            title="No notifications"
+            description="There are no customer portal notifications for this account right now."
+          />
         </CustomerPortalPanel>
       ) : (
         <div className="space-y-3">
           {notificationRows.map((notification) => (
             <CustomerPortalPanel
               key={notification.id}
-              className="mnx-portal-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between"
+              className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="flex min-w-0 gap-3">
-                <span className="mnx-portal-leading-icon shrink-0">
+                <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   {notification.isActionable ? (
                     <CheckSquare size={18} />
                   ) : (
@@ -87,16 +84,16 @@ export default async function CustomerPortalNotificationsPage() {
                 </span>
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-medium text-mono-text">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {notification.title}
                     </h3>
-                    <Badge
-                      variant={
+                    <span
+                      className={
                         notification.isActionable
-                          ? "warning"
+                          ? "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900"
                           : notification.readAt
-                            ? "secondary"
-                            : "default"
+                            ? "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent"
+                            : "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900"
                       }
                     >
                       {notification.isActionable
@@ -104,29 +101,31 @@ export default async function CustomerPortalNotificationsPage() {
                         : notification.readAt
                           ? "Read"
                           : "Unread"}
-                    </Badge>
+                    </span>
                   </div>
                   {notification.body ? (
-                    <p className="text-sm text-mono-muted">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                       {notification.body}
                     </p>
                   ) : null}
-                  <p className="flex items-center gap-2 text-xs text-mono-muted">
+                  <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <Clock size={14} />
                     <span>{formatDateTime(notification.createdAt)}</span>
                   </p>
                 </div>
               </div>
               {notification.link ? (
-                <ButtonLink
+                <Link
                   href={notification.link}
-                  size="sm"
-                  variant={notification.isActionable ? "default" : "outline"}
-                  className="shrink-0 gap-2"
+                  className={
+                    notification.isActionable
+                      ? "shrink-0 inline-flex items-center gap-1.5 py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all"
+                      : "shrink-0 inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+                  }
                 >
                   <span>{notification.isActionable ? "Review" : "Open"}</span>
                   <ArrowRight size={14} />
-                </ButtonLink>
+                </Link>
               ) : null}
             </CustomerPortalPanel>
           ))}

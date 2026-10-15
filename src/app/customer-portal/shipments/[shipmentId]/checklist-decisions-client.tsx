@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import type { BadgeVariant } from "@/components/ui/badge";
+import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
 import {
   OperationalDataTable,
   OperationalDataTableHeader,
@@ -19,6 +18,24 @@ import type { getCustomerPortalShipmentDetailData } from "@/modules/customer-por
 type ChecklistItem = NonNullable<
   Awaited<ReturnType<typeof getCustomerPortalShipmentDetailData>>
 >["checklists"][number];
+
+const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
+  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
+  success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
+  secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
+  destructive: "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900",
+};
+
+function Pill({ variant, children }: { variant: BadgeVariant; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${BADGE_TONE_CLASSES[variant]}`}
+    >
+      {children}
+    </span>
+  );
+}
 
 export function ChecklistDecisionsClient({
   checklists,
@@ -104,7 +121,7 @@ export function ChecklistDecisionsClient({
               <tr>
                 <OperationalTableCell
                   colSpan={5}
-                  className="text-center text-mono-muted"
+                  className="text-center text-slate-500 dark:text-slate-400"
                 >
                   {error}
                 </OperationalTableCell>
@@ -137,15 +154,15 @@ export function ChecklistDecisionsClient({
                       <OperationalTableCell className="font-medium">
                         {item.checklistLabel}
                       </OperationalTableCell>
-                      <OperationalTableCell className="text-mono-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         {item.isDownloadable && item.downloadHref ? (
                           <a
                             href={item.downloadHref}
-                            className="inline-flex flex-col gap-1 mnx-portal-accent-text hover:underline"
+                            className="inline-flex flex-col gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
                           >
                             <span>{item.versionLabel || "Checklist File"}</span>
                             {item.fileName ? (
-                              <span className="text-xs text-mono-muted no-underline">
+                              <span className="text-xs text-slate-500 dark:text-slate-400 no-underline">
                                 {item.fileName}
                               </span>
                             ) : null}
@@ -155,36 +172,33 @@ export function ChecklistDecisionsClient({
                         )}
                       </OperationalTableCell>
                       <OperationalTableCell>
-                        <Badge
-                          variant={item.canRespond ? "warning" : "secondary"}
-                        >
+                        <Pill variant={item.canRespond ? "warning" : "secondary"}>
                           {item.approvalStatus}
-                        </Badge>
+                        </Pill>
                       </OperationalTableCell>
-                      <OperationalTableCell className="text-mono-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         {item.visibleAt ? formatDateTime(item.visibleAt) : "—"}
                       </OperationalTableCell>
                       <OperationalTableCell>
                         <div className="space-y-2">
                           {item.canRespond ? (
-                            <>
-                              <Button
-                                size="sm"
-                                disabled={isSubmitting}
-                                onClick={() => {
-                                  setRowError((current) => ({
-                                    ...current,
-                                    [item.id]: null,
-                                  }));
-                                  setReviewChecklistId(item.id);
-                                }}
-                              >
-                                Review And Decide
-                              </Button>
-                            </>
+                            <button
+                              type="button"
+                              disabled={isSubmitting}
+                              onClick={() => {
+                                setRowError((current) => ({
+                                  ...current,
+                                  [item.id]: null,
+                                }));
+                                setReviewChecklistId(item.id);
+                              }}
+                              className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                            >
+                              Review And Decide
+                            </button>
                           ) : (
                             <div className="space-y-1">
-                              <Badge
+                              <Pill
                                 variant={
                                   item.responseDecision === "REJECTED"
                                     ? "destructive"
@@ -192,8 +206,8 @@ export function ChecklistDecisionsClient({
                                 }
                               >
                                 {item.responseDecision || item.responseState}
-                              </Badge>
-                              <div className="text-xs text-mono-muted">
+                              </Pill>
+                              <div className="text-xs text-slate-500 dark:text-slate-400">
                                 {item.responseDecision
                                   ? "This customer account has already responded."
                                   : item.responseState}
@@ -201,7 +215,7 @@ export function ChecklistDecisionsClient({
                             </div>
                           )}
                           {rowError[item.id] ? (
-                            <div className="text-xs mnx-portal-warning-text">
+                            <div className="text-xs text-amber-600 dark:text-amber-400">
                               {rowError[item.id]}
                             </div>
                           ) : null}
@@ -216,69 +230,75 @@ export function ChecklistDecisionsClient({
         </OperationalDataTableWrap>
       )}
     </OperationalDataTable>
-      <Modal
+      <WorkspaceDialog
         open={Boolean(reviewChecklist)}
         onClose={() => {
           if (!isPending) {
             setReviewChecklistId(null);
           }
         }}
+        eyebrow="Checklist review"
         title={
           reviewChecklist
             ? `${reviewChecklist.checklistLabel} ${reviewChecklist.versionLabel ?? ""}`.trim()
             : "Checklist Review"
         }
         description="Review the current checklist file, add any remarks, and approve or reject it from this popup."
-        className="max-w-6xl"
+        size="workspace"
       >
         {reviewChecklist ? (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_360px]">
             <section className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mono-border/35 bg-mono-soft/35 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
                 <div className="min-w-0">
-                  <p className="mnx-portal-eyebrow">Visible File</p>
-                  <p className="mt-1 text-sm text-mono-text">
+                  <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                    Visible File
+                  </p>
+                  <p className="mt-1 text-sm text-slate-900 dark:text-slate-100">
                     {reviewChecklist.fileName ||
                       reviewChecklist.versionLabel ||
                       "Checklist File"}
                   </p>
                 </div>
                 {reviewChecklist.downloadHref ? (
-                  <ButtonLink href={reviewChecklist.downloadHref} variant="outline" size="sm" className="shrink-0">
+                  <a
+                    href={reviewChecklist.downloadHref}
+                    className="shrink-0 inline-flex items-center justify-center py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+                  >
                     Download File
-                  </ButtonLink>
+                  </a>
                 ) : null}
               </div>
-              <div className="overflow-hidden rounded-xl border border-mono-border/35 bg-mono-soft/20">
+              <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/20">
                 {reviewChecklist.downloadHref ? (
                   <FilePreview checklist={reviewChecklist} />
                 ) : (
-                  <div className="flex h-[65vh] items-center justify-center px-6 text-center text-sm text-mono-muted">
+                  <div className="flex h-[65vh] items-center justify-center px-6 text-center text-sm text-slate-500 dark:text-slate-400">
                     A preview is not available for this checklist file.
                   </div>
                 )}
               </div>
             </section>
 
-            <section className="space-y-4 rounded-xl border border-mono-border/35 bg-mono-card p-5">
+            <section className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <div>
-                <p className="mnx-portal-eyebrow">Portal Status</p>
+                <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                  Portal Status
+                </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Badge variant="warning">
-                    {reviewChecklist.approvalStatus}
-                  </Badge>
-                  <Badge variant="secondary">
+                  <Pill variant="warning">{reviewChecklist.approvalStatus}</Pill>
+                  <Pill variant="secondary">
                     {reviewChecklist.visibleAt
                       ? formatDateTime(reviewChecklist.visibleAt)
                       : "Visible now"}
-                  </Badge>
+                  </Pill>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label
                   htmlFor={`checklist-remarks-modal-${reviewChecklist.id}`}
-                  className="mnx-portal-eyebrow block text-mono-muted"
+                  className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase"
                 >
                   Remarks
                 </label>
@@ -302,64 +322,65 @@ export function ChecklistDecisionsClient({
                   disabled={
                     isPending && activeChecklistId === reviewChecklist.id
                   }
-                  className="min-h-[200px] w-full rounded-xl border mnx-portal-accent-border bg-mono-card px-4 py-3 text-sm text-mono-text placeholder:text-[var(--color-placeholder)] focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-[200px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="text-xs text-mono-muted">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Remarks are optional for approval and useful for rejection.
                 </p>
               </div>
 
               {rowError[reviewChecklist.id] ? (
-                <div className="rounded-xl border mnx-portal-warning-border mnx-portal-warning-surface px-4 py-3 text-sm mnx-portal-warning-text ">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
                   {rowError[reviewChecklist.id]}
                 </div>
               ) : null}
 
               <div className="flex flex-col gap-3 pt-1">
                 <div className="flex gap-3">
-                  <Button
-                    variant="destructive"
-                    className="h-10 flex-1 basis-0 px-4"
+                  <button
+                    type="button"
                     disabled={
                       isPending && activeChecklistId === reviewChecklist.id
                     }
                     onClick={() =>
                       handleDecision(reviewChecklist.id, "REJECTED")
                     }
+                    className="h-10 flex-1 basis-0 px-4 bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 hover:from-rose-700 hover:to-rose-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-rose-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {isPending && activeChecklistId === reviewChecklist.id
                       ? "Submitting..."
                       : "Reject"}
-                  </Button>
-                  <Button
-                    className="h-10 flex-1 basis-0 px-4"
+                  </button>
+                  <button
+                    type="button"
                     disabled={
                       isPending && activeChecklistId === reviewChecklist.id
                     }
                     onClick={() =>
                       handleDecision(reviewChecklist.id, "APPROVED")
                     }
+                    className="h-10 flex-1 basis-0 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {isPending && activeChecklistId === reviewChecklist.id
                       ? "Submitting..."
                       : "Approve"}
-                  </Button>
+                  </button>
                 </div>
-                <Button
-                  variant="outline"
-                  className="w-full"
+                <button
+                  type="button"
                   disabled={
                     isPending && activeChecklistId === reviewChecklist.id
                   }
                   onClick={() => setReviewChecklistId(null)}
+                  className="w-full py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60"
                 >
                   Cancel
-                </Button>
+                </button>
               </div>
             </section>
           </div>
         ) : null}
-      </Modal>
+      </WorkspaceDialog>
     </>
   );
 }
@@ -370,7 +391,7 @@ function FilePreview({ checklist }: { checklist: ChecklistItem }) {
 
   if (isImagePreview) {
     return (
-      <div className="flex h-[65vh] items-center justify-center bg-mono-card p-4">
+      <div className="flex h-[65vh] items-center justify-center bg-white dark:bg-slate-900 p-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
@@ -386,19 +407,17 @@ function FilePreview({ checklist }: { checklist: ChecklistItem }) {
       aria-label={`${checklist.checklistLabel} preview`}
       data={src}
       type={checklist.mimeType ?? undefined}
-      className="h-[65vh] w-full bg-mono-card"
+      className="h-[65vh] w-full bg-white dark:bg-slate-900"
     >
-      <div className="flex h-[65vh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-mono-muted">
+      <div className="flex h-[65vh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-slate-500 dark:text-slate-400">
         <p>This file type cannot be previewed in the browser.</p>
         {checklist.downloadHref ? (
-          <ButtonLink
+          <a
             href={checklist.downloadHref}
-            variant="outline"
-            size="sm"
-            className="h-10 min-w-40 justify-center px-4"
+            className="h-10 min-w-40 inline-flex items-center justify-center px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm rounded-xl transition-all"
           >
             Download File
-          </ButtonLink>
+          </a>
         ) : null}
       </div>
     </object>

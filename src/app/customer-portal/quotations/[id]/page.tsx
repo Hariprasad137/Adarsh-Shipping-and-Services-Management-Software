@@ -39,14 +39,17 @@ export default async function CustomerPortalQuotationDetailPage({
         description="Review the published quotation details shared through the customer portal."
         icon={<FileText size={22} />}
         actions={
-          <Link href="/customer-portal/quotations" className="mnx-button mnx-button-secondary">
+          <Link
+            href="/customer-portal/quotations"
+            className="inline-flex items-center justify-center py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+          >
             Back to quotations
           </Link>
         }
       />
 
       <div className="space-y-6">
-        <section className="mnx-portal-panel rounded-xl border border-mono-border/60 bg-mono-card p-5 shadow-sm">
+        <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
           <div className="grid gap-4 md:grid-cols-2">
             <PortalDetail label="Customer" value={quotation.customer.name} />
             <PortalDetail label="Status" value={quotation.status.replaceAll("_", " ")} />
@@ -61,9 +64,11 @@ export default async function CustomerPortalQuotationDetailPage({
             />
           </div>
           {quotation.customerVisibleRemarks ? (
-            <div className="mt-4 border-t border-mono-border/20 pt-4">
-              <p className="mnx-portal-eyebrow text-xs tracking-wider">Remarks</p>
-              <p className="mt-2 text-sm text-mono-muted">
+            <div className="mt-4 border-t border-slate-100 dark:border-slate-800 pt-4">
+              <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Remarks
+              </p>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 {quotation.customerVisibleRemarks}
               </p>
             </div>
@@ -82,17 +87,21 @@ export default async function CustomerPortalQuotationDetailPage({
           declineReason={quotation.declineReason}
         />
 
-        <section className="mnx-portal-panel rounded-xl border border-mono-border/60 bg-mono-card p-5 shadow-sm">
+        <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <p className="mnx-portal-eyebrow text-xs tracking-wider">Line items</p>
-              <h2 className="mnx-portal-title-3 text-mono-text">Quoted services and charges</h2>
+              <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Line items
+              </p>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Quoted services and charges
+              </h2>
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
-                <tr className="border-b border-mono-border/20 text-left text-mono-muted">
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-left text-slate-500 dark:text-slate-400">
                   <th className="pb-3 pr-4 font-medium">Item</th>
                   <th className="pb-3 pr-4 font-medium">Qty</th>
                   <th className="pb-3 pr-4 font-medium">Rate</th>
@@ -102,21 +111,28 @@ export default async function CustomerPortalQuotationDetailPage({
               </thead>
               <tbody>
                 {quotation.items.map((line) => (
-                  <tr key={line.id} className="border-b border-mono-border/10 align-top">
+                  <tr
+                    key={line.id}
+                    className="border-b border-slate-50 dark:border-slate-800/60 align-top"
+                  >
                     <td className="py-3 pr-4">
-                      <div className="font-medium text-mono-text">{line.itemName}</div>
-                      <div className="text-xs text-mono-muted">
+                      <div className="font-medium text-slate-900 dark:text-slate-100">
+                        {line.itemName}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {line.descriptionSnapshot || line.hsnSac || "—"}
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-mono-text">{line.qty.toString()}</td>
-                    <td className="py-3 pr-4 text-mono-text">
+                    <td className="py-3 pr-4 text-slate-900 dark:text-slate-100">
+                      {line.qty.toString()}
+                    </td>
+                    <td className="py-3 pr-4 text-slate-900 dark:text-slate-100">
                       {formatAccountingMoney(line.rate.toString(), quotation.currencyCode)}
                     </td>
-                    <td className="py-3 pr-4 text-mono-text">
+                    <td className="py-3 pr-4 text-slate-900 dark:text-slate-100">
                       {formatAccountingMoney(line.taxAmount.toString(), quotation.currencyCode)}
                     </td>
-                    <td className="py-3 text-mono-text">
+                    <td className="py-3 text-slate-900 dark:text-slate-100">
                       {formatAccountingMoney(line.lineTotal.toString(), quotation.currencyCode)}
                     </td>
                   </tr>
@@ -133,8 +149,10 @@ export default async function CustomerPortalQuotationDetailPage({
 function PortalDetail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="mnx-portal-eyebrow text-xs tracking-wider">{label}</p>
-      <p className="mt-1 text-sm text-mono-text">{value}</p>
+      <p className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+        {label}
+      </p>
+      <p className="mt-1 text-sm text-slate-900 dark:text-slate-100">{value}</p>
     </div>
   );
 }

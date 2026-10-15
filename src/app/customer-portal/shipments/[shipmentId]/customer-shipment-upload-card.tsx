@@ -8,10 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
-import { Input } from "@/components/ui/input";
 
 type UploadState = {
   file: File | null;
@@ -93,33 +90,32 @@ export function CustomerShipmentUploadCard({
   };
 
   return (
-    <Card className="rounded-xl border border-mono-border/45">
-      <CardHeader>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="mnx-portal-leading-icon">
-              <UploadCloud size={16} />
-            </span>
-            <div>
-              <CardTitle>Share Additional Document</CardTitle>
-              <p className="text-xs text-mono-muted">
-                Upload any extra customer document, clarification, or supporting
-                file for this shipment.
-              </p>
-            </div>
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <UploadCloud size={16} />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Share Additional Document
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Upload any extra customer document, clarification, or supporting
+              file for this shipment.
+            </p>
           </div>
-          <Button
-            type="submit"
-            size="sm"
-            form="customer-shipment-upload-form"
-            disabled={isPending}
-            className="sm:mt-1"
-          >
-            {isPending ? "Uploading..." : "Upload Document"}
-          </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+        <button
+          type="submit"
+          form="customer-shipment-upload-form"
+          disabled={isPending}
+          className="sm:mt-1 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+        >
+          {isPending ? "Uploading..." : "Upload Document"}
+        </button>
+      </div>
+      <div className="pt-4">
         <form
           id="customer-shipment-upload-form"
           className="space-y-4"
@@ -129,11 +125,11 @@ export function CustomerShipmentUploadCard({
             <div className="space-y-2">
               <label
                 htmlFor="customer-upload-name"
-                className="mnx-portal-eyebrow"
+                className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase"
               >
                 Document Name
               </label>
-              <Input
+              <input
                 id="customer-upload-name"
                 value={form.documentName}
                 onChange={(event) => {
@@ -147,12 +143,13 @@ export function CustomerShipmentUploadCard({
                 placeholder="Example: Supplier Clarification"
                 maxLength={120}
                 disabled={isPending}
+                className="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
               />
             </div>
             <div className="space-y-2">
               <label
                 htmlFor="customer-upload-description"
-                className="mnx-portal-eyebrow"
+                className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase"
               >
                 Description
               </label>
@@ -171,7 +168,7 @@ export function CustomerShipmentUploadCard({
                 maxLength={500}
                 rows={3}
                 disabled={isPending}
-                className="min-h-[88px] w-full rounded-xl border mnx-portal-accent-border bg-mono-card px-4 py-3 text-[var(--text-base)] text-mono-text placeholder:text-[var(--color-placeholder)] focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[88px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
           </div>
@@ -206,17 +203,17 @@ export function CustomerShipmentUploadCard({
           />
 
           {error ? (
-            <div className="rounded-xl border mnx-portal-warning-border mnx-portal-warning-surface px-4 py-3 text-sm mnx-portal-warning-text">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
               {error}
             </div>
           ) : null}
           {success ? (
-            <div className="rounded-xl border mnx-portal-accent-border mnx-portal-accent-surface/[0.08] px-4 py-3 text-sm mnx-portal-accent-text">
+            <div className="rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/40 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-300">
               {success}
             </div>
           ) : null}
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

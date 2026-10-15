@@ -1,4 +1,3 @@
-import { NativeSelect } from "@/components/ui/native-select";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -10,9 +9,6 @@ import {
   Search,
   TriangleAlert,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CustomerPortalMetrics,
   CustomerPortalPage,
@@ -34,11 +30,30 @@ import {
   getChaPriorityBadgeVariant,
   getChaStageBadgeVariant,
 } from "@/lib/cha-badges";
+import type { BadgeVariant } from "@/components/ui/badge";
 import { requirePortalSession } from "@/modules/customer-portal/auth";
 import {
   getCustomerPortalShipmentsData,
   parseCustomerPortalShipmentFilters,
 } from "@/modules/customer-portal/shipments";
+
+const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
+  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
+  success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
+  secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
+  destructive: "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900",
+};
+
+function Pill({ variant, children }: { variant: BadgeVariant; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${BADGE_TONE_CLASSES[variant]}`}
+    >
+      {children}
+    </span>
+  );
+}
 
 export default async function CustomerPortalShipmentsPage({
   searchParams,
@@ -63,11 +78,12 @@ export default async function CustomerPortalShipmentsPage({
         }
         icon={<FolderKanban size={22} />}
         actions={
-          <Link href="/customer-portal/dashboard">
-            <Button variant="outline" size="sm" className="gap-1.5">
-              Dashboard
-              <ExternalLink className="size-3.5" />
-            </Button>
+          <Link
+            href="/customer-portal/dashboard"
+            className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+          >
+            Dashboard
+            <ExternalLink className="size-3.5" />
           </Link>
         }
       />
@@ -105,31 +121,35 @@ export default async function CustomerPortalShipmentsPage({
         title="Shipment logbook"
         description="Search and review customer-scoped CHA shipments without introducing a second page wrapper or nested scroll surface."
       />
-      <Card className="mnx-portal-panel rounded-xl border border-mono-border/45">
-        <CardHeader className="pb-4">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+        <div className="p-5 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <span className="mnx-portal-leading-icon">
+            <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
               <Filter size={16} />
             </span>
             <div>
-              <CardTitle>Search And Filters</CardTitle>
-              <p className="text-xs text-mono-muted">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Search And Filters
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Server-side filters scoped only to this customer account.
               </p>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <div className="p-5">
           <form className="grid grid-cols-1 gap-4 lg:grid-cols-12" method="get">
             <div className="lg:col-span-4">
-              <label className="mnx-portal-eyebrow block">Search</label>
+              <label className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+                Search
+              </label>
               <div className="relative mt-2">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mono-muted" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   name="q"
                   defaultValue={data.filters.q}
                   placeholder="Job number, shipment title, or customer ref"
-                  className="w-full pl-10"
+                  className="w-full pl-10 px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700"
                 />
               </div>
             </div>
@@ -188,26 +208,30 @@ export default async function CustomerPortalShipmentsPage({
             />
 
             <div className="flex items-end gap-2 lg:col-span-12">
-              <Button size="sm" type="submit" className="gap-1.5">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+              >
                 <ListFilter className="size-3.5" />
                 Apply Filters
-              </Button>
-              <Link href="/customer-portal/shipments">
-                <Button variant="outline" size="sm">
-                  Reset
-                </Button>
+              </button>
+              <Link
+                href="/customer-portal/shipments"
+                className="inline-flex items-center justify-center py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
+              >
+                Reset
               </Link>
-              <p className="ml-auto text-xs text-mono-muted">
+              <p className="ml-auto text-xs text-slate-500 dark:text-slate-400">
                 Showing{" "}
-                <span className="mnx-portal-number text-mono-text">
+                <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                   {data.totalResults}
                 </span>{" "}
                 shipment{data.totalResults === 1 ? "" : "s"}
               </p>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <OperationalDataTable>
         <OperationalDataTableHeader eyebrow="Read-only view" title="Shipments">
@@ -256,51 +280,45 @@ export default async function CustomerPortalShipmentsPage({
                       <OperationalTableCell className="font-medium">
                         <Link
                           href={shipment.href}
-                          className="mnx-portal-accent-text transition-colors "
+                          className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                         >
                           {shipment.jobNumber}
                         </Link>
-                        <div className="mt-1 text-xs text-mono-muted">
+                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {shipment.title}
                         </div>
                       </OperationalTableCell>
-                      <OperationalTableCell className="text-mono-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         {shipment.customerRef || "—"}
                       </OperationalTableCell>
                       <OperationalTableCell>
-                        <Badge
-                          variant={getChaStageBadgeVariant(shipment.stageKey)}
-                        >
+                        <Pill variant={getChaStageBadgeVariant(shipment.stageKey)}>
                           {shipment.stageLabel}
-                        </Badge>
+                        </Pill>
                       </OperationalTableCell>
                       <OperationalTableCell>
-                        <Badge
-                          variant={getChaJobStatusBadgeVariant(shipment.status)}
-                        >
+                        <Pill variant={getChaJobStatusBadgeVariant(shipment.status)}>
                           {shipment.status.replaceAll("_", " ")}
-                        </Badge>
+                        </Pill>
                       </OperationalTableCell>
                       <OperationalTableCell>
-                        <Badge
-                          variant={getChaPriorityBadgeVariant(shipment.priority)}
-                        >
+                        <Pill variant={getChaPriorityBadgeVariant(shipment.priority)}>
                           {shipment.priority.replaceAll("_", " ")}
-                        </Badge>
+                        </Pill>
                       </OperationalTableCell>
                       <OperationalTableCell>
                         {shipment.hasCustomerAction ? (
                           <div className="space-y-2">
-                            <Badge variant="warning">Needs Follow-Up</Badge>
-                            <div className="text-xs text-mono-muted">
+                            <Pill variant="warning">Needs Follow-Up</Pill>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
                               {buildAttentionSummary(shipment)}
                             </div>
                           </div>
                         ) : (
-                          <Badge variant="success">Up To Date</Badge>
+                          <Pill variant="success">Up To Date</Pill>
                         )}
                       </OperationalTableCell>
-                      <OperationalTableCell className="text-mono-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         <div>{formatDateTime(shipment.updatedAt)}</div>
                         {shipment.recentUpdateAt ? (
                           <div className="mt-1 text-xs">
@@ -309,7 +327,7 @@ export default async function CustomerPortalShipmentsPage({
                           </div>
                         ) : null}
                       </OperationalTableCell>
-                      <OperationalTableCell className="text-mono-muted">
+                      <OperationalTableCell className="text-slate-500 dark:text-slate-400">
                         {shipment.estimatedClosureDate
                           ? formatDate(shipment.estimatedClosureDate)
                           : "—"}
@@ -339,15 +357,21 @@ function FilterSelect({
 }) {
   return (
     <div className="lg:col-span-2">
-      <label className="mnx-portal-eyebrow block">{label}</label>
-      <NativeSelect name={name} defaultValue={value} className="mt-2 w-full">
+      <label className="block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
+        {label}
+      </label>
+      <select
+        name={name}
+        defaultValue={value}
+        className="mt-2 w-full px-3 py-2.5 pr-8 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700"
+      >
         <option value="">All</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </NativeSelect>
+      </select>
     </div>
   );
 }
@@ -372,7 +396,9 @@ function StatCard({
       value={value}
       detail={helper}
       className={
-        tone === "warning" && value > 0 ? "mnx-portal-panel-warning" : undefined
+        tone === "warning" && value > 0
+          ? "border-amber-200/80 dark:border-amber-900 border-l-[3.5px] border-l-amber-500 bg-amber-50/40 dark:bg-amber-500/10"
+          : undefined
       }
     />
   );

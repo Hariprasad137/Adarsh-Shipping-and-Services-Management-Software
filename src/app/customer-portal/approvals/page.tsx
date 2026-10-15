@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePortalSession } from "@/modules/customer-portal/auth";
 import { getCustomerPortalApprovalQueue } from "@/modules/customer-portal/shipments";
 import {
@@ -7,8 +8,6 @@ import {
   CustomerPortalSectionHeading,
 } from "@/components/monolith";
 import { WorkspaceEmptyState } from "@/components/feedback/workspace-states";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
 import { CheckSquare, ArrowRight } from "lucide-react";
 
 export default async function CustomerPortalApprovalsPage() {
@@ -30,49 +29,54 @@ export default async function CustomerPortalApprovalsPage() {
         description="Checklist confirmations assigned to this customer contact."
       />
 
-      <div className="mnx-customer-portal-record-grid">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {pendingApprovals.length === 0 ? (
-          <CustomerPortalPanel className="mnx-customer-portal-empty md:col-span-2">
-            <div className="mnx-panel-state">
-              <WorkspaceEmptyState
-                title="No pending approvals"
-                description="You are all caught up. Draft checklists awaiting your confirmation will appear here."
-              />
-            </div>
+          <CustomerPortalPanel className="md:col-span-2">
+            <WorkspaceEmptyState
+              title="No pending approvals"
+              description="You are all caught up. Draft checklists awaiting your confirmation will appear here."
+            />
           </CustomerPortalPanel>
         ) : (
           pendingApprovals.map((approval) => (
             <CustomerPortalPanel
               key={approval.id}
-              className="mnx-portal-panel mnx-portal-panel-warning flex flex-col justify-between p-5"
+              className="flex flex-col justify-between border-amber-200/80 dark:border-amber-900 border-l-[3.5px] border-l-amber-500 bg-amber-50/40 dark:bg-amber-500/10"
             >
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="mnx-portal-eyebrow text-xs tracking-wider">
+                  <span className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                     {approval.jobNumber}
                   </span>
-                  <Badge variant="warning">Checklist Pending</Badge>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900">
+                    Checklist Pending
+                  </span>
                 </div>
 
-                <h3 className="mnx-portal-title-3 text-mono-text">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {approval.customerRef ||
                     approval.jobTitle ||
                     approval.checklistLabel}
                 </h3>
-                <p className="text-xs text-mono-muted font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   Stage: {approval.stageLabel} · Updated:{" "}
                   {formatDate(approval.updatedAt)}
                 </p>
                 {approval.fileName ? (
-                  <p className="text-xs text-mono-muted">{approval.fileName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {approval.fileName}
+                  </p>
                 ) : null}
               </div>
 
-              <div className="border-t border-mono-border/20 mt-4 pt-4 flex justify-end">
-                <ButtonLink href={approval.href} size="sm" className="gap-2">
+              <div className="border-t border-slate-100 dark:border-slate-800 mt-4 pt-4 flex justify-end">
+                <Link
+                  href={approval.href}
+                  className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors"
+                >
                   <span>Review And Approve</span>
                   <ArrowRight size={14} />
-                </ButtonLink>
+                </Link>
               </div>
             </CustomerPortalPanel>
           ))

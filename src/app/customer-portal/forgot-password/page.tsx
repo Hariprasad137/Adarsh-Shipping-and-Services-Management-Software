@@ -24,11 +24,11 @@ export default async function CustomerPortalForgotPasswordPage({
         <>
           <Link
             href="/customer-portal/login"
-            className="mnx-button mnx-button-outline"
+            className="inline-flex items-center justify-center py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
           >
             Back to Sign In
           </Link>
-          <span>Privacy-preserving recovery</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Privacy-preserving recovery</span>
         </>
       }
     >

@@ -22,10 +22,17 @@ import {
   MonolithThemePicker,
   MonolithThemeProvider,
 } from "@/components/monolith";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
 import type { PortalCoordinator } from "@/modules/customer-portal/types";
+
+const FIELD_CLASSES =
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
+
+const LABEL_CLASSES =
+  "block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase";
+
+const PRIMARY_BUTTON_CLASSES =
+  "w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export function PortalLoginForm() {
   const router = useRouter();
@@ -55,26 +62,28 @@ export function PortalLoginForm() {
       }}
     >
       <div className="space-y-2">
-        <label className="mnx-portal-eyebrow block">Email</label>
-        <Input
+        <label className={LABEL_CLASSES}>Email</label>
+        <input
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           type="email"
           required
+          className={FIELD_CLASSES}
         />
       </div>
       <div className="space-y-2">
-        <label className="mnx-portal-eyebrow block">Password</label>
-        <Input
+        <label className={LABEL_CLASSES}>Password</label>
+        <input
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           type="password"
           required
+          className={FIELD_CLASSES}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>
+      <button type="submit" className={PRIMARY_BUTTON_CLASSES} disabled={pending}>
         {pending ? "Signing In..." : "Sign In"}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -119,24 +128,25 @@ export function PortalActivationForm({
       }}
     >
       <div className="space-y-2">
-        <label className="mnx-portal-eyebrow block">
+        <label className={LABEL_CLASSES}>
           {reset ? "New Password" : "Create Password"}
         </label>
-        <Input
+        <input
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           type="password"
           required
           minLength={12}
+          className={FIELD_CLASSES}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>
+      <button type="submit" className={PRIMARY_BUTTON_CLASSES} disabled={pending}>
         {pending
           ? "Submitting..."
           : reset
             ? "Reset Password"
             : "Activate Account"}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -161,17 +171,18 @@ export function PortalForgotPasswordRequestForm() {
       }}
     >
       <div className="space-y-2">
-        <label className="mnx-portal-eyebrow block">Email</label>
-        <Input
+        <label className={LABEL_CLASSES}>Email</label>
+        <input
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           type="email"
           required
+          className={FIELD_CLASSES}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>
+      <button type="submit" className={PRIMARY_BUTTON_CLASSES} disabled={pending}>
         {pending ? "Sending..." : "Send Reset Link"}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -179,17 +190,18 @@ export function PortalForgotPasswordRequestForm() {
 export function PortalMarkAllReadButton() {
   const router = useRouter();
   return (
-    <Button
-      variant="outline"
+    <button
+      type="button"
       onClick={async () => {
         await fetch("/api/customer-portal/notifications/read-all", {
           method: "POST",
         });
         router.refresh();
       }}
+      className="py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
     >
       Mark All Read
-    </Button>
+    </button>
   );
 }
 
@@ -286,19 +298,25 @@ function PortalShellClientBody({
   };
 
   return (
-    <div className="mnx-customer-portal-shell">
-      <aside className="mnx-customer-portal-sidebar">
-        <div className="mnx-customer-portal-brand">
-          <div className="mnx-customer-portal-brand-mark" aria-hidden="true" />
+    <div className="w-full min-h-screen h-screen grid grid-cols-1 lg:grid-cols-[238px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)] overflow-hidden bg-[#fafbff] dark:bg-slate-950 text-slate-900 dark:text-slate-100 isolate">
+      <aside className="hidden lg:flex min-w-0 flex-col gap-7 p-6 overflow-y-auto border-r border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative w-9.5 h-9.5 shrink-0 rounded-lg bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 shadow-sm" aria-hidden="true" />
           <div>
-            <strong>MONOLITH</strong>
-            <small>Customer Portal</small>
+            <strong className="block text-slate-900 dark:text-slate-100 text-[13px] tracking-wider">
+              MONOLITH
+            </strong>
+            <small className="block text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              Customer Portal
+            </small>
           </div>
         </div>
 
         <div>
-          <div className="mnx-customer-portal-nav-title">Workspace</div>
-          <nav className="mnx-customer-portal-nav">
+          <div className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+            Workspace
+          </div>
+          <nav className="grid gap-1.5 mt-2.5">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -306,12 +324,16 @@ function PortalShellClientBody({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`mnx-customer-portal-nav-item ${active ? "is-active" : ""}`}
+                  className={`w-full min-h-[42px] grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-colors ${
+                    active
+                      ? "border-indigo-200/70 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100"
+                      : "border-transparent text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+                  }`}
                 >
-                  <Icon />
-                  <span>{item.label}</span>
+                  <Icon size={17} />
+                  <span className="text-sm font-medium truncate">{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="mnx-customer-portal-nav-badge">
+                    <span className="min-w-5 min-h-5 grid place-items-center px-1.5 rounded-full text-white bg-indigo-600 text-[9px] font-extrabold">
                       {item.badge}
                     </span>
                   )}
@@ -322,19 +344,21 @@ function PortalShellClientBody({
         </div>
 
         <div>
-          <div className="mnx-customer-portal-nav-title">Account</div>
-          <nav className="mnx-customer-portal-nav">
+          <div className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+            Account
+          </div>
+          <nav className="grid gap-1.5 mt-2.5">
             <Link
               href="/customer-portal/profile"
-              className={`mnx-customer-portal-nav-item ${
+              className={`w-full min-h-[42px] grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-colors ${
                 pathname === "/customer-portal/profile" ||
                 pathname === "/customer-portal/security"
-                  ? "is-active"
-                  : ""
+                  ? "border-indigo-200/70 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
-              <Settings />
-              <span>Settings</span>
+              <Settings size={17} />
+              <span className="text-sm font-medium truncate">Settings</span>
             </Link>
             <button
               onClick={async () => {
@@ -344,78 +368,90 @@ function PortalShellClientBody({
                 router.push("/customer-portal/login");
                 router.refresh();
               }}
-              className="mnx-customer-portal-nav-item"
+              className="w-full min-h-[42px] grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 rounded-lg border border-transparent text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-colors text-left"
             >
-              <LogOut />
-              <span>Logout</span>
+              <LogOut size={17} />
+              <span className="text-sm font-medium truncate">Logout</span>
             </button>
           </nav>
         </div>
 
         {coordinator && (
-          <div className="mnx-customer-portal-support">
-            <strong>Need assistance?</strong>
-            <p>
+          <div className="mt-auto grid gap-2.5 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 shadow-xs">
+            <strong className="text-slate-900 dark:text-slate-100 text-sm">
+              Need assistance?
+            </strong>
+            <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed">
               Your assigned CHA coordinator is available for shipment or
               document queries.
             </p>
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setContactModalOpen(true)}
+              className="py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
             >
               Contact coordinator
-            </Button>
+            </button>
           </div>
         )}
       </aside>
 
-      <main className="mnx-customer-portal-workspace">
-        <header className="mnx-customer-portal-topbar">
-          <div className="mnx-customer-portal-topbar-copy">
-            <small>Customer Portal / {pathname.split("/").pop()}</small>
-            <strong>{portalUser.customer.name}</strong>
+      <main className="min-w-0 min-h-0 grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden row-start-1">
+        <header className="min-w-0 min-h-[68px] flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 border-b border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
+          <div className="min-w-0">
+            <small className="block overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              Customer Portal / {pathname.split("/").pop()}
+            </small>
+            <strong className="block overflow-hidden text-ellipsis whitespace-nowrap text-slate-900 dark:text-slate-100">
+              {portalUser.customer.name}
+            </strong>
           </div>
 
-          <div className="mnx-customer-portal-topbar-actions">
+          <div className="min-w-0 flex items-center gap-2">
             <MonolithThemePicker
               allowedThemes={["light", "dark"]}
               ariaLabel="Customer portal theme"
             />
             <Link
               href="/customer-portal/notifications"
-              className="mnx-icon-button"
+              className="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
               aria-label="Notifications"
             >
-              <Bell />
+              <Bell size={18} />
               {unreadNotificationsCount > 0 ? (
                 <span
-                  className="mnx-notification-indicator"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"
                   aria-hidden="true"
                 />
               ) : null}
             </Link>
             <button
               type="button"
-              className="mnx-customer-portal-profile"
               onClick={() => router.push("/customer-portal/profile")}
+              className="min-w-0 flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
             >
-              <span className="mnx-customer-portal-avatar">
+              <span className="w-8 h-8 shrink-0 grid place-items-center rounded-full text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 text-[10px] font-extrabold">
                 {getInitials(portalUser.name)}
               </span>
-              <span data-portal-designation>
-                <strong>{portalUser.name}</strong>
-                <span>{portalUser.designation ?? "Portal contact"}</span>
+              <span className="hidden sm:block min-w-0 text-left">
+                <strong className="block max-w-[170px] overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-slate-900 dark:text-slate-100">
+                  {portalUser.name}
+                </strong>
+                <span className="block max-w-[170px] overflow-hidden text-ellipsis whitespace-nowrap text-[9px] text-slate-500 dark:text-slate-400">
+                  {portalUser.designation ?? "Portal contact"}
+                </span>
               </span>
             </button>
           </div>
         </header>
 
-        <div className="mnx-customer-portal-content">{children}</div>
+        <div className="w-full min-w-0 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain">
+          {children}
+        </div>
       </main>
 
       <nav
-        className="mnx-customer-portal-mobile-nav"
+        className="lg:hidden row-start-2 grid grid-cols-5 gap-1 p-2 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm"
         aria-label="Mobile customer portal navigation"
       >
         {menuItems.map((item) => {
@@ -425,9 +461,13 @@ function PortalShellClientBody({
             <Link
               key={item.href}
               href={item.href}
-              className={active ? "is-active" : ""}
+              className={`min-w-0 grid place-items-center gap-1 py-1.5 px-0.5 rounded-lg text-center text-[9px] ${
+                active
+                  ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-500/10"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
             >
-              <Icon />
+              <Icon size={18} />
               <span>{item.label.split(" ")[0]}</span>
             </Link>
           );
@@ -443,17 +483,17 @@ function PortalShellClientBody({
         size="compact"
       >
         {coordinator ? (
-          <div className="mnx-customer-portal-modal-copy">
-            <div className="mnx-customer-portal-contact-card">
+          <div className="grid gap-4">
+            <div className="grid gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
-                <div className="mnx-portal-leading-icon">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   <Settings size={18} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-mono-text">
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {coordinator.name}
                   </h4>
-                  <p className="text-xs text-mono-muted">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {coordinator.designation ?? "Operations Executive"}
                   </p>
                 </div>
@@ -462,7 +502,7 @@ function PortalShellClientBody({
               <div className="space-y-2">
                 <a
                   href={`mailto:${coordinator.email}`}
-                  className="flex items-center gap-2.5 text-xs"
+                  className="flex items-center gap-2.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   <Mail size={14} />
                   <span>{coordinator.email}</span>
@@ -470,14 +510,14 @@ function PortalShellClientBody({
                 {coordinator.phone && (
                   <a
                     href={`tel:${coordinator.phone}`}
-                    className="flex items-center gap-2.5 text-xs"
+                    className="flex items-center gap-2.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
                   >
                     <Phone size={14} />
                     <span>{coordinator.phone}</span>
                   </a>
                 )}
                 {coordinator.officeHours && (
-                  <div className="flex items-center gap-2.5 text-xs text-mono-muted">
+                  <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
                     <Clock size={14} />
                     <span>Office Hours: {coordinator.officeHours}</span>
                   </div>
@@ -486,21 +526,21 @@ function PortalShellClientBody({
             </div>
 
             {coordinator.escalationName && (
-              <div className="mnx-customer-portal-escalation">
-                <h5 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+              <div className="grid gap-2 p-4 rounded-xl border border-amber-200/80 dark:border-amber-900 bg-amber-50/40 dark:bg-amber-500/10">
+                <h5 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   <ShieldAlert size={14} />
                   <span>Escalation Contact</span>
                 </h5>
-                <p className="text-xs text-mono-muted">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   If your issue is unresolved, escalate to:
                 </p>
-                <p className="text-xs font-semibold text-mono-text">
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {coordinator.escalationName}
                 </p>
                 {coordinator.escalationEmail && (
                   <a
                     href={`mailto:${coordinator.escalationEmail}`}
-                    className="text-xs"
+                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
                   >
                     {coordinator.escalationEmail}
                   </a>
