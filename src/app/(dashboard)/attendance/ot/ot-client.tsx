@@ -19,8 +19,6 @@ import {
   DashboardTrend,
 } from "@/components/data-display/dashboard-insights";
 
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
 import { Fragment, useState, useTransition, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -31,7 +29,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
 import {
   OperationalDataTableWrap,
@@ -1408,7 +1405,8 @@ export function OtClient({
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                     Date
                   </label>
-                  <DateInput
+                  <input
+                    type="date"
                     required
                     value={reqDate}
                     onChange={(e) => setReqDate(e.target.value)}
@@ -1443,9 +1441,13 @@ export function OtClient({
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm resize-none"
                   />
                 </div>
-                <Button type="submit" disabled={isPending} className="w-full">
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                >
                   {isPending ? "Submitting..." : "Submit Overtime Request"}
-                </Button>
+                </button>
               </form>
             </CardContent>
           </Card>
@@ -1616,25 +1618,26 @@ export function OtClient({
                 </p>
                 <DashboardSegmentList items={processingHealthItems} />
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button
+                  <button
+                    type="button"
                     onClick={handleProcessMonth}
                     disabled={isPending}
-                    className="flex items-center gap-2 bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
+                    className="flex items-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all active:scale-[0.99] disabled:opacity-60 bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                   >
                     <RefreshCw
                       className={`size-4 ${isPending ? "animate-spin" : ""}`}
                     />
                     {isPending ? "Calculating..." : "Recompute Month OT Records"}
-                  </Button>
-                  <Button
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleClearMonthRecords}
                     disabled={isPending}
-                    variant="outline"
-                    className="flex items-center gap-2 !border-rose-600 dark:border-rose-400 !bg-transparent !text-rose-600 hover:!bg-rose-500 hover:!text-rose-600 dark:text-rose-400"
+                    className="flex items-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm border transition-all disabled:opacity-60 border-rose-600 dark:border-rose-400 bg-transparent text-rose-600 hover:bg-rose-500 hover:text-rose-600 dark:text-rose-400"
                   >
                     <Trash className="size-4" />
                     Clear Month OT & Punches
-                  </Button>
+                  </button>
                 </div>
               </div>
             </PeopleSection>
@@ -1658,14 +1661,14 @@ export function OtClient({
                     detail="Current approved payout amount before CSV export."
                   />
                 </div>
-                <Button
+                <button
+                  type="button"
                   onClick={() => setActiveTab("payroll")}
-                  variant="outline"
-                  className="flex w-full items-center justify-center gap-2 !bg-transparent !text-slate-900 dark:text-slate-100 hover:!bg-slate-50 dark:bg-slate-900"
+                  className="flex w-full items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm border border-slate-200 dark:border-slate-800 transition-all bg-transparent text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-900"
                 >
                   Go to Export Sheets
                   <ArrowRight className="size-4" />
-                </Button>
+                </button>
               </div>
             </PeopleSection>
           </div>
@@ -1706,7 +1709,7 @@ export function OtClient({
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:text-slate-400 focus:outline-none focus:border-(--frappe-primary)"
                 />
               </div>
-              <NativeSelect
+              <select
                 value={shiftFilter}
                 onChange={(e) => setShiftFilter(e.target.value)}
                 className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
@@ -1718,13 +1721,15 @@ export function OtClient({
                     {shift.name}
                   </option>
                 ))}
-              </NativeSelect>
-              <DateInput
+              </select>
+              <input
+                type="date"
                 value={dateFromFilter}
                 onChange={(e) => setDateFromFilter(e.target.value)}
                 className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
-              <DateInput
+              <input
+                type="date"
                 value={dateToFilter}
                 onChange={(e) => setDateToFilter(e.target.value)}
                 className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
@@ -1792,28 +1797,27 @@ export function OtClient({
                 records for bulk decision
               </span>
               <div className="flex gap-2">
-                <Button
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => handleBulkDecide("APPROVED")}
-                  className="bg-emerald-500 hover:bg-emerald-500 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5 animate-pulse"
+                  className="rounded-lg font-semibold transition-all bg-emerald-500 hover:bg-emerald-600 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5 animate-pulse"
                 >
                   <Check className="size-3.5" /> Force Approve Selected
-                </Button>
-                <Button
-                  size="sm"
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleBulkDecide("PENDING_MANAGER")}
-                  className="bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5"
+                  className="rounded-lg font-semibold transition-all bg-blue-500 hover:bg-blue-600 text-slate-900 dark:text-slate-100 text-xs px-3 h-8 flex items-center gap-1.5"
                 >
                   <User className="size-3.5" /> Send to Manager Selected
-                </Button>
-                <Button
-                  size="sm"
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleBulkDecide("REJECTED")}
-                  variant="outline"
-                  className="border-rose-600 dark:border-rose-400 text-rose-600 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs px-3 h-8 flex items-center gap-1.5"
+                  className="rounded-lg font-semibold transition-all border border-rose-600 dark:border-rose-400 text-rose-600 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs px-3 h-8 flex items-center gap-1.5"
                 >
                   <X className="size-3.5" /> Reject Selected
-                </Button>
+                </button>
               </div>
             </div>
           )}
@@ -1926,7 +1930,7 @@ export function OtClient({
                           <div className="space-y-1 text-xs">
                             <div>
                               In:{" "}
-                              <span className="mnx-numeric text-slate-900 dark:text-slate-100">
+                              <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                                 {rec.firstPunchAt
                                   ? new Date(
                                       rec.firstPunchAt,
@@ -1939,7 +1943,7 @@ export function OtClient({
                             </div>
                             <div>
                               Out:{" "}
-                              <span className="mnx-numeric text-slate-900 dark:text-slate-100">
+                              <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                                 {rec.lastPunchAt
                                   ? new Date(
                                       rec.lastPunchAt,
@@ -1953,7 +1957,7 @@ export function OtClient({
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-medium text-slate-900 dark:text-slate-100">
+                          <div className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                             {(rec.workedMinutes / 60).toFixed(2)}h
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1961,7 +1965,7 @@ export function OtClient({
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-medium text-slate-900 dark:text-slate-100">
+                          <div className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                             {(rec.expectedMinutes / 60).toFixed(2)}h
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1971,7 +1975,7 @@ export function OtClient({
                           </div>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          <div className="mnx-numeric font-semibold text-slate-900 dark:text-slate-100">
+                          <div className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                             {rec.otHours.toFixed(2)}h
                           </div>
                           <div className="text-xs text-emerald-600 dark:text-emerald-400">
@@ -2009,20 +2013,20 @@ export function OtClient({
                           >
                             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                               <div className="space-y-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 p-4">
-                                <h4 className="mnx-title-3 text-(--frappe-primary-strong)">
+                                <h4 className="text-sm font-bold tracking-tight text-(--frappe-primary-strong)">
                                   Calculation Summary
                                 </h4>
                                 <div className="grid gap-3 sm:grid-cols-2">
                                   <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3">
-                                    <div className="mnx-dashboard-spec-label">
+                                    <div className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                                       Difference From Expected
                                     </div>
-                                    <div className="mnx-numeric mt-1 text-lg text-slate-900 dark:text-slate-100">
+                                    <div className="font-mono tabular-nums mt-1 text-lg text-slate-900 dark:text-slate-100">
                                       {(rec.differenceMinutes / 60).toFixed(2)}h
                                     </div>
                                   </div>
                                   <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3">
-                                    <div className="mnx-dashboard-spec-label">
+                                    <div className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                                       Early / Late Flags
                                     </div>
                                     <div className="mt-1 text-sm text-slate-900 dark:text-slate-100">
@@ -2034,7 +2038,7 @@ export function OtClient({
                                 </div>
                                 <div className="rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-500 dark:text-slate-400">
                                   <p>
-                                    <span className="mnx-dashboard-spec-label">
+                                    <span className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                                       Remarks
                                     </span>
                                   </p>
@@ -2046,7 +2050,7 @@ export function OtClient({
                               </div>
 
                               <div className="space-y-3 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-white dark:bg-slate-900 p-4">
-                                <h4 className="mnx-title-3 text-(--frappe-primary-strong)">
+                                <h4 className="text-sm font-bold tracking-tight text-(--frappe-primary-strong)">
                                   All Punch Records
                                 </h4>
                                 {timelineEvents.length === 0 ? (
@@ -2059,7 +2063,7 @@ export function OtClient({
                                     {timelineEvents.map((event, index) => (
                                       <div
                                         key={`${event.punchedAt}-${index}`}
-                                        className="mnx-panel mnx-accent-edge rounded-xl border border-slate-200/40 dark:border-slate-800/40 bg-slate-50/60 dark:bg-slate-900/60 p-3"
+                                        className="rounded-xl border border-slate-200/40 dark:border-slate-800/40 border-l-[3px] border-l-(--frappe-primary) bg-slate-50/60 dark:bg-slate-900/60 p-3"
                                       >
                                         <div className="flex items-center justify-between gap-3">
                                           <div>
@@ -2074,7 +2078,7 @@ export function OtClient({
                                             </p>
                                           </div>
                                           <div className="text-right">
-                                            <p className="mnx-numeric text-sm text-slate-900 dark:text-slate-100">
+                                            <p className="font-mono tabular-nums text-sm text-slate-900 dark:text-slate-100">
                                               {new Date(
                                                 event.punchedAt,
                                               ).toLocaleTimeString("en-IN", {
@@ -2104,13 +2108,13 @@ export function OtClient({
                               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                                 <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-1">
                                   Punches:{" "}
-                                  <span className="mnx-numeric text-slate-900 dark:text-slate-100">
+                                  <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                                     {rec.totalPunchCount}
                                   </span>
                                 </span>
                                 <span className="rounded-full bg-slate-50 dark:bg-slate-900 px-2 py-1">
                                   Comp-Off:{" "}
-                                  <span className="mnx-numeric text-slate-900 dark:text-slate-100">
+                                  <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
                                     {rec.compOffDays.toFixed(1)}
                                   </span>
                                 </span>
@@ -2122,8 +2126,8 @@ export function OtClient({
                                 </span>
                               </div>
                               <div className="inline-flex gap-1.5">
-                                <Button
-                                  size="sm"
+                                <button
+                                  type="button"
                                   title="Adjust Values"
                                   onClick={() => {
                                     setAdjustingRecord(rec);
@@ -2136,12 +2140,12 @@ export function OtClient({
                                   className="h-8 w-8 p-0 bg-transparent border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 flex items-center justify-center rounded"
                                 >
                                   <Sliders className="size-3.5" />
-                                </Button>
+                                </button>
                                 {(rec.approvalStatus === "PENDING" ||
                                   rec.approvalStatus === "PENDING_MANAGER") && (
                                   <>
-                                    <Button
-                                      size="sm"
+                                    <button
+                                      type="button"
                                       title="Force Approve"
                                       onClick={() =>
                                         handleDecideRecord(rec.id, "APPROVED")
@@ -2149,9 +2153,9 @@ export function OtClient({
                                       className="h-8 w-8 p-0 bg-emerald-500 hover:bg-emerald-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <Check className="size-3.5" />
-                                    </Button>
-                                    <Button
-                                      size="sm"
+                                    </button>
+                                    <button
+                                      type="button"
                                       title="Send to Manager"
                                       onClick={() =>
                                         handleDecideRecord(
@@ -2162,9 +2166,9 @@ export function OtClient({
                                       className="h-8 w-8 p-0 bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <User className="size-3.5" />
-                                    </Button>
-                                    <Button
-                                      size="sm"
+                                    </button>
+                                    <button
+                                      type="button"
                                       title="Reject"
                                       onClick={() => {
                                         const remarks = prompt(
@@ -2180,7 +2184,7 @@ export function OtClient({
                                       className="h-8 w-8 p-0 bg-rose-500 hover:bg-rose-500 text-slate-900 dark:text-slate-100 flex items-center justify-center rounded"
                                     >
                                       <X className="size-3.5" />
-                                    </Button>
+                                    </button>
                                   </>
                                 )}
                               </div>
@@ -2259,13 +2263,13 @@ export function OtClient({
                               {h.branch?.name || "All Branches"}
                             </td>
                             <td className="p-3.5 text-right">
-                              <Button
-                                size="sm"
+                              <button
+                                type="button"
                                 onClick={() => handleDeleteHoliday(h.id)}
                                 className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center rounded"
                               >
                                 <Trash className="size-3.5" />
-                              </Button>
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -2290,7 +2294,8 @@ export function OtClient({
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Date
                     </label>
-                    <DateInput
+                    <input
+                    type="date"
                       required
                       value={holidayDate}
                       onChange={(e) => setHolidayDate(e.target.value)}
@@ -2314,7 +2319,7 @@ export function OtClient({
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Type
                     </label>
-                    <NativeSelect
+                    <select
                       value={holidayType}
                       onChange={(e) => setHolidayType(e.target.value)}
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
@@ -2322,13 +2327,13 @@ export function OtClient({
                       <option value="NATIONAL">National Holiday</option>
                       <option value="COMPANY">Company Holiday</option>
                       <option value="RESTRICTED">Restricted Holiday</option>
-                    </NativeSelect>
+                    </select>
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Branch Applicability
                     </label>
-                    <NativeSelect
+                    <select
                       value={holidayBranch}
                       onChange={(e) => setHolidayBranch(e.target.value)}
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
@@ -2339,15 +2344,15 @@ export function OtClient({
                           {b.name}
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
-                  <Button
+                  <button
                     type="submit"
                     disabled={isPending}
                     className="w-full bg-blue-500 hover:bg-blue-500 text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Adding..." : "Add Holiday"}
-                  </Button>
+                  </button>
                 </form>
               </CardContent>
             </Card>
@@ -2411,13 +2416,13 @@ export function OtClient({
                               {r.remarks || "—"}
                             </td>
                             <td className="p-3.5 text-right">
-                              <Button
-                                size="sm"
+                              <button
+                                type="button"
                                 onClick={() => handleDeleteLop(r.id)}
                                 className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center rounded"
                               >
                                 <Trash className="size-3.5" />
-                              </Button>
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -2442,7 +2447,7 @@ export function OtClient({
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
                       Employee
                     </label>
-                    <NativeSelect
+                    <select
                       required
                       value={lopUser}
                       onChange={(e) => setLopUser(e.target.value)}
@@ -2458,7 +2463,7 @@ export function OtClient({
                           )
                         </option>
                       ))}
-                    </NativeSelect>
+                    </select>
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60">
@@ -2487,13 +2492,13 @@ export function OtClient({
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm resize-none"
                     />
                   </div>
-                  <Button
+                  <button
                     type="submit"
                     disabled={isPending}
                     className="w-full bg-rose-500 hover:bg-rose-500 text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Logging..." : "Log LOP"}
-                  </Button>
+                  </button>
                 </form>
               </CardContent>
             </Card>
@@ -2515,14 +2520,15 @@ export function OtClient({
                   payouts
                 </p>
               </div>
-              <Button
+              <button
+                type="button"
                 onClick={handleExportCsv}
                 disabled={payrollRows.length === 0}
                 className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs px-3 h-9 rounded-lg"
               >
                 <Download className="size-4" />
                 Export to CSV
-              </Button>
+              </button>
             </CardHeader>
             <CardContent className="p-0">
               {payrollRows.length === 0 ? (
@@ -2603,7 +2609,7 @@ export function OtClient({
                   className="grid gap-4 sm:grid-cols-2"
                 >
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Working Start
                     </label>
                     <MnxInput
@@ -2619,7 +2625,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Working End
                     </label>
                     <MnxInput
@@ -2635,7 +2641,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Grace Before Start
                     </label>
                     <MnxInput
@@ -2652,7 +2658,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Grace After End
                     </label>
                     <MnxInput
@@ -2668,7 +2674,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Default Working Minutes
                     </label>
                     <MnxInput
@@ -2685,7 +2691,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Minimum OT Minutes
                     </label>
                     <MnxInput
@@ -2701,7 +2707,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Weekly Working Days
                     </label>
                     <MnxInput
@@ -2718,7 +2724,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Default Break Window
                     </label>
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -2758,7 +2764,7 @@ export function OtClient({
                     </div>
                   </div>
                   <div className="sm:col-span-2">
-                    <Button
+                    <button
                       type="submit"
                       disabled={isPending}
                       className="w-full bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
@@ -2766,7 +2772,7 @@ export function OtClient({
                       {isPending
                         ? "Saving working hours..."
                         : "Save Organisation Hours"}
-                    </Button>
+                    </button>
                   </div>
                 </form>
               </CardContent>
@@ -2784,7 +2790,7 @@ export function OtClient({
                   className="grid gap-4 sm:grid-cols-2"
                 >
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Shift Name
                     </label>
                     <MnxInput
@@ -2797,7 +2803,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Start Time
                     </label>
                     <MnxInput
@@ -2813,7 +2819,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">End Time</label>
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">End Time</label>
                     <MnxInput
                       type="time"
                       value={shiftForm.endTime}
@@ -2824,7 +2830,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Expected Minutes
                     </label>
                     <MnxInput
@@ -2841,7 +2847,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Minimum OT Minutes
                     </label>
                     <MnxInput
@@ -2857,7 +2863,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Grace Before Start
                     </label>
                     <MnxInput
@@ -2874,7 +2880,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Grace After End
                     </label>
                     <MnxInput
@@ -2890,7 +2896,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Working Days
                     </label>
                     <MnxInput
@@ -2934,26 +2940,26 @@ export function OtClient({
                     </label>
                   </div>
                   <div className="sm:col-span-2 flex gap-3">
-                    <Button
+                    <button
                       type="submit"
                       disabled={isPending}
                       className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                     >
                       {shiftForm.id ? "Update Shift" : "Create Shift"}
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       type="button"
-                      variant="outline"
                       onClick={resetShiftForm}
+                      className="py-2.5 px-4 rounded-xl font-semibold text-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
                     >
                       Reset
-                    </Button>
+                    </button>
                   </div>
                 </form>
 
                 <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="overflow-x-auto">
-                    <OperationalTable className="mnx-workspace-table">
+                    <OperationalTable>
                       <thead>
                         <tr>
                           <th>Name</th>
@@ -2967,7 +2973,7 @@ export function OtClient({
                         {shifts.map((shift) => (
                           <tr
                             key={shift.id}
-                            className="mnx-row-link"
+                            className="cursor-pointer"
                             onClick={() =>
                               setShiftForm({
                                 ...shift,
@@ -2976,10 +2982,10 @@ export function OtClient({
                             }
                           >
                             <td className="font-medium">{shift.name}</td>
-                            <td className="mnx-numeric">
+                            <td className="font-mono tabular-nums">
                               {shift.startTime} - {shift.endTime}
                             </td>
-                            <td className="mnx-numeric">
+                            <td className="font-mono tabular-nums">
                               {shift.expectedWorkingMinutes} mins
                             </td>
                             <td>{shift.isActive ? "ACTIVE" : "INACTIVE"}</td>
@@ -3004,7 +3010,7 @@ export function OtClient({
                   onSubmit={handleAssignShift}
                   className="grid gap-4 sm:grid-cols-3"
                 >
-                  <NativeSelect
+                  <select
                     value={shiftAssignmentUserId}
                     onChange={(e) => setShiftAssignmentUserId(e.target.value)}
                     className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
@@ -3015,8 +3021,8 @@ export function OtClient({
                         {employee.name}
                       </option>
                     ))}
-                  </NativeSelect>
-                  <NativeSelect
+                  </select>
+                  <select
                     value={shiftAssignmentShiftId}
                     onChange={(e) => setShiftAssignmentShiftId(e.target.value)}
                     className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
@@ -3029,8 +3035,9 @@ export function OtClient({
                           {shift.name}
                         </option>
                       ))}
-                  </NativeSelect>
-                  <DateInput
+                  </select>
+                  <input
+                    type="date"
                     value={shiftAssignmentStartDate}
                     onChange={(e) =>
                       setShiftAssignmentStartDate(e.target.value)
@@ -3038,19 +3045,19 @@ export function OtClient({
                     className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                   />
                   <div className="sm:col-span-3">
-                    <Button
+                    <button
                       type="submit"
                       disabled={isPending}
                       className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                     >
                       Save Shift Assignment
-                    </Button>
+                    </button>
                   </div>
                 </form>
 
                 <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="overflow-x-auto">
-                    <OperationalTable className="mnx-workspace-table">
+                    <OperationalTable>
                       <thead>
                         <tr>
                           <th>Employee</th>
@@ -3068,7 +3075,7 @@ export function OtClient({
                                 {assignment?.shift.name ||
                                   "Organisation Working Hours"}
                               </td>
-                              <td className="mnx-numeric">
+                              <td className="font-mono tabular-nums">
                                 {assignment?.startDate
                                   ? new Date(
                                       assignment.startDate,
@@ -3096,7 +3103,7 @@ export function OtClient({
               <CardContent>
                 <form onSubmit={handleSaveSettings} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Standard Shift Hours
                     </label>
                     <MnxInput
@@ -3114,7 +3121,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       OT Multiplier
                     </label>
                     <MnxInput
@@ -3132,7 +3139,7 @@ export function OtClient({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="mnx-dashboard-spec-label">
+                    <label className="text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
                       Legacy Grace Minutes
                     </label>
                     <MnxInput
@@ -3148,13 +3155,13 @@ export function OtClient({
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
                     />
                   </div>
-                  <Button
+                  <button
                     type="submit"
                     disabled={isPending}
                     className="w-full bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100"
                   >
                     {isPending ? "Saving..." : "Save OT Rate Rules"}
-                  </Button>
+                  </button>
                 </form>
               </CardContent>
             </Card>
@@ -3197,13 +3204,13 @@ export function OtClient({
                             {slab.compOffDays} days
                           </OperationalTableCell>
                           <OperationalTableCell className="text-right">
-                            <Button
-                              size="sm"
+                            <button
+                              type="button"
                               onClick={() => handleRemoveSlab(index)}
                               className="h-7 w-7 p-0 bg-transparent border border-rose-600 dark:border-rose-400 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center rounded"
                             >
                               <Trash className="size-3.5" />
-                            </Button>
+                            </button>
                           </OperationalTableCell>
                         </tr>
                       ))}
@@ -3229,12 +3236,13 @@ export function OtClient({
                       className="flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:text-slate-400"
                     />
                   </div>
-                  <Button
+                  <button
+                    type="button"
                     onClick={handleAddSlab}
                     className="flex h-9 items-center gap-1 bg-(--frappe-primary) px-3 text-sm text-slate-900 dark:text-slate-100 hover:bg-(--frappe-primary)"
                   >
                     <Plus className="size-3.5" /> Add
-                  </Button>
+                  </button>
                 </div>
               </CardContent>
             </Card>
@@ -3297,7 +3305,7 @@ export function OtClient({
                             (Matches ID)
                           </span>
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.employeeNumber}
                           onChange={(e) =>
                             setImportMappings({
@@ -3315,7 +3323,7 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
@@ -3325,7 +3333,7 @@ export function OtClient({
                             (Matches Email)
                           </span>
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.officialEmail}
                           onChange={(e) =>
                             setImportMappings({
@@ -3343,7 +3351,7 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
@@ -3353,7 +3361,7 @@ export function OtClient({
                             (Matches Name)
                           </span>
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.employeeName}
                           onChange={(e) =>
                             setImportMappings({
@@ -3371,7 +3379,7 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
@@ -3381,7 +3389,7 @@ export function OtClient({
                             (Required)
                           </span>
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.attendanceDate}
                           onChange={(e) =>
                             setImportMappings({
@@ -3398,14 +3406,14 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
                         <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Check-in / Clock-in Time
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.checkIn}
                           onChange={(e) =>
                             setImportMappings({
@@ -3423,14 +3431,14 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
                         <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Check-out / Clock-out Time
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.checkOut}
                           onChange={(e) =>
                             setImportMappings({
@@ -3448,14 +3456,14 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
                         <label className="text-xs font-bold uppercase tracking-wider text-slate-500/60 dark:text-slate-400/60 flex items-center justify-between">
                           Total Hours Worked
                         </label>
-                        <NativeSelect
+                        <select
                           value={importMappings.totalHours}
                           onChange={(e) =>
                             setImportMappings({
@@ -3473,12 +3481,13 @@ export function OtClient({
                               {h}
                             </option>
                           ))}
-                        </NativeSelect>
+                        </select>
                       </div>
                     </div>
 
                     <div className="pt-2 flex justify-end">
-                      <Button
+                      <button
+                        type="button"
                         onClick={() => {
                           if (!importMappings.attendanceDate) {
                             toast.error("Attendance Date column is required");
@@ -3509,7 +3518,7 @@ export function OtClient({
                         className="bg-(--frappe-primary) hover:bg-(--frappe-primary) text-slate-900 dark:text-slate-100 flex items-center gap-1.5"
                       >
                         <Check className="size-4" /> Import and Calculate OT
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -3549,7 +3558,7 @@ export function OtClient({
                   <p>
                     • Smaller imports recalculate OT inline. Large imports
                     return the punch import summary first and let you run{" "}
-                    <span className="mnx-numeric">
+                    <span className="font-mono tabular-nums">
                       Recompute Month OT Records
                     </span>{" "}
                     separately for a faster and more reliable result.
@@ -3596,7 +3605,7 @@ export function OtClient({
                       <div className="rounded-xl border border-amber-600/35 dark:border-amber-400/35 bg-amber-600/10 dark:bg-amber-400/10 p-3 text-xs font-semibold text-amber-600 dark:text-amber-400">
                         Large file import completed without inline OT
                         recalculation to avoid the page hanging. Use{" "}
-                        <span className="mnx-numeric">
+                        <span className="font-mono tabular-nums">
                           Recompute Month OT Records
                         </span>{" "}
                         for{" "}
@@ -3639,23 +3648,24 @@ export function OtClient({
             month: "short",
             year: "numeric",
           })}`}
-          className="mnx-people-dialog-compact"
+          size="compact"
           footer={
-            <div className="mnx-panel-actions">
-              <Button
-                size="sm"
-                variant="outline"
+            <div className="flex items-center justify-end gap-2 flex-wrap">
+              <button
+                type="button"
                 onClick={() => setAdjustingRecord(null)}
+                className="py-2.5 px-4 rounded-xl font-semibold text-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
               >
                 Cancel
-              </Button>
-              <Button
-                size="sm"
+              </button>
+              <button
+                type="button"
                 onClick={handleSaveAdjustments}
                 disabled={isPending}
+                className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {isPending ? "Applying..." : "Save overrides"}
-              </Button>
+              </button>
             </div>
           }
         >
