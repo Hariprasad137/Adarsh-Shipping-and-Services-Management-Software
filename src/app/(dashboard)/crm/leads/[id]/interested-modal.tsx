@@ -15,9 +15,9 @@ interface InterestedModalProps {
 }
 
 const fieldClass =
-  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600";
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-primary";
 const requiredFieldClass =
-  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600";
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-primary/40 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-primary";
 const microLabelClass =
   "block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1";
 
@@ -38,7 +38,7 @@ function ToggleSwitch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-4.5 w-8 items-center rounded-full transition-colors shrink-0 ${
-        checked ? "bg-indigo-600" : "bg-slate-200 dark:bg-slate-700"
+        checked ? "bg-primary" : "bg-slate-200 dark:bg-slate-700"
       }`}
     >
       <span
@@ -283,7 +283,7 @@ export function InterestedModal({
     <WorkspaceDialogLayer
       open
       onClose={onClose}
-      size="workspace"
+      size="wide"
       labelledBy="interested-modal-title"
     >
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -325,7 +325,7 @@ export function InterestedModal({
               onClick={() => setActiveTab("Sea")}
               className={`flex items-center justify-center gap-2 min-w-[220px] px-8 py-2 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === "Sea"
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
@@ -338,7 +338,7 @@ export function InterestedModal({
               onClick={() => setActiveTab("Air")}
               className={`flex items-center justify-center gap-2 min-w-[220px] px-8 py-2 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === "Air"
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
@@ -386,7 +386,7 @@ export function InterestedModal({
                       onClick={() => setServiceScope(opt.key)}
                       className={`flex items-center justify-center gap-2 ${opt.width} px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                         serviceScope === opt.key
-                          ? "bg-indigo-600 text-white shadow-sm"
+                          ? "bg-primary text-primary-foreground shadow-sm"
                           : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -438,7 +438,7 @@ export function InterestedModal({
               </div>
 
               {isFutureFollowUp && (
-                <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-800 space-y-2 animate-in fade-in duration-200 mb-2">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-2 animate-in fade-in duration-200 mb-2">
                   <label className={microLabelClass}>
                     Reminder Date & Time *
                   </label>
@@ -447,7 +447,7 @@ export function InterestedModal({
                     required
                     value={followUpReminderDate}
                     onChange={(e) => setFollowUpReminderDate(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-primary/40 rounded-lg text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary"
                   />
                 </div>
               )}
@@ -597,7 +597,7 @@ export function InterestedModal({
                       <label className={microLabelClass}>
                         {seaLclFcl === "LCL"
                           ? "No. of Packages"
-                          : "No. of Containers"}{" "}
+                          : "No. of Containers"}{""}
                         {!isPerishable && !isFutureFollowUp && "*"}
                       </label>
                       <input
@@ -950,7 +950,7 @@ export function InterestedModal({
                   placeholder="Provide a brief reason for changing the status of this lead..."
                   value={changeRemarks}
                   onChange={(e) => setChangeRemarks(e.target.value)}
-                  className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600 min-h-[50px]"
+                  className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-primary min-h-[50px]"
                 />
               </div>
             </div>
@@ -980,7 +980,7 @@ export function InterestedModal({
             type="submit"
             form="interested-enquiry-form"
             disabled={isSubmitting}
-            className="px-5 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-lg text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all disabled:opacity-60"
+            className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-bold shadow-lg shadow-primary/25 transition-all disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Save Enquiry Details"}
           </button>

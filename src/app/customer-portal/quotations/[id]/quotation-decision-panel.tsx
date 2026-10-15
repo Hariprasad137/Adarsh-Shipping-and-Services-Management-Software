@@ -17,7 +17,7 @@ type PortalQuotationDecisionPanelProps = {
 };
 
 const TEXTAREA_CLASSES =
-  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed min-h-24 resize-y";
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30 disabled:opacity-60 disabled:cursor-not-allowed min-h-24 resize-y";
 
 function statusBadgeClasses(status: string, canRespond: boolean) {
   if (status === "DECLINED") {
@@ -145,7 +145,7 @@ export function PortalQuotationDecisionPanel({
                 onClick={() =>
                   submitDecision("ACCEPTED", acceptanceRemarks.trim() || undefined)
                 }
-                className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {isPending && activeDecision === "ACCEPTED"
                   ? "Accepting..."

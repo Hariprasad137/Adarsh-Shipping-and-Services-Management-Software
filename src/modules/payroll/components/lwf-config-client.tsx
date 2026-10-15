@@ -17,7 +17,7 @@ import { saveLwfConfigAction, deleteLwfConfigAction } from "@/modules/payroll/st
 const btnDestructiveSm =
   "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
 const btnPrimary =
-  "py-2 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+  "py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export type LwfConfigRow = {
   id: string;

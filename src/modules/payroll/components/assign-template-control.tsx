@@ -39,7 +39,7 @@ export function AssignTemplateControl({
       <select
         value={templateId}
         onChange={(e) => setTemplateId(e.target.value)}
-        className="w-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20"
+        className="w-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-sm px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
       >
         {templates.map((t) => (
           <option key={t.id} value={t.id}>{t.name}</option>

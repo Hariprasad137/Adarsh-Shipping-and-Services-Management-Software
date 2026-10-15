@@ -38,7 +38,7 @@ import {
 } from "@/modules/customer-portal/shipments";
 
 const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  default: "bg-primary/5 text-primary border-primary/30",
   warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
   success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
   secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
@@ -106,7 +106,7 @@ export default async function CustomerPortalShipmentsPage({
           value={data.summary.awaitingCustomerAction}
           helper="Jobs with checklist or query follow-up"
           icon={<TriangleAlert size={16} />}
-          tone={data.summary.awaitingCustomerAction > 0 ? "warning" : "primary"}
+          tone={data.summary.awaitingCustomerAction > 0 ? "warning" :"primary"}
         />
         <StatCard
           title="Recently Completed"
@@ -124,7 +124,7 @@ export default async function CustomerPortalShipmentsPage({
       <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
         <div className="p-5 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
               <Filter size={16} />
             </span>
             <div>
@@ -149,7 +149,7 @@ export default async function CustomerPortalShipmentsPage({
                   name="q"
                   defaultValue={data.filters.q}
                   placeholder="Job number, shipment title, or customer ref"
-                  className="w-full pl-10 px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700"
+                  className="w-full pl-10 px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30"
                 />
               </div>
             </div>
@@ -210,7 +210,7 @@ export default async function CustomerPortalShipmentsPage({
             <div className="flex items-end gap-2 lg:col-span-12">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+                className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-lg shadow-primary/25 transition-all active:scale-[0.99]"
               >
                 <ListFilter className="size-3.5" />
                 Apply Filters
@@ -280,7 +280,7 @@ export default async function CustomerPortalShipmentsPage({
                       <OperationalTableCell className="font-medium">
                         <Link
                           href={shipment.href}
-                          className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                          className="text-primary hover:text-primary transition-colors"
                         >
                           {shipment.jobNumber}
                         </Link>
@@ -363,7 +363,7 @@ function FilterSelect({
       <select
         name={name}
         defaultValue={value}
-        className="mt-2 w-full px-3 py-2.5 pr-8 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700"
+        className="mt-2 w-full px-3 py-2.5 pr-8 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30"
       >
         <option value="">All</option>
         {options.map((option) => (
@@ -387,7 +387,7 @@ function StatCard({
   value: number;
   helper: string;
   icon: ReactNode;
-  tone?: "primary" | "warning";
+  tone?: "primary" |"warning";
 }) {
   return (
     <WorkspaceMetric

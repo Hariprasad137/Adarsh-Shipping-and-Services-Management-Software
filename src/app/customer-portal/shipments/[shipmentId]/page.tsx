@@ -34,7 +34,7 @@ import { CustomerShipmentUploadCard } from "./customer-shipment-upload-card";
 import { DocumentsTableClient } from "./documents-table-client";
 
 const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  default: "bg-primary/5 text-primary border-primary/30",
   warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
   success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
   secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
@@ -163,7 +163,7 @@ function ShipmentOverviewCard({
   return (
     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
       <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
           <FolderKanban size={16} />
         </span>
         <div>
@@ -382,7 +382,7 @@ function RecentUpdatesCard({
   return (
     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
       <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
           <PackageCheck size={16} />
         </span>
         <div>
@@ -410,11 +410,11 @@ function RecentUpdatesCard({
                 >
                   <div className="relative flex w-12 shrink-0 justify-center">
                     {!isLast ? (
-                      <span className="absolute bottom-[-1.5rem] left-1/2 top-11 w-px -translate-x-1/2 bg-indigo-100 dark:bg-indigo-900" />
+                      <span className="absolute bottom-[-1.5rem] left-1/2 top-11 w-px -translate-x-1/2 bg-primary/10" />
                     ) : null}
-                    <div className="relative mt-1 flex h-11 w-11 items-center justify-center rounded-full border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-500/10">
-                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-full border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900">
-                        <Check className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <div className="relative mt-1 flex h-11 w-11 items-center justify-center rounded-full border border-primary/30 bg-primary/5">
+                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-full border border-primary/30 bg-white dark:bg-slate-900">
+                        <Check className="size-3.5 text-primary" />
                       </div>
                     </div>
                   </div>

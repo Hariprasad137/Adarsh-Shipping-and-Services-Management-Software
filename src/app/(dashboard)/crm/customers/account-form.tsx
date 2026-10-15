@@ -135,9 +135,9 @@ const paymentTermsList = [
 ];
 
 const fieldClass =
-  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700";
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-primary focus:border-primary/30";
 const smallFieldClass =
-  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700";
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-3 focus:ring-primary focus:border-primary/30";
 const microLabelClass =
   "block mb-1 text-[9px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400";
 const labelClass =
@@ -385,7 +385,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
       <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-2 mb-2">
           <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
-            <User className="size-4.5 text-indigo-600 dark:text-indigo-400" />
+            <User className="size-4.5 text-primary" />
             <span>Customer Profile</span>
           </h3>
           {!isEdit && (
@@ -393,7 +393,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
             <button
               type="button"
               onClick={handleDemoFill}
-              className="px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-800 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+              className="px-3 py-1 bg-primary/5 text-primary hover:bg-primary/10 border border-primary/30 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
               Demo Fill
             </button>
@@ -411,7 +411,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                   value="Business"
                   checked={customerSubType === "Business"}
                   onChange={() => setCustomerSubType("Business")}
-                  className="accent-indigo-600 size-4"
+                  className="accent-primary size-4"
                 />
                 <span>Business</span>
               </label>
@@ -422,7 +422,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                   value="Individual"
                   checked={customerSubType === "Individual"}
                   onChange={() => setCustomerSubType("Individual")}
-                  className="accent-indigo-600 size-4"
+                  className="accent-primary size-4"
                 />
                 <span>Individual</span>
               </label>
@@ -503,7 +503,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
       {/* ─── SECTION 2: CONTACT DETAILS ────────────────────────────────────── */}
       <div className="space-y-4">
         <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-          <Mail className="size-4 text-indigo-600 dark:text-indigo-400" />
+          <Mail className="size-4 text-primary" />
           <span>Contact Information</span>
         </h3>
 
@@ -576,7 +576,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                     initialData?.communicationChannels?.includes("EMAIL") ??
                     true
                   }
-                  className="accent-indigo-600 rounded"
+                  className="accent-primary rounded"
                 />
                 <span>Email Notifications</span>
               </label>
@@ -587,7 +587,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                   defaultChecked={
                     initialData?.communicationChannels?.includes("SMS") ?? false
                   }
-                  className="accent-indigo-600 rounded"
+                  className="accent-primary rounded"
                 />
                 <span>SMS Alert</span>
               </label>
@@ -614,7 +614,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
               onClick={() => setActiveTab(tab.key)}
               className={`pb-3 px-5 text-xs font-bold uppercase tracking-wider border-b-3 -mb-[3px] transition-all cursor-pointer ${
                 activeTab === tab.key
-                  ? "border-indigo-600 text-slate-900 dark:text-slate-100"
+                  ? "border-primary text-slate-900 dark:text-slate-100"
                   : "border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
               }`}
             >
@@ -691,7 +691,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                       defaultChecked={
                         initialData?.taxPreference !== "Tax Exempt"
                       }
-                      className="accent-indigo-600 size-4"
+                      className="accent-primary size-4"
                     />
                     <span>Taxable</span>
                   </label>
@@ -703,7 +703,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                       defaultChecked={
                         initialData?.taxPreference === "Tax Exempt"
                       }
-                      className="accent-indigo-600 size-4"
+                      className="accent-primary size-4"
                     />
                     <span>Tax Exempt</span>
                   </label>
@@ -808,7 +808,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
             <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
-                  <MapPin className="size-4 text-indigo-600 dark:text-indigo-400" />
+                  <MapPin className="size-4 text-primary" />
                   <span>Billing Address</span>
                 </h4>
               </div>
@@ -917,14 +917,14 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
             <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
-                  <MapPin className="size-4 text-indigo-600 dark:text-indigo-400" />
+                  <MapPin className="size-4 text-primary" />
                   <span>Shipping Address</span>
                 </h4>
                 {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
                 <button
                   type="button"
                   onClick={handleCopyBillingAddress}
-                  className="flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer bg-transparent border-0"
+                  className="flex items-center gap-1 text-[10px] text-primary font-bold hover:underline cursor-pointer bg-transparent border-0"
                 >
                   <ArrowDown className="size-3" />
                   <span>Copy Billing Address</span>
@@ -1037,7 +1037,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
         {activeTab === "REMARKS" && (
           <div className="p-6 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl space-y-4 animate-in fade-in duration-150">
             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <Notebook className="size-4.5 text-indigo-600 dark:text-indigo-400" />
+              <Notebook className="size-4.5 text-primary" />
               <span>Customer Remarks & Notes</span>
             </h4>
             <div>
@@ -1070,7 +1070,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
         >
           <Save className="size-4" />
           <span>

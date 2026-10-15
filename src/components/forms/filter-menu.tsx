@@ -66,7 +66,7 @@ export function FilterMenu({
           {typeof activeCount === "number" && activeCount > 0 ? (
             <i
               aria-label={`${activeCount} active filters`}
-              className="not-italic inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold"
+              className="not-italic inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold"
             >
               {activeCount}
             </i>
@@ -145,7 +145,7 @@ export function CategorizedFilterMenuPanel({
                 </span>
                 <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
                   {section.active ? (
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                   ) : null}
                   <span className="truncate max-w-36">{section.value}</span>
                 </span>
@@ -163,7 +163,7 @@ export function CategorizedFilterMenuPanel({
                             type="checkbox"
                             checked={option.selected}
                             onChange={option.onSelect}
-                            className="w-4 h-4 accent-indigo-600 shrink-0"
+                            className="w-4 h-4 accent-primary shrink-0"
                           />
                           <span className="min-w-0">
                             <span className="block text-sm text-slate-800 dark:text-slate-200 truncate">
@@ -187,7 +187,7 @@ export function CategorizedFilterMenuPanel({
                     <button
                       type="button"
                       onClick={section.onViewAll}
-                      className="mt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-2"
+                      className="mt-1 text-xs font-semibold text-primary hover:text-primary px-2"
                     >
                       {section.viewAllLabel}
                     </button>
@@ -232,7 +232,7 @@ export function FilterActiveLinks({
       {clearHref ? (
         <Link
           href={clearHref}
-          className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+          className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold text-primary hover:text-primary"
         >
           {clearLabel}
         </Link>

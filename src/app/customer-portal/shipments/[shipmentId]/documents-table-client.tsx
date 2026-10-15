@@ -18,7 +18,7 @@ type ShipmentDocument = CustomerPortalShipmentDetailData["documents"][number];
 const DOCUMENT_TABLE_COL_SPAN = 4;
 
 const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  default: "bg-primary/5 text-primary border-primary/30",
   warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
   success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
   secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
@@ -160,7 +160,7 @@ function DocumentRow({ document }: { document: ShipmentDocument }) {
           <div className="flex min-w-0 items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
             {document.latestFileName ? (
               <>
-                <Download className="size-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <Download className="size-3.5 shrink-0 text-primary" />
                 <span className="truncate underline underline-offset-3">
                   {document.latestFileName}
                 </span>

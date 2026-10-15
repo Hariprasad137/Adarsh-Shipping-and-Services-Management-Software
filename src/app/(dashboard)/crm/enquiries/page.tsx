@@ -202,7 +202,7 @@ export default async function CrmEnquiriesPage({
                       }
                     >
                       {serviceEnquiries.length > 1 ? (
-                        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
+                        <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-primary">
                           <GitBranch className="size-3" />
                           Split route
                         </span>

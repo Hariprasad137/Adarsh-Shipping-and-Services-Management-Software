@@ -290,7 +290,7 @@ export function HrmsIncentivesClient({
                           <button
                             className={
                               selected?.id === row.id
-                                ? "py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all"
+                                ? "py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg transition-all"
                                 : "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all"
                             }
                             onClick={() => openRow(row)}
@@ -381,7 +381,7 @@ export function HrmsIncentivesClient({
 
                   <div className="flex justify-end">
                     <button
-                      className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
                       onClick={() => void save()}
                       disabled={saving}
                     >

@@ -522,7 +522,7 @@ export function AccountingRoutePageHeader({
                   <ChevronRight aria-hidden="true" size={14} className="text-slate-300 dark:text-slate-700" />
                 ) : null}
                 {breadcrumb.href && !isCurrent ? (
-                  <Link href={breadcrumb.href} className="hover:text-indigo-600 dark:hover:text-indigo-400">
+                  <Link href={breadcrumb.href} className="hover:text-primary">
                     {breadcrumb.label}
                   </Link>
                 ) : (
@@ -637,7 +637,7 @@ export function AccountingRecordCard({
   return (
     <button
       className={cn(
-        "rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-indigo-300 dark:hover:border-indigo-700",
+        "rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-primary/30",
         className,
       )}
       type="button"
@@ -658,7 +658,7 @@ export function AccountingTable({
   return (
     <WorkspaceTable
       className={cn(
-        "min-w-208 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-white dark:[&_thead_th]:bg-slate-900 [&_tbody_tr:focus-within]:bg-indigo-50/40 dark:[&_tbody_tr:focus-within]:bg-indigo-500/10",
+        "min-w-208 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-white dark:[&_thead_th]:bg-slate-900 [&_tbody_tr:focus-within]:bg-primary/5",
         className,
       )}
       scrollLabel={scrollLabel ?? sectionTableLabel ?? "Accounting records"}
@@ -676,7 +676,7 @@ export function AccountingActionLink({
   children: ReactNode;
   className?: string;
   href: string;
-  variant?: "primary" | "secondary" | "destructive";
+  variant?: "primary" |"secondary" | "destructive";
 }) {
   return (
     <ButtonLink

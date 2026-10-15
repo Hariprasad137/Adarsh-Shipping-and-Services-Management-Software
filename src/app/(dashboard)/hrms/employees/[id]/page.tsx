@@ -36,7 +36,7 @@ export default async function EmployeeDetailPage({
     <div className="space-y-6">
       <BreadcrumbLabel segment={id} label={safeUser.name} />
       {!safeUser.active && (
-        <span className="self-start rounded-full bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 text-xs text-indigo-700 dark:text-indigo-400">
+        <span className="self-start rounded-full bg-primary/5 px-2 py-0.5 text-xs text-primary">
           {safeUser.employeeInvitations.length > 0
             ? "Invitation pending"
             : "Login disabled"}

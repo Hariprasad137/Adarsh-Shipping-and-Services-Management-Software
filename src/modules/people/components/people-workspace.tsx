@@ -432,11 +432,11 @@ export type SemanticHue =
 
 const HUE_TONE: Record<SemanticHue, { icon: string; value: string }> = {
   primary: {
-    icon: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    icon: "bg-primary/5 text-primary",
     value: "text-slate-900 dark:text-slate-100",
   },
   info: {
-    icon: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    icon: "bg-primary/5 text-primary",
     value: "text-slate-900 dark:text-slate-100",
   },
   success: {
@@ -600,7 +600,7 @@ export function PeopleRecordLink({
 }) {
   return (
     <Link
-      className="hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors"
+      className="hover:text-primary transition-colors"
       href={href}
     >
       {children}
@@ -636,10 +636,10 @@ export function PeopleLinkCard({
 }) {
   return (
     <Link
-      className="group flex items-center gap-3 min-h-26 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-colors"
+      className="group flex items-center gap-3 min-h-26 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-primary/30 hover:bg-primary/5 transition-colors"
       href={href}
     >
-      <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 grid place-items-center shrink-0 [&_svg]:size-4">
+      <span className="w-9 h-9 rounded-lg bg-primary/5 text-primary grid place-items-center shrink-0 [&_svg]:size-4">
         {icon ?? <ArrowRight aria-hidden="true" />}
       </span>
       <span className="min-w-0">
@@ -651,7 +651,7 @@ export function PeopleLinkCard({
         </small>
       </span>
       <ArrowRight
-        className="ml-auto size-4 text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+        className="ml-auto size-4 text-slate-400 dark:text-slate-500 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
         aria-hidden="true"
       />
     </Link>

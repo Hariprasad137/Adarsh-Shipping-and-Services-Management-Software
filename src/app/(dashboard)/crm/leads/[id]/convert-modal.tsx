@@ -66,7 +66,7 @@ export function ConvertModal({ leadId, leadName, companyName, onClose }: Convert
 
         <form id="convert-lead-form" onSubmit={handleConvert} className="space-y-5 p-5">
           <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-lg flex items-start gap-3">
-            <AlertCircle className="size-5 text-indigo-600 shrink-0 mt-0.5" />
+            <AlertCircle className="size-5 text-primary shrink-0 mt-0.5" />
             <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               Converting lead <strong className="text-slate-800 dark:text-slate-100">{leadName}</strong> will establish:
               <ul className="list-disc pl-4 mt-1.5 space-y-1">
@@ -84,7 +84,7 @@ export function ConvertModal({ leadId, leadName, companyName, onClose }: Convert
               id="create-deal-checkbox"
               checked={createDeal}
               onChange={(e) => setCreateDeal(e.target.checked)}
-              className="size-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+              className="size-4 rounded border-slate-300 dark:border-slate-600 text-primary focus:ring-0 focus:ring-offset-0 cursor-pointer"
             />
             <label htmlFor="create-deal-checkbox" className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide cursor-pointer select-none">
               Create a new Deal for this account
@@ -106,7 +106,7 @@ export function ConvertModal({ leadId, leadName, companyName, onClose }: Convert
                     placeholder="e.g. 50000"
                     value={dealAmount}
                     onChange={(e) => setDealAmount(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary"
                     required={createDeal}
                   />
                 </div>
@@ -116,7 +116,7 @@ export function ConvertModal({ leadId, leadName, companyName, onClose }: Convert
                     type="date"
                     value={dealCloseDate}
                     onChange={(e) => setDealCloseDate(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary"
                     required={createDeal}
                   />
                 </div>
@@ -137,7 +137,7 @@ export function ConvertModal({ leadId, leadName, companyName, onClose }: Convert
             type="submit"
             form="convert-lead-form"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60"
+            className="px-4 py-2 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 disabled:opacity-60"
           >
             {isSubmitting ? "Converting..." : "Convert lead"}
           </button>

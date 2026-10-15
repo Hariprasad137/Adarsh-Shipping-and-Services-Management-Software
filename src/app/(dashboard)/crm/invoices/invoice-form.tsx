@@ -39,9 +39,9 @@ interface InvoiceFormProps {
 }
 
 const fieldClass =
-  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-50";
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-primary focus:border-primary/30 disabled:opacity-50";
 const cellFieldClass =
-  "w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-50";
+  "w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary/30 disabled:opacity-50";
 const microLabelClass =
   "block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5";
 const sectionHeadingClass =
@@ -242,7 +242,7 @@ export function InvoiceForm({
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
         <h3 className={sectionHeadingClass}>
-          <FileText className="size-4 text-indigo-600 dark:text-indigo-400" />
+          <FileText className="size-4 text-primary" />
           <span>Basic Document Information</span>
         </h3>
 
@@ -334,7 +334,7 @@ export function InvoiceForm({
       {/* ─── SECTION: RELATED PARTIES ───────────────────────────────────── */}
       <div className="space-y-4">
         <h3 className={sectionHeadingClass}>
-          <Building className="size-4 text-indigo-600 dark:text-indigo-400" />
+          <Building className="size-4 text-primary" />
           <span>Related Parties & Ownership</span>
         </h3>
 
@@ -423,7 +423,7 @@ export function InvoiceForm({
           <button
             type="button"
             onClick={handleAddItem}
-            className="flex items-center gap-1 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer"
+            className="flex items-center gap-1 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-primary rounded-lg cursor-pointer"
           >
             <Plus className="size-3.5" />
             <span>Add Item Row</span>
@@ -645,7 +645,7 @@ export function InvoiceForm({
           </div>
           <div className="flex justify-between text-base font-black text-slate-900 dark:text-slate-100 pt-1">
             <span>Grand Total</span>
-            <span className="text-indigo-600 dark:text-indigo-400">
+            <span className="text-primary">
               ₹
               {totals.total.toLocaleString("en-IN", {
                 minimumFractionDigits: 2,
@@ -669,7 +669,7 @@ export function InvoiceForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
         >
           <Save className="size-4.5" />
           <span>

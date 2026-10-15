@@ -341,7 +341,7 @@ function MonolithSidebarUserMenu({
           role="menu"
         >
           <header className="flex items-center gap-2.5 p-3 border-b border-slate-800">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-700 text-xs font-bold text-white">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
               {initials(userName)}
             </span>
             <div className="min-w-0">

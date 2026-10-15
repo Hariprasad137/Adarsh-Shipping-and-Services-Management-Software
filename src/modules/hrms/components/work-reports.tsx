@@ -190,7 +190,7 @@ function formatDateTime(value: string | Date | null) {
 
 function valueLabel(value: unknown) {
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return"—";
   return String(value);
 }
 
@@ -710,7 +710,7 @@ export function WorkReportsView({
                   </div>
                   <div>
                     <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {selectedReport.user.employeeNumber ?? "—"} ·{" "}
+                      {selectedReport.user.employeeNumber ?? "—"} ·{""}
                       {selectedReport.user.name}
                     </h3>
                     <span
@@ -937,7 +937,7 @@ export function WorkReportsView({
         onClose={() => {
           if (!submitting) setShowAddModal(false);
         }}
-        size="workspace"
+        size="wide"
         labelledBy="add-work-report-title"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 p-4 sm:p-6">

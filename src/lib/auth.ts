@@ -74,6 +74,15 @@ class MfaRequiredError extends CredentialsSignin {
 class MfaInvalidError extends CredentialsSignin {
   code = "mfa_invalid";
 }
+/** Thrown when the account/IP is locked out from repeated failures. Carries
+ *  the retry delay so the UI can show a countdown instead of a generic error. */
+class AccountLockedError extends CredentialsSignin {
+  code: string;
+  constructor(retryAfterMs: number) {
+    super();
+    this.code = `account_locked:${Math.max(1, Math.ceil(retryAfterMs / 1000))}`;
+  }
+}
 
 type SessionUserPayload = {
   id: string;
@@ -149,7 +158,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             userAgent,
             reason: `Locked, retry in ${Math.ceil((lock.retryAfterMs ?? 0) / 1000)}s`,
           });
-          return null;
+          throw new AccountLockedError(lock.retryAfterMs ?? 0);
         }
 
         const user = await db.user.findFirst({

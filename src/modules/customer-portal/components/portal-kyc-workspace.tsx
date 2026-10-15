@@ -74,7 +74,7 @@ type ShipmentRequirementCategoryGroup = {
 };
 
 const FIELD_CLASSES =
-  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30 disabled:opacity-60 disabled:cursor-not-allowed";
 
 function getRequirementStatus(requirement: PortalDocumentRequirementSummary) {
   const submissionStatus = requirement.customerSubmissions[0]?.status;
@@ -469,7 +469,7 @@ export function PortalKycWorkspace({
                   onClick={() => setFilterMode(item.key as FilterMode)}
                   className={
                     isActive
-                      ? "py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all"
+                      ? "py-1.5 px-3 bg-primary text-primary-foreground font-semibold text-xs rounded-lg shadow-lg shadow-primary/25 transition-all"
                       : "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
                   }
                 >
@@ -490,7 +490,7 @@ export function PortalKycWorkspace({
 
       {filteredShipments.length === 0 ? (
         <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center shadow-xs">
-          <UploadCloud className="mx-auto size-10 text-indigo-500 dark:text-indigo-400 opacity-60" />
+          <UploadCloud className="mx-auto size-10 text-primary opacity-60" />
           <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">
             No matching shipments
           </h3>
@@ -517,11 +517,11 @@ export function PortalKycWorkspace({
                   <button
                     type="button"
                     onClick={() => toggleShipment(group.shipment.id)}
-                    className="w-full rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-left transition-colors hover:bg-white dark:hover:bg-slate-900 hover:border-indigo-300 dark:hover:border-indigo-700"
+                    className="w-full rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-left transition-colors hover:bg-white dark:hover:bg-slate-900 hover:border-primary/30"
                   >
                     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                       <div className="flex items-start gap-3">
-                        <span className="mt-1 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400">
+                        <span className="mt-1 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-primary">
                           {isExpanded ? (
                             <ChevronDown size={18} />
                           ) : (
@@ -530,7 +530,7 @@ export function PortalKycWorkspace({
                         </span>
                         <div className="min-w-0 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-[11px] font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                            <p className="text-[11px] font-bold tracking-widest text-primary uppercase">
                               {group.shipment.jobNumber}
                             </p>
                             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent">
@@ -558,7 +558,7 @@ export function PortalKycWorkspace({
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-3 text-sm">
-                            <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1 font-semibold text-indigo-700 dark:text-indigo-400">
+                            <span className="rounded-full bg-primary/5 px-3 py-1 font-semibold text-primary">
                               <span className="font-mono">
                                 {group.uploadedCount}
                               </span>{" "}
@@ -736,7 +736,7 @@ export function PortalKycWorkspace({
                                                 requirement,
                                               )
                                             }
-                                            className="inline-flex items-center gap-2 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                                            className="inline-flex items-center gap-2 py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
                                           >
                                             <CheckCircle2 size={14} />
                                             {isConfirming
@@ -853,7 +853,7 @@ export function PortalKycWorkspace({
           <div className="space-y-5">
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                <span className="text-[11px] font-bold tracking-widest text-primary uppercase">
                   {uploadTarget.jobNumber}
                 </span>
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent">
@@ -922,7 +922,7 @@ export function PortalKycWorkspace({
                 type="button"
                 onClick={handleUploadSubmit}
                 disabled={uploading || !selectedFile}
-                className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {uploading ? "Uploading..." : "Upload Document"}
               </button>

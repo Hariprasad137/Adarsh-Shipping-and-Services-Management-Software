@@ -223,7 +223,7 @@ export function LetterPreparationPage() {
               type="submit"
               form="letter-preparation-form"
               disabled={submitting || !wizardUserId || !wizardTemplateId}
-              className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="size-4 animate-spin" />

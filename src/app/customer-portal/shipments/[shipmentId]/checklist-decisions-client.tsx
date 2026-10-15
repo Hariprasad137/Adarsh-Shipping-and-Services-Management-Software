@@ -20,7 +20,7 @@ type ChecklistItem = NonNullable<
 >["checklists"][number];
 
 const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  default: "bg-primary/5 text-primary border-primary/30",
   warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
   success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
   secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
@@ -158,7 +158,7 @@ export function ChecklistDecisionsClient({
                         {item.isDownloadable && item.downloadHref ? (
                           <a
                             href={item.downloadHref}
-                            className="inline-flex flex-col gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
+                            className="inline-flex flex-col gap-1 text-primary hover:underline"
                           >
                             <span>{item.versionLabel || "Checklist File"}</span>
                             {item.fileName ? (
@@ -192,7 +192,7 @@ export function ChecklistDecisionsClient({
                                 }));
                                 setReviewChecklistId(item.id);
                               }}
-                              className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                              className="py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
                             >
                               Review And Decide
                             </button>
@@ -322,7 +322,7 @@ export function ChecklistDecisionsClient({
                   disabled={
                     isPending && activeChecklistId === reviewChecklist.id
                   }
-                  className="min-h-[200px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-[200px] w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Remarks are optional for approval and useful for rejection.
@@ -359,7 +359,7 @@ export function ChecklistDecisionsClient({
                     onClick={() =>
                       handleDecision(reviewChecklist.id, "APPROVED")
                     }
-                    className="h-10 flex-1 basis-0 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                    className="h-10 flex-1 basis-0 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {isPending && activeChecklistId === reviewChecklist.id
                       ? "Submitting..."

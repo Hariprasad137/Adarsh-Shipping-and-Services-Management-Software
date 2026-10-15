@@ -211,7 +211,7 @@ function AccountingAction({
   type = "button",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "destructive";
+  variant?: "primary" |"secondary" | "destructive";
 }) {
   const tone =
     variant === "primary"
@@ -241,7 +241,7 @@ function AccountingActionLink({
   children: ReactNode;
   className?: string;
   href: string;
-  variant?: "primary" | "secondary" | "destructive";
+  variant?: "primary" |"secondary" | "destructive";
 }) {
   const tone =
     variant === "primary"
@@ -1122,7 +1122,7 @@ export function AccountingNewItemForm({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-6 text-center transition hover:border-indigo-300 dark:hover:border-indigo-700"
+                className="flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-6 text-center transition hover:border-primary/30"
               >
                 {draft.imageDataUrl ? (
                   <Image

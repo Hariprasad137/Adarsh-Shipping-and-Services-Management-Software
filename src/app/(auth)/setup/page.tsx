@@ -138,7 +138,7 @@ export default function SetupPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-1.5 py-3.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-1.5 py-3.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -156,7 +156,7 @@ export default function SetupPage() {
           </form>
 
           <PublicInset className="mt-4.5 flex items-center gap-2.5 text-[10px] leading-[1.55]">
-            <ShieldCheck className="size-4.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            <ShieldCheck className="size-4.5 shrink-0 text-primary" />
             <span>
               Setup is blocked after the first platform administrator exists.
             </span>

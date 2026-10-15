@@ -21,7 +21,7 @@ const inputClass =
   "h-9 w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
 
 const primaryBtnClass =
-  "inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+  "inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 const secondaryBtnClass =
   "py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
@@ -187,7 +187,7 @@ export default function CareerResumesPage() {
             <div
               key={r.id}
               className={`relative flex flex-col gap-3 p-4 ${
-                r.isBase ? "border-(--frappe-primary) shadow-xs" : "border-slate-200/90 dark:border-slate-800"
+                r.isBase ? "border-(--frappe-primary) shadow-xs" :"border-slate-200/90 dark:border-slate-800"
               } rounded-2xl border bg-white dark:bg-slate-900`}
             >
               {r.isBase && (

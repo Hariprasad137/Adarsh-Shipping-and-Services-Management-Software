@@ -381,7 +381,7 @@ export default async function AttendancePage() {
           detail={`${myLeaveRequests.length} requests in flight`}
         />
         <PeopleSummary
-          hue={canApprove && pendingApprovals.length > 0 ? "warning" : "primary"}
+          hue={canApprove && pendingApprovals.length > 0 ? "warning" :"primary"}
           icon={<ShieldCheck aria-hidden="true" />}
           label="Pending approvals"
           value={pendingApprovals.length}
@@ -410,7 +410,7 @@ export default async function AttendancePage() {
           }
         />
         <PeopleSummary
-          hue={pendingOtCount > 0 ? "warning" : "primary"}
+          hue={pendingOtCount > 0 ? "warning" :"primary"}
           icon={<TimerReset aria-hidden="true" />}
           label="Pending OT review"
           value={pendingOtCount}
@@ -520,7 +520,7 @@ export default async function AttendancePage() {
           <div className="grid gap-4">
             {priorityCards.map((card) => (
               <article
-                className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-linear-to-b from-indigo-50/40 dark:from-indigo-500/5 to-transparent"
+                className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-primary/5"
                 key={card.title}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -532,7 +532,7 @@ export default async function AttendancePage() {
                       {card.title}
                     </strong>
                   </div>
-                  <span className="shrink-0 min-w-13 min-h-13 px-3 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100 text-lg font-bold grid place-items-center text-center">
+                  <span className="shrink-0 min-w-13 min-h-13 px-3 rounded-xl border border-primary/30 bg-primary/5 text-slate-900 dark:text-slate-100 text-lg font-bold grid place-items-center text-center">
                     {card.value}
                   </span>
                 </div>
@@ -572,7 +572,7 @@ export default async function AttendancePage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {lanes.map((lane) => (
             <article
-              className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-linear-to-b from-indigo-50/40 dark:from-indigo-500/5 to-transparent"
+              className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-primary/5"
               key={lane.title}
             >
               <div className="flex items-start justify-between gap-3">
@@ -591,7 +591,7 @@ export default async function AttendancePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {lane.links.map((link) => (
                   <Link
-                    className="grid gap-1 p-3 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-colors"
+                    className="grid gap-1 p-3 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-primary/30 hover:bg-primary/5 transition-colors"
                     href={link.href}
                     key={link.href}
                   >
@@ -744,7 +744,7 @@ export default async function AttendancePage() {
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
+            <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary grid place-items-center [&_svg]:size-4">
               <Settings2 aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -759,7 +759,7 @@ export default async function AttendancePage() {
             </div>
           </article>
           <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
+            <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary grid place-items-center [&_svg]:size-4">
               <Clock3 aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -774,7 +774,7 @@ export default async function AttendancePage() {
             </div>
           </article>
           <article className="grid grid-cols-[auto_1fr] gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 items-start">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 grid place-items-center [&_svg]:size-4">
+            <div className="w-10 h-10 rounded-lg bg-primary/5 text-primary grid place-items-center [&_svg]:size-4">
               <Fingerprint aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -793,7 +793,7 @@ export default async function AttendancePage() {
               className={cn(
                 "w-10 h-10 rounded-lg grid place-items-center [&_svg]:size-4",
                 nextHoliday
-                  ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                  ? "bg-primary/5 text-primary"
                   : "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400",
               )}
             >

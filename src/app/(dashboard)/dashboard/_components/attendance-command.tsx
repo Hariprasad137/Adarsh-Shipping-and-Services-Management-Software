@@ -93,7 +93,7 @@ function AttendanceTimer({
   }, [status, startingValue]);
 
   return (
-    <span className="font-mono text-3xl font-extrabold tracking-wider text-indigo-950 dark:text-indigo-300">
+    <span className="font-mono text-3xl font-extrabold tracking-wider text-primary">
       {formatClock(parseClock(startingValue) + elapsedSeconds)}
     </span>
   );
@@ -285,10 +285,10 @@ export function AttendanceCommand({
             </div>
             <div className="text-sm font-semibold text-slate-400 dark:text-slate-500 tracking-wider uppercase mb-1">Time worked</div>
             <div className="flex items-center justify-center space-x-2 [text-shadow:0_2px_10px_rgba(99,102,241,0.18)]">
-              {profile.attendanceStatus === "CHECKED_OUT" ? <Check size={20} style={{ color: "var(--frappe-primary)" }} /> : null}
-              {profile.attendanceStatus === "CHECKED_IN" ? <Clock3 size={20} style={{ color: "var(--frappe-primary)" }} /> : null}
-              {profile.attendanceStatus === "ON_BREAK" ? <Coffee size={20} style={{ color: "var(--frappe-primary)" }} /> : null}
-              {profile.attendanceStatus === "YET_TO_CHECK_IN" ? <Play size={20} style={{ color: "var(--frappe-primary)" }} fill="currentColor" /> : null}
+              {profile.attendanceStatus === "CHECKED_OUT" ? <Check size={20} style={{ color:"var(--frappe-primary)" }} /> : null}
+              {profile.attendanceStatus === "CHECKED_IN" ? <Clock3 size={20} style={{ color:"var(--frappe-primary)" }} /> : null}
+              {profile.attendanceStatus === "ON_BREAK" ? <Coffee size={20} style={{ color:"var(--frappe-primary)" }} /> : null}
+              {profile.attendanceStatus === "YET_TO_CHECK_IN" ? <Play size={20} style={{ color:"var(--frappe-primary)" }} fill="currentColor" /> : null}
               <AttendanceTimer
                 key={`${profile.attendanceStatus}-${profile.totalInTime}`}
                 status={profile.attendanceStatus}
@@ -364,7 +364,7 @@ export function AttendanceCommand({
         <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div
             className="flex items-start space-x-2.5 p-3 rounded-xl border"
-            style={{ backgroundColor: "var(--frappe-primary-soft)", borderColor: "var(--frappe-primary-soft-border)" }}
+            style={{ backgroundColor: "var(--frappe-primary-soft)", borderColor:"var(--frappe-primary-soft-border)" }}
           >
             <ShieldCheck size={16} className="flex-shrink-0 mt-0.5" style={{ color: "var(--frappe-primary)" }} />
             <div>

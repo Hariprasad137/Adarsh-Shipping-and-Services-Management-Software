@@ -72,7 +72,7 @@ export default async function CustomerPortalApprovalsPage() {
               <div className="border-t border-slate-100 dark:border-slate-800 mt-4 pt-4 flex justify-end">
                 <Link
                   href={approval.href}
-                  className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors"
+                  className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-primary/30 hover:text-primary transition-colors"
                 >
                   <span>Review And Approve</span>
                   <ArrowRight size={14} />

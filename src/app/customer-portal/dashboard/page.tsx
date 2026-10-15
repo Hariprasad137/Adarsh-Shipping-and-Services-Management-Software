@@ -32,7 +32,7 @@ import { requirePortalSession } from "@/modules/customer-portal/auth";
 import { getCustomerPortalDashboardData } from "@/modules/customer-portal/dashboard";
 
 const BADGE_TONE_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+  default: "bg-primary/5 text-primary border-primary/30",
   warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
   success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
   secondary: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
@@ -64,7 +64,7 @@ function PrimaryLink({ href, children }: { href: string; children: ReactNode }) 
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+      className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-lg shadow-primary/25 transition-all active:scale-[0.99]"
     >
       {children}
     </Link>
@@ -74,7 +74,7 @@ function PrimaryLink({ href, children }: { href: string; children: ReactNode }) 
 function PanelHeader({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
   return (
     <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-      <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+      <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
         {icon}
       </span>
       <div>
@@ -150,7 +150,7 @@ export default async function CustomerPortalDashboardPage() {
           href="/customer-portal/notifications"
           icon={<Bell size={16} />}
           tone={
-            dashboard.topStats.unreadNotifications > 0 ? "warning" : "primary"
+            dashboard.topStats.unreadNotifications > 0 ? "warning" :"primary"
           }
         />
       </CustomerPortalMetrics>
@@ -193,7 +193,7 @@ function StatCard({
   helper: string;
   href: string;
   icon: ReactNode;
-  tone?: "primary" | "warning";
+  tone?: "primary" |"warning";
 }) {
   return (
     <WorkspaceMetric
@@ -262,7 +262,7 @@ function ActionRequiredTable({
                     <OperationalTableCell className="font-medium">
                       <Link
                         href={item.href}
-                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                        className="text-primary hover:text-primary transition-colors"
                       >
                         {item.jobNumber}
                       </Link>
@@ -323,7 +323,7 @@ function RecentUpdatesPanel({
             <Link
               key={item.id}
               href={item.href}
-              className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
+              className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
@@ -394,7 +394,7 @@ function OutstandingQueriesTable({
                     <OperationalTableCell className="font-medium">
                       <Link
                         href={query.href}
-                        className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                        className="text-primary hover:text-primary transition-colors"
                       >
                         {query.jobNumber}
                       </Link>
@@ -502,7 +502,7 @@ function DocumentStatusCard({
                         <OperationalTableCell className="font-medium">
                           <Link
                             href={item.href}
-                            className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                            className="text-primary hover:text-primary transition-colors"
                           >
                             {item.jobNumber}
                           </Link>
@@ -549,7 +549,7 @@ function NotificationSummaryCard({
     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
       <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
             <Bell size={16} />
           </span>
           <div>
@@ -659,7 +659,7 @@ function ServiceFeedbackCard({
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
+                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -690,7 +690,7 @@ function ServiceFeedbackCard({
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-sm"
+                    className="block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>

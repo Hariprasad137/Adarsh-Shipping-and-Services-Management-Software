@@ -81,7 +81,7 @@ export function RemarksModal({ leadId, onClose, onSuccess }: RemarksModalProps) 
             placeholder="State the reason why the client is not interested (e.g. Price too high, chose competitor, no requirement at present)..."
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
-            className="w-full p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 placeholder:text-slate-400 min-h-[80px]"
+            className="w-full p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary placeholder:text-slate-400 min-h-[80px]"
           />
         </form>
 

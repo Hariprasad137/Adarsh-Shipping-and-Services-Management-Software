@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { FormEvent, MouseEvent as ReactMouseEvent } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -39,12 +39,12 @@ function MonolithPetGraphic() {
         </g>
 
         <g className={styles.leftEar}>
-          <path d="m60 132-22 8v34l22 8Z" />
-          <path className={styles.earSignal} d="M28 135c-9 11-9 34 0 45" />
+          <rect x="30" y="138" width="20" height="36" rx="9" />
+          <path className={styles.earSignal} d="M22 138c-9 11-9 34 0 45" />
         </g>
         <g className={styles.rightEar}>
-          <path d="m300 132 22 8v34l-22 8Z" />
-          <path className={styles.earSignal} d="M332 135c9 11 9 34 0 45" />
+          <rect x="310" y="138" width="20" height="36" rx="9" />
+          <path className={styles.earSignal} d="M338 138c9 11 9 34 0 45" />
         </g>
 
         <g className={styles.antenna}>
@@ -57,27 +57,23 @@ function MonolithPetGraphic() {
         </g>
 
         <g className={styles.facePatch}>
-          <rect
+          <path
             className={styles.patchBox}
-            x="122"
-            y="136"
-            width="38"
-            height="38"
-            rx="9"
+            d="M116 128h30l20 20v32h-50Z"
           />
           <g className={styles.patchEye}>
             <rect
               className={styles.crossArmA}
-              x="128"
-              y="151"
+              x="127"
+              y="150"
               width="26"
               height="8"
               rx="4"
             />
             <rect
               className={styles.crossArmB}
-              x="128"
-              y="151"
+              x="127"
+              y="150"
               width="26"
               height="8"
               rx="4"
@@ -170,6 +166,11 @@ export function MonolithLogisticsLogin() {
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [needsMfa, setNeedsMfa] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
+  const [gameActive, setGameActive] = useState(false);
+  const [gameTarget, setGameTarget] = useState<{ x: number; y: number } | null>(null);
+  const gameRoundRef = useRef(0);
+  const gameScoreRef = useRef(0);
+  const gameTimeoutRef = useRef<number | null>(null);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -273,18 +274,102 @@ export function MonolithLogisticsLogin() {
     };
   }, []);
 
+  const GAME_ROUNDS = 5;
+  const GAME_TARGET_LIFETIME_MS = 1100;
+
+  function clearGameTimeout() {
+    if (gameTimeoutRef.current !== null) {
+      window.clearTimeout(gameTimeoutRef.current);
+      gameTimeoutRef.current = null;
+    }
+  }
+
+  function spawnGameTarget() {
+    const x = 16 + Math.random() * 68;
+    const y = 22 + Math.random() * 56;
+    setGameTarget({ x, y });
+    setPetMessage(
+      `Round ${gameRoundRef.current + 1}/${GAME_ROUNDS} · Score ${gameScoreRef.current} — tap the pulse!`,
+    );
+    clearGameTimeout();
+    gameTimeoutRef.current = window.setTimeout(() => {
+      advanceGameRound(false);
+    }, GAME_TARGET_LIFETIME_MS);
+  }
+
+  function advanceGameRound(hit: boolean) {
+    clearGameTimeout();
+    if (hit) gameScoreRef.current += 1;
+    gameRoundRef.current += 1;
+    setGameTarget(null);
+    if (gameRoundRef.current >= GAME_ROUNDS) {
+      endGame();
+      return;
+    }
+    gameTimeoutRef.current = window.setTimeout(spawnGameTarget, 260);
+  }
+
+  function endGame() {
+    clearGameTimeout();
+    setGameActive(false);
+    setGameTarget(null);
+    const score = gameScoreRef.current;
+    const great = score >= GAME_ROUNDS - 1;
+    setMood(great ? "happy" : "idle");
+    setPetMessage(
+      great
+        ? `Signal lock ${score}/${GAME_ROUNDS}! Reflexes like a docking computer.`
+        : `Signal game: ${score}/${GAME_ROUNDS}. Tap me to run it back.`,
+    );
+  }
+
+  function startGame() {
+    gameRoundRef.current = 0;
+    gameScoreRef.current = 0;
+    setGameActive(true);
+    spawnGameTarget();
+  }
+
+  function hitGameTarget(event: ReactMouseEvent) {
+    event.stopPropagation();
+    setMood("happy");
+    advanceGameRound(true);
+  }
+
   function interactWithPet() {
+    if (busy || gameActive) return;
     if (mood === "idle") {
       setMood("happy");
       setPetMessage("Beep! Good to see you.");
     } else if (mood === "happy") {
       setMood("charging");
       setPetMessage("Charging… 84%");
+    } else if (mood === "charging") {
+      setPetMessage("Signal game! Tap the pulse before it fades.");
+      startGame();
     } else {
       setMood("idle");
       setPetMessage("Ready for another route!");
     }
   }
+
+  // A little autonomous life: when nobody's interacting, the pet occasionally
+  // glances around on its own instead of sitting perfectly still.
+  useEffect(() => {
+    if (mood !== "idle" || gameActive) return;
+    const glanceInterval = window.setInterval(() => {
+      if (passwordFocusedRef.current) return;
+      const glanceX = (Math.random() - 0.5) * 1.3;
+      const glanceY = (Math.random() - 0.5) * 0.6;
+      target.current = { x: glanceX, y: glanceY };
+      window.setTimeout(() => {
+        if (!passwordFocusedRef.current) target.current = { x: 0, y: 0 };
+      }, 650 + Math.random() * 400);
+    }, 4800 + Math.random() * 2200);
+    return () => window.clearInterval(glanceInterval);
+  }, [mood, gameActive]);
+
+  useEffect(() => clearGameTimeout, []);
 
   function resetSubmitState() {
     setMessage("");
@@ -341,6 +426,18 @@ export function MonolithLogisticsLogin() {
     }
 
     const code = (result as { code?: string } | undefined)?.code ?? result?.error ?? "";
+
+    if (code.startsWith("account_locked")) {
+      const seconds = Number(code.split(":")[1]) || 60;
+      const minutes = Math.ceil(seconds / 60);
+      setSubmitState("idle");
+      setMood("error");
+      setPetMessage("Too many attempts. Cooling down.");
+      setMessage(
+        `Too many failed attempts. Try again in ${minutes > 1 ? `${minutes} minutes` : `${seconds}s`}.`,
+      );
+      return;
+    }
 
     if (code === "mfa_required") {
       setSubmitState("idle");
@@ -451,6 +548,16 @@ export function MonolithLogisticsLogin() {
             className={styles.petShadow}
             aria-hidden="true"
           />
+
+          {gameTarget ? (
+            <button
+              type="button"
+              className={styles.gameTarget}
+              style={{ left: `${gameTarget.x}%`, top: `${gameTarget.y}%` }}
+              onClick={hitGameTarget}
+              aria-label="Tap the signal"
+            />
+          ) : null}
 
           <p className={styles.petStatus}>
             <i />
@@ -649,7 +756,25 @@ export function MonolithLogisticsLogin() {
                   })
                 }
               >
-                <span>◎</span> Log in with SSO
+                <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M46.5 24.5c0-1.64-.15-3.22-.42-4.73H24v9.02h12.65c-.55 2.95-2.2 5.45-4.68 7.13v5.92h7.58c4.44-4.09 7-10.12 7-17.34Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 47c6.3 0 11.6-2.09 15.46-5.66l-7.58-5.92c-2.1 1.41-4.78 2.24-7.88 2.24-6.06 0-11.2-4.09-13.03-9.59H3.13v6.1A23.99 23.99 0 0 0 24 47Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.97 28.07A14.4 14.4 0 0 1 10.22 24c0-1.41.25-2.78.75-4.07v-6.1H3.13A23.99 23.99 0 0 0 .5 24c0 3.87.93 7.53 2.63 10.17l7.84-6.1Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M24 10.75c3.43 0 6.5 1.18 8.92 3.49l6.69-6.69C35.6 3.87 30.3 1.5 24 1.5a23.99 23.99 0 0 0-21.37 13.1l7.84 6.1C12.8 14.84 17.94 10.75 24 10.75Z"
+                  />
+                </svg>
+                Continue with Google
               </button>
 
               <p className={styles.signup}>

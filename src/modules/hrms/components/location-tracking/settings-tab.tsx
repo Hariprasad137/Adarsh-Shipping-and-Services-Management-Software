@@ -208,7 +208,7 @@ export function SettingsTab() {
           Auto-checkout employee after consecutive capture failures (disabled by default — enable only if this matches an existing business rule)
         </label>
         <div className="mt-4">
-          <button onClick={save} disabled={saving} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
+          <button onClick={save} disabled={saving} className="py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60">
             {saving ? "Saving…" : "Save policy"}
           </button>
         </div>
@@ -222,7 +222,7 @@ export function SettingsTab() {
               Employee-specific overrides take priority over the org policy. Branch/department/designation scoping is supported by the API and data model but has no picker here yet — this org doesn&apos;t currently expose a branch/department list API for the UI to reuse.
             </p>
           </div>
-          <button onClick={() => setOverrideModalOpen(true)} className="py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99]">
+          <button onClick={() => setOverrideModalOpen(true)} className="py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-sm transition-all active:scale-[0.99]">
             Add employee override
           </button>
         </div>
@@ -319,7 +319,7 @@ export function SettingsTab() {
             <button onClick={() => setOverrideModalOpen(false)} disabled={overrideSaving} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60">
               Cancel
             </button>
-            <button onClick={saveOverride} disabled={overrideSaving} className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
+            <button onClick={saveOverride} disabled={overrideSaving} className="py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60">
               {overrideSaving ? "Saving…" : "Save override"}
             </button>
           </div>

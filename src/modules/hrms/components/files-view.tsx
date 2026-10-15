@@ -270,7 +270,7 @@ export function FilesView() {
           </p>
         </div>
         {data?.permissions.canUpload ? (
-          <button onClick={() => setShowUpload((value) => !value)} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60">
+          <button onClick={() => setShowUpload((value) => !value)} className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60">
             <Upload className="size-4" aria-hidden="true" />
             {showUpload ? "Close upload" : "Upload file"}
           </button>
@@ -292,7 +292,7 @@ export function FilesView() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => changeCategory(tab.category)}
-                className={active ? "inline-flex items-center gap-1.5 py-2 px-3.5 bg-indigo-600 text-white font-semibold text-sm rounded-xl shadow-sm transition-all" : "inline-flex items-center gap-1.5 py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"}
+                className={active ? "inline-flex items-center gap-1.5 py-2 px-3.5 bg-primary text-primary-foreground font-semibold text-sm rounded-xl shadow-sm transition-all" :"inline-flex items-center gap-1.5 py-2 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"}
               >
                 <Icon className="size-4" aria-hidden="true" />
                 {tab.label}
@@ -376,7 +376,7 @@ export function FilesView() {
               <button
                 disabled={!selectedFile || uploading}
                 onClick={() => void uploadSelectedFile()}
-                className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 <Upload className="size-4" aria-hidden="true" />
                 {uploading ? "Saving…" : "Save to Shared Drive"}

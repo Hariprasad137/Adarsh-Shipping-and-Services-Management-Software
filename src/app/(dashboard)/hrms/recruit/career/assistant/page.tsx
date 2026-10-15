@@ -131,7 +131,7 @@ export default function CareerAssistantPage() {
             <button
               type="button"
               onClick={newConversation}
-              className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]"
+              className="py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99]"
             >
               Start Chat
             </button>
@@ -184,7 +184,7 @@ export default function CareerAssistantPage() {
               <button
                 type="submit"
                 disabled={!input.trim() || sending}
-                className="flex items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 px-4 text-white shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60"
+                className="flex items-center justify-center rounded-xl bg-primary hover:bg-primary/90 px-4 text-primary-foreground shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
               >
                 <Send size={16} />
               </button>

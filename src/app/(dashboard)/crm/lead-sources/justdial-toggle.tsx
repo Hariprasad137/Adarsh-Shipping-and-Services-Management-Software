@@ -48,7 +48,7 @@ export function JustdialToggle({ initialActive }: JustdialToggleProps) {
         disabled={isPending}
         onClick={handleToggle}
         className={`relative inline-flex h-5.5 w-10 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-          isActive ? "bg-indigo-600" : "bg-slate-200 dark:bg-slate-700"
+          isActive ? "bg-primary" :"bg-slate-200 dark:bg-slate-700"
         }`}
       >
         <span
@@ -56,7 +56,7 @@ export function JustdialToggle({ initialActive }: JustdialToggleProps) {
             isActive ? "translate-x-5" : ""
           }`}
         >
-          {isPending && <Loader2 className="size-2.5 animate-spin text-indigo-600" />}
+          {isPending && <Loader2 className="size-2.5 animate-spin text-primary" />}
         </span>
       </button>
     </div>

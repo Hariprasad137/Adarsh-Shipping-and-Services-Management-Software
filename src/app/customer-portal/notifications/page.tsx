@@ -75,7 +75,7 @@ export default async function CustomerPortalNotificationsPage() {
               className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="flex min-w-0 gap-3">
-                <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
                   {notification.isActionable ? (
                     <CheckSquare size={18} />
                   ) : (
@@ -93,7 +93,7 @@ export default async function CustomerPortalNotificationsPage() {
                           ? "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900"
                           : notification.readAt
                             ? "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent"
-                            : "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900"
+                            : "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-primary/5 text-primary border-primary/30"
                       }
                     >
                       {notification.isActionable
@@ -119,7 +119,7 @@ export default async function CustomerPortalNotificationsPage() {
                   href={notification.link}
                   className={
                     notification.isActionable
-                      ? "shrink-0 inline-flex items-center gap-1.5 py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all"
+                      ? "shrink-0 inline-flex items-center gap-1.5 py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg transition-all"
                       : "shrink-0 inline-flex items-center gap-1.5 py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg transition-all"
                   }
                 >

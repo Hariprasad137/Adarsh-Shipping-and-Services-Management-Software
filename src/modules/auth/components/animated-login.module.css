@@ -8,11 +8,14 @@
 }
 
 .loginPage {
-  --ink: #10110d;
-  --paper: #f7f7f3;
-  --acid: #d0d91a;
-  --muted: #77786f;
-  --line: #dedfd8;
+  --ink: var(--mn-color-text-strong);
+  --paper: var(--mn-color-surface);
+  --acid: var(--mn-color-accent);
+  --acid-text: var(--mn-color-accent-text);
+  --muted: var(--mn-color-text-muted);
+  --line: var(--mn-color-border);
+  --danger: var(--mn-color-danger);
+  --success: var(--mn-color-success);
   --login-shell-width: 1000px;
   position: fixed;
   inset: 0;
@@ -30,8 +33,8 @@
   padding: clamp(12px, 3vmin, 32px);
   color: var(--ink);
   background:
-    radial-gradient(circle at 10% 20%, rgb(208 217 26 / 11%), transparent 25%),
-    linear-gradient(135deg, #e8e9e1, #f7f7f3 52%, #e4e5dd);
+    radial-gradient(circle at 10% 20%, color-mix(in srgb, var(--acid) 11%, transparent), transparent 25%),
+    linear-gradient(135deg, color-mix(in srgb, var(--mn-color-canvas) 92%, var(--paper)), var(--mn-color-canvas) 52%, color-mix(in srgb, var(--mn-color-canvas) 94%, black));
   font-family: var(--mn-font-sans);
 }
 
@@ -59,10 +62,10 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgb(15 16 12 / 8%);
+  border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--paper);
-  box-shadow: 0 42px 75px rgb(15 16 12 / 20%);
+  box-shadow: 0 42px 75px rgb(0 0 0 / 28%);
   animation: cardIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -122,7 +125,7 @@
 
 .brand small {
   margin-top: 4px;
-  color: #80817a;
+  color: #9a9b92;
   font-size: 7px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -213,12 +216,23 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 15px 18px rgb(0 0 0 / 55%));
+  filter:
+    drop-shadow(0 15px 18px rgb(0 0 0 / 55%))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--acid) 32%, transparent));
   transition: filter 640ms cubic-bezier(0.12, 0.86, 0.18, 1);
 }
 
 .petButton:hover .petSvg {
-  filter: drop-shadow(0 19px 24px rgb(0 0 0 / 68%));
+  filter:
+    drop-shadow(0 19px 24px rgb(0 0 0 / 68%))
+    drop-shadow(0 0 26px color-mix(in srgb, var(--acid) 55%, transparent));
+}
+
+.mood-charging .petSvg,
+.mood-happy .petSvg {
+  filter:
+    drop-shadow(0 19px 24px rgb(0 0 0 / 68%))
+    drop-shadow(0 0 30px color-mix(in srgb, var(--acid) 62%, transparent));
 }
 
 .petButton:active .petRig {
@@ -349,8 +363,9 @@
   z-index: 1;
   width: 62%;
   aspect-ratio: 1;
-  border: 1px solid rgb(208 217 26 / 42%);
+  border: 1px solid color-mix(in srgb, var(--acid) 55%, transparent);
   border-radius: 50%;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--acid) 55%, transparent));
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.66);
@@ -449,14 +464,14 @@
 }
 
 .mood-error .liveEye {
-  fill: #f87171;
-  filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.95));
+  fill: var(--danger);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--danger) 90%, transparent));
   animation: deniedEyeBlink 260ms ease-in-out infinite;
 }
 
 .mood-error .petStatus i {
-  background: #f87171;
-  box-shadow: 0 0 14px rgba(248, 113, 113, 0.9);
+  background: var(--danger);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 85%, transparent);
 }
 
 .mood-error .antenna {
@@ -468,20 +483,27 @@
 }
 
 .success .liveEye {
-  fill: #bbf7d0;
-  filter: drop-shadow(0 0 14px rgba(187, 247, 208, 0.95));
+  fill: var(--success);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--success) 90%, transparent));
   animation: grantedEyeBlink 420ms ease-in-out infinite;
 }
 
 .success .petStatus i {
-  background: #bbf7d0;
-  box-shadow: 0 0 14px rgba(187, 247, 208, 0.9);
+  background: var(--success);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--success) 85%, transparent);
 }
 
 .success .energyRing,
 .success .energyRingSecondary {
-  border-color: rgba(187, 247, 208, 0.6);
+  border-color: color-mix(in srgb, var(--success) 60%, transparent);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--success) 55%, transparent));
   animation: energyPulse 1s ease-out 2;
+}
+
+.success .petSvg {
+  filter:
+    drop-shadow(0 19px 24px rgb(0 0 0 / 68%))
+    drop-shadow(0 0 30px color-mix(in srgb, var(--success) 65%, transparent));
 }
 
 .speechBubble {
@@ -492,11 +514,12 @@
   width: max-content;
   max-width: 220px;
   padding: 9px 13px;
-  border: 1px solid rgb(208 217 26 / 38%);
+  border: 1px solid color-mix(in srgb, var(--acid) 42%, transparent);
   border-radius: 999px;
   opacity: 0;
-  color: #e0e765;
-  background: rgb(208 217 26 / 9%);
+  color: color-mix(in srgb, var(--acid) 72%, white);
+  background: color-mix(in srgb, var(--acid) 12%, black);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--acid) 26%, transparent);
   backdrop-filter: blur(12px);
   font-size: 10px;
   pointer-events: none;
@@ -531,6 +554,36 @@
   transform: translateX(-50%);
   animation: shadowIdle 4.2s ease-in-out infinite;
   will-change: transform;
+}
+
+.gameTarget {
+  position: absolute;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--acid) 80%, white);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--acid) 35%, transparent);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--acid) 14%, transparent),
+    0 0 22px color-mix(in srgb, var(--acid) 70%, transparent);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: targetPulse 560ms ease-in-out infinite alternate;
+}
+
+.gameTarget:active {
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+@keyframes targetPulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
 }
 
 .petStatus {
@@ -583,17 +636,17 @@
   height: 38px;
   place-items: center;
   margin: 0 auto 18px;
-  border: 1px solid #e0e1da;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 7px 18px rgb(12 13 9 / 8%);
+  background: var(--paper);
+  box-shadow: 0 7px 18px rgb(0 0 0 / 10%);
 }
 
 .accountIcon span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #171813;
+  background: var(--ink);
 }
 
 .accountIcon i {
@@ -602,7 +655,7 @@
   height: 8px;
   margin-top: 13px;
   border-radius: 10px 10px 4px 4px;
-  background: #171813;
+  background: var(--ink);
 }
 
 .heading {
@@ -612,7 +665,7 @@
 
 .heading p {
   margin: 0 0 9px;
-  color: #9da317;
+  color: var(--acid-text);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -643,7 +696,7 @@
 }
 
 .field > span:first-child {
-  color: #4d4e48;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 650;
 }
@@ -660,8 +713,8 @@
   border: 1px solid var(--line) !important;
   border-radius: 10px !important;
   outline: none !important;
-  color: #191a15 !important;
-  background: #fdfdfa !important;
+  color: var(--ink) !important;
+  background-color: var(--mn-color-surface-soft) !important;
   box-shadow: none !important;
   font-size: 12px;
   transition:
@@ -671,17 +724,17 @@
 }
 
 .loginPage .loginForm .field .inputWrap input::placeholder {
-  color: #b3b4ad;
+  color: var(--muted);
 }
 
 .loginPage .loginForm .field .inputWrap input:focus {
-  border-color: #b7bf17 !important;
-  box-shadow: 0 0 0 4px rgb(208 217 26 / 12%) !important;
+  border-color: var(--acid) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 16%, transparent) !important;
   transform: translateY(-1px);
 }
 
 .loginPage .loginForm .field .inputWrap input[aria-invalid="true"] {
-  border-color: #b85345 !important;
+  border-color: var(--danger) !important;
 }
 
 .valid,
@@ -693,7 +746,7 @@
 }
 
 .valid {
-  color: #859000;
+  color: var(--success);
   font-size: 13px;
 }
 
@@ -702,7 +755,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  color: #77786f;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
 }
@@ -711,7 +764,7 @@
 .textButton:focus-visible,
 .ssoButton:focus-visible,
 .loginButton:focus-visible {
-  outline: 2px solid #aeb614;
+  outline: 2px solid var(--acid);
   outline-offset: 3px;
 }
 
@@ -725,7 +778,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #62635d;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -734,23 +787,23 @@
   width: 14px;
   height: 14px;
   appearance: none;
-  border: 1px solid #aeb614 !important;
+  border: 1px solid var(--acid) !important;
   border-radius: 3px !important;
   background: transparent !important;
   box-shadow: none;
-  accent-color: #b7c012;
+  accent-color: var(--acid);
 }
 
 .loginPage .loginForm .options .remember input[type="checkbox"]:checked {
-  border-color: #b7c012 !important;
-  background: #d0d91a !important;
+  border-color: var(--acid) !important;
+  background: var(--acid) !important;
 }
 
 .loginPage .loginForm .options .remember input[type="checkbox"]:checked::after {
   position: absolute;
   top: 50%;
   left: 50%;
-  color: #11120e !important;
+  color: var(--mn-color-on-accent) !important;
   content: "✓";
   font-size: 10px;
   font-weight: 800;
@@ -760,7 +813,7 @@
 .textButton {
   padding: 0;
   border: 0;
-  color: #555650;
+  color: var(--muted);
   background: transparent;
   font-size: 10px;
   font-weight: 650;
@@ -776,7 +829,7 @@
 .formMessage {
   min-height: 14px;
   margin: -6px 0 -8px;
-  color: #a34336;
+  color: var(--danger);
   font-size: 10px;
 }
 
@@ -797,16 +850,16 @@
 
 .loginButton {
   border: 0;
-  color: #fff;
-  background: #11120e;
-  box-shadow: 0 12px 22px rgb(17 18 14 / 18%);
+  color: var(--mn-color-canvas);
+  background: var(--ink);
+  box-shadow: 0 12px 22px rgb(0 0 0 / 22%);
   font-size: 11px;
   font-weight: 750;
 }
 
 .loginButton:hover:not(:disabled) {
-  background: #222318;
-  box-shadow: 0 15px 28px rgb(17 18 14 / 25%);
+  background: color-mix(in srgb, var(--ink) 86%, var(--acid));
+  box-shadow: 0 15px 28px rgb(0 0 0 / 30%);
   transform: translateY(-2px);
 }
 
@@ -834,7 +887,7 @@
   position: relative;
   height: 1px;
   margin: 4px 0;
-  background: #e2e3dc;
+  background: var(--line);
 }
 
 .divider span {
@@ -842,33 +895,32 @@
   top: 50%;
   left: 50%;
   padding: 0 10px;
-  color: #a2a39d;
+  color: var(--muted);
   background: var(--paper);
   font-size: 9px;
   transform: translate(-50%, -50%);
 }
 
 .ssoButton {
-  border: 1px solid #dadbd4;
-  color: #353630;
+  border: 1px solid var(--line);
+  color: var(--ink);
   background: transparent;
   font-size: 11px;
   font-weight: 650;
 }
 
 .ssoButton:hover:not(:disabled) {
-  border-color: #bfc11e;
+  border-color: var(--acid);
   transform: translateY(-1px);
 }
 
-.ssoButton span {
-  color: #aab311;
-  font-size: 16px;
+.ssoButton svg {
+  flex-shrink: 0;
 }
 
 .signup {
   margin: 4px 0 0;
-  color: #8c8d86;
+  color: var(--muted);
   font-size: 10px;
   text-align: center;
 }
@@ -1099,14 +1151,14 @@
   0%,
   100% {
     opacity: 1;
-    fill: #bbf7d0;
-    filter: drop-shadow(0 0 14px rgba(187, 247, 208, 0.95));
+    fill: var(--success);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--success) 90%, transparent));
     transform: scaleY(1);
   }
   50% {
     opacity: 0.15;
-    fill: #dcfce7;
-    filter: drop-shadow(0 0 3px rgba(220, 252, 231, 0.4));
+    fill: color-mix(in srgb, var(--success) 70%, white);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--success) 40%, transparent));
     transform: scaleY(0.12);
   }
 }
@@ -1115,14 +1167,14 @@
   0%,
   100% {
     opacity: 1;
-    fill: #f87171;
-    filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.95));
+    fill: var(--danger);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--danger) 90%, transparent));
     transform: scaleY(1);
   }
   50% {
     opacity: 0.15;
-    fill: #ef4444;
-    filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.4));
+    fill: color-mix(in srgb, var(--danger) 85%, black);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--danger) 40%, transparent));
     transform: scaleY(0.1);
   }
 }

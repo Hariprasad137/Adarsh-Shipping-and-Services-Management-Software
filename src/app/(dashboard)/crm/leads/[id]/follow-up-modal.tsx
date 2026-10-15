@@ -122,8 +122,8 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
         <form id="lead-follow-up-form" onSubmit={handleSubmit} className="p-5">
           <div className="space-y-5">
             {/* Info/Warning alert matching the design system */}
-            <div className="p-4 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 rounded-xl space-y-2 text-slate-600 dark:text-slate-300">
-              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold text-xs uppercase tracking-wider">
+            <div className="p-4 bg-primary/5 border border-primary/30 rounded-xl space-y-2 text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-wider">
                 <Clock className="size-4" />
                 <span>Follow-up Alert Workflow</span>
               </div>
@@ -131,9 +131,9 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
                 This action will automatically schedule a follow-up alert in 2 hours. If the alert falls outside normal working hours (9:30 AM - 5:30 PM), it will be scheduled for tomorrow morning at 9:30 AM.
               </p>
               {scheduledTime && (
-                <div className="pt-2 flex items-center gap-2 border-t border-indigo-200/70 dark:border-indigo-800/60 text-xs">
+                <div className="pt-2 flex items-center gap-2 border-t border-primary/30 text-xs">
                   <span className="text-slate-500 dark:text-slate-400">Scheduled for:</span>
-                  <span className="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded">
+                  <span className="font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
                     {formatScheduledTime(scheduledTime)}
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
                 placeholder="e.g. Number busy, switched off, customer asked to call back later..."
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
-                className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 placeholder:text-slate-400 min-h-[60px]"
+                className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-primary placeholder:text-slate-400 min-h-[60px]"
               />
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
                 These remarks will be attached to the scheduled follow-up activity task and audit logs.
@@ -173,7 +173,7 @@ export function FollowUpModal({ leadId, status, onClose, onSuccess }: FollowUpMo
             type="submit"
             form="lead-follow-up-form"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60"
+            className="px-4 py-2 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 disabled:opacity-60"
           >
             {isSubmitting ? "Scheduling..." : "Confirm and schedule"}
           </button>

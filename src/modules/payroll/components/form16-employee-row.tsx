@@ -10,7 +10,7 @@ import { markForm16GeneratedAction, markForm16FiledAction } from "@/modules/payr
 const btnSecondarySm =
   "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
 const btnPrimarySm =
-  "py-1.5 px-3 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-xs rounded-lg shadow-xs transition-all active:scale-[0.99] disabled:opacity-60";
+  "py-1.5 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-lg shadow-xs transition-all active:scale-[0.99] disabled:opacity-60";
 
 function Badge({
   children,

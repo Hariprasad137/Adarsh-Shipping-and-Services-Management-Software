@@ -74,7 +74,7 @@ export function MonolithSearchCommand({
         if (!embedded) onClose();
       }}
     >
-      <section
+      <div
         className="mnx-command-dialog"
         role="dialog"
         aria-modal="true"
@@ -225,7 +225,7 @@ export function MonolithSearchCommand({
             <small>{getEmptyMessage(query)}</small>
           </div>
         )}
-      </section>
+      </div>
     </div>
   );
 }

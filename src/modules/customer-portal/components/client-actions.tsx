@@ -26,13 +26,13 @@ import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
 import type { PortalCoordinator } from "@/modules/customer-portal/types";
 
 const FIELD_CLASSES =
-  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30 disabled:opacity-60 disabled:cursor-not-allowed";
 
 const LABEL_CLASSES =
   "block text-[11px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase";
 
 const PRIMARY_BUTTON_CLASSES =
-  "w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60";
+  "w-full py-3.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60";
 
 export function PortalLoginForm() {
   const router = useRouter();
@@ -301,7 +301,7 @@ function PortalShellClientBody({
     <div className="w-full min-h-screen h-screen grid grid-cols-1 lg:grid-cols-[238px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)] overflow-hidden bg-[#fafbff] dark:bg-slate-950 text-slate-900 dark:text-slate-100 isolate">
       <aside className="hidden lg:flex min-w-0 flex-col gap-7 p-6 overflow-y-auto border-r border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative w-9.5 h-9.5 shrink-0 rounded-lg bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 shadow-sm" aria-hidden="true" />
+          <div className="relative w-9.5 h-9.5 shrink-0 rounded-lg bg-primary shadow-sm" aria-hidden="true" />
           <div>
             <strong className="block text-slate-900 dark:text-slate-100 text-[13px] tracking-wider">
               MONOLITH
@@ -326,14 +326,14 @@ function PortalShellClientBody({
                   href={item.href}
                   className={`w-full min-h-[42px] grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-colors ${
                     active
-                      ? "border-indigo-200/70 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100"
+                      ? "border-primary/30 bg-primary/5 text-slate-900 dark:text-slate-100"
                       : "border-transparent text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
                   }`}
                 >
                   <Icon size={17} />
                   <span className="text-sm font-medium truncate">{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="min-w-5 min-h-5 grid place-items-center px-1.5 rounded-full text-white bg-indigo-600 text-[9px] font-extrabold">
+                    <span className="min-w-5 min-h-5 grid place-items-center px-1.5 rounded-full text-primary-foreground bg-primary text-[9px] font-extrabold">
                       {item.badge}
                     </span>
                   )}
@@ -353,7 +353,7 @@ function PortalShellClientBody({
               className={`w-full min-h-[42px] grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 rounded-lg border transition-colors ${
                 pathname === "/customer-portal/profile" ||
                 pathname === "/customer-portal/security"
-                  ? "border-indigo-200/70 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-500/10 text-slate-900 dark:text-slate-100"
+                  ? "border-primary/30 bg-primary/5 text-slate-900 dark:text-slate-100"
                   : "border-transparent text-slate-500 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
@@ -428,9 +428,9 @@ function PortalShellClientBody({
             <button
               type="button"
               onClick={() => router.push("/customer-portal/profile")}
-              className="min-w-0 flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+              className="min-w-0 flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:border-primary/30 transition-colors"
             >
-              <span className="w-8 h-8 shrink-0 grid place-items-center rounded-full text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 text-[10px] font-extrabold">
+              <span className="w-8 h-8 shrink-0 grid place-items-center rounded-full text-primary-foreground bg-primary text-[10px] font-extrabold">
                 {getInitials(portalUser.name)}
               </span>
               <span className="hidden sm:block min-w-0 text-left">
@@ -463,7 +463,7 @@ function PortalShellClientBody({
               href={item.href}
               className={`min-w-0 grid place-items-center gap-1 py-1.5 px-0.5 rounded-lg text-center text-[9px] ${
                 active
-                  ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-500/10"
+                  ? "text-primary bg-primary/5"
                   : "text-slate-500 dark:text-slate-400"
               }`}
             >
@@ -486,7 +486,7 @@ function PortalShellClientBody({
           <div className="grid gap-4">
             <div className="grid gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-primary/30 bg-primary/5 text-primary">
                   <Settings size={18} />
                 </div>
                 <div>
@@ -502,7 +502,7 @@ function PortalShellClientBody({
               <div className="space-y-2">
                 <a
                   href={`mailto:${coordinator.email}`}
-                  className="flex items-center gap-2.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="flex items-center gap-2.5 text-xs text-primary hover:underline"
                 >
                   <Mail size={14} />
                   <span>{coordinator.email}</span>
@@ -510,7 +510,7 @@ function PortalShellClientBody({
                 {coordinator.phone && (
                   <a
                     href={`tel:${coordinator.phone}`}
-                    className="flex items-center gap-2.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="flex items-center gap-2.5 text-xs text-primary hover:underline"
                   >
                     <Phone size={14} />
                     <span>{coordinator.phone}</span>
@@ -540,7 +540,7 @@ function PortalShellClientBody({
                 {coordinator.escalationEmail && (
                   <a
                     href={`mailto:${coordinator.escalationEmail}`}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                    className="text-xs text-primary hover:underline"
                   >
                     {coordinator.escalationEmail}
                   </a>

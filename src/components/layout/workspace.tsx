@@ -21,7 +21,7 @@ function WorkspaceCardInfo({
       <button
         type="button"
         aria-label={ariaLabel}
-        className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40"
+        className="w-5 h-5 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-400 dark:text-slate-500 flex items-center justify-center hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
       >
         <span aria-hidden="true">!</span>
       </button>
@@ -144,7 +144,7 @@ export function WorkspaceSectionHeading({
           {index !== undefined && index !== null && index !== false && index !== "" ? (
             <span
               aria-hidden="true"
-              className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold shrink-0"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary/5 text-primary text-xs font-bold shrink-0"
             >
               {index}
             </span>
@@ -172,7 +172,7 @@ export function WorkspacePanel({
     <section
       className={cn(
         "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs",
-        interactive && "transition-colors hover:border-indigo-300 dark:hover:border-indigo-700 cursor-pointer",
+        interactive && "transition-colors hover:border-primary/30 cursor-pointer",
         className,
       )}
       data-interactive={interactive ? "true" : undefined}
@@ -244,7 +244,7 @@ export function WorkspaceMetric({
 
   const metricClassName = cn(
     "block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs",
-    href && "transition-colors hover:border-indigo-300 dark:hover:border-indigo-700",
+    href && "transition-colors hover:border-primary/30",
     className,
   );
 
@@ -300,7 +300,7 @@ export function WorkspaceField({
 }
 
 const FIELD_CONTROL_CLASSES =
-  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-primary focus:border-primary/30 disabled:opacity-60 disabled:cursor-not-allowed";
 
 export const WorkspaceInput = React.forwardRef<
   HTMLInputElement,
@@ -354,7 +354,7 @@ export const WorkspaceCheckbox = React.forwardRef<
   WorkspaceCheckboxProps
 >(({ className, label, ...props }, ref) => (
   <label className={cn("inline-flex items-center gap-2.5 cursor-pointer", className)}>
-    <input ref={ref} type="checkbox" className="w-4 h-4 accent-indigo-600" {...props} />
+    <input ref={ref} type="checkbox" className="w-4 h-4 accent-primary" {...props} />
     {label ? <em className="not-italic text-sm font-medium text-slate-800 dark:text-slate-200">{label}</em> : null}
   </label>
 ));
@@ -380,7 +380,7 @@ export function WorkspaceProgress({
       aria-valuenow={normalizedValue}
     >
       <span
-        className="block h-full rounded-full bg-indigo-600 transition-all"
+        className="block h-full rounded-full bg-primary transition-all"
         style={{ width: `${normalizedValue}%` }}
       />
     </div>
@@ -453,8 +453,8 @@ const workspaceActionVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg shadow-indigo-600/25",
-        accent: "bg-indigo-600 hover:bg-indigo-700 text-white",
+          "bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25",
+        accent: "bg-primary hover:bg-primary/90 text-primary-foreground",
         secondary:
           "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200",
         outline:
@@ -497,7 +497,7 @@ const workspaceBadgeVariants = cva(
   {
     variants: {
       variant: {
-        accent: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900",
+        accent: "bg-primary/5 text-primary border-primary/30",
         neutral: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent",
         success: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900",
         warning: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900",
@@ -533,7 +533,7 @@ const workspaceAlertVariants = cva(
     variants: {
       variant: {
         danger: "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300",
-        info: "bg-indigo-50/60 dark:bg-indigo-950/40 border-indigo-100 dark:border-indigo-900 text-indigo-900 dark:text-indigo-300",
+        info: "bg-primary/5 border-primary/30 text-primary",
         success: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300",
         warning: "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300",
       },
@@ -632,7 +632,7 @@ const WORKSPACE_STATE_ICON_TONE: Record<
 > = {
   danger: "bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400",
   empty: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
-  loading: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-500 dark:text-indigo-400",
+  loading: "bg-primary/5 text-primary",
   permission: "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400",
 };
 

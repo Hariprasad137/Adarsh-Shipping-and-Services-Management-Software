@@ -118,7 +118,7 @@ export function ImportButtons({
           <button
             type="button"
             onClick={() => setShowViewport(true)}
-            className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer mr-1 animate-pulse"
+            className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-primary px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer mr-1 animate-pulse"
             title="Show live scraper progress window"
           >
             <Monitor className="size-3.5" />
@@ -131,7 +131,7 @@ export function ImportButtons({
           type="button"
           onClick={handleImport}
           disabled={isPending}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-sm cursor-pointer"
+          className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-sm cursor-pointer"
           title="Trigger manual browser scraper run"
         >
           {runningImport ? (
@@ -170,7 +170,7 @@ export function ImportButtons({
 
                 {/* Mock Address Bar */}
                 <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-lg text-xs text-slate-500 dark:text-slate-400 w-full max-w-2xl font-mono select-none">
-                  <Loader2 className="size-3 text-indigo-600 dark:text-indigo-400 animate-spin shrink-0" />
+                  <Loader2 className="size-3 text-primary animate-spin shrink-0" />
                   <span id="justdial-live-viewport-title" className="truncate">
                     {status?.currentUrl ||
                       "https://wap.justdial.com/analytics/enquiries"}
@@ -224,7 +224,7 @@ export function ImportButtons({
                       />
                     ) : (
                       <div className="text-center space-y-2 text-slate-500 dark:text-slate-400">
-                        <Loader2 className="size-8 animate-spin mx-auto text-indigo-600 dark:text-indigo-400" />
+                        <Loader2 className="size-8 animate-spin mx-auto text-primary" />
                         <p className="text-xs">
                           Connecting to headless browser...
                         </p>
@@ -244,7 +244,7 @@ export function ImportButtons({
                   </div>
                   <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-200 dark:border-slate-700">
                     <div
-                      className="bg-indigo-600 h-full transition-all duration-500"
+                      className="bg-primary h-full transition-all duration-500"
                       style={{
                         width: `${
                           status?.totalCount > 0
@@ -260,7 +260,7 @@ export function ImportButtons({
                     />
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
+                    <span className="text-primary font-semibold">
                       Active Step:
                     </span>{" "}
                     {status?.currentStep || "Booting RPA worker..."}
@@ -272,7 +272,7 @@ export function ImportButtons({
               <div className="p-4 bg-white dark:bg-slate-900 flex flex-col justify-between overflow-hidden">
                 <div className="space-y-3 flex flex-col overflow-hidden h-full">
                   <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                    <Terminal className="size-4 text-indigo-600 dark:text-indigo-400" />
+                    <Terminal className="size-4 text-primary" />
                     <span className="font-semibold uppercase tracking-wider">
                       Console Output Logs
                     </span>
