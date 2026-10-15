@@ -1,10 +1,10 @@
 "use client";
 
-import { CrmButton, CrmDialogLayer } from "@/modules/crm/components/workspace/crm-workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
 import React, { useState, useEffect } from "react";
 import { toast } from "@/modules/notifications/client";
-import { Play, Loader2, Monitor, Terminal } from "lucide-react";
+import { Play, Loader2, Monitor, Terminal, X } from "lucide-react";
 import { runJustdialImportAction } from "@/modules/crm/actions";
 
 export function ImportButtons({
@@ -114,26 +114,30 @@ export function ImportButtons({
       <div className="flex items-center gap-2">
         {/* Show Viewport if importer is running */}
         {active && (
-          <CrmButton
+          // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+          <button
+            type="button"
             onClick={() => setShowViewport(true)}
-            className="flex items-center gap-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-accent)] px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer mr-1 animate-pulse"
+            className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer mr-1 animate-pulse"
             title="Show live scraper progress window"
           >
             <Monitor className="size-3.5" />
             <span>Show Viewport</span>
-          </CrmButton>
+          </button>
         )}
 
-        <CrmButton
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
+          type="button"
           onClick={handleImport}
           disabled={isPending}
-          className="flex items-center gap-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] px-4 py-2 rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-sm cursor-pointer"
           title="Trigger manual browser scraper run"
         >
           {runningImport ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Play className="size-4 text-[var(--mnx-text-strong)]" />
+            <Play className="size-4 text-white" />
           )}
           <span>
             {runningImport
@@ -142,31 +146,31 @@ export function ImportButtons({
                 ? "Import Active..."
                 : "Run Import Now"}
           </span>
-        </CrmButton>
+        </button>
       </div>
 
       {/* Embedded Live Browser Viewport Modal */}
       {showViewport && (
-        <CrmDialogLayer
+        <WorkspaceDialogLayer
           open={showViewport}
           onClose={() => setShowViewport(false)}
           size="workspace"
           labelledBy="justdial-live-viewport-title"
         >
-          <div className="relative w-full max-w-5xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-xl shadow-2xl mnx-shadow-panel overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="relative w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
             {/* Mock Browser Header */}
-            <div className="flex items-center justify-between bg-[var(--mnx-surface)] border-b border-[var(--mnx-border)] px-4 py-3 shrink-0">
+            <div className="flex items-center justify-between bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 px-4 py-3 shrink-0">
               <div className="flex items-center gap-6 w-full">
                 {/* Window Dots */}
                 <div className="flex gap-1.5 shrink-0">
-                  <span className="size-3 rounded-full bg-[var(--mnx-danger-bg)]" />
-                  <span className="size-3 rounded-full bg-[var(--mnx-warning-bg)]" />
-                  <span className="size-3 rounded-full bg-[var(--mnx-success-bg)]" />
+                  <span className="size-3 rounded-full bg-rose-500" />
+                  <span className="size-3 rounded-full bg-amber-500" />
+                  <span className="size-3 rounded-full bg-emerald-500" />
                 </div>
 
                 {/* Mock Address Bar */}
-                <div className="flex items-center gap-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] px-3 py-1 rounded-lg text-xs text-[var(--mnx-muted)] w-full max-w-2xl font-mono select-none">
-                  <Loader2 className="size-3 text-[var(--mnx-accent)] animate-spin shrink-0" />
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-lg text-xs text-slate-500 dark:text-slate-400 w-full max-w-2xl font-mono select-none">
+                  <Loader2 className="size-3 text-indigo-600 dark:text-indigo-400 animate-spin shrink-0" />
                   <span id="justdial-live-viewport-title" className="truncate">
                     {status?.currentUrl ||
                       "https://wap.justdial.com/analytics/enquiries"}
@@ -175,25 +179,29 @@ export function ImportButtons({
               </div>
 
               {/* Close/Minimize */}
-              <CrmButton
+              {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+              <button
+                type="button"
                 onClick={() => setShowViewport(false)}
-                className="ml-4 px-3 py-1 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-[var(--mnx-muted)] hover:text-[var(--mnx-text-strong)] rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0"
+                aria-label="Minimize viewport"
+                className="ml-4 flex items-center gap-1 px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0"
               >
+                <X className="size-3.5" />
                 Minimize Viewport
-              </CrmButton>
+              </button>
             </div>
 
             {/* Viewport & Logs Panel Split */}
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--mnx-border)] overflow-hidden grow">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden grow">
               {/* Left Side: Live Screenshot Viewport (2 cols) */}
-              <div className="md:col-span-2 p-4 flex flex-col justify-between bg-[var(--mnx-surface)] overflow-y-auto">
+              <div className="md:col-span-2 p-4 flex flex-col justify-between bg-white dark:bg-slate-900 overflow-y-auto">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[var(--mnx-muted)]">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span className="flex items-center gap-1.5">
-                      <span className="size-2 rounded-full bg-[var(--mnx-success-bg)] animate-pulse" />
+                      <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                       Live Headless Scraper Stream
                     </span>
-                    <span className="font-mono text-[var(--mnx-muted)]">
+                    <span className="font-mono text-slate-500 dark:text-slate-400">
                       {status?.timestamp
                         ? `Updated: ${new Date(status.timestamp).toLocaleTimeString()}`
                         : "Initializing..."}
@@ -201,7 +209,7 @@ export function ImportButtons({
                   </div>
 
                   {/* Screenshot Image Frame */}
-                  <div className="border border-[var(--mnx-border)] rounded-lg bg-[var(--mnx-surface)] overflow-hidden aspect-video relative flex items-center justify-center shadow-inner group">
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/60 overflow-hidden aspect-video relative flex items-center justify-center shadow-inner group">
                     {screenshotUrl ? (
                       <img
                         src={screenshotUrl}
@@ -215,8 +223,8 @@ export function ImportButtons({
                         }}
                       />
                     ) : (
-                      <div className="text-center space-y-2 text-[var(--mnx-muted)]">
-                        <Loader2 className="size-8 animate-spin mx-auto text-[var(--mnx-accent)]" />
+                      <div className="text-center space-y-2 text-slate-500 dark:text-slate-400">
+                        <Loader2 className="size-8 animate-spin mx-auto text-indigo-600 dark:text-indigo-400" />
                         <p className="text-xs">
                           Connecting to headless browser...
                         </p>
@@ -226,17 +234,17 @@ export function ImportButtons({
                 </div>
 
                 {/* Scraper Status details */}
-                <div className="mt-4 p-3 bg-[var(--mnx-surface)] rounded-lg border border-[var(--mnx-border)] space-y-2 shrink-0">
-                  <div className="flex items-center justify-between text-xs font-bold text-[var(--mnx-text-strong)]">
+                <div className="mt-4 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2 shrink-0">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-100">
                     <span>STATUS: {status?.status || "RUNNING"}</span>
                     <span>
                       Ingesting: {status?.processedCount ?? 0} /{" "}
                       {status?.totalCount ?? 0}
                     </span>
                   </div>
-                  <div className="w-full bg-[var(--mnx-surface)] rounded-full h-2 overflow-hidden border border-[var(--mnx-border)]">
+                  <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-200 dark:border-slate-700">
                     <div
-                      className="bg-[var(--mnx-accent)] h-full transition-all duration-500"
+                      className="bg-indigo-600 h-full transition-all duration-500"
                       style={{
                         width: `${
                           status?.totalCount > 0
@@ -251,8 +259,8 @@ export function ImportButtons({
                       }}
                     />
                   </div>
-                  <p className="text-xs text-[var(--mnx-muted)] truncate">
-                    <span className="text-[var(--mnx-accent)] font-semibold">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
                       Active Step:
                     </span>{" "}
                     {status?.currentStep || "Booting RPA worker..."}
@@ -261,31 +269,31 @@ export function ImportButtons({
               </div>
 
               {/* Right Side: Log Console (1 col) */}
-              <div className="p-4 bg-[var(--mnx-surface)] flex flex-col justify-between overflow-hidden">
+              <div className="p-4 bg-white dark:bg-slate-900 flex flex-col justify-between overflow-hidden">
                 <div className="space-y-3 flex flex-col overflow-hidden h-full">
-                  <div className="flex items-center gap-1.5 text-xs text-[var(--mnx-muted)] shrink-0">
-                    <Terminal className="size-4 text-[var(--mnx-accent)]" />
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    <Terminal className="size-4 text-indigo-600 dark:text-indigo-400" />
                     <span className="font-semibold uppercase tracking-wider">
                       Console Output Logs
                     </span>
                   </div>
 
                   {/* Terminal Box */}
-                  <div className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)] p-3 rounded-lg font-mono text-[11px] text-[var(--mnx-success)] overflow-y-auto space-y-1.5 grow leading-relaxed min-h-[180px] md:max-h-full shadow-inner select-text">
+                  <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg font-mono text-[11px] text-emerald-400 overflow-y-auto space-y-1.5 grow leading-relaxed min-h-45 md:max-h-full shadow-inner select-text">
                     {status?.logs && status.logs.length > 0 ? (
                       status.logs.map((log: string, idx: number) => (
                         <div
                           key={idx}
                           className="whitespace-pre-wrap select-text"
                         >
-                          <span className="text-[var(--mnx-muted)] select-none mr-1.5">
+                          <span className="text-slate-500 select-none mr-1.5">
                             &gt;
                           </span>
                           {log}
                         </div>
                       ))
                     ) : (
-                      <div className="text-[var(--mnx-muted)] italic">
+                      <div className="text-slate-500 italic">
                         Initializing console logs output buffer...
                       </div>
                     )}
@@ -294,7 +302,7 @@ export function ImportButtons({
               </div>
             </div>
           </div>
-        </CrmDialogLayer>
+        </WorkspaceDialogLayer>
       )}
     </>
   );
