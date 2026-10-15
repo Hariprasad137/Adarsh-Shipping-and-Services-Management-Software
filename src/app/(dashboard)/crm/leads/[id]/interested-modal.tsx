@@ -1,23 +1,53 @@
 "use client";
 
-import {
-  CrmDialog,
-  CrmInput,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
+import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState, useRef, useEffect } from "react";
 import { toast } from "@/modules/notifications/client";
 import { updateLeadStatusAction } from "@/modules/crm/actions";
-import { Ship, Plane } from "lucide-react";
+import { Ship, Plane, X } from "lucide-react";
 
 interface InterestedModalProps {
   leadId: string;
   lead: any;
   onClose: () => void;
   onSuccess: () => void;
+}
+
+const fieldClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600";
+const requiredFieldClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600";
+const microLabelClass =
+  "block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1";
+
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-4.5 w-8 items-center rounded-full transition-colors shrink-0 ${
+        checked ? "bg-indigo-600" : "bg-slate-200 dark:bg-slate-700"
+      }`}
+    >
+      <span
+        className={`absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full bg-white border border-slate-300 dark:border-slate-500 transition-transform ${
+          checked ? "translate-x-full border-white" : ""
+        }`}
+      />
+    </button>
+  );
 }
 
 export function InterestedModal({
@@ -243,709 +273,719 @@ export function InterestedModal({
     }
   };
 
+  const remarksRequired =
+    lead.status === "NOT_PICKED" ||
+    lead.status === "NOT_REACHABLE" ||
+    isPerishable ||
+    isFutureFollowUp;
+
   return (
-    <CrmDialog
+    <WorkspaceDialogLayer
       open
       onClose={onClose}
-      className="mnx-crm-enquiry-dialog"
-      title="In-Call Enquiry Form"
-      description="Capture the enquiry details discussed during the call and convert the lead into an active enquiry."
       size="workspace"
-      footer={
-        <>
-          <Button
+      labelledBy="interested-modal-title"
+    >
+      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div className="min-w-0">
+            <h2
+              id="interested-modal-title"
+              className="text-xl font-bold text-slate-900 dark:text-slate-100"
+            >
+              In-Call Enquiry Form
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Capture the enquiry details discussed during the call and
+              convert the lead into an active enquiry.
+            </p>
+          </div>
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          >
+            <X size={17} />
+          </button>
+        </div>
+
+        <form
+          id="interested-enquiry-form"
+          onSubmit={handleSave}
+          className="flex flex-col flex-1 overflow-hidden"
+        >
+          {/* Modal Navigation Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-6 py-4 shrink-0">
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("Sea")}
+              className={`flex items-center justify-center gap-2 min-w-[220px] px-8 py-2 rounded-xl text-sm font-semibold transition-all ${
+                activeTab === "Sea"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+              }`}
+            >
+              <Ship className="size-4" />
+              <span>Sea Enquiry</span>
+            </button>
+            {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("Air")}
+              className={`flex items-center justify-center gap-2 min-w-[220px] px-8 py-2 rounded-xl text-sm font-semibold transition-all ${
+                activeTab === "Air"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+              }`}
+            >
+              <Plane className="size-4" />
+              <span>Air Enquiry</span>
+            </button>
+          </div>
+
+          <div className="overflow-y-auto flex-1 px-6 py-5">
+            <div className="space-y-5">
+              <div className="space-y-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+                <div className="space-y-1">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                    Scope of Work
+                  </span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400">
+                    Choose whether the customer needs freight, clearance, or
+                    both.
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {(
+                    [
+                      {
+                        key: "BOTH_FREIGHT_AND_CLEARANCE",
+                        label: "Both Freight and Clearance",
+                        width: "min-w-[220px]",
+                      },
+                      {
+                        key: "ONLY_FREIGHT",
+                        label: "Only Freight",
+                        width: "min-w-[180px]",
+                      },
+                      {
+                        key: "ONLY_CLEARANCE",
+                        label: "Only Clearance",
+                        width: "min-w-[180px]",
+                      },
+                    ] as const
+                  ).map((opt) => (
+                    // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setServiceScope(opt.key)}
+                      className={`flex items-center justify-center gap-2 ${opt.width} px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                        serviceScope === opt.key
+                          ? "bg-indigo-600 text-white shadow-sm"
+                          : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Toggles Panel */}
+              <div className="grid grid-cols-1 gap-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 p-4 md:grid-cols-2">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <span className="text-[11px] font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider block">
+                      Perishable Cargo
+                    </span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">
+                      Marks cargo as perishable (remarks mandatory)
+                    </span>
+                  </div>
+                  <ToggleSwitch
+                    checked={isPerishable}
+                    label="Toggle perishable cargo"
+                    onChange={(checked) => {
+                      setIsPerishable(checked);
+                      if (checked) setIsFutureFollowUp(false);
+                    }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <span className="text-[11px] font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider block">
+                      Future Follow Up
+                    </span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">
+                      Schedule a call reminder (date required)
+                    </span>
+                  </div>
+                  <ToggleSwitch
+                    checked={isFutureFollowUp}
+                    label="Toggle future follow up"
+                    onChange={(checked) => {
+                      setIsFutureFollowUp(checked);
+                      if (checked) setIsPerishable(false);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {isFutureFollowUp && (
+                <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-800 space-y-2 animate-in fade-in duration-200 mb-2">
+                  <label className={microLabelClass}>
+                    Reminder Date & Time *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={followUpReminderDate}
+                    onChange={(e) => setFollowUpReminderDate(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              )}
+
+              {activeTab === "Sea" ? (
+                // SEA ENQUIRY FORM FIELDS
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={microLabelClass}>Direction</label>
+                      <select
+                        value={seaType}
+                        onChange={(e) => setSeaType(e.target.value as any)}
+                        className={fieldClass}
+                      >
+                        <option value="Import">Import</option>
+                        <option value="Export">Export</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Load Type</label>
+                      <select
+                        value={seaLclFcl}
+                        onChange={(e) => setSeaLclFcl(e.target.value as any)}
+                        className={fieldClass}
+                      >
+                        <option value="LCL">
+                          LCL (Less than Container Load)
+                        </option>
+                        <option value="FCL">FCL (Full Container Load)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={microLabelClass}>
+                        POL (Port of Loading){" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. Shanghai, China"
+                        value={pol}
+                        onChange={(e) => setPol(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        POD (Port of Discharge){" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. Chennai, India"
+                        value={pod}
+                        onChange={(e) => setPod(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className={`grid grid-cols-1 gap-4 ${
+                      seaLclFcl === "LCL" ? "md:grid-cols-4" : "md:grid-cols-3"
+                    }`}
+                  >
+                    <div>
+                      <label className={microLabelClass}>
+                        Commodity {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. Auto Parts"
+                        value={seaCommodity}
+                        onChange={(e) => setSeaCommodity(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Weight {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. 1500 KG"
+                        value={seaWeight}
+                        onChange={(e) => setSeaWeight(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    {seaLclFcl === "LCL" ? (
+                      <>
+                        <div>
+                          <label className={microLabelClass}>
+                            Dimensions{" "}
+                            {!isPerishable && !isFutureFollowUp && "*"}
+                          </label>
+                          <input
+                            type="text"
+                            required={!isPerishable && !isFutureFollowUp}
+                            placeholder="e.g. 120x80x60 cm"
+                            value={seaDimensions}
+                            onChange={(e) => setSeaDimensions(e.target.value)}
+                            className={requiredFieldClass}
+                          />
+                        </div>
+                        <div>
+                          <label className={microLabelClass}>
+                            CBM (Volume){" "}
+                            {!isPerishable && !isFutureFollowUp && "*"}
+                          </label>
+                          <input
+                            type="number"
+                            step="any"
+                            required={!isPerishable && !isFutureFollowUp}
+                            placeholder="e.g. 2.5"
+                            value={seaCbm}
+                            onChange={(e) => setSeaCbm(e.target.value)}
+                            className={requiredFieldClass}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <label className={microLabelClass}>
+                          Dimensions / Container type
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 20FT General"
+                          value={seaDimensions}
+                          onChange={(e) => setSeaDimensions(e.target.value)}
+                          className={fieldClass}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                      <label className={microLabelClass}>
+                        {seaLclFcl === "LCL"
+                          ? "No. of Packages"
+                          : "No. of Containers"}{" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder={
+                          seaLclFcl === "LCL"
+                            ? "e.g. 12 boxes"
+                            : "e.g. 2 containers"
+                        }
+                        value={seaPackages}
+                        onChange={(e) => setSeaPackages(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Incoterm</label>
+                      <select
+                        value={seaIncoterm}
+                        onChange={(e) => setSeaIncoterm(e.target.value)}
+                        className={fieldClass}
+                      >
+                        {incotermOptions.map((inc) => (
+                          <option key={inc} value={inc}>
+                            {inc}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Location / Port of Entry
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Chennai Port"
+                        value={seaLocation}
+                        onChange={(e) => setSeaLocation(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={microLabelClass}>
+                        Client Actual Name
+                      </label>
+                      <input
+                        type="text"
+                        value={seaClientName}
+                        onChange={(e) => setSeaClientName(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Business Name</label>
+                      <input
+                        type="text"
+                        value={seaBusinessName}
+                        onChange={(e) => setSeaBusinessName(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                      <label className={microLabelClass}>
+                        Shipment Planning
+                      </label>
+                      <select
+                        value={seaShipmentPlanning}
+                        onChange={(e) =>
+                          setSeaShipmentPlanning(e.target.value)
+                        }
+                        className={fieldClass}
+                      >
+                        {planningOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Shipments Done Before?
+                      </label>
+                      <select
+                        value={seaShipmentsDone}
+                        onChange={(e) =>
+                          setSeaShipmentsDone(e.target.value as any)
+                        }
+                        className={fieldClass}
+                      >
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Purpose of Cargo
+                      </label>
+                      <input
+                        type="text"
+                        value={seaPurpose}
+                        onChange={(e) => setSeaPurpose(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                // AIR ENQUIRY FORM FIELDS
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={microLabelClass}>
+                        AOL (Airport of Loading){" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. London Heathrow (LHR)"
+                        value={aol}
+                        onChange={(e) => setAol(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        AOD (Airport of Discharge){" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. Chennai International (MAA)"
+                        value={aod}
+                        onChange={(e) => setAod(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                      <label className={microLabelClass}>
+                        Commodity {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isPerishable && !isFutureFollowUp}
+                        placeholder="e.g. Electronics"
+                        value={airCommodity}
+                        onChange={(e) => setAirCommodity(e.target.value)}
+                        className={requiredFieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Weight {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="number"
+                          required={!isPerishable && !isFutureFollowUp}
+                          placeholder="e.g. 250"
+                          value={airWeight}
+                          onChange={(e) => setAirWeight(e.target.value)}
+                          className={requiredFieldClass}
+                        />
+                        <select
+                          value={airWeightUnit}
+                          onChange={(e) => setAirWeightUnit(e.target.value)}
+                          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 px-1 focus:outline-none"
+                        >
+                          <option value="KG">KG</option>
+                          <option value="Lbs">Lbs</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Dimensions {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          required={!isPerishable && !isFutureFollowUp}
+                          placeholder="e.g. 50x50x40"
+                          value={airDimensions}
+                          onChange={(e) => setAirDimensions(e.target.value)}
+                          className={requiredFieldClass}
+                        />
+                        <select
+                          value={airDimensionsUnit}
+                          onChange={(e) =>
+                            setAirDimensionsUnit(e.target.value)
+                          }
+                          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 px-1 focus:outline-none"
+                        >
+                          <option value="Cm">Cm</option>
+                          <option value="mm">mm</option>
+                          <option value="inch">inch</option>
+                          <option value="meter">meter</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                      <label className={microLabelClass}>
+                        No. of Packages{" "}
+                        {!isPerishable && !isFutureFollowUp && "*"}
+                      </label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="number"
+                          required={!isPerishable && !isFutureFollowUp}
+                          placeholder="e.g. 5"
+                          value={airPackages}
+                          onChange={(e) => setAirPackages(e.target.value)}
+                          className={requiredFieldClass}
+                        />
+                        <select
+                          value={airPackagesUnit}
+                          onChange={(e) => setAirPackagesUnit(e.target.value)}
+                          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 px-1 focus:outline-none"
+                        >
+                          <option value="PKG">PKG</option>
+                          <option value="Box">Box</option>
+                          <option value="pallet">pallet</option>
+                          <option value="cartons">cartons</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Incoterm</label>
+                      <select
+                        value={airIncoterm}
+                        onChange={(e) => setAirIncoterm(e.target.value)}
+                        className={fieldClass}
+                      >
+                        {incotermOptions.map((inc) => (
+                          <option key={inc} value={inc}>
+                            {inc}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Location</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Chennai airport"
+                        value={airLocation}
+                        onChange={(e) => setAirLocation(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={microLabelClass}>
+                        Client Actual Name
+                      </label>
+                      <input
+                        type="text"
+                        value={airClientName}
+                        onChange={(e) => setAirClientName(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>Business Name</label>
+                      <input
+                        type="text"
+                        value={airBusinessName}
+                        onChange={(e) => setAirBusinessName(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                      <label className={microLabelClass}>
+                        Shipment Planning
+                      </label>
+                      <select
+                        value={airShipmentPlanning}
+                        onChange={(e) =>
+                          setAirShipmentPlanning(e.target.value)
+                        }
+                        className={fieldClass}
+                      >
+                        {planningOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Shipments Done Before?
+                      </label>
+                      <select
+                        value={airShipmentsDone}
+                        onChange={(e) =>
+                          setAirShipmentsDone(e.target.value as any)
+                        }
+                        className={fieldClass}
+                      >
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={microLabelClass}>
+                        Purpose of Cargo
+                      </label>
+                      <input
+                        type="text"
+                        value={airPurpose}
+                        onChange={(e) => setAirPurpose(e.target.value)}
+                        className={fieldClass}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Reason for status change field */}
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <label className={microLabelClass}>
+                  Reason for Status Change / Call Remarks{" "}
+                  {remarksRequired ? "(Required) *" : "(Optional)"}
+                </label>
+                <textarea
+                  ref={textareaRef}
+                  rows={2}
+                  style={{ resize: "none", overflow: "hidden" }}
+                  required={remarksRequired}
+                  placeholder="Provide a brief reason for changing the status of this lead..."
+                  value={changeRemarks}
+                  onChange={(e) => setChangeRemarks(e.target.value)}
+                  className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 dark:focus:border-indigo-600 min-h-[50px]"
+                />
+              </div>
+            </div>
+          </div>
+        </form>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
             type="button"
             onClick={handleFillDemo}
-            variant="outline"
-            className="mr-auto mnx-button-compact"
+            className="mr-auto px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-all"
           >
             Fill Demo
-          </Button>
-          <Button type="button" onClick={onClose} variant="outline">
+          </button>
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-all"
+          >
             Cancel
-          </Button>
-          <Button
+          </button>
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
             type="submit"
             form="interested-enquiry-form"
             disabled={isSubmitting}
-            variant="accent"
-            className="disabled:opacity-50"
+            className="px-5 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-lg text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Save Enquiry Details"}
-          </Button>
-        </>
-      }
-    >
-      <form
-        id="interested-enquiry-form"
-        onSubmit={handleSave}
-        className="mnx-crm-enquiry-form"
-      >
-        {/* Modal Navigation Tabs */}
-        <div className="mnx-crm-enquiry-tabs flex flex-wrap items-center justify-center gap-3 border-b border-[var(--mnx-border)]/40 bg-[var(--mnx-surface)] px-6 py-4">
-          <Button
-            type="button"
-            onClick={() => setActiveTab("Sea")}
-            variant={activeTab === "Sea" ? "accent" : "outline"}
-            className={`min-w-[220px] justify-center gap-2 px-8 ${
-              activeTab === "Sea"
-                ? ""
-                : ""
-            }`}
-          >
-            <Ship className="size-4" />
-            <span>Sea Enquiry</span>
-          </Button>
-          <Button
-            type="button"
-            onClick={() => setActiveTab("Air")}
-            variant={activeTab === "Air" ? "accent" : "outline"}
-            className={`min-w-[220px] justify-center gap-2 px-8 ${
-              activeTab === "Air"
-                ? ""
-                : ""
-            }`}
-          >
-            <Plane className="size-4" />
-            <span>Air Enquiry</span>
-          </Button>
+          </button>
         </div>
-
-        <div className="mnx-crm-enquiry-body space-y-5 pt-6">
-            <div className="mnx-crm-enquiry-card space-y-3 rounded-xl border border-[var(--mnx-border)]/60 bg-[var(--mnx-surface)]/35 p-4">
-              <div className="space-y-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--mnx-text-strong)]">
-                  Scope of Work
-                </span>
-                <span className="block text-[9px] text-[var(--mnx-muted)]">
-                  Choose whether the customer needs freight, clearance, or both.
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  variant={
-                    serviceScope === "BOTH_FREIGHT_AND_CLEARANCE"
-                      ? "accent"
-                      : "outline"
-                  }
-                  className="min-w-[220px] justify-center gap-2"
-                  onClick={() =>
-                    setServiceScope("BOTH_FREIGHT_AND_CLEARANCE")
-                  }
-                >
-                  Both Freight and Clearance
-                </Button>
-                <Button
-                  type="button"
-                  variant={
-                    serviceScope === "ONLY_FREIGHT" ? "accent" : "outline"
-                  }
-                  className="min-w-[180px] justify-center gap-2"
-                  onClick={() => setServiceScope("ONLY_FREIGHT")}
-                >
-                  Only Freight
-                </Button>
-                <Button
-                  type="button"
-                  variant={
-                    serviceScope === "ONLY_CLEARANCE" ? "accent" : "outline"
-                  }
-                  className="min-w-[180px] justify-center gap-2"
-                  onClick={() => setServiceScope("ONLY_CLEARANCE")}
-                >
-                  Only Clearance
-                </Button>
-              </div>
-            </div>
-
-            {/* Toggles Panel */}
-            <div className="mnx-crm-enquiry-card grid grid-cols-1 gap-4 rounded-xl bg-[var(--mnx-surface)]/35 p-4 md:grid-cols-2">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <span className="text-[11px] font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider block">
-                    Perishable Cargo
-                  </span>
-                  <span className="text-[9px] text-[var(--mnx-muted)] block">
-                    Marks cargo as perishable (remarks mandatory)
-                  </span>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer select-none">
-                  <CrmInput
-                    type="checkbox"
-                    checked={isPerishable}
-                    onChange={(e) => {
-                      setIsPerishable(e.target.checked);
-                      if (e.target.checked) {
-                        setIsFutureFollowUp(false);
-                      }
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-8 h-4.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[var(--mnx-border)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--mnx-soft)] peer-checked:after:bg-[var(--mnx-accent)] after:border-[var(--mnx-border)] after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[var(--mnx-accent)]/10 peer-checked:border-[var(--mnx-accent)]/40"></div>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <span className="text-[11px] font-bold text-[var(--mnx-text-strong)] uppercase tracking-wider block">
-                    Future Follow Up
-                  </span>
-                  <span className="text-[9px] text-[var(--mnx-muted)] block">
-                    Schedule a call reminder (date required)
-                  </span>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer select-none">
-                  <CrmInput
-                    type="checkbox"
-                    checked={isFutureFollowUp}
-                    onChange={(e) => {
-                      setIsFutureFollowUp(e.target.checked);
-                      if (e.target.checked) {
-                        setIsPerishable(false);
-                      }
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-8 h-4.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[var(--mnx-border)] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[var(--mnx-soft)] peer-checked:after:bg-[var(--mnx-accent)] after:border-[var(--mnx-border)] after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[var(--mnx-accent)]/10 peer-checked:border-[var(--mnx-accent)]/40"></div>
-                </label>
-              </div>
-            </div>
-
-            {isFutureFollowUp && (
-              <div className="mnx-crm-enquiry-card p-4 rounded-xl bg-[var(--mnx-accent)]/5 border border-[var(--mnx-accent)]/20 space-y-2 animate-in fade-in duration-200 mb-2">
-                <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide">
-                  Reminder Date & Time *
-                </label>
-                <CrmInput
-                  type="datetime-local"
-                  required
-                  value={followUpReminderDate}
-                  onChange={(e) => setFollowUpReminderDate(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/40 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                />
-              </div>
-            )}
-
-            {activeTab === "Sea" ? (
-              // SEA ENQUIRY FORM FIELDS
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Direction
-                    </label>
-                    <NativeSelect
-                      value={seaType}
-                      onChange={(e) => setSeaType(e.target.value as any)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      <option value="Import">Import</option>
-                      <option value="Export">Export</option>
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Load Type
-                    </label>
-                    <NativeSelect
-                      value={seaLclFcl}
-                      onChange={(e) => setSeaLclFcl(e.target.value as any)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      <option value="LCL">
-                        LCL (Less than Container Load)
-                      </option>
-                      <option value="FCL">FCL (Full Container Load)</option>
-                    </NativeSelect>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      POL (Port of Loading){" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. Shanghai, China"
-                      value={pol}
-                      onChange={(e) => setPol(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      POD (Port of Discharge){" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. Chennai, India"
-                      value={pod}
-                      onChange={(e) => setPod(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div
-                  className={`grid grid-cols-1 gap-4 ${
-                    seaLclFcl === "LCL" ? "md:grid-cols-4" : "md:grid-cols-3"
-                  }`}
-                >
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Commodity {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. Auto Parts"
-                      value={seaCommodity}
-                      onChange={(e) => setSeaCommodity(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Weight {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. 1500 KG"
-                      value={seaWeight}
-                      onChange={(e) => setSeaWeight(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  {seaLclFcl === "LCL" ? (
-                    <>
-                      <div>
-                        <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                          Dimensions {!isPerishable && !isFutureFollowUp && "*"}
-                        </label>
-                        <CrmInput
-                          type="text"
-                          required={!isPerishable && !isFutureFollowUp}
-                          placeholder="e.g. 120x80x60 cm"
-                          value={seaDimensions}
-                          onChange={(e) => setSeaDimensions(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                          CBM (Volume) {!isPerishable && !isFutureFollowUp && "*"}
-                        </label>
-                        <CrmInput
-                          type="number"
-                          step="any"
-                          required={!isPerishable && !isFutureFollowUp}
-                          placeholder="e.g. 2.5"
-                          value={seaCbm}
-                          onChange={(e) => setSeaCbm(e.target.value)}
-                          className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div>
-                      <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                        Dimensions / Container type
-                      </label>
-                      <CrmInput
-                        type="text"
-                        placeholder="e.g. 20FT General"
-                        value={seaDimensions}
-                        onChange={(e) => setSeaDimensions(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      {seaLclFcl === "LCL"
-                        ? "No. of Packages"
-                        : "No. of Containers"}{" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder={
-                        seaLclFcl === "LCL"
-                          ? "e.g. 12 boxes"
-                          : "e.g. 2 containers"
-                      }
-                      value={seaPackages}
-                      onChange={(e) => setSeaPackages(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Incoterm
-                    </label>
-                    <NativeSelect
-                      value={seaIncoterm}
-                      onChange={(e) => setSeaIncoterm(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      {incotermOptions.map((inc) => (
-                        <option key={inc} value={inc}>
-                          {inc}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Location / Port of Entry
-                    </label>
-                    <CrmInput
-                      type="text"
-                      placeholder="e.g. Chennai Port"
-                      value={seaLocation}
-                      onChange={(e) => setSeaLocation(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Client Actual Name
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={seaClientName}
-                      onChange={(e) => setSeaClientName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Business Name
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={seaBusinessName}
-                      onChange={(e) => setSeaBusinessName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Shipment Planning
-                    </label>
-                    <NativeSelect
-                      value={seaShipmentPlanning}
-                      onChange={(e) => setSeaShipmentPlanning(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      {planningOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Shipments Done Before?
-                    </label>
-                    <NativeSelect
-                      value={seaShipmentsDone}
-                      onChange={(e) =>
-                        setSeaShipmentsDone(e.target.value as any)
-                      }
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      <option value="Yes">Yes</option>
-                      <option value="No">No</option>
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Purpose of Cargo
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={seaPurpose}
-                      onChange={(e) => setSeaPurpose(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              // AIR ENQUIRY FORM FIELDS
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      AOL (Airport of Loading){" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. London Heathrow (LHR)"
-                      value={aol}
-                      onChange={(e) => setAol(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      AOD (Airport of Discharge){" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. Chennai International (MAA)"
-                      value={aod}
-                      onChange={(e) => setAod(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Commodity {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <CrmInput
-                      type="text"
-                      required={!isPerishable && !isFutureFollowUp}
-                      placeholder="e.g. Electronics"
-                      value={airCommodity}
-                      onChange={(e) => setAirCommodity(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Weight {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <div className="flex gap-1.5">
-                      <CrmInput
-                        type="number"
-                        required={!isPerishable && !isFutureFollowUp}
-                        placeholder="e.g. 250"
-                        value={airWeight}
-                        onChange={(e) => setAirWeight(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                      />
-                      <NativeSelect
-                        value={airWeightUnit}
-                        onChange={(e) => setAirWeightUnit(e.target.value)}
-                        className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-muted)] px-1 focus:outline-none"
-                      >
-                        <option value="KG">KG</option>
-                        <option value="Lbs">Lbs</option>
-                      </NativeSelect>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Dimensions {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <div className="flex gap-1.5">
-                      <CrmInput
-                        type="text"
-                        required={!isPerishable && !isFutureFollowUp}
-                        placeholder="e.g. 50x50x40"
-                        value={airDimensions}
-                        onChange={(e) => setAirDimensions(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                      />
-                      <NativeSelect
-                        value={airDimensionsUnit}
-                        onChange={(e) => setAirDimensionsUnit(e.target.value)}
-                        className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-muted)] px-1 focus:outline-none"
-                      >
-                        <option value="Cm">Cm</option>
-                        <option value="mm">mm</option>
-                        <option value="inch">inch</option>
-                        <option value="meter">meter</option>
-                      </NativeSelect>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      No. of Packages{" "}
-                      {!isPerishable && !isFutureFollowUp && "*"}
-                    </label>
-                    <div className="flex gap-1.5">
-                      <CrmInput
-                        type="number"
-                        required={!isPerishable && !isFutureFollowUp}
-                        placeholder="e.g. 5"
-                        value={airPackages}
-                        onChange={(e) => setAirPackages(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-accent)]/55 rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                      />
-                      <NativeSelect
-                        value={airPackagesUnit}
-                        onChange={(e) => setAirPackagesUnit(e.target.value)}
-                        className="bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-muted)] px-1 focus:outline-none"
-                      >
-                        <option value="PKG">PKG</option>
-                        <option value="Box">Box</option>
-                        <option value="pallet">pallet</option>
-                        <option value="cartons">cartons</option>
-                      </NativeSelect>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Incoterm
-                    </label>
-                    <NativeSelect
-                      value={airIncoterm}
-                      onChange={(e) => setAirIncoterm(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      {incotermOptions.map((inc) => (
-                        <option key={inc} value={inc}>
-                          {inc}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Location
-                    </label>
-                    <CrmInput
-                      type="text"
-                      placeholder="e.g. Chennai airport"
-                      value={airLocation}
-                      onChange={(e) => setAirLocation(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Client Actual Name
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={airClientName}
-                      onChange={(e) => setAirClientName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Business Name
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={airBusinessName}
-                      onChange={(e) => setAirBusinessName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Shipment Planning
-                    </label>
-                    <NativeSelect
-                      value={airShipmentPlanning}
-                      onChange={(e) => setAirShipmentPlanning(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      {planningOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Shipments Done Before?
-                    </label>
-                    <NativeSelect
-                      value={airShipmentsDone}
-                      onChange={(e) =>
-                        setAirShipmentsDone(e.target.value as any)
-                      }
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    >
-                      <option value="Yes">Yes</option>
-                      <option value="No">No</option>
-                    </NativeSelect>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                      Purpose of Cargo
-                    </label>
-                    <CrmInput
-                      type="text"
-                      value={airPurpose}
-                      onChange={(e) => setAirPurpose(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Reason for status change field */}
-            <div className="pt-2 border-t border-[var(--mnx-border)]/30">
-              <label className="block text-[10px] font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1">
-                Reason for Status Change / Call Remarks{" "}
-                {lead.status === "NOT_PICKED" ||
-                lead.status === "NOT_REACHABLE" ||
-                isPerishable ||
-                isFutureFollowUp
-                  ? "(Required) *"
-                  : "(Optional)"}
-              </label>
-              <CrmTextarea
-                ref={textareaRef}
-                rows={2}
-                style={{ resize: "none", overflow: "hidden" }}
-                required={
-                  lead.status === "NOT_PICKED" ||
-                  lead.status === "NOT_REACHABLE" ||
-                  isPerishable ||
-                  isFutureFollowUp
-                }
-                placeholder="Provide a brief reason for changing the status of this lead..."
-                value={changeRemarks}
-                onChange={(e) => setChangeRemarks(e.target.value)}
-                className="w-full p-2.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-xs text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] placeholder:text-[var(--mnx-muted)] min-h-[50px]"
-              />
-            </div>
-        </div>
-      </form>
-    </CrmDialog>
+      </div>
+    </WorkspaceDialogLayer>
   );
 }

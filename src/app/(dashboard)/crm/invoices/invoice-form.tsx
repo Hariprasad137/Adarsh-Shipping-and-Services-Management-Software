@@ -1,14 +1,5 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmInput,
-  CrmTextarea,
-  CrmTable,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
-import { DateInput } from "@/components/ui/date-input";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -16,13 +7,7 @@ import {
   createInvoiceAction,
   updateInvoiceAction,
 } from "@/modules/crm/actions";
-import {
-  Save,
-  Plus,
-  Trash2,
-  FileText,
-  Building,
-} from "lucide-react";
+import { Save, Plus, Trash2, FileText, Building } from "lucide-react";
 import { MOCK_ITEMS } from "@/lib/items/mock-data";
 
 interface Option {
@@ -52,6 +37,15 @@ interface InvoiceFormProps {
   redirectPath?: string;
   allowedTypes?: string[];
 }
+
+const fieldClass =
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-50";
+const cellFieldClass =
+  "w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-300 dark:focus:border-indigo-700 disabled:opacity-50";
+const microLabelClass =
+  "block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5";
+const sectionHeadingClass =
+  "text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2";
 
 export function InvoiceForm({
   initialData,
@@ -243,68 +237,61 @@ export function InvoiceForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 max-w-5xl bg-[var(--mnx-surface)] border border-[var(--mnx-border)]/60 rounded-xl p-6 shadow-2xl"
+      className="space-y-8 max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs"
     >
       {/* ─── SECTION: BASIC INFO ────────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered flex items-center gap-2">
-          <FileText className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <FileText className="size-4 text-indigo-600 dark:text-indigo-400" />
           <span>Basic Document Information</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Document Type *
-            </label>
-            <NativeSelect
+            <label className={microLabelClass}>Document Type *</label>
+            <select
               value={type}
               onChange={(e) => setType(e.target.value)}
               disabled={isEdit || invoiceTypes.length === 1}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
             >
               {invoiceTypes.map((t) => (
                 <option key={t} value={t}>
                   {t.replace("_", " ")}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Document Number *
-            </label>
-            <CrmInput
+            <label className={microLabelClass}>Document Number *</label>
+            <input
               type="text"
               name="invoiceNumber"
               value={invoiceNumber}
               onChange={(e) => setInvoiceNumber(e.target.value)}
               placeholder="e.g. QT-1001 or INV-2026-001"
               disabled={isEdit}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={`${fieldClass} font-semibold`}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Issue Date *
-            </label>
-            <DateInput
+            <label className={microLabelClass}>Issue Date *</label>
+            <input
+              type="date"
               name="date"
               value={issueDate}
               onChange={(e) => setIssueDate(e.target.value)}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
               required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Bank Details
-            </label>
-            <NativeSelect
+            <label className={microLabelClass}>Bank Details</label>
+            <select
               name="bankDetails"
               defaultValue={initialData?.bankDetails || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
             >
               <option value="">Select Bank Account...</option>
               {bankAccounts.map((acc) => (
@@ -315,10 +302,10 @@ export function InvoiceForm({
                   {acc.accountName} ({acc.accountCode})
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           {type === "INVOICE" || type === "DEBIT_NOTE" ? (
-            <CrmInput
+            <input
               type="hidden"
               name="dueDate"
               value={
@@ -331,14 +318,13 @@ export function InvoiceForm({
             />
           ) : (
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Due Date
-              </label>
-              <DateInput
+              <label className={microLabelClass}>Due Date</label>
+              <input
+                type="date"
                 name="dueDate"
                 value={dueDateState}
                 onChange={(e) => setDueDateState(e.target.value)}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={fieldClass}
               />
             </div>
           )}
@@ -347,21 +333,19 @@ export function InvoiceForm({
 
       {/* ─── SECTION: RELATED PARTIES ───────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="mnx-form-section-heading mnx-form-section-heading--bordered flex items-center gap-2">
-          <Building className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className={sectionHeadingClass}>
+          <Building className="size-4 text-indigo-600 dark:text-indigo-400" />
           <span>Related Parties & Ownership</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Customer (Account)
-            </label>
-            <NativeSelect
+            <label className={microLabelClass}>Customer (Account)</label>
+            <select
               name="accountId"
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
             >
               <option value="">Link Account</option>
               {accounts.map((acc) => (
@@ -369,16 +353,14 @@ export function InvoiceForm({
                   {acc.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Contact Person
-            </label>
-            <NativeSelect
+            <label className={microLabelClass}>Contact Person</label>
+            <select
               name="contactId"
               defaultValue={initialData?.contactId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
             >
               <option value="">Link Contact</option>
               {contacts
@@ -388,17 +370,15 @@ export function InvoiceForm({
                     {c.name}
                   </option>
                 ))}
-            </NativeSelect>
+            </select>
           </div>
           {type === "PURCHASE_ORDER" && (
             <div>
-              <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-                Vendor (Suppliers)
-              </label>
-              <NativeSelect
+              <label className={microLabelClass}>Vendor (Suppliers)</label>
+              <select
                 name="vendorId"
                 defaultValue={initialData?.vendorId || ""}
-                className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={fieldClass}
               >
                 <option value="">Link Vendor</option>
                 {vendors.map((v) => (
@@ -406,22 +386,20 @@ export function InvoiceForm({
                     {v.name}
                   </option>
                 ))}
-              </NativeSelect>
+              </select>
             </div>
           )}
-          <CrmInput
+          <input
             type="hidden"
             name="status"
             value={initialData?.status || "DRAFT"}
           />
           <div>
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide mb-1.5">
-              Document Owner *
-            </label>
-            <NativeSelect
+            <label className={microLabelClass}>Document Owner *</label>
+            <select
               name="ownerId"
               defaultValue={initialData?.ownerId || ""}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-muted)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
               required
             >
               <option value="">Select Owner</option>
@@ -430,44 +408,51 @@ export function InvoiceForm({
                   {emp.name}
                 </option>
               ))}
-            </NativeSelect>
+            </select>
           </div>
         </div>
       </div>
 
       {/* ─── DYNAMIC LINE ITEM EDITOR ─── */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--mnx-border)]/30 pb-2">
-          <h3 className="mnx-form-section-heading flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
             <span>Line Items (Freight, Local Handling, CHA services)</span>
           </h3>
-          <CrmButton
+          {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+          <button
             type="button"
             onClick={handleAddItem}
-            className="flex items-center gap-1 px-3 py-1.5 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] border border-[var(--mnx-border)] text-xs font-bold text-[var(--mnx-accent)] rounded-lg cursor-pointer"
+            className="flex items-center gap-1 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer"
           >
             <Plus className="size-3.5" />
             <span>Add Item Row</span>
-          </CrmButton>
+          </button>
         </div>
 
-        <div className="overflow-x-auto border border-[var(--mnx-border)]/60 rounded-lg">
-          <CrmTable className="w-full text-left text-xs text-[var(--mnx-muted)] border-collapse whitespace-nowrap">
+        <div className="overflow-x-auto border border-slate-200/90 dark:border-slate-800 rounded-lg">
+          <table className="w-full text-left text-xs text-slate-500 dark:text-slate-400 border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-[var(--mnx-surface)] border-b border-[var(--mnx-border)] font-bold text-[var(--mnx-muted)]">
+              <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-bold text-slate-500 dark:text-slate-400">
                 <th className="px-4 py-3 min-w-[200px] whitespace-nowrap">
                   Product / Service Name *
                 </th>
                 <th className="px-4 py-3 w-24 whitespace-nowrap">Currency</th>
-                <th className="px-4 py-3 w-28 whitespace-nowrap">Exchange Rate</th>
+                <th className="px-4 py-3 w-28 whitespace-nowrap">
+                  Exchange Rate
+                </th>
                 <th className="px-4 py-3 w-20 whitespace-nowrap">Qty</th>
                 <th className="px-4 py-3 w-28 whitespace-nowrap">Rate</th>
-                <th className="px-4 py-3 w-28 whitespace-nowrap">GST Tax (%)</th>
-                <th className="px-4 py-3 w-32 whitespace-nowrap text-right">Amount (INR)</th>
-                <th className="px-4 py-3 w-12 whitespace-nowrap text-center"></th>
+                <th className="px-4 py-3 w-28 whitespace-nowrap">
+                  GST Tax (%)
+                </th>
+                <th className="px-4 py-3 w-32 whitespace-nowrap text-right">
+                  Amount (INR)
+                </th>
+                <th className="px-4 py-3 w-12 whitespace-nowrap text-center" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--mnx-border)]/30">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {items.map((item, index) => {
                 const itemAmount =
                   item.qty *
@@ -476,9 +461,12 @@ export function InvoiceForm({
                   (1 + item.taxPercent / 100);
 
                 return (
-                  <tr key={index} className="hover:bg-[var(--mnx-surface)]/15">
+                  <tr
+                    key={index}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                  >
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <CrmInput
+                      <input
                         type="text"
                         value={item.productName}
                         list="products-datalist"
@@ -486,26 +474,26 @@ export function InvoiceForm({
                           handleItemChange(index, "productName", e.target.value)
                         }
                         placeholder="e.g. Customs CHA filing, Local transport..."
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={`${cellFieldClass} font-semibold`}
                         required
                       />
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <NativeSelect
+                      <select
                         value={item.currency}
                         onChange={(e) =>
                           handleItemChange(index, "currency", e.target.value)
                         }
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={`${cellFieldClass} font-semibold`}
                       >
                         <option value="INR">INR</option>
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
                         <option value="SGD">SGD</option>
-                      </NativeSelect>
+                      </select>
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <CrmInput
+                      <input
                         type="number"
                         min="0"
                         step="any"
@@ -518,12 +506,12 @@ export function InvoiceForm({
                             e.target.value,
                           )
                         }
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)] disabled:opacity-50"
+                        className={`${cellFieldClass} font-semibold`}
                         required
                       />
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <CrmInput
+                      <input
                         type="number"
                         min="1"
                         step="any"
@@ -531,12 +519,12 @@ export function InvoiceForm({
                         onChange={(e) =>
                           handleItemChange(index, "qty", e.target.value)
                         }
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={`${cellFieldClass} font-semibold`}
                         required
                       />
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <CrmInput
+                      <input
                         type="number"
                         min="0"
                         step="any"
@@ -544,26 +532,26 @@ export function InvoiceForm({
                         onChange={(e) =>
                           handleItemChange(index, "rate", e.target.value)
                         }
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={`${cellFieldClass} font-semibold`}
                         required
                       />
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      <NativeSelect
+                      <select
                         value={item.taxPercent}
                         onChange={(e) =>
                           handleItemChange(index, "taxPercent", e.target.value)
                         }
-                        className="w-full px-2 py-1 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                        className={`${cellFieldClass} font-semibold`}
                       >
                         <option value="0">0% Exemption</option>
                         <option value="5">5% Service</option>
                         <option value="12">12% Service</option>
                         <option value="18">18% Standard GST</option>
                         <option value="28">28% High Slab</option>
-                      </NativeSelect>
+                      </select>
                     </td>
-                    <td className="px-4 py-2 whitespace-nowrap text-right font-bold text-[var(--mnx-text-strong)] text-sm">
+                    <td className="px-4 py-2 whitespace-nowrap text-right font-bold text-slate-900 dark:text-slate-100 text-sm">
                       ₹
                       {itemAmount.toLocaleString("en-IN", {
                         minimumFractionDigits: 2,
@@ -571,51 +559,52 @@ export function InvoiceForm({
                       })}
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap text-center">
-                      <CrmButton
+                      {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+                      <button
                         type="button"
                         onClick={() => handleRemoveItem(index)}
-                        className="p-1 text-[var(--mnx-muted)] hover:text-[var(--mnx-danger)] rounded hover:bg-[var(--mnx-soft)] cursor-pointer"
+                        className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer"
                         title="Delete Row"
                       >
                         <Trash2 className="size-4" />
-                      </CrmButton>
+                      </button>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </CrmTable>
+          </table>
         </div>
       </div>
 
       {/* ─── REAL-TIME FINANCIAL TOTALS ─── */}
-      <div className="flex flex-col md:flex-row md:justify-between items-start gap-6 pt-4 border-t border-[var(--mnx-border)]/30">
+      <div className="flex flex-col md:flex-row md:justify-between items-start gap-6 pt-4 border-t border-slate-100 dark:border-slate-800">
         {/* Left side: Notes & Discount */}
         <div className="w-full md:w-1/2 space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide">
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
               Customer Notes
             </label>
-            <CrmTextarea
+            <textarea
               name="manualNotes"
               defaultValue={
                 initialData?.manualNotes || "Thanks for your business."
               }
               placeholder="Type any manual notes here..."
               rows={3}
-              className="w-full px-3.5 py-2 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+              className={fieldClass}
             />
           </div>
 
           <div className="w-64 space-y-1.5">
-            <label className="block text-xs font-bold text-[var(--mnx-muted)] uppercase tracking-wide">
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
               Applied Flat Discount (INR)
             </label>
             <div className="relative">
-              <div className="absolute left-3 top-1.5 text-[var(--mnx-muted)] font-bold text-sm">
+              <div className="absolute left-3 top-1.5 text-slate-500 dark:text-slate-400 font-bold text-sm">
                 ₹
               </div>
-              <CrmInput
+              <input
                 type="number"
                 min="0"
                 value={discount}
@@ -623,14 +612,14 @@ export function InvoiceForm({
                   setDiscount(Math.max(0, parseFloat(e.target.value) || 0))
                 }
                 placeholder="e.g. 500"
-                className="w-full pl-8 pr-3 py-1.5 bg-[var(--mnx-surface)] border border-[var(--mnx-border)] rounded-lg text-sm text-[var(--mnx-text-strong)] focus:outline-none focus:border-[var(--mnx-accent)]"
+                className={`${fieldClass} pl-8`}
               />
             </div>
           </div>
         </div>
 
         {/* Right side: Totals Summary */}
-        <div className="w-full md:w-80 bg-[var(--mnx-surface)] p-4 rounded-xl border border-[var(--mnx-border)]/80 space-y-2.5 text-[var(--mnx-muted)]">
+        <div className="w-full md:w-80 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-2.5 text-slate-500 dark:text-slate-400">
           <div className="flex justify-between text-xs font-semibold">
             <span>Subtotal</span>
             <span>
@@ -640,23 +629,23 @@ export function InvoiceForm({
               })}
             </span>
           </div>
-          <div className="flex justify-between text-xs font-semibold text-[var(--mnx-muted)]">
+          <div className="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span>Estimated GST Tax</span>
             <span>
               + ₹
               {totals.tax.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </span>
           </div>
-          <div className="flex justify-between text-xs font-semibold text-[var(--mnx-muted)] border-b border-[var(--mnx-border)] pb-2">
+          <div className="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2">
             <span>Discount</span>
             <span>
               - ₹
               {discount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </span>
           </div>
-          <div className="flex justify-between text-base font-black text-[var(--mnx-text-strong)] pt-1">
+          <div className="flex justify-between text-base font-black text-slate-900 dark:text-slate-100 pt-1">
             <span>Grand Total</span>
-            <span className="text-[var(--mnx-accent)]">
+            <span className="text-indigo-600 dark:text-indigo-400">
               ₹
               {totals.total.toLocaleString("en-IN", {
                 minimumFractionDigits: 2,
@@ -668,17 +657,19 @@ export function InvoiceForm({
 
       {/* Action Buttons */}
       <div className="flex justify-end gap-3.5 pt-4">
-        <CrmButton
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-text-muted)] text-[var(--mnx-muted)] border border-[var(--mnx-border)]/80 rounded-lg text-sm font-semibold cursor-pointer"
+          className="px-5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold cursor-pointer transition-all active:scale-[0.99]"
         >
           Cancel
-        </CrmButton>
-        <CrmButton
+        </button>
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)] disabled:opacity-50 text-[var(--mnx-text-strong)] rounded-lg text-sm font-bold transition-all mnx-shadow-panel cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
         >
           <Save className="size-4.5" />
           <span>
@@ -688,7 +679,7 @@ export function InvoiceForm({
                 ? "Update Document"
                 : "Save Document"}
           </span>
-        </CrmButton>
+        </button>
       </div>
 
       {/* Autocomplete Datalist — combines Products catalog + Items master */}

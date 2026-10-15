@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  CrmButton,
-  CrmInput,
-  CrmTextarea,
-} from "@/modules/crm/components/workspace/crm-workspace";
-
-import { NativeSelect } from "@/components/ui/native-select";
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
@@ -141,6 +134,15 @@ const paymentTermsList = [
   "Due on Receipt",
 ];
 
+const fieldClass =
+  "w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700";
+const smallFieldClass =
+  "w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-3 focus:ring-indigo-100 dark:focus:ring-indigo-900/40 focus:border-indigo-300 dark:focus:border-indigo-700";
+const microLabelClass =
+  "block mb-1 text-[9px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400";
+const labelClass =
+  "mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400";
+
 export function AccountForm({ initialData, employees }: AccountFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -255,7 +257,9 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
     // 2. Set uncontrolled fields directly in the DOM
     const setVal = (name: string, value: string) => {
       const el = document.getElementsByName(name)[0] as
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+        | HTMLInputElement
+        | HTMLSelectElement
+        | HTMLTextAreaElement;
       if (el) el.value = value;
     };
 
@@ -375,49 +379,50 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 max-w-5xl bg-[var(--color-surface)] border-2 border-[var(--color-outline)] rounded-xl p-6 mnx-shadow-panel animate-in fade-in duration-200"
+      className="space-y-8 max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs"
     >
       {/* ─── SECTION 1: CUSTOMER TYPE ───────────────────────────────────── */}
-      <div className="mnx-crm-panel-surface  bg-[var(--color-surface-container-low)] border border-[var(--color-outline-variant)] rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-outline-variant)] pb-2 mb-2">
-          <h3 className="mnx-title-3 text-[var(--color-on-surface)] flex items-center gap-2 border-0 pb-0">
-            <User className="size-4.5 text-[var(--mnx-accent)]" />
+      <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-2 mb-2">
+          <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
+            <User className="size-4.5 text-indigo-600 dark:text-indigo-400" />
             <span>Customer Profile</span>
           </h3>
           {!isEdit && (
-            <CrmButton
+            // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+            <button
               type="button"
               onClick={handleDemoFill}
-              className="px-3 py-1 bg-[var(--mnx-accent)]/10 text-[var(--mnx-accent)] hover:bg-[var(--mnx-accent)]/20 border border-[var(--mnx-accent)]/40 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm "
+              className="px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-800 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
             >
               Demo Fill
-            </CrmButton>
+            </button>
           )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div>
-            <label className="mnx-label mb-2 block">Customer Type</label>
+            <label className={labelClass}>Customer Type</label>
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-sm text-[var(--color-on-surface)] cursor-pointer">
-                <CrmInput
+              <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-200 cursor-pointer">
+                <input
                   type="radio"
                   name="customerSubType"
                   value="Business"
                   checked={customerSubType === "Business"}
                   onChange={() => setCustomerSubType("Business")}
-                  className="accent-[var(--mnx-accent)] size-4"
+                  className="accent-indigo-600 size-4"
                 />
                 <span>Business</span>
               </label>
-              <label className="flex items-center gap-2 text-sm text-[var(--color-on-surface)] cursor-pointer">
-                <CrmInput
+              <label className="flex items-center gap-2 text-sm text-slate-800 dark:text-slate-200 cursor-pointer">
+                <input
                   type="radio"
                   name="customerSubType"
                   value="Individual"
                   checked={customerSubType === "Individual"}
                   onChange={() => setCustomerSubType("Individual")}
-                  className="accent-[var(--mnx-accent)] size-4"
+                  className="accent-indigo-600 size-4"
                 />
                 <span>Individual</span>
               </label>
@@ -425,15 +430,13 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mnx-label mb-1.5 block">
-              Primary Contact Name
-            </label>
+            <label className={labelClass}>Primary Contact Name</label>
             <div className="grid grid-cols-12 gap-2">
               <div className="col-span-3">
-                <NativeSelect
+                <select
                   name="salutation"
                   defaultValue={initialData?.salutation || ""}
-                  className="w-full px-3 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   <option value="">Salutation</option>
                   <option value="Mr.">Mr.</option>
@@ -441,28 +444,28 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                   <option value="Ms.">Ms.</option>
                   <option value="Miss">Miss</option>
                   <option value="Dr.">Dr.</option>
-                </NativeSelect>
+                </select>
               </div>
               <div className="col-span-4">
-                <CrmInput
+                <input
                   type="text"
                   name="firstName"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   onBlur={handleNameFieldBlur}
                   placeholder="First Name"
-                  className="w-full px-3 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
               <div className="col-span-5">
-                <CrmInput
+                <input
                   type="text"
                   name="lastName"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   onBlur={handleNameFieldBlur}
                   placeholder="Last Name"
-                  className="w-full px-3 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
             </div>
@@ -471,28 +474,26 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="mnx-label mb-1.5 block">Company Name</label>
-            <CrmInput
+            <label className={labelClass}>Company Name</label>
+            <input
               type="text"
               name="companyName"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               onBlur={handleNameFieldBlur}
               placeholder="e.g. Adarsh Shipping Ltd"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             />
           </div>
           <div>
-            <label className="mnx-label mb-1.5 block">
-              Customer Display Name *
-            </label>
-            <CrmInput
+            <label className={labelClass}>Customer Display Name *</label>
+            <input
               type="text"
               name="displayName"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Select or type display name"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)] font-semibold"
+              className={`${fieldClass} font-semibold`}
               required
             />
           </div>
@@ -501,94 +502,92 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
 
       {/* ─── SECTION 2: CONTACT DETAILS ────────────────────────────────────── */}
       <div className="space-y-4">
-        <h3 className="mnx-title-3 text-[var(--color-on-surface)] flex items-center gap-2 border-b border-[var(--color-outline-variant)] pb-2">
-          <Mail className="size-4 text-[var(--mnx-accent)]" />
+        <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+          <Mail className="size-4 text-indigo-600 dark:text-indigo-400" />
           <span>Contact Information</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="mnx-label mb-1.5 block">Email Address</label>
-            <CrmInput
+            <label className={labelClass}>Email Address</label>
+            <input
               type="email"
               name="email"
               defaultValue={initialData?.email || ""}
               placeholder="e.g. office@domain.com"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             />
           </div>
           <div>
-            <label className="mnx-label mb-1.5 block">Phone Number</label>
-            <CrmInput
+            <label className={labelClass}>Phone Number</label>
+            <input
               type="text"
               name="phone"
               defaultValue={initialData?.phone || ""}
               placeholder="e.g. +91 44 2819 1234"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             />
           </div>
           <div>
-            <label className="mnx-label mb-1.5 block">Website</label>
-            <CrmInput
+            <label className={labelClass}>Website</label>
+            <input
               type="url"
               name="website"
               defaultValue={initialData?.website || ""}
               placeholder="e.g. https://www.company.com"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="mnx-label mb-1.5 block">Industry Segment</label>
-            <CrmInput
+            <label className={labelClass}>Industry Segment</label>
+            <input
               type="text"
               name="industry"
               defaultValue={initialData?.industry || ""}
               placeholder="e.g. Shipping / Logistics"
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             />
           </div>
           <div>
-            <label className="mnx-label mb-1.5 block">Customer Language</label>
-            <NativeSelect
+            <label className={labelClass}>Customer Language</label>
+            <select
               name="language"
               defaultValue={initialData?.language || "English"}
-              className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+              className={fieldClass}
             >
               <option value="English">English</option>
               <option value="Hindi">Hindi</option>
               <option value="Tamil">Tamil</option>
               <option value="Telugu">Telugu</option>
               <option value="Spanish">Spanish</option>
-            </NativeSelect>
+            </select>
           </div>
           <div>
-            <label className="mnx-label mb-1.5 block">
-              Communication Channels
-            </label>
+            <label className={labelClass}>Communication Channels</label>
             <div className="flex gap-4 pt-2.5">
-              <label className="flex items-center gap-1.5 text-xs text-[var(--color-on-surface)] cursor-pointer">
-                <CrmInput
+              <label className="flex items-center gap-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
+                <input
                   type="checkbox"
                   name="channelEmail"
                   defaultChecked={
                     initialData?.communicationChannels?.includes("EMAIL") ??
                     true
                   }
-                  className="accent-[var(--mnx-accent)] rounded"
+                  className="accent-indigo-600 rounded"
                 />
                 <span>Email Notifications</span>
               </label>
-              <label className="flex items-center gap-1.5 text-xs text-[var(--color-on-surface)] cursor-pointer">
-                <CrmInput
+              <label className="flex items-center gap-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
+                <input
                   type="checkbox"
                   name="channelSms"
                   defaultChecked={
                     initialData?.communicationChannels?.includes("SMS") ?? false
                   }
-                  className="accent-[var(--mnx-accent)] rounded"
+                  className="accent-indigo-600 rounded"
                 />
                 <span>SMS Alert</span>
               </label>
@@ -600,129 +599,111 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
       {/* ─── SECTION 3: TABS FOR DETAILS, ADDRESS & REMARKS ─────────────── */}
       <div className="space-y-4">
         {/* Navigation Tabs */}
-        <div className="flex border-b-2 border-[var(--color-outline-variant)] select-none">
-          <CrmButton
-            type="button"
-            onClick={() => setActiveTab("OTHER_DETAILS")}
-            className={`pb-3 px-5 text-xs font-bold uppercase tracking-wider border-b-3 -mb-[3px] transition-all cursor-pointer ${
-              activeTab === "OTHER_DETAILS"
-                ? "border-[var(--mnx-accent)] text-[var(--color-on-surface)]"
-                : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--color-on-surface)]"
-            }`}
-          >
-            Other Details
-          </CrmButton>
-          <CrmButton
-            type="button"
-            onClick={() => setActiveTab("ADDRESS")}
-            className={`pb-3 px-5 text-xs font-bold uppercase tracking-wider border-b-3 -mb-[3px] transition-all cursor-pointer ${
-              activeTab === "ADDRESS"
-                ? "border-[var(--mnx-accent)] text-[var(--color-on-surface)]"
-                : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--color-on-surface)]"
-            }`}
-          >
-            Address
-          </CrmButton>
-          <CrmButton
-            type="button"
-            onClick={() => setActiveTab("REMARKS")}
-            className={`pb-3 px-5 text-xs font-bold uppercase tracking-wider border-b-3 -mb-[3px] transition-all cursor-pointer ${
-              activeTab === "REMARKS"
-                ? "border-[var(--mnx-accent)] text-[var(--color-on-surface)]"
-                : "border-transparent text-[var(--mnx-muted)] hover:text-[var(--color-on-surface)]"
-            }`}
-          >
-            Remarks
-          </CrmButton>
+        <div className="flex border-b-2 border-slate-100 dark:border-slate-800 select-none">
+          {(
+            [
+              { key: "OTHER_DETAILS", label: "Other Details" },
+              { key: "ADDRESS", label: "Address" },
+              { key: "REMARKS", label: "Remarks" },
+            ] as const
+          ).map((tab) => (
+            // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`pb-3 px-5 text-xs font-bold uppercase tracking-wider border-b-3 -mb-[3px] transition-all cursor-pointer ${
+                activeTab === tab.key
+                  ? "border-indigo-600 text-slate-900 dark:text-slate-100"
+                  : "border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* Tab Panel: Other Details */}
         {activeTab === "OTHER_DETAILS" && (
-          <div className="p-6 bg-[var(--color-surface-container-low)] border border-[var(--color-outline-variant)] rounded-xl space-y-4 animate-in fade-in duration-150">
+          <div className="p-6 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl space-y-4 animate-in fade-in duration-150">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  GST Treatment *
-                </label>
-                <NativeSelect
+                <label className={labelClass}>GST Treatment *</label>
+                <select
                   name="gstTreatment"
                   defaultValue={
                     initialData?.gstTreatment || "Registered Business - Regular"
                   }
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   {gstTreatments.map((t) => (
                     <option key={t} value={t}>
                       {t}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  Place of Supply *
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Place of Supply *</label>
+                <select
                   name="placeOfSupply"
                   defaultValue={initialData?.placeOfSupply || "Tamil Nadu"}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   {indianStates.map((state) => (
                     <option key={state} value={state}>
                       {state}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  PAN ID / Tax Number
-                </label>
-                <CrmInput
+                <label className={labelClass}>PAN ID / Tax Number</label>
+                <input
                   type="text"
                   name="pan"
                   defaultValue={initialData?.pan || ""}
                   placeholder="e.g. ABCDE1234F"
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
               <div>
-                <label className="mnx-label mb-1.5 block">GSTIN / Tax ID</label>
-                <CrmInput
+                <label className={labelClass}>GSTIN / Tax ID</label>
+                <input
                   type="text"
                   name="gstin"
                   defaultValue={initialData?.gstin || ""}
                   placeholder="e.g. 33AABCA1234F1Z1"
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
               <div>
-                <label className="mnx-label mb-1.5 block">Tax Preference</label>
+                <label className={labelClass}>Tax Preference</label>
                 <div className="flex gap-4 pt-2">
-                  <label className="flex items-center gap-1.5 text-xs text-[var(--color-on-surface)] cursor-pointer">
-                    <CrmInput
+                  <label className="flex items-center gap-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
+                    <input
                       type="radio"
                       name="taxPreference"
                       value="Taxable"
                       defaultChecked={
                         initialData?.taxPreference !== "Tax Exempt"
                       }
-                      className="accent-[var(--mnx-accent)] size-4"
+                      className="accent-indigo-600 size-4"
                     />
                     <span>Taxable</span>
                   </label>
-                  <label className="flex items-center gap-1.5 text-xs text-[var(--color-on-surface)] cursor-pointer">
-                    <CrmInput
+                  <label className="flex items-center gap-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
+                    <input
                       type="radio"
                       name="taxPreference"
                       value="Tax Exempt"
                       defaultChecked={
                         initialData?.taxPreference === "Tax Exempt"
                       }
-                      className="accent-[var(--mnx-accent)] size-4"
+                      className="accent-indigo-600 size-4"
                     />
                     <span>Tax Exempt</span>
                   </label>
@@ -730,88 +711,82 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[var(--color-outline-variant)]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200/90 dark:border-slate-800">
               <div>
-                <label className="mnx-label mb-1.5 block">Currency</label>
-                <NativeSelect
+                <label className={labelClass}>Currency</label>
+                <select
                   name="currency"
                   defaultValue={initialData?.currency || "INR- Indian Rupee"}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   {currencies.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
 
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  Opening Balance Branch
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Opening Balance Branch</label>
+                <select
                   name="openingBalanceBranch"
                   defaultValue={initialData?.openingBalanceBranch || "Chennai"}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   {locations.map((loc) => (
                     <option key={loc} value={loc}>
                       {loc}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
 
               <div>
-                <label className="mnx-label mb-1.5 block">
+                <label className={labelClass}>
                   Opening Balance Amount (INR)
                 </label>
-                <CrmInput
+                <input
                   type="number"
                   step="0.01"
                   name="openingBalanceAmount"
                   defaultValue={initialData?.openingBalanceAmount || 0}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[var(--color-outline-variant)]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200/90 dark:border-slate-800">
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  Credit Limit (INR)
-                </label>
-                <CrmInput
+                <label className={labelClass}>Credit Limit (INR)</label>
+                <input
                   type="number"
                   name="creditLimit"
                   defaultValue={initialData?.creditLimit || ""}
                   placeholder="e.g. 500000"
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 />
               </div>
               <div>
-                <label className="mnx-label mb-1.5 block">Payment Terms</label>
-                <NativeSelect
+                <label className={labelClass}>Payment Terms</label>
+                <select
                   name="paymentTerms"
                   defaultValue={initialData?.paymentTerms || "Net 30"}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                 >
                   {paymentTermsList.map((term) => (
                     <option key={term} value={term}>
                       {term}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
               <div>
-                <label className="mnx-label mb-1.5 block">
-                  Account Owner *
-                </label>
-                <NativeSelect
+                <label className={labelClass}>Account Owner *</label>
+                <select
                   name="ownerId"
                   defaultValue={initialData?.ownerId || ""}
-                  className="w-full px-3.5 py-2 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                  className={fieldClass}
                   required
                 >
                   <option value="">Select Owner</option>
@@ -820,7 +795,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                       {emp.name}
                     </option>
                   ))}
-                </NativeSelect>
+                </select>
               </div>
             </div>
           </div>
@@ -830,262 +805,227 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
         {activeTab === "ADDRESS" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in duration-150">
             {/* Billing Address Card */}
-            <div className="mnx-crm-panel-surface  bg-[var(--color-surface-container-low)] border border-[var(--color-outline-variant)] rounded-xl p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[var(--color-outline-variant)] pb-2">
-                <h4 className="mnx-title-3 text-xs text-[var(--color-on-surface)] flex items-center gap-2">
-                  <MapPin className="size-4 text-[var(--mnx-accent)]" />
+            <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
+                  <MapPin className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Billing Address</span>
                 </h4>
               </div>
 
               <div className="grid grid-cols-1 gap-3 text-xs">
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Attention
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Attention</label>
+                  <input
                     type="text"
                     name="billingAttention"
                     value={billingAttention}
                     onChange={(e) => setBillingAttention(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Country/Region
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Country/Region</label>
+                  <input
                     type="text"
                     name="billingCountry"
                     value={billingCountry}
                     onChange={(e) => setBillingCountry(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Address Line 1
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Address Line 1</label>
+                  <input
                     type="text"
                     name="billingStreet1"
                     value={billingStreet1}
                     onChange={(e) => setBillingStreet1(e.target.value)}
                     placeholder="Street 1"
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Address Line 2
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Address Line 2</label>
+                  <input
                     type="text"
                     name="billingStreet2"
                     value={billingStreet2}
                     onChange={(e) => setBillingStreet2(e.target.value)}
                     placeholder="Street 2"
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      City
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>City</label>
+                    <input
                       type="text"
                       name="billingCity"
                       value={billingCity}
                       onChange={(e) => setBillingCity(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      State
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>State</label>
+                    <input
                       type="text"
                       name="billingState"
                       value={billingState}
                       onChange={(e) => setBillingState(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      Pin Code
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>Pin Code</label>
+                    <input
                       type="text"
                       name="billingPincode"
                       value={billingPincode}
                       onChange={(e) => setBillingPincode(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      Phone
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>Phone</label>
+                    <input
                       type="text"
                       name="billingPhone"
                       value={billingPhone}
                       onChange={(e) => setBillingPhone(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Fax Number
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Fax Number</label>
+                  <input
                     type="text"
                     name="billingFax"
                     value={billingFax}
                     onChange={(e) => setBillingFax(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
               </div>
             </div>
 
             {/* Shipping Address Card */}
-            <div className="mnx-crm-panel-surface  bg-[var(--color-surface-container-low)] border border-[var(--color-outline-variant)] rounded-xl p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[var(--color-outline-variant)] pb-2">
-                <h4 className="mnx-title-3 text-xs text-[var(--color-on-surface)] flex items-center gap-2">
-                  <MapPin className="size-4 text-[var(--mnx-accent)]" />
+            <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
+                  <MapPin className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Shipping Address</span>
                 </h4>
-                <CrmButton
+                {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+                <button
                   type="button"
                   onClick={handleCopyBillingAddress}
-                  className="flex items-center gap-1 text-[10px] text-[var(--mnx-accent)] font-bold hover:underline cursor-pointer bg-transparent border-0"
+                  className="flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer bg-transparent border-0"
                 >
                   <ArrowDown className="size-3" />
                   <span>Copy Billing Address</span>
-                </CrmButton>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 gap-3 text-xs">
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Attention
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Attention</label>
+                  <input
                     type="text"
                     name="shippingAttention"
                     value={shippingAttention}
                     onChange={(e) => setShippingAttention(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Country/Region
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Country/Region</label>
+                  <input
                     type="text"
                     name="shippingCountry"
                     value={shippingCountry}
                     onChange={(e) => setShippingCountry(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Address Line 1
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Address Line 1</label>
+                  <input
                     type="text"
                     name="shippingStreet1"
                     value={shippingStreet1}
                     onChange={(e) => setShippingStreet1(e.target.value)}
                     placeholder="Street 1"
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Address Line 2
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Address Line 2</label>
+                  <input
                     type="text"
                     name="shippingStreet2"
                     value={shippingStreet2}
                     onChange={(e) => setShippingStreet2(e.target.value)}
                     placeholder="Street 2"
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      City
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>City</label>
+                    <input
                       type="text"
                       name="shippingCity"
                       value={shippingCity}
                       onChange={(e) => setShippingCity(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      State
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>State</label>
+                    <input
                       type="text"
                       name="shippingState"
                       value={shippingState}
                       onChange={(e) => setShippingState(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      Pin Code
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>Pin Code</label>
+                    <input
                       type="text"
                       name="shippingPincode"
                       value={shippingPincode}
                       onChange={(e) => setShippingPincode(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                   <div>
-                    <label className="mnx-label block mb-1 text-[9px]">
-                      Phone
-                    </label>
-                    <CrmInput
+                    <label className={microLabelClass}>Phone</label>
+                    <input
                       type="text"
                       name="shippingPhone"
                       value={shippingPhone}
                       onChange={(e) => setShippingPhone(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                      className={smallFieldClass}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mnx-label block mb-1 text-[9px]">
-                    Fax Number
-                  </label>
-                  <CrmInput
+                  <label className={microLabelClass}>Fax Number</label>
+                  <input
                     type="text"
                     name="shippingFax"
                     value={shippingFax}
                     onChange={(e) => setShippingFax(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none"
+                    className={smallFieldClass}
                   />
                 </div>
               </div>
@@ -1095,40 +1035,42 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
 
         {/* Tab Panel: Remarks */}
         {activeTab === "REMARKS" && (
-          <div className="p-6 bg-[var(--color-surface-container-low)] border border-[var(--color-outline-variant)] rounded-xl space-y-4 animate-in fade-in duration-150">
-            <h4 className="mnx-title-3 text-xs text-[var(--color-on-surface)] flex items-center gap-2 border-b border-[var(--color-outline-variant)] pb-2">
-              <Notebook className="size-4.5 text-[var(--mnx-accent)]" />
+          <div className="p-6 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/90 dark:border-slate-800 rounded-xl space-y-4 animate-in fade-in duration-150">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <Notebook className="size-4.5 text-indigo-600 dark:text-indigo-400" />
               <span>Customer Remarks & Notes</span>
             </h4>
             <div>
-              <label className="mnx-label block mb-1.5">
+              <label className={labelClass}>
                 Remarks (For internal CRM use)
               </label>
-              <CrmTextarea
+              <textarea
                 name="remarks"
                 defaultValue={initialData?.remarks || ""}
                 placeholder="Enter remarks or specific instructions..."
                 rows={5}
-                className="w-full p-3 bg-[var(--color-surface)] border border-[var(--mnx-accent-soft)] rounded-lg text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-3 focus:ring-[var(--mnx-accent-soft)]"
+                className={fieldClass}
               />
             </div>
           </div>
         )}
       </div>
 
-      {/* ─── ACTION BUTTONS (Tactile 3D Styling) ────────────────────────── */}
-      <div className="flex justify-end gap-4 pt-4 border-t border-[var(--color-outline-variant)]">
-        <CrmButton
+      {/* ─── ACTION BUTTONS ────────────────────────── */}
+      <div className="flex justify-end gap-4 pt-4 border-t border-slate-200/90 dark:border-slate-800">
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 bg-[var(--color-surface-container)] hover:bg-[var(--color-surface-container-low)] text-[var(--color-on-surface-variant)] border border-[var(--color-outline-variant)] rounded-xl text-sm font-semibold cursor-pointer mnx-shadow-panel transition-all hover:-translate-y-0.5 active:translate-y-0 active:shadow-none"
+          className="px-5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold cursor-pointer transition-all active:scale-[0.99]"
         >
           Cancel
-        </CrmButton>
-        <CrmButton
+        </button>
+        {/* eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design. */}
+        <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-6 py-2 bg-[var(--mnx-accent)] text-[var(--mnx-text-strong)] rounded-xl text-sm font-bold transition-all mnx-shadow-panel hover:-translate-y-0.5  hover:bg-[var(--mnx-accent)] active:translate-y-0 active:shadow-none disabled:opacity-50 cursor-pointer"
+          className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-600 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
         >
           <Save className="size-4" />
           <span>
@@ -1138,7 +1080,7 @@ export function AccountForm({ initialData, employees }: AccountFormProps) {
                 ? "Update Customer"
                 : "Save Customer"}
           </span>
-        </CrmButton>
+        </button>
       </div>
     </form>
   );
