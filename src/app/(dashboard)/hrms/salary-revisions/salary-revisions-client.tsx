@@ -27,6 +27,11 @@ import {
   formatINR,
   formatPercent,
 } from "@/modules/hrms/salary-revisions-shared";
+import { ProposeRevisionControl } from "@/modules/payroll/components/propose-revision-control";
+import { useCan } from "@/lib/caps-context";
+
+const reviseButtonClassName =
+  "inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors hover:border-(--frappe-primary-soft-border) hover:text-(--frappe-primary)";
 
 type StatusFilter = "ALL" | "APPROVED" | "PENDING" | "REJECTED";
 type SortMode = "LATEST" | "EMPLOYEE";
@@ -81,6 +86,7 @@ export function SalaryRevisionsClient({
   stats: SalaryRevisionStats;
   summaries: SalaryRevisionSummary[];
 }) {
+  const canManageSalary = useCan("hrms.salary.manage");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [sortMode, setSortMode] = useState<SortMode>("LATEST");
   const [search, setSearch] = useState("");
@@ -298,38 +304,49 @@ export function SalaryRevisionsClient({
                           <StatusBadge status={status}>{latest?.statusLabel ?? "Unknown"}</StatusBadge>
                         </OperationalTableCell>
                         <OperationalTableCell className="text-right">
-                          {hasHistory ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedEmployeeId((current) =>
-                                  current === summary.userId
-                                    ? ""
-                                    : summary.userId,
-                                )
-                              }
-                              className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
-                              aria-label={
-                                isExpanded
-                                  ? `Collapse revisions for ${summary.employeeName}`
-                                  : `Expand revisions for ${summary.employeeName}`
-                              }
-                            >
-                              {isExpanded ? (
-                                <ChevronDown className="size-4" />
-                              ) : (
+                          <div className="flex items-center justify-end gap-2">
+                            {canManageSalary ? (
+                              <ProposeRevisionControl
+                                employeeId={summary.userId}
+                                currentCtc={summary.currentCtcAnnual ?? 0}
+                                currentComponents={summary.currentComponents}
+                                triggerLabel="Revise"
+                                triggerClassName={reviseButtonClassName}
+                              />
+                            ) : null}
+                            {hasHistory ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedEmployeeId((current) =>
+                                    current === summary.userId
+                                      ? ""
+                                      : summary.userId,
+                                  )
+                                }
+                                className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
+                                aria-label={
+                                  isExpanded
+                                    ? `Collapse revisions for ${summary.employeeName}`
+                                    : `Expand revisions for ${summary.employeeName}`
+                                }
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown className="size-4" />
+                                ) : (
+                                  <ChevronRight className="size-4" />
+                                )}
+                              </button>
+                            ) : (
+                              <Link
+                                href={`/hrms/employees/${summary.userId}`}
+                                className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
+                                aria-label={`View ${summary.employeeName}`}
+                              >
                                 <ChevronRight className="size-4" />
-                              )}
-                            </button>
-                          ) : (
-                            <Link
-                              href={`/hrms/employees/${summary.userId}`}
-                              className="inline-flex text-slate-400 transition-colors hover:text-(--frappe-primary)"
-                              aria-label={`View ${summary.employeeName}`}
-                            >
-                              <ChevronRight className="size-4" />
-                            </Link>
-                          )}
+                              </Link>
+                            )}
+                          </div>
                         </OperationalTableCell>
                       </tr>
                       {isExpanded && hasHistory ? (

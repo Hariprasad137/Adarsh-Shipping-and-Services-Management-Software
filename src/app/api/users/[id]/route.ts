@@ -48,6 +48,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   if (parsed.data.active !== undefined) {
     await requirePermission(session!.user.id, "hrms.employee.deactivate");
+    if (id === session!.user.id) {
+      return err("You cannot change your own login access.", 400);
+    }
   }
 
   const { joinDate, grade, ctc, priorExperienceYears, ...userFields } = parsed.data;

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 interface ApprovalsViewProps {
   isAdmin: boolean;
@@ -159,7 +160,7 @@ function SummaryTile({
   value: number;
 }) {
   return (
-    <div className="border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs px-4 py-4">
       <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
       </div>
@@ -170,23 +171,41 @@ function SummaryTile({
   );
 }
 
-function ApprovalSection({
+function ApprovalSection<T>({
   title,
-  count,
-  children,
+  itemLabel,
+  items,
+  renderRow,
 }: {
   title: string;
-  count: number;
-  children: React.ReactNode;
+  itemLabel: string;
+  items: T[];
+  renderRow: (item: T) => React.ReactNode;
 }) {
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const { paginated, currentPage, totalPages } = paginate(items, page, rowsPerPage);
+
   return (
     <section className="space-y-3">
       <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        {title} ({count})
+        {title} ({items.length})
       </div>
-      <div className="border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900">
-        {children}
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+        {paginated.map((item) => renderRow(item))}
       </div>
+      <ListPagination
+        page={currentPage}
+        totalPages={totalPages}
+        totalItems={items.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setPage}
+        onRowsPerPageChange={(value) => {
+          setRowsPerPage(value);
+          setPage(1);
+        }}
+        itemLabel={itemLabel}
+      />
     </section>
   );
 }
@@ -221,7 +240,7 @@ function ApprovalRow({
   const isBusy = actingId === requestId;
 
   return (
-    <div className="border-b border-slate-200/90 dark:border-slate-800 px-4 py-4 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+    <div className="border-b border-slate-100 dark:border-slate-800 px-4 py-4 last:border-b-0 transition-colors hover:bg-(--frappe-primary-soft)">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           {renderAvatar(user)}
@@ -445,22 +464,181 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
 
       <div className="space-y-6">
         {data.leaves.length > 0 ? (
-          <ApprovalSection title="Pending Leaves" count={data.leaves.length}>
-            {data.leaves.map((request) => (
+          <ApprovalSection title="Pending Leaves" itemLabel="leave requests" items={data.leaves} renderRow={(request) => (
+            <ApprovalRow
+              key={request.id}
+              user={request.user}
+              requestId={request.id}
+              type="LEAVE"
+              remarks={remarks[request.id] || ""}
+              actingId={actingId}
+              onRemarkChange={handleRemarkChange}
+              onDecision={handleDecision}
+              title={
+                <>
+                  {request.user.name}
+                  <span className="ml-2 text-xs font-medium uppercase text-slate-400">
+                    {request.leaveType.name}
+                  </span>
+                </>
+              }
+              meta={
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="size-3.5 text-slate-400" />
+                    {formatDateRange(request.fromDate, request.toDate)}
+                  </span>
+                </div>
+              }
+              description={request.notes ? <>Reason: {request.notes}</> : undefined}
+            />
+          )} />
+        ) : null}
+
+        {data.regularizations.length > 0 ? (
+          <ApprovalSection title="Pending Regularizations" itemLabel="regularization requests" items={data.regularizations} renderRow={(request) => (
+            <ApprovalRow
+              key={request.id}
+              user={request.user}
+              requestId={request.id}
+              type="REGULARIZATION"
+              remarks={remarks[request.id] || ""}
+              actingId={actingId}
+              onRemarkChange={handleRemarkChange}
+              onDecision={handleDecision}
+              title={request.user.name}
+              meta={
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="size-3.5 text-slate-400" />
+                    Adjust date: {formatDate(request.date)}
+                  </span>
+                </div>
+              }
+              description={<>Reason: {request.reason}</>}
+            />
+          )} />
+        ) : null}
+
+        {data.ots.length > 0 ? (
+          <ApprovalSection title="Pending Overtime" itemLabel="overtime requests" items={data.ots} renderRow={(request) => (
+            <ApprovalRow
+              key={request.id}
+              user={request.user}
+              requestId={request.id}
+              type="OT"
+              remarks={remarks[request.id] || ""}
+              actingId={actingId}
+              onRemarkChange={handleRemarkChange}
+              onDecision={handleDecision}
+              title={request.user.name}
+              meta={
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <Timer className="size-3.5 text-slate-400" />
+                    {request.otHours.toFixed(2)} OT hrs
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock3 className="size-3.5 text-slate-400" />
+                    {request.hoursWorked.toFixed(2)} worked hrs
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Calendar className="size-3.5 text-slate-400" />
+                    {formatDate(request.date)}
+                  </span>
+                </div>
+              }
+              description={
+                request.calculationRemarks ? (
+                  <>Calculation note: {request.calculationRemarks}</>
+                ) : (
+                  <>Day type: {request.dayType.replace(/_/g, " ")}</>
+                )
+              }
+            />
+          )} />
+        ) : null}
+
+        {data.travels.length > 0 ? (
+          <ApprovalSection title="Pending Trips" itemLabel="travel requests" items={data.travels} renderRow={(request) => (
+            <ApprovalRow
+              key={request.id}
+              user={request.user}
+              requestId={request.id}
+              type="TRAVEL"
+              remarks={remarks[request.id] || ""}
+              actingId={actingId}
+              onRemarkChange={handleRemarkChange}
+              onDecision={handleDecision}
+              title={request.user.name}
+              meta={
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <BriefcaseBusiness className="size-3.5 text-slate-400" />
+                    Destination: {request.destination}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Calendar className="size-3.5 text-slate-400" />
+                    {formatDateRange(request.fromDate, request.toDate)}
+                  </span>
+                </div>
+              }
+              description={<>Purpose: {request.purpose}</>}
+            />
+          )} />
+        ) : null}
+
+        {data.timesheets.length > 0 ? (
+          <ApprovalSection title="Pending Timesheets" itemLabel="timesheets" items={data.timesheets} renderRow={(request) => (
+            <ApprovalRow
+              key={request.id}
+              user={request.user}
+              requestId={request.id}
+              type="TIMESHEET"
+              remarks={remarks[request.id] || ""}
+              actingId={actingId}
+              onRemarkChange={handleRemarkChange}
+              onDecision={handleDecision}
+              title={request.user.name}
+              meta={
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="size-3.5 text-slate-400" />
+                    Week: {formatDateRange(request.startDate, request.endDate)}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <ClipboardList className="size-3.5 text-slate-400" />
+                    Submitted: {formatDate(request.createdAt)}
+                  </span>
+                </div>
+              }
+            />
+          )} />
+        ) : null}
+
+        {data.workreports.length > 0 ? (
+          <ApprovalSection title="Pending Work Reports" itemLabel="work reports" items={data.workreports} renderRow={(approval) => {
+            const report = approval.report;
+            const itemCount = Array.isArray(report.items)
+              ? report.items.length
+              : 1;
+            const requestId = report.id;
+
+            return (
               <ApprovalRow
-                key={request.id}
-                user={request.user}
-                requestId={request.id}
-                type="LEAVE"
-                remarks={remarks[request.id] || ""}
+                key={approval.id}
+                user={report.user}
+                requestId={requestId}
+                type="WORKREPORT"
+                remarks={remarks[requestId] || ""}
                 actingId={actingId}
                 onRemarkChange={handleRemarkChange}
                 onDecision={handleDecision}
                 title={
                   <>
-                    {request.user.name}
+                    {report.user.name}
                     <span className="ml-2 text-xs font-medium uppercase text-slate-400">
-                      {request.leaveType.name}
+                      Level {approval.level}
                     </span>
                   </>
                 }
@@ -468,200 +646,23 @@ export function ApprovalsView({ isAdmin }: ApprovalsViewProps) {
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-1">
                       <Calendar className="size-3.5 text-slate-400" />
-                      {formatDateRange(request.fromDate, request.toDate)}
-                    </span>
-                  </div>
-                }
-                description={request.notes ? <>Reason: {request.notes}</> : undefined}
-              />
-            ))}
-          </ApprovalSection>
-        ) : null}
-
-        {data.regularizations.length > 0 ? (
-          <ApprovalSection
-            title="Pending Regularizations"
-            count={data.regularizations.length}
-          >
-            {data.regularizations.map((request) => (
-              <ApprovalRow
-                key={request.id}
-                user={request.user}
-                requestId={request.id}
-                type="REGULARIZATION"
-                remarks={remarks[request.id] || ""}
-                actingId={actingId}
-                onRemarkChange={handleRemarkChange}
-                onDecision={handleDecision}
-                title={request.user.name}
-                meta={
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-slate-400" />
-                      Adjust date: {formatDate(request.date)}
-                    </span>
-                  </div>
-                }
-                description={<>Reason: {request.reason}</>}
-              />
-            ))}
-          </ApprovalSection>
-        ) : null}
-
-        {data.ots.length > 0 ? (
-          <ApprovalSection title="Pending Overtime" count={data.ots.length}>
-            {data.ots.map((request) => (
-              <ApprovalRow
-                key={request.id}
-                user={request.user}
-                requestId={request.id}
-                type="OT"
-                remarks={remarks[request.id] || ""}
-                actingId={actingId}
-                onRemarkChange={handleRemarkChange}
-                onDecision={handleDecision}
-                title={request.user.name}
-                meta={
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="flex items-center gap-1">
-                      <Timer className="size-3.5 text-slate-400" />
-                      {request.otHours.toFixed(2)} OT hrs
+                      {formatDate(report.date)}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Clock3 className="size-3.5 text-slate-400" />
-                      {request.hoursWorked.toFixed(2)} worked hrs
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-slate-400" />
-                      {formatDate(request.date)}
+                      <ClipboardList className="size-3.5 text-slate-400" />
+                      {itemCount} work line{itemCount === 1 ? "" : "s"}
                     </span>
                   </div>
                 }
                 description={
-                  request.calculationRemarks ? (
-                    <>Calculation note: {request.calculationRemarks}</>
-                  ) : (
-                    <>Day type: {request.dayType.replace(/_/g, " ")}</>
-                  )
+                  <>
+                    Worked on: {report.workedOn}
+                    {report.description ? ` — ${report.description}` : ""}
+                  </>
                 }
               />
-            ))}
-          </ApprovalSection>
-        ) : null}
-
-        {data.travels.length > 0 ? (
-          <ApprovalSection title="Pending Trips" count={data.travels.length}>
-            {data.travels.map((request) => (
-              <ApprovalRow
-                key={request.id}
-                user={request.user}
-                requestId={request.id}
-                type="TRAVEL"
-                remarks={remarks[request.id] || ""}
-                actingId={actingId}
-                onRemarkChange={handleRemarkChange}
-                onDecision={handleDecision}
-                title={request.user.name}
-                meta={
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="flex items-center gap-1">
-                      <BriefcaseBusiness className="size-3.5 text-slate-400" />
-                      Destination: {request.destination}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-slate-400" />
-                      {formatDateRange(request.fromDate, request.toDate)}
-                    </span>
-                  </div>
-                }
-                description={<>Purpose: {request.purpose}</>}
-              />
-            ))}
-          </ApprovalSection>
-        ) : null}
-
-        {data.timesheets.length > 0 ? (
-          <ApprovalSection title="Pending Timesheets" count={data.timesheets.length}>
-            {data.timesheets.map((request) => (
-              <ApprovalRow
-                key={request.id}
-                user={request.user}
-                requestId={request.id}
-                type="TIMESHEET"
-                remarks={remarks[request.id] || ""}
-                actingId={actingId}
-                onRemarkChange={handleRemarkChange}
-                onDecision={handleDecision}
-                title={request.user.name}
-                meta={
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5 text-slate-400" />
-                      Week: {formatDateRange(request.startDate, request.endDate)}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <ClipboardList className="size-3.5 text-slate-400" />
-                      Submitted: {formatDate(request.createdAt)}
-                    </span>
-                  </div>
-                }
-              />
-            ))}
-          </ApprovalSection>
-        ) : null}
-
-        {data.workreports.length > 0 ? (
-          <ApprovalSection
-            title="Pending Work Reports"
-            count={data.workreports.length}
-          >
-            {data.workreports.map((approval) => {
-              const report = approval.report;
-              const itemCount = Array.isArray(report.items)
-                ? report.items.length
-                : 1;
-              const requestId = report.id;
-
-              return (
-                <ApprovalRow
-                  key={approval.id}
-                  user={report.user}
-                  requestId={requestId}
-                  type="WORKREPORT"
-                  remarks={remarks[requestId] || ""}
-                  actingId={actingId}
-                  onRemarkChange={handleRemarkChange}
-                  onDecision={handleDecision}
-                  title={
-                    <>
-                      {report.user.name}
-                      <span className="ml-2 text-xs font-medium uppercase text-slate-400">
-                        Level {approval.level}
-                      </span>
-                    </>
-                  }
-                  meta={
-                    <div className="flex flex-wrap items-center gap-4">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="size-3.5 text-slate-400" />
-                        {formatDate(report.date)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <ClipboardList className="size-3.5 text-slate-400" />
-                        {itemCount} work line{itemCount === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                  }
-                  description={
-                    <>
-                      Worked on: {report.workedOn}
-                      {report.description ? ` — ${report.description}` : ""}
-                    </>
-                  }
-                />
-              );
-            })}
-          </ApprovalSection>
+            );
+          }} />
         ) : null}
       </div>
     </div>

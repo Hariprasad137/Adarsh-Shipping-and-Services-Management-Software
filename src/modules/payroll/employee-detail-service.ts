@@ -147,6 +147,15 @@ export async function getPayrollEmployeeDetail(orgId: string, employeeId: string
         monthly: c.monthly,
         annual: c.monthly * 12,
       })),
+      rawComponents: {
+        basic: asNumber(employee.employmentRecord?.basic),
+        hra: asNumber(employee.employmentRecord?.hra),
+        conveyance: asNumber(employee.employmentRecord?.conveyance),
+        transport: asNumber(employee.employmentRecord?.transport),
+        travelling: asNumber(employee.employmentRecord?.travelling),
+        fixedAllowance: asNumber(employee.employmentRecord?.fixedAllowance),
+        stipend: asNumber(employee.employmentRecord?.stipend),
+      },
     },
     salaryRevision,
   };

@@ -82,7 +82,11 @@ export default async function PayrollEmployeeSalaryDetailsPage({
           actions={
             <div className="flex gap-2">
               <AssignTemplateControl employeeId={id} templates={templates} />
-              <ProposeRevisionControl employeeId={id} currentCtc={employee.salary.annualCtc} />
+              <ProposeRevisionControl
+                employeeId={id}
+                currentCtc={employee.salary.annualCtc}
+                currentComponents={employee.salary.rawComponents}
+              />
             </div>
           }
         />

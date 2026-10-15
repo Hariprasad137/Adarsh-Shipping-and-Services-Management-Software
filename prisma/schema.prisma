@@ -861,6 +861,11 @@ model TodoTask {
   completedAt         DateTime?
   alertTriggeredAt    DateTime?
   alertNotificationId String?
+  // Deep link to the record this task concerns (e.g. a CHA job tab), set
+  // only for system-generated tasks. "View details" navigates here when
+  // present; user-created tasks have no source record and fall back to
+  // expanding the checklist in place.
+  linkUrl             String?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 

@@ -20,7 +20,24 @@ export type RevisionUserRow = {
     ctc: number | null;
     priorExperienceYears: number | null;
     payrollMeta: unknown;
+    basic: number | null;
+    hra: number | null;
+    conveyance: number | null;
+    transport: number | null;
+    travelling: number | null;
+    fixedAllowance: number | null;
+    stipend: number | null;
   } | null;
+};
+
+export type SalaryComponents = {
+  basic: number;
+  hra: number;
+  conveyance: number;
+  transport: number;
+  travelling: number;
+  fixedAllowance: number;
+  stipend: number;
 };
 
 export type SalaryRevisionRecord = {
@@ -61,6 +78,7 @@ export type SalaryRevisionSummary = {
   currentGrossAnnual: number | null;
   currentGrossMonthly: number | null;
   currentCtcAnnual: number | null;
+  currentComponents: SalaryComponents;
   revisions: SalaryRevisionRecord[];
   latestRevision: SalaryRevisionRecord | null;
 };
@@ -240,6 +258,15 @@ export function buildSalaryRevisionSummary(user: RevisionUserRow, now = new Date
   const priorExperienceYears = user.employmentRecord?.priorExperienceYears ?? 0;
   const designation = toDisplayTitleCase(user.designation);
   const departmentName = toDisplayTitleCase(user.department?.name);
+  const currentComponents: SalaryComponents = {
+    basic: user.employmentRecord?.basic ?? 0,
+    hra: user.employmentRecord?.hra ?? 0,
+    conveyance: user.employmentRecord?.conveyance ?? 0,
+    transport: user.employmentRecord?.transport ?? 0,
+    travelling: user.employmentRecord?.travelling ?? 0,
+    fixedAllowance: user.employmentRecord?.fixedAllowance ?? 0,
+    stipend: user.employmentRecord?.stipend ?? 0,
+  };
 
   return {
     userId: user.id,
@@ -255,6 +282,7 @@ export function buildSalaryRevisionSummary(user: RevisionUserRow, now = new Date
     currentGrossAnnual,
     currentGrossMonthly,
     currentCtcAnnual,
+    currentComponents,
     revisions,
     latestRevision,
   };

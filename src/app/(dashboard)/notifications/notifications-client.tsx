@@ -57,7 +57,7 @@ function matchesStatus(notification: NotificationRow, status: StatusFilter) {
     case "READ":
       return !!notification.readAt && !notification.acknowledgedAt && !notification.dismissedAt;
     case "ACKNOWLEDGED":
-      return !!notification.acknowledgedAt;
+      return !!notification.acknowledgedAt && !notification.dismissedAt;
     case "DISMISSED":
       return !!notification.dismissedAt;
     default:

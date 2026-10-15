@@ -24,7 +24,7 @@ const selectClass =
 const btnSecondarySm =
   "py-1.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg transition-all disabled:opacity-60";
 const btnDestructiveSm =
-  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
+  "py-1.5 px-3 border border-(--frappe-danger-border) bg-(--frappe-danger-soft) hover:bg-rose-100 dark:hover:bg-rose-950/60 text-(--mnx-danger) font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
 const btnSecondary =
   "py-2 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all disabled:opacity-60";
 const btnPrimary =

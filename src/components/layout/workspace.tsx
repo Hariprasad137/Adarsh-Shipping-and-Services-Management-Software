@@ -459,8 +459,11 @@ const workspaceActionVariants = cva(
           "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200",
         outline:
           "bg-transparent border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200",
+        // Matches the canonical destructive Button (@/components/ui/button) —
+        // a soft danger fill, not a solid rose pill — so "Delete" looks the
+        // same everywhere regardless of which action primitive a page uses.
         destructive:
-          "bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 hover:from-rose-700 hover:to-rose-800 text-white shadow-lg shadow-rose-600/25",
+          "border border-(--frappe-danger-border) bg-(--frappe-danger-soft) text-(--mnx-danger) hover:bg-rose-100 dark:hover:bg-rose-950/60 shadow-none",
       },
       size: {
         default: "py-3 px-4 text-sm",

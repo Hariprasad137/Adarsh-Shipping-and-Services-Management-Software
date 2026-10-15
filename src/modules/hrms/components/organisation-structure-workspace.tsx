@@ -24,6 +24,7 @@ import {
 } from "@/modules/hrms/components/organisation-tree-explorers";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type Division = { id: string; name: string };
 type Department = {
@@ -88,11 +89,11 @@ const primaryButtonClass =
 const outlineButtonClass =
   "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 disabled:pointer-events-none disabled:opacity-60";
 const destructiveButtonClass =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-rose-600/25 transition-all hover:from-rose-700 hover:to-rose-800 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-(--frappe-danger-border) bg-(--frappe-danger-soft) px-3.5 py-2 text-xs font-bold text-(--mnx-danger) transition-all hover:bg-rose-100 dark:hover:bg-rose-950/60 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 const outlineButtonSmClass =
   "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 disabled:pointer-events-none disabled:opacity-60";
 const destructiveButtonSmClass =
-  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-rose-600/25 transition-all hover:from-rose-700 hover:to-rose-800 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-(--frappe-danger-border) bg-(--frappe-danger-soft) px-2.5 py-1.5 text-[11px] font-bold text-(--mnx-danger) transition-all hover:bg-rose-100 dark:hover:bg-rose-950/60 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 const BADGE_CLASS: Record<BadgeTone, string> = {
   success: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400",
   danger: "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400",
@@ -183,6 +184,22 @@ export function OrganisationStructureWorkspace({
   const [deleteState, setDeleteState] = useState<DeleteState | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
+  const [departmentPage, setDepartmentPage] = useState(1);
+  const [departmentRowsPerPage, setDepartmentRowsPerPage] = useState(10);
+  const [branchPage, setBranchPage] = useState(1);
+  const [branchRowsPerPage, setBranchRowsPerPage] = useState(10);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setDepartmentPage(1);
+    setBranchPage(1);
+  }
+
+  function updateFilter(value: FilterMode) {
+    setFilter(value);
+    setDepartmentPage(1);
+    setBranchPage(1);
+  }
 
   if (!org) {
     return (
@@ -233,6 +250,8 @@ export function OrganisationStructureWorkspace({
     filteredDepartments[0] ??
     departments[0] ??
     null;
+  const pagedDepartments = paginate(filteredDepartments, departmentPage, departmentRowsPerPage);
+  const pagedBranches = paginate(filteredBranches, branchPage, branchRowsPerPage);
   const structureTabs = [
     {
       value: "control-centre",
@@ -484,46 +503,34 @@ export function OrganisationStructureWorkspace({
 
       {activeView === "control-centre" ? (
         <>
-          <Section>
-            <SectionHeader
-              eyebrow="Structure control centre"
-              title="Structure control centre"
-              description="Search the current hierarchy, shape departments into working divisions, and keep branch and reporting foundations tidy from one surface."
-              actions={
-                <div className="flex gap-2">
-                  <button type="button" className={outlineButtonClass} onClick={openCreateBranch}>
-                    <Plus className="size-4" aria-hidden="true" />
-                    Add branch
-                  </button>
-                  <button type="button" className={primaryButtonClass} onClick={openCreateDepartment}>
-                    <Plus className="size-4" aria-hidden="true" />
-                    Add department
-                  </button>
-                </div>
-              }
-            />
-          </Section>
-
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)] gap-4">
             <div>
               <Section>
                 <SectionHeader
                   eyebrow="Explorer"
                   title="Organisation map"
-                  description="Inspired by modern ERP structure workspaces: one searchable registry for branches, departments, and subordinate divisions."
+                  description="Search branches, departments, and divisions, then shape the hierarchy from one surface."
                   actions={
-                    <button
-                      type="button"
-                      className={outlineButtonClass}
-                      onClick={() =>
-                        selectedDepartment
-                          ? openCreateDivision(selectedDepartment)
-                          : openCreateDepartment()
-                      }
-                    >
-                      <Plus className="size-4" aria-hidden="true" />
-                      {selectedDepartment ? "Add division" : "Add department"}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className={outlineButtonClass} onClick={openCreateBranch}>
+                        <Plus className="size-4" aria-hidden="true" />
+                        Add branch
+                      </button>
+                      <button type="button" className={outlineButtonClass} onClick={openCreateDepartment}>
+                        <Plus className="size-4" aria-hidden="true" />
+                        Add department
+                      </button>
+                      {selectedDepartment ? (
+                        <button
+                          type="button"
+                          className={primaryButtonClass}
+                          onClick={() => openCreateDivision(selectedDepartment)}
+                        >
+                          <Plus className="size-4" aria-hidden="true" />
+                          Add division
+                        </button>
+                      ) : null}
+                    </div>
                   }
                 />
 
@@ -533,7 +540,7 @@ export function OrganisationStructureWorkspace({
                     <Input
                       aria-label="Search organisation structure"
                       value={query}
-                      onChange={(event) => setQuery(event.target.value)}
+                      onChange={(event) => updateQuery(event.target.value)}
                       placeholder="Search branches, departments, divisions, or codes"
                       className="pl-9"
                     />
@@ -543,7 +550,7 @@ export function OrganisationStructureWorkspace({
                     <select
                       value={filter}
                       onChange={(event) =>
-                        setFilter(event.target.value as FilterMode)
+                        updateFilter(event.target.value as FilterMode)
                       }
                       className="h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border)"
                     >
@@ -568,7 +575,7 @@ export function OrganisationStructureWorkspace({
                         }
                       />
                     ) : (
-                      filteredDepartments.map((department) => {
+                      pagedDepartments.paginated.map((department) => {
                         const active = selectedDepartment?.id === department.id;
 
                         return (
@@ -688,57 +695,83 @@ export function OrganisationStructureWorkspace({
                         );
                       })
                     )}
+                    <ListPagination
+                      page={pagedDepartments.currentPage}
+                      totalPages={pagedDepartments.totalPages}
+                      totalItems={filteredDepartments.length}
+                      rowsPerPage={departmentRowsPerPage}
+                      onPageChange={setDepartmentPage}
+                      onRowsPerPageChange={(value) => {
+                        setDepartmentRowsPerPage(value);
+                        setDepartmentPage(1);
+                      }}
+                      itemLabel="departments"
+                    />
                   </section>
                 ) : null}
 
                 {filter !== "departments" && filter !== "attention" ? (
-                  <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {filteredBranches.length === 0 ? (
-                      <EmptyStateCard
-                        title="No branches match this search"
-                        description="Search by branch name or code, or add a new operating location."
-                        action={
-                          <button
-                            type="button"
-                            className={outlineButtonClass}
-                            onClick={openCreateBranch}
+                  <section className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {filteredBranches.length === 0 ? (
+                        <EmptyStateCard
+                          title="No branches match this search"
+                          description="Search by branch name or code, or add a new operating location."
+                          action={
+                            <button
+                              type="button"
+                              className={outlineButtonClass}
+                              onClick={openCreateBranch}
+                            >
+                              Add branch
+                            </button>
+                          }
+                        />
+                      ) : (
+                        pagedBranches.paginated.map((branch) => (
+                          <article
+                            key={branch.id}
+                            className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4"
                           >
-                            Add branch
-                          </button>
-                        }
-                      />
-                    ) : (
-                      filteredBranches.map((branch) => (
-                        <article
-                          key={branch.id}
-                          className="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4"
-                        >
-                          <div>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">{branch.code}</span>
-                            <strong className="block text-slate-800 dark:text-slate-100">{branch.name}</strong>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Available for assignment across HR and operations.</p>
-                          </div>
-                          <div className="flex gap-2 mt-3">
-                            <button
-                              type="button"
-                              className={outlineButtonSmClass}
-                              onClick={() => openEditBranch(branch)}
-                            >
-                              <PencilLine className="size-4" aria-hidden="true" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className={destructiveButtonSmClass}
-                              onClick={() => requestDeleteBranch(branch)}
-                            >
-                              <Trash2 className="size-4" aria-hidden="true" />
-                              Delete
-                            </button>
-                          </div>
-                        </article>
-                      ))
-                    )}
+                            <div>
+                              <span className="text-xs text-slate-500 dark:text-slate-400">{branch.code}</span>
+                              <strong className="block text-slate-800 dark:text-slate-100">{branch.name}</strong>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Available for assignment across HR and operations.</p>
+                            </div>
+                            <div className="flex gap-2 mt-3">
+                              <button
+                                type="button"
+                                className={outlineButtonSmClass}
+                                onClick={() => openEditBranch(branch)}
+                              >
+                                <PencilLine className="size-4" aria-hidden="true" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                className={destructiveButtonSmClass}
+                                onClick={() => requestDeleteBranch(branch)}
+                              >
+                                <Trash2 className="size-4" aria-hidden="true" />
+                                Delete
+                              </button>
+                            </div>
+                          </article>
+                        ))
+                      )}
+                    </div>
+                    <ListPagination
+                      page={pagedBranches.currentPage}
+                      totalPages={pagedBranches.totalPages}
+                      totalItems={filteredBranches.length}
+                      rowsPerPage={branchRowsPerPage}
+                      onPageChange={setBranchPage}
+                      onRowsPerPageChange={(value) => {
+                        setBranchRowsPerPage(value);
+                        setBranchPage(1);
+                      }}
+                      itemLabel="branches"
+                    />
                   </section>
                 ) : null}
               </Section>

@@ -2,6 +2,7 @@
 
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import React, { useState, useEffect } from "react";
 import {
   CheckSquare,
@@ -34,6 +35,10 @@ export function TasksView() {
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [colleagues, setColleagues] = useState<Colleague[]>([]);
+  const [pendingPage, setPendingPage] = useState(1);
+  const [pendingRowsPerPage, setPendingRowsPerPage] = useState(10);
+  const [completedPage, setCompletedPage] = useState(1);
+  const [completedRowsPerPage, setCompletedRowsPerPage] = useState(10);
 
   // Form fields
   const [title, setTitle] = useState("");
@@ -141,6 +146,8 @@ export function TasksView() {
 
   const pendingTasks = tasks.filter((t) => t.status === "PENDING");
   const completedTasks = tasks.filter((t) => t.status === "COMPLETED");
+  const pendingPaged = paginate(pendingTasks, pendingPage, pendingRowsPerPage);
+  const completedPaged = paginate(completedTasks, completedPage, completedRowsPerPage);
 
   return (
     <div className="space-y-4">
@@ -274,7 +281,7 @@ export function TasksView() {
             </div>
           ) : (
             <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-              {pendingTasks.map((t) => (
+              {pendingPaged.paginated.map((t) => (
                 <div
                   key={t.id}
                   className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-4 transition-colors last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40"
@@ -316,6 +323,18 @@ export function TasksView() {
               ))}
             </div>
           )}
+          <ListPagination
+            page={pendingPaged.currentPage}
+            totalPages={pendingPaged.totalPages}
+            totalItems={pendingTasks.length}
+            rowsPerPage={pendingRowsPerPage}
+            onPageChange={setPendingPage}
+            onRowsPerPageChange={(value) => {
+              setPendingRowsPerPage(value);
+              setPendingPage(1);
+            }}
+            itemLabel="pending tasks"
+          />
         </div>
 
         {/* Completed tasks */}
@@ -329,7 +348,7 @@ export function TasksView() {
             </div>
           ) : (
             <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-              {completedTasks.map((t) => (
+              {completedPaged.paginated.map((t) => (
                 <div
                   key={t.id}
                   className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 px-4 py-4 opacity-75 transition-colors last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/40"
@@ -354,6 +373,18 @@ export function TasksView() {
               ))}
             </div>
           )}
+          <ListPagination
+            page={completedPaged.currentPage}
+            totalPages={completedPaged.totalPages}
+            totalItems={completedTasks.length}
+            rowsPerPage={completedRowsPerPage}
+            onPageChange={setCompletedPage}
+            onRowsPerPageChange={(value) => {
+              setCompletedRowsPerPage(value);
+              setCompletedPage(1);
+            }}
+            itemLabel="completed tasks"
+          />
         </div>
       </div>
     </div>

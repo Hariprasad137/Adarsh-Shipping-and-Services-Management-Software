@@ -15,7 +15,7 @@ import {
 import { saveLwfConfigAction, deleteLwfConfigAction } from "@/modules/payroll/statutory-lwf-actions";
 
 const btnDestructiveSm =
-  "py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
+  "py-1.5 px-3 border border-(--frappe-danger-border) bg-(--frappe-danger-soft) hover:bg-rose-100 dark:hover:bg-rose-950/60 text-(--mnx-danger) font-semibold text-xs rounded-lg transition-all disabled:opacity-60 active:scale-[0.99]";
 const btnPrimary =
   "py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60";
 

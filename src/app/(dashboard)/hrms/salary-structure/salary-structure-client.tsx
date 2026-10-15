@@ -112,6 +112,42 @@ function SummaryCard({
   );
 }
 
+function ComparisonRow({
+  label,
+  before,
+  after,
+}: {
+  label: string;
+  before: number;
+  after: number;
+}) {
+  const delta = after - before;
+  const deltaTone =
+    delta > 0
+      ? "text-emerald-600 dark:text-emerald-400"
+      : delta < 0
+        ? "text-rose-600 dark:text-rose-400"
+        : "text-slate-500 dark:text-slate-400";
+  const deltaLabel =
+    delta === 0 ? "No change" : `${delta > 0 ? "+" : ""}₹${formatNumber(delta)}/mo`;
+
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+      <span className="text-sm text-slate-600 dark:text-slate-300">{label}</span>
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-slate-400 dark:text-slate-500 line-through">
+          ₹{formatNumber(before)}
+        </span>
+        <span className="text-slate-400 dark:text-slate-500">→</span>
+        <span className="font-semibold text-slate-800 dark:text-slate-100">
+          ₹{formatNumber(after)}
+        </span>
+        <span className={`text-xs font-medium ${deltaTone}`}>({deltaLabel})</span>
+      </div>
+    </div>
+  );
+}
+
 function TableCard({
   icon,
   title,
@@ -182,8 +218,18 @@ export function SalaryStructureClient({
   });
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingExisting, setLoadingExisting] = useState(false);
+  const [beforeInputs, setBeforeInputs] = useState<SalaryInputs | null>(null);
+  const [recordStatus, setRecordStatus] = useState<"none" | "legacy" | "full">("none");
 
   const breakup = useMemo(() => computeSalary(inputs), [inputs]);
+  const beforeBreakup = useMemo(
+    () => (beforeInputs ? computeSalary(beforeInputs) : null),
+    [beforeInputs],
+  );
+  const hasChanges =
+    beforeInputs !== null &&
+    JSON.stringify(beforeInputs) !== JSON.stringify(inputs);
 
   const selectedEmployee =
     employees.find((employee) => employee.id === selectedEmployeeId) ?? null;
@@ -191,6 +237,44 @@ export function SalaryStructureClient({
   function set<K extends keyof SalaryInputs>(key: K, value: SalaryInputs[K]) {
     setInputs((current) => ({ ...current, [key]: value }));
     setConfirmed(false);
+  }
+
+  async function loadExistingSalary(employeeId: string) {
+    setLoadingExisting(true);
+    try {
+      const res = await fetch(`/api/hrms/employees/${employeeId}/salary-structure`);
+      if (!res.ok) {
+        setBeforeInputs(null);
+        setRecordStatus("none");
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as {
+        annualCTC: number | null;
+        joinDate: string | null;
+        inputs: SalaryInputs | null;
+      } | null;
+
+      if (data?.inputs) {
+        // Full record: every input field was captured at save time.
+        setInputs(data.inputs);
+        setBeforeInputs(data.inputs);
+        setRecordStatus("full");
+      } else if (data && data.annualCTC) {
+        // Legacy record: saved before input fields were persisted, so only
+        // the CTC is known. Prefill what we have; no before/after baseline
+        // since the other fields were never captured.
+        setInputs((current) => ({ ...current, annualCTC: data.annualCTC! }));
+        setBeforeInputs(null);
+        setRecordStatus("legacy");
+      } else {
+        setBeforeInputs(null);
+        setRecordStatus("none");
+      }
+      if (data?.joinDate) setDateOfJoining(data.joinDate);
+      setConfirmed(false);
+    } finally {
+      setLoadingExisting(false);
+    }
   }
 
   async function updateEmployee() {
@@ -205,6 +289,8 @@ export function SalaryStructureClient({
         body: JSON.stringify({
           annualCTC: breakup.annualCTC,
           monthlyGross: breakup.monthlyGross,
+          inputs,
+          dateOfJoining: dateOfJoining || undefined,
           breakup: {
             monthlyCTC: breakup.monthlyCTC,
             basic: breakup.basic,
@@ -234,6 +320,8 @@ export function SalaryStructureClient({
     }
 
     setConfirmed(true);
+    setBeforeInputs(inputs);
+    setRecordStatus("full");
     success(`Salary updated for ${selectedEmployee?.name ?? "employee"}`);
   }
 
@@ -248,6 +336,8 @@ export function SalaryStructureClient({
       ...demo.inputs,
       insurance: demo.inputs.insurance ?? "NIL",
     });
+    setBeforeInputs(null);
+    setRecordStatus("none");
     setConfirmed(false);
   }
 
@@ -414,6 +504,7 @@ export function SalaryStructureClient({
                 aria-label="Employee"
                 className={selectClass}
                 value={selectedEmployeeId}
+                disabled={loadingExisting}
                 onChange={(event) => {
                   const nextEmployeeId = event.target.value;
                   const nextEmployee =
@@ -424,6 +515,10 @@ export function SalaryStructureClient({
                   if (nextEmployee) {
                     setEmployeeName(nextEmployee.name);
                     setEmployeeRole(nextEmployee.designation ?? "");
+                    void loadExistingSalary(nextEmployeeId);
+                  } else {
+                    setBeforeInputs(null);
+                    setRecordStatus("none");
                   }
                   setConfirmed(false);
                 }}
@@ -436,6 +531,23 @@ export function SalaryStructureClient({
                   </option>
                 ))}
               </select>
+              {loadingExisting ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Loading existing salary record…
+                </p>
+              ) : recordStatus === "full" ? (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                  Existing salary record loaded for this employee.
+                </p>
+              ) : recordStatus === "legacy" ? (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  CTC loaded from an older record — other fields were not saved then, so fill them in to update.
+                </p>
+              ) : selectedEmployeeId ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No salary record on file yet for this employee.
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -575,6 +687,41 @@ export function SalaryStructureClient({
           </div>
         </div>
       </div>
+
+      {hasChanges && beforeBreakup ? (
+        <div className={`${cardClass} print:hidden overflow-hidden`}>
+          <div className="border-b border-slate-200/90 dark:border-slate-800 px-5 py-4">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              Change preview — before vs after
+            </h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Comparing the saved salary record against the unsaved edits above.
+            </p>
+          </div>
+          <div className="px-5 py-1">
+            <ComparisonRow
+              label="Monthly CTC"
+              before={beforeBreakup.monthlyCTC}
+              after={breakup.monthlyCTC}
+            />
+            <ComparisonRow
+              label="Gross Monthly"
+              before={beforeBreakup.gross}
+              after={breakup.gross}
+            />
+            <ComparisonRow
+              label="In-Hand Monthly"
+              before={beforeBreakup.inHand}
+              after={breakup.inHand}
+            />
+            <ComparisonRow
+              label="Final Take Home"
+              before={beforeBreakup.finalTakeHome}
+              after={breakup.finalTakeHome}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <div id="salary-print-area" className="space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">

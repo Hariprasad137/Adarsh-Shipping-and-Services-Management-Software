@@ -60,6 +60,7 @@ export async function fireAutomation(orgId: string, trigger: PayrollAutomationTr
             orgId,
             title: subject.summary,
             dueDate,
+            linkUrl: subject.link ?? null,
           })),
         });
       } else {

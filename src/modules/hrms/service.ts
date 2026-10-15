@@ -474,6 +474,16 @@ export async function createHRCase(
     priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   },
 ) {
+  // HRCase.categoryId has no DB foreign key (see schema.prisma), so an
+  // invalid or cross-org category id would otherwise insert silently.
+  const category = await db.hRCaseCategory.findFirst({
+    where: { id: data.categoryId, orgId },
+    select: { id: true },
+  });
+  if (!category) {
+    throw new Error("Select a valid help desk category before submitting.");
+  }
+
   const ticket = await db.hRCase.create({
     data: {
       orgId,

@@ -571,77 +571,73 @@ export function UsersTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${cardClass} p-5 flex flex-wrap items-start justify-between gap-3`}>
-        <div>
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Access posture</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Monitor who can sign in, which accounts are still pending activation, and where employee-access cleanup is required.
-          </p>
+      <div className={`${cardClass} p-5 flex flex-col gap-4`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Access posture</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+              Who can sign in, who is still pending activation, and where cleanup is needed. Enable or disable
+              login from this register, or from an employee&apos;s own profile — both update the same record.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {metrics.exceptions > 0 ? (
+              <Badge tone="warning">{metrics.exceptions} attention item{metrics.exceptions === 1 ? "" : "s"}</Badge>
+            ) : (
+              <Badge tone="success">No active exceptions</Badge>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void loadData()}
+              disabled={loading}
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+              Refresh
+            </Button>
+          </div>
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+          <MetricTile
+            icon={<UserCog className="size-4" aria-hidden="true" />}
+            label="Employee directory"
+            value={metrics.total}
+            detail="Employees with credential records in this workspace."
+          />
+          <MetricTile
+            icon={<ShieldCheck className="size-4" aria-hidden="true" />}
+            label="Login enabled"
+            value={metrics.enabled}
+            detail="Accounts able to sign in right now."
+          />
+          <MetricTile
+            icon={<KeyRound className="size-4" aria-hidden="true" />}
+            label="Pending activation"
+            value={metrics.invited}
+            detail="Invites sent but not yet accepted."
+          />
+          <MetricTile
+            icon={<ShieldAlert className="size-4" aria-hidden="true" />}
+            label="Access exceptions"
+            value={metrics.exceptions}
+            detail="Invite failures, expired access, or profile mismatches."
+          />
+          <MetricTile
+            icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
+            label="Privileged accounts"
+            value={metrics.privileged}
+            detail="Admin, HR, management, and supervisory users."
+          />
+        </div>
+
         {metrics.exceptions > 0 ? (
-          <Badge tone="warning">{metrics.exceptions} attention item{metrics.exceptions === 1 ? "" : "s"}</Badge>
-        ) : (
-          <Badge tone="success">No active exceptions</Badge>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
-        <MetricTile
-          icon={<UserCog className="size-4" aria-hidden="true" />}
-          label="Employee directory"
-          value={metrics.total}
-          detail="Employees with credential records in this workspace."
-        />
-        <MetricTile
-          icon={<ShieldCheck className="size-4" aria-hidden="true" />}
-          label="Login enabled"
-          value={metrics.enabled}
-          detail="Accounts able to sign in right now."
-        />
-        <MetricTile
-          icon={<KeyRound className="size-4" aria-hidden="true" />}
-          label="Pending activation"
-          value={metrics.invited}
-          detail="Invites sent but not yet accepted."
-        />
-        <MetricTile
-          icon={<ShieldAlert className="size-4" aria-hidden="true" />}
-          label="Access exceptions"
-          value={metrics.exceptions}
-          detail="Invite failures, expired access, or profile mismatches."
-        />
-        <MetricTile
-          icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
-          label="Privileged accounts"
-          value={metrics.privileged}
-          detail="Admin, HR, management, and supervisory users."
-        />
-      </div>
-
-      {metrics.exceptions > 0 ? (
-        <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-3 py-2 text-xs leading-relaxed">
-          <strong>Cleanup recommended.</strong> Focus the <em>Needs attention</em>{" "}
-          segment to review expired invites, failed invite delivery, exited users
-          with active access, and privileged accounts missing reporting context.
-        </div>
-      ) : null}
-
-      <div className={`${cardClass} p-5 flex flex-wrap items-start justify-between gap-3`}>
-        <div>
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Directory and controls</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Use segment filters and row-level controls to manage employee sign-in without breaking the linked HR record.
-          </p>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void loadData()}
-          disabled={loading}
-        >
-          <RefreshCw className="size-4" aria-hidden="true" />
-          Refresh directory
-        </Button>
+          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-3 py-2 text-xs leading-relaxed">
+            <strong>Cleanup recommended.</strong> Focus the <em>Needs attention</em>{" "}
+            segment to review expired invites, failed invite delivery, exited users
+            with active access, and privileged accounts missing reporting context.
+          </div>
+        ) : null}
       </div>
 
       <div className={cardClass}>

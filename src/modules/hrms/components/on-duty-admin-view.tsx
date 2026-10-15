@@ -176,7 +176,7 @@ const outlineButtonClass =
   "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 disabled:pointer-events-none disabled:opacity-60";
 
 const destructiveButtonClass =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-rose-600 via-rose-700 to-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-rose-600/25 transition-all hover:from-rose-700 hover:to-rose-800 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-(--frappe-danger-border) bg-(--frappe-danger-soft) px-3.5 py-2 text-xs font-bold text-(--mnx-danger) transition-all hover:bg-rose-100 dark:hover:bg-rose-950/60 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   success:

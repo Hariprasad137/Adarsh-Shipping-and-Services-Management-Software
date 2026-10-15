@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import {
   assignEmployeesToTlAction,
   assignTlsToManagerAction,
@@ -157,6 +158,16 @@ export function OwnershipReportingWorkspace({
   const [departmentSearch, setDepartmentSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] =
     useState<DepartmentFilter>("all");
+  const [tlRosterPage, setTlRosterPage] = useState(1);
+  const [tlRosterRowsPerPage, setTlRosterRowsPerPage] = useState(10);
+  const [managerRosterPage, setManagerRosterPage] = useState(1);
+  const [managerRosterRowsPerPage, setManagerRosterRowsPerPage] = useState(10);
+  const [employeePoolPage, setEmployeePoolPage] = useState(1);
+  const [employeePoolRowsPerPage, setEmployeePoolRowsPerPage] = useState(20);
+  const [tlPoolPage, setTlPoolPage] = useState(1);
+  const [tlPoolRowsPerPage, setTlPoolRowsPerPage] = useState(20);
+  const [departmentTablePage, setDepartmentTablePage] = useState(1);
+  const [departmentTableRowsPerPage, setDepartmentTableRowsPerPage] = useState(10);
 
   const tlUsers = users.filter((user) => user.roles.includes("TL"));
   const managerUsers = users.filter((user) => user.roles.includes("Manager"));
@@ -264,6 +275,7 @@ export function OwnershipReportingWorkspace({
     if (tlRosterFilter === "stretched") return ownedEmployees.length >= 8;
     return true;
   });
+  const pagedTlUsers = paginate(filteredTlUsers, tlRosterPage, tlRosterRowsPerPage);
 
   const managerSearchValue = managerSearch.trim().toLowerCase();
   const filteredManagerUsers = managerUsers.filter((user) => {
@@ -285,6 +297,7 @@ export function OwnershipReportingWorkspace({
     if (managerRosterFilter === "stretched") return ownedTls.length >= 4;
     return true;
   });
+  const pagedManagerUsers = paginate(filteredManagerUsers, managerRosterPage, managerRosterRowsPerPage);
 
   const employeePool = individualContributors.filter((user) => {
     if (employeePoolMode === "unassigned" && user.tlId) return false;
@@ -307,6 +320,7 @@ export function OwnershipReportingWorkspace({
       employeeSearch.trim().toLowerCase(),
     );
   });
+  const pagedEmployeePool = paginate(employeePool, employeePoolPage, employeePoolRowsPerPage);
 
   const tlPool = tlUsers.filter((user) => {
     if (tlPoolMode === "unassigned" && user.managerId) return false;
@@ -329,6 +343,7 @@ export function OwnershipReportingWorkspace({
       tlPoolSearch.trim().toLowerCase(),
     );
   });
+  const pagedTlPool = paginate(tlPool, tlPoolPage, tlPoolRowsPerPage);
 
   const departmentSearchValue = departmentSearch.trim().toLowerCase();
   const filteredDepartments = departments.filter((department) => {
@@ -359,6 +374,11 @@ export function OwnershipReportingWorkspace({
     if (departmentFilter === "healthy") return isHealthy;
     return true;
   });
+  const pagedDepartmentsTable = paginate(
+    filteredDepartments,
+    departmentTablePage,
+    departmentTableRowsPerPage,
+  );
 
   const selectedEmployeeCount = selectedEmployeeIds.length;
   const selectedTlCount = selectedTlIds.length;
@@ -414,9 +434,9 @@ export function OwnershipReportingWorkspace({
 
       <Section>
         <SectionHeader
-          eyebrow="Ownership control centre"
+          eyebrow="Workspace"
           title="Ownership control centre"
-          description="Framed like an advanced ERP setup workspace: monitor reporting coverage, assign spans of control, and keep department governance visible from one connected surface."
+          description="Monitor reporting coverage, assign spans of control, and keep department governance visible from one surface."
         />
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ownership views">
           <ViewTab
@@ -568,7 +588,10 @@ export function OwnershipReportingWorkspace({
                   <Input
                     aria-label="Search TL roster"
                     value={tlSearch}
-                    onChange={(event) => setTlSearch(event.target.value)}
+                    onChange={(event) => {
+                      setTlSearch(event.target.value);
+                      setTlRosterPage(1);
+                    }}
                     placeholder="Search TL, department, division, or employee number"
                     className="pl-9"
                   />
@@ -576,9 +599,10 @@ export function OwnershipReportingWorkspace({
                 <FieldWrap label="Roster filter">
                   <select
                     value={tlRosterFilter}
-                    onChange={(event) =>
-                      setTlRosterFilter(event.target.value as TlRosterFilter)
-                    }
+                    onChange={(event) => {
+                      setTlRosterFilter(event.target.value as TlRosterFilter);
+                      setTlRosterPage(1);
+                    }}
                     className={selectClass}
                   >
                     <option value="all">All TLs</option>
@@ -596,7 +620,7 @@ export function OwnershipReportingWorkspace({
                     description="Try a different search or roster filter."
                   />
                 ) : (
-                  filteredTlUsers.map((tl) => {
+                  pagedTlUsers.paginated.map((tl) => {
                     const team = employeesByTl.get(tl.id) ?? [];
                     const manager = managerUsers.find(
                       (managerUser) => managerUser.id === tl.managerId,
@@ -662,6 +686,18 @@ export function OwnershipReportingWorkspace({
                   })
                 )}
               </div>
+              <ListPagination
+                page={pagedTlUsers.currentPage}
+                totalPages={pagedTlUsers.totalPages}
+                totalItems={filteredTlUsers.length}
+                rowsPerPage={tlRosterRowsPerPage}
+                onPageChange={setTlRosterPage}
+                onRowsPerPageChange={(value) => {
+                  setTlRosterRowsPerPage(value);
+                  setTlRosterPage(1);
+                }}
+                itemLabel="team leads"
+              />
             </Section>
           </div>
 
@@ -699,9 +735,10 @@ export function OwnershipReportingWorkspace({
                   <FieldWrap label="Pool">
                     <select
                       value={employeePoolMode}
-                      onChange={(event) =>
-                        setEmployeePoolMode(event.target.value as PoolMode)
-                      }
+                      onChange={(event) => {
+                        setEmployeePoolMode(event.target.value as PoolMode);
+                        setEmployeePoolPage(1);
+                      }}
                       className={selectClass}
                     >
                       <option value="unassigned">Only unassigned</option>
@@ -713,7 +750,10 @@ export function OwnershipReportingWorkspace({
                   <FieldWrap label="Search">
                     <Input
                       value={employeeSearch}
-                      onChange={(event) => setEmployeeSearch(event.target.value)}
+                      onChange={(event) => {
+                        setEmployeeSearch(event.target.value);
+                        setEmployeePoolPage(1);
+                      }}
                       placeholder="Search employees"
                     />
                   </FieldWrap>
@@ -754,7 +794,7 @@ export function OwnershipReportingWorkspace({
                       description="Adjust the search or pool filter."
                     />
                   ) : (
-                    employeePool.map((employee) => {
+                    pagedEmployeePool.paginated.map((employee) => {
                       const checked = selectedEmployeeIds.includes(employee.id);
 
                       return (
@@ -786,6 +826,19 @@ export function OwnershipReportingWorkspace({
                     })
                   )}
                 </div>
+                <ListPagination
+                  page={pagedEmployeePool.currentPage}
+                  totalPages={pagedEmployeePool.totalPages}
+                  totalItems={employeePool.length}
+                  rowsPerPage={employeePoolRowsPerPage}
+                  onPageChange={setEmployeePoolPage}
+                  onRowsPerPageChange={(value) => {
+                    setEmployeePoolRowsPerPage(value);
+                    setEmployeePoolPage(1);
+                  }}
+                  itemLabel="employees in pool"
+                  rowsPerPageOptions={[20, 50, 100]}
+                />
 
                 {selectedEmployeeIds.map((employeeId) => (
                   <input
@@ -834,7 +887,10 @@ export function OwnershipReportingWorkspace({
                   <Input
                     aria-label="Search manager roster"
                     value={managerSearch}
-                    onChange={(event) => setManagerSearch(event.target.value)}
+                    onChange={(event) => {
+                      setManagerSearch(event.target.value);
+                      setManagerRosterPage(1);
+                    }}
                     placeholder="Search manager, department, division, or employee number"
                     className="pl-9"
                   />
@@ -842,11 +898,12 @@ export function OwnershipReportingWorkspace({
                 <FieldWrap label="Roster filter">
                   <select
                     value={managerRosterFilter}
-                    onChange={(event) =>
+                    onChange={(event) => {
                       setManagerRosterFilter(
                         event.target.value as ManagerRosterFilter,
-                      )
-                    }
+                      );
+                      setManagerRosterPage(1);
+                    }}
                     className={selectClass}
                   >
                     <option value="all">All managers</option>
@@ -864,7 +921,7 @@ export function OwnershipReportingWorkspace({
                     description="Try a different search or roster filter."
                   />
                 ) : (
-                  filteredManagerUsers.map((manager) => {
+                  pagedManagerUsers.paginated.map((manager) => {
                     const ownedTls = tlsByManager.get(manager.id) ?? [];
                     const managedEmployees = ownedTls.reduce(
                       (count, tl) => count + (employeesByTl.get(tl.id) ?? []).length,
@@ -929,6 +986,18 @@ export function OwnershipReportingWorkspace({
                   })
                 )}
               </div>
+              <ListPagination
+                page={pagedManagerUsers.currentPage}
+                totalPages={pagedManagerUsers.totalPages}
+                totalItems={filteredManagerUsers.length}
+                rowsPerPage={managerRosterRowsPerPage}
+                onPageChange={setManagerRosterPage}
+                onRowsPerPageChange={(value) => {
+                  setManagerRosterRowsPerPage(value);
+                  setManagerRosterPage(1);
+                }}
+                itemLabel="managers"
+              />
             </Section>
           </div>
 
@@ -966,9 +1035,10 @@ export function OwnershipReportingWorkspace({
                   <FieldWrap label="Pool">
                     <select
                       value={tlPoolMode}
-                      onChange={(event) =>
-                        setTlPoolMode(event.target.value as PoolMode)
-                      }
+                      onChange={(event) => {
+                        setTlPoolMode(event.target.value as PoolMode);
+                        setTlPoolPage(1);
+                      }}
                       className={selectClass}
                     >
                       <option value="unassigned">Only unassigned</option>
@@ -980,7 +1050,10 @@ export function OwnershipReportingWorkspace({
                   <FieldWrap label="Search">
                     <Input
                       value={tlPoolSearch}
-                      onChange={(event) => setTlPoolSearch(event.target.value)}
+                      onChange={(event) => {
+                        setTlPoolSearch(event.target.value);
+                        setTlPoolPage(1);
+                      }}
                       placeholder="Search TLs"
                     />
                   </FieldWrap>
@@ -1021,7 +1094,7 @@ export function OwnershipReportingWorkspace({
                       description="Adjust the search or pool filter."
                     />
                   ) : (
-                    tlPool.map((tl) => {
+                    pagedTlPool.paginated.map((tl) => {
                       const checked = selectedTlIds.includes(tl.id);
 
                       return (
@@ -1053,6 +1126,19 @@ export function OwnershipReportingWorkspace({
                     })
                   )}
                 </div>
+                <ListPagination
+                  page={pagedTlPool.currentPage}
+                  totalPages={pagedTlPool.totalPages}
+                  totalItems={tlPool.length}
+                  rowsPerPage={tlPoolRowsPerPage}
+                  onPageChange={setTlPoolPage}
+                  onRowsPerPageChange={(value) => {
+                    setTlPoolRowsPerPage(value);
+                    setTlPoolPage(1);
+                  }}
+                  itemLabel="TLs in pool"
+                  rowsPerPageOptions={[20, 50, 100]}
+                />
 
                 {selectedTlIds.map((tlId) => (
                   <input
@@ -1101,7 +1187,10 @@ export function OwnershipReportingWorkspace({
                   <Input
                     aria-label="Search departments"
                     value={departmentSearch}
-                    onChange={(event) => setDepartmentSearch(event.target.value)}
+                    onChange={(event) => {
+                      setDepartmentSearch(event.target.value);
+                      setDepartmentTablePage(1);
+                    }}
                     placeholder="Search departments, divisions, or people"
                     className="pl-9"
                   />
@@ -1109,11 +1198,12 @@ export function OwnershipReportingWorkspace({
                 <FieldWrap label="Coverage">
                   <select
                     value={departmentFilter}
-                    onChange={(event) =>
+                    onChange={(event) => {
                       setDepartmentFilter(
                         event.target.value as DepartmentFilter,
-                      )
-                    }
+                      );
+                      setDepartmentTablePage(1);
+                    }}
                     className={selectClass}
                   >
                     <option value="all">All departments</option>
@@ -1143,7 +1233,7 @@ export function OwnershipReportingWorkspace({
                         </td>
                       </tr>
                     ) : (
-                      filteredDepartments.map((department) => {
+                      pagedDepartmentsTable.paginated.map((department) => {
                         const departmentUsers =
                           usersByDepartment.get(department.id) ?? [];
                         const departmentDivisions =
@@ -1206,6 +1296,18 @@ export function OwnershipReportingWorkspace({
                   </tbody>
                 </table>
               </div>
+              <ListPagination
+                page={pagedDepartmentsTable.currentPage}
+                totalPages={pagedDepartmentsTable.totalPages}
+                totalItems={filteredDepartments.length}
+                rowsPerPage={departmentTableRowsPerPage}
+                onPageChange={setDepartmentTablePage}
+                onRowsPerPageChange={(value) => {
+                  setDepartmentTableRowsPerPage(value);
+                  setDepartmentTablePage(1);
+                }}
+                itemLabel="departments"
+              />
             </Section>
           </div>
 

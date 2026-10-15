@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CircleAlert,
   CircleHelp,
   FileText,
-  FolderKanban,
   KeyRound,
   LaptopMinimal,
   LifeBuoy,
@@ -13,12 +12,9 @@ import {
   RefreshCcw,
   Search,
   Send,
-  ShieldCheck,
   Siren,
   Ticket,
-  TimerReset,
   UserCog,
-  Workflow,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 
@@ -82,12 +78,6 @@ type ServiceTemplate = {
   description: string;
   keywords: string[];
   suggestedSubject: string;
-};
-
-type FunctionCard = {
-  icon: typeof Workflow;
-  title: string;
-  description: string;
 };
 
 const PRIORITY_OPTIONS: HelpDeskPriority[] = [
@@ -157,33 +147,6 @@ const SERVICE_TEMPLATES: ServiceTemplate[] = [
       "Application incidents, ERP access, VPN, Wi-Fi, software installation, and productivity-tool issues.",
     keywords: ["software", "network", "vpn", "wifi", "application", "erp"],
     suggestedSubject: "Software or network incident",
-  },
-];
-
-const ADVANCED_FUNCTIONS: FunctionCard[] = [
-  {
-    icon: Workflow,
-    title: "Category-based routing",
-    description:
-      "Route each request to the right HR or IT specialist based on category ownership and workload.",
-  },
-  {
-    icon: TimerReset,
-    title: "SLA and escalation watch",
-    description:
-      "Track first-action and resolution targets, then surface risk before a queue slips.",
-  },
-  {
-    icon: FolderKanban,
-    title: "Knowledge-first intake",
-    description:
-      "Deflect repeat questions with FAQs, references, and guided request playbooks before submission.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Confidential case handling",
-    description:
-      "Separate sensitive HR concerns from standard service work while keeping a single employee entry point.",
   },
 ];
 
@@ -562,7 +525,7 @@ function pickBestCategoryId(
   );
 
   if (deskCategories.length === 0) {
-    return categories[0]?.id ?? "";
+    return "";
   }
 
   if (keywords.length === 0) {
@@ -583,6 +546,10 @@ export function HelpDeskView() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedDesk, setSelectedDesk] = useState<ServiceDeskKind>("HR");
+  const selectedDeskRef = useRef(selectedDesk);
+  useEffect(() => {
+    selectedDeskRef.current = selectedDesk;
+  }, [selectedDesk]);
   const [queueFilter, setQueueFilter] = useState<QueueFilter>("ALL");
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -603,10 +570,14 @@ export function HelpDeskView() {
       const payload = await readApiResponse<HelpDeskPayload>(response);
       setData(payload);
       setForm((current) => {
-        const nextCategoryId =
-          current.categoryId ||
-          payload.categories[0]?.id ||
-          "";
+        const desk = selectedDeskRef.current;
+        const stillValid = payload.categories.some(
+          (category) =>
+            category.id === current.categoryId && inferDeskFromCategory(category) === desk,
+        );
+        const nextCategoryId = stillValid
+          ? current.categoryId
+          : pickBestCategoryId(payload.categories, desk);
 
         return {
           ...current,
@@ -741,8 +712,6 @@ export function HelpDeskView() {
     data?.categories.find((item) => item.id === form.categoryId) ?? null;
 
   const selectedCategoryDesk = inferDeskFromCategory(selectedCategory);
-  const configuredHrCategories = categoryInsights.filter((item) => item.desk === "HR");
-  const configuredItCategories = categoryInsights.filter((item) => item.desk === "IT");
   const openCases = caseInsights.filter((item) =>
     ["OPEN", "ASSIGNED", "IN_PROGRESS"].includes(item.status),
   );
@@ -869,7 +838,7 @@ export function HelpDeskView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricTile
           icon={<Ticket className="size-4" aria-hidden="true" />}
           label="Total requests"
@@ -893,18 +862,6 @@ export function HelpDeskView() {
           label="Overdue"
           value={currentDeskOverdueCount}
           detail="Items that need immediate follow-up"
-        />
-        <MetricTile
-          icon={<UserCog className="size-4" aria-hidden="true" />}
-          label="HR categories"
-          value={configuredHrCategories.length}
-          detail={`${configuredHrCategories.reduce((sum, item) => sum + item.openCount, 0)} open across people services`}
-        />
-        <MetricTile
-          icon={<LaptopMinimal className="size-4" aria-hidden="true" />}
-          label="IT categories"
-          value={configuredItCategories.length}
-          detail={`${configuredItCategories.reduce((sum, item) => sum + item.openCount, 0)} open across workplace tech`}
         />
       </div>
 
@@ -1123,41 +1080,9 @@ export function HelpDeskView() {
         <div className="flex flex-col gap-6">
           <Section>
             <SectionHeader
-              eyebrow="Service design"
-              title="Advanced desk functions"
-              description="Inspired by modern service-desk workflows: category owners, SLA targets, self-service, and clean escalation handling."
-            />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {ADVANCED_FUNCTIONS.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <article
-                    key={item.title}
-                    className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3"
-                  >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-slate-900 text-(--frappe-primary)">
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <strong className="block text-xs font-bold text-slate-800 dark:text-slate-100">
-                        {item.title}
-                      </strong>
-                      <p className="mt-0.5 text-[10.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-                        {item.description}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </Section>
-
-          <Section>
-            <SectionHeader
               eyebrow="Self-service and ownership"
               title={`${selectedDesk === "IT" ? "IT" : "HR"} category board`}
-              description="Configured categories become your routing, FAQ, and service-level foundation."
+              description={`${faqCount} FAQ${faqCount === 1 ? "" : "s"} configured across all categories.`}
             />
             <div className="space-y-3">
               {currentDeskCategories.length ? (
@@ -1199,20 +1124,6 @@ export function HelpDeskView() {
                   the operating surface for ownership, knowledge, and queue health.
                 </Alert>
               )}
-
-              <div className="space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                    Knowledge coverage
-                  </strong>
-                  <Badge tone="neutral">{faqCount} FAQ total</Badge>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Official HR help desks typically use category FAQs, references,
-                  agents, subcategories, and SLA targets to keep intake clean and
-                  reduce repeat tickets.
-                </p>
-              </div>
             </div>
           </Section>
         </div>

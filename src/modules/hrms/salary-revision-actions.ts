@@ -10,6 +10,16 @@ import { fireAutomation } from "@/modules/payroll/automation";
 
 type ActionResponse = { ok: true } | { ok: false; error: string };
 
+type RevisionComponents = {
+  basic: number;
+  hra: number;
+  conveyance: number;
+  transport: number;
+  travelling: number;
+  fixedAllowance: number;
+  stipend: number;
+};
+
 // Phase 13-14: salary revision request + approval, layered on the existing
 // payrollMeta.salaryRevisions history (docs/payroll/MONOLITH_PAYROLL_INTEGRATION_MAP.md).
 // A revision never overwrites EmploymentRecord.ctc until approved — creation
@@ -18,7 +28,9 @@ export async function createSalaryRevisionAction(input: {
   employeeId: string;
   proposedCtcAnnual: number;
   effectiveFrom: string;
+  payoutMonth?: string;
   reason: string;
+  components?: RevisionComponents;
 }): Promise<ActionResponse> {
   try {
     const session = await auth();
@@ -37,11 +49,48 @@ export async function createSalaryRevisionAction(input: {
 
     const employee = await db.user.findFirst({
       where: { id: input.employeeId, orgId },
-      select: { employeeNumber: true, employmentRecord: { select: { ctc: true, payrollMeta: true } } },
+      select: {
+        employeeNumber: true,
+        employmentRecord: {
+          select: {
+            ctc: true,
+            payrollMeta: true,
+            basic: true,
+            hra: true,
+            conveyance: true,
+            transport: true,
+            travelling: true,
+            fixedAllowance: true,
+            stipend: true,
+          },
+        },
+      },
     });
     if (!employee?.employmentRecord) {
       return { ok: false, error: "Employee has no HRMS employment record yet" };
     }
+
+    const record = employee.employmentRecord;
+    const currentGrossMonthly =
+      (record.basic ?? 0) +
+      (record.hra ?? 0) +
+      (record.conveyance ?? 0) +
+      (record.transport ?? 0) +
+      (record.travelling ?? 0) +
+      (record.fixedAllowance ?? 0) +
+      (record.stipend ?? 0);
+    const revisedGrossMonthly = input.components
+      ? input.components.basic +
+        input.components.hra +
+        input.components.conveyance +
+        input.components.transport +
+        input.components.travelling +
+        input.components.fixedAllowance +
+        input.components.stipend
+      : null;
+    const currentCtc = record.ctc ?? 0;
+    const revisionPercent =
+      currentCtc > 0 ? Number((((input.proposedCtcAnnual - currentCtc) / currentCtc) * 100).toFixed(2)) : null;
 
     const meta = (employee.employmentRecord.payrollMeta ?? {}) as Record<string, unknown>;
     const existingRevisions = Array.isArray(meta.salaryRevisions) ? meta.salaryRevisions : [];
@@ -51,9 +100,23 @@ export async function createSalaryRevisionAction(input: {
       "Employee Number": employee.employeeNumber != null ? String(employee.employeeNumber) : "",
       Status: "PENDING",
       "Effective From": input.effectiveFrom,
-      "Payout Month": input.effectiveFrom,
-      "CTC (per annum)": employee.employmentRecord.ctc ?? 0,
+      "Payout Month": input.payoutMonth || input.effectiveFrom,
+      "CTC (per annum)": currentCtc,
       "Revised CTC (per annum)": input.proposedCtcAnnual,
+      "Gross Amount (per annum)": currentGrossMonthly * 12,
+      ...(revisedGrossMonthly != null ? { "Revised Gross Amount (per annum)": revisedGrossMonthly * 12 } : {}),
+      ...(revisionPercent != null ? { "Revision Percentage": revisionPercent } : {}),
+      ...(input.components
+        ? {
+            Basic: input.components.basic,
+            "House Rent Allowance": input.components.hra,
+            "Conveyance Allowance": input.components.conveyance,
+            "Transport Allowance": input.components.transport,
+            "Travelling Allowance": input.components.travelling,
+            "Fixed Allowance": input.components.fixedAllowance,
+            Stipend: input.components.stipend,
+          }
+        : {}),
       Reason: input.reason.trim(),
     };
 
@@ -117,6 +180,21 @@ async function decideSalaryRevision(
       const revisedCtc = Number(revision["Revised CTC (per annum)"]);
       if (Number.isFinite(revisedCtc) && revisedCtc > 0) {
         updates.ctc = revisedCtc;
+      }
+      const componentKeys: Array<[keyof Prisma.EmploymentRecordUpdateInput, string]> = [
+        ["basic", "Basic"],
+        ["hra", "House Rent Allowance"],
+        ["conveyance", "Conveyance Allowance"],
+        ["transport", "Transport Allowance"],
+        ["travelling", "Travelling Allowance"],
+        ["fixedAllowance", "Fixed Allowance"],
+        ["stipend", "Stipend"],
+      ];
+      for (const [field, key] of componentKeys) {
+        const value = Number(revision[key]);
+        if (Number.isFinite(value)) {
+          (updates as Record<string, unknown>)[field] = value;
+        }
       }
     }
 

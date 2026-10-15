@@ -643,12 +643,13 @@ export function EmployeeProfile({
   const isSelf = user.id === currentUserId;
   const canEdit = canEditAll || isSelf;
   const canEditRoles = useCan("admin.roles.manage");
+  // Mirrors the Access Control page (/hrms/users), which can enable or
+  // disable login for any employee regardless of invite state — this
+  // control stayed hidden for pending-invite employees, so that was the
+  // only place admins could flip their access. Same permission, same
+  // reach, from either page.
   const canDeactivate =
-    useCan("hrms.employee.deactivate") &&
-    user.id !== currentUserId &&
-    (user.active ||
-      user.employeeInvitations.length === 0 ||
-      Boolean(user.activatedAt));
+    useCan("hrms.employee.deactivate") && user.id !== currentUserId;
   const canResetPassword = useCan("admin.users.manage");
   const [editing, setEditing] = useState(false);
   const hrEditing = editing && canEditAll;
@@ -883,8 +884,9 @@ export function EmployeeProfile({
   }
 
   async function toggleActive() {
-    const action = user.active ? "Deactivate" : "Reactivate";
-    if (!window.confirm(`${action} ${user.name}?`)) return;
+    const verb = user.active ? "Disable login for" : "Enable login for";
+    const pastTense = user.active ? "disabled" : "enabled";
+    if (!window.confirm(`${verb} ${user.name}?`)) return;
     set("active", user.active ? "INACTIVE" : "ACTIVE");
     setSaving(true);
     try {
@@ -893,9 +895,9 @@ export function EmployeeProfile({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !user.active }),
       });
-      if (!response.ok) throw new Error(`Unable to ${action.toLowerCase()} employee`);
+      if (!response.ok) throw new Error(`Unable to ${verb.toLowerCase()} employee`);
       router.refresh();
-      toast.success(`Employee ${action.toLowerCase()}d.`);
+      toast.success(`Login ${pastTense} for ${user.name}.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update employee");
     } finally {
@@ -1381,7 +1383,7 @@ export function EmployeeProfile({
               <div className="flex flex-wrap gap-2">{user.roles.length ? user.roles.map((role) => <span key={role.role.id} className="inline-flex items-center rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) px-2.5 py-1 text-[10px] font-bold text-(--frappe-primary-strong)">{role.role.name}</span>) : <span className="text-xs text-slate-400 dark:text-slate-500">No roles assigned</span>}</div>
               <div className="flex flex-wrap gap-2">
                 {canEditRoles ? <MnxAction onClick={() => setEditRoles(true)}>Edit roles</MnxAction> : null}
-                {canDeactivate ? <MnxAction variant={user.active ? "destructive" : "secondary"} onClick={toggleActive} disabled={saving}>{user.active ? "Deactivate" : "Reactivate"} employee</MnxAction> : null}
+                {canDeactivate ? <MnxAction variant={user.active ? "destructive" : "secondary"} onClick={toggleActive} disabled={saving}>{user.active ? "Disable" : "Enable"} login</MnxAction> : null}
                 {canResetPassword && !showPwReset ? <MnxAction onClick={() => setShowPwReset(true)}>Reset password</MnxAction> : null}
               </div>
               {canResetPassword && showPwReset ? (

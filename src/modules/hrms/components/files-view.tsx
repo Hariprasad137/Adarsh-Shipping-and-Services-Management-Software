@@ -22,6 +22,7 @@ import {
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
 import { FileUploadField } from "@/components/forms/file-upload/file-upload-field";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type DocumentCategory = "MY_SPACE" | "COMPANY_FILES" | "EMPLOYEE_SHARED";
 
@@ -141,6 +142,8 @@ export function FilesView() {
   const [showUpload, setShowUpload] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const loadDocuments = useCallback(
     async (nextCategory = category, employeeId = selectedEmployeeId) => {
@@ -184,6 +187,16 @@ export function FilesView() {
       file.name.toLocaleLowerCase().includes(term),
     );
   }, [data?.files, search]);
+
+  const { paginated: pagedFiles, currentPage, totalPages } = paginate(
+    filteredFiles,
+    page,
+    rowsPerPage,
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [category, selectedEmployeeId, search, rowsPerPage]);
 
   function changeCategory(nextCategory: DocumentCategory) {
     if (nextCategory === category) return;
@@ -431,8 +444,8 @@ export function FilesView() {
                   </td>
                 </tr>
               ) : (
-                filteredFiles.map((file) => (
-                  <tr key={file.id}>
+                pagedFiles.map((file) => (
+                  <tr key={file.id} className="transition-colors hover:bg-(--frappe-primary-soft)">
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2.5">
                         <span className="flex size-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
@@ -478,6 +491,16 @@ export function FilesView() {
             </tbody>
           </table>
         </div>
+
+        <ListPagination
+          page={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredFiles.length}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setPage}
+          onRowsPerPageChange={setRowsPerPage}
+          itemLabel="files"
+        />
       </div>
     </div>
   );

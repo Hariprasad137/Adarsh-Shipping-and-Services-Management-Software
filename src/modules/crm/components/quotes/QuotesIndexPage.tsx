@@ -277,7 +277,7 @@ export function QuotesIndexPage({
               type="button"
               onClick={handleBulkDeleteDrafts}
               disabled={isBulkDeleting}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 px-3 text-xs font-semibold text-white disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-(--frappe-danger-border) bg-(--frappe-danger-soft) hover:bg-rose-100 dark:hover:bg-rose-950/60 px-3 text-xs font-semibold text-(--mnx-danger) disabled:opacity-50"
             >
               <Trash2 className="size-3.5" />
               {isBulkDeleting ? "Deleting..." : "Delete selected"}

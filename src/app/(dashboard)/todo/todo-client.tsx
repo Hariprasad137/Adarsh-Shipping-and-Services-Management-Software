@@ -22,6 +22,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useNotifications } from "@/modules/notifications/components/notification-provider";
 
 type TodoStatus = "PENDING" | "COMPLETED";
@@ -46,6 +47,7 @@ type TodoTaskRow = {
   status: TodoStatus;
   completedAt: string | null;
   alertTriggeredAt: string | null;
+  linkUrl: string | null;
   createdAt: string;
   updatedAt: string;
   createdBy: {
@@ -255,6 +257,7 @@ export function TodoClient({
   highlightedTaskId?: string;
   initialTasks: TodoTaskRow[];
 }) {
+  const router = useRouter();
   const { success, error } = useNotifications();
   const [tasks, setTasks] = useState<TodoTaskRow[]>(initialTasks);
   const [filter, setFilter] = useState<TodoFilter>("ALL");
@@ -774,6 +777,7 @@ export function TodoClient({
                             <CalendarClock size={12} aria-hidden="true" />
                             Due {formatDate(task.dueDate)}
                           </span>
+                          <span>Created {formatDateTime(task.createdAt)}</span>
                           <span>Updated {formatDateTime(task.updatedAt)}</span>
                           <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {task.createdBy.name}
@@ -794,11 +798,14 @@ export function TodoClient({
                     <div className="flex items-center gap-2 self-end lg:self-center flex-shrink-0 pt-3 lg:pt-0">
                       <button
                         type="button"
-                        onClick={() => setExpandedTaskId(isExpanded ? null : task.id)}
+                        onClick={() =>
+                          task.linkUrl
+                            ? router.push(task.linkUrl)
+                            : setExpandedTaskId(isExpanded ? null : task.id)}
                         className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
                       >
                         <ExternalLink size={14} className="text-slate-500" aria-hidden="true" />
-                        {isExpanded ? "Hide details" : "View details"}
+                        {task.linkUrl ? "View details" : isExpanded ? "Hide details" : "View details"}
                       </button>
                       <button
                         type="button"

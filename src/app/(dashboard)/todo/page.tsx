@@ -33,6 +33,7 @@ export default async function TodoPage({
         status: task.status,
         completedAt: task.completedAt?.toISOString() ?? null,
         alertTriggeredAt: task.alertTriggeredAt?.toISOString() ?? null,
+        linkUrl: task.linkUrl,
         createdAt: task.createdAt.toISOString(),
         updatedAt: task.updatedAt.toISOString(),
         createdBy: task.createdBy,

@@ -2395,6 +2395,7 @@ export async function createJob(
             title: `Collect documents for Job ${result.job.jobNumber}`,
             description: `Check the required document slots and upload file copies for job ${result.job.jobNumber}.`,
             status: "PENDING",
+            linkUrl: `/cha/jobs/${result.job.id}?tab=docs`,
           },
         }),
       ])
@@ -5978,6 +5979,7 @@ export async function submitChecklistForApproval(
         title: `Approve checklist for Job ${job.jobNumber}`,
         description: `Review the imported questionnaire values and approve/send for rework for job ${job.jobNumber}.`,
         status: "PENDING",
+        linkUrl: `/cha/jobs/${job.id}?tab=checklist`,
       },
     });
   }
@@ -6126,6 +6128,7 @@ export async function checklistManagerAction(
         title: `Rework checklist for Job ${result.job.jobNumber}`,
         description: `Correction details: ${remarks || ""}. Re-upload and submit checklist once completed.`,
         status: "PENDING",
+        linkUrl: `/cha/jobs/${jobId}?tab=checklist`,
       },
     });
   } else if (result.outcome === "APPROVED_STAGE_ADVANCED") {
@@ -6149,6 +6152,7 @@ export async function checklistManagerAction(
           title: `File custom bill for Job ${result.job.jobNumber}`,
           description: `Submit filing, upload the bill copy, and enter the registration reference number.`,
           status: "PENDING",
+          linkUrl: `/cha/jobs/${jobId}?tab=filing`,
         },
       });
     }
@@ -6380,6 +6384,7 @@ export async function markAsFiled(
         title: `Collect customer advance for Job ${result.job.jobNumber}`,
         description: `Check customer ledger / payment confirmation and update advance receipts.`,
         status: "PENDING",
+        linkUrl: `/cha/jobs/${jobId}?tab=advances`,
       },
     });
   }
@@ -6713,6 +6718,7 @@ export async function createExpenseRequest(
         title: data.isUrgent ? `URGENT Review Expense for Job ${job.jobNumber}` : `Review Expense for Job ${job.jobNumber}`,
         description: `Review line items and approve, reject, or request clarification.`,
         status: "PENDING",
+        linkUrl: `/cha/jobs/${job.id}?tab=expenses`,
       },
     });
   }
@@ -8157,6 +8163,7 @@ export async function submitJobDeletion(
       title: `Review delete request for Job ${job.jobNumber}`,
       description: `Approve or reject the deletion request raised by ${actor.name} for CHA job ${job.jobNumber}. Only admins can execute deletion.`,
       status: "PENDING",
+      linkUrl: `/cha/jobs/${job.id}`,
     },
   });
 

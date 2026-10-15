@@ -30,6 +30,7 @@ export type TodoTaskView = {
   status: TodoStatus;
   completedAt: Date | null;
   alertTriggeredAt: Date | null;
+  linkUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
   createdBy: {
@@ -177,6 +178,7 @@ function toTodoView(task: TodoTaskRecord): TodoTaskView {
     status: task.status as TodoStatus,
     completedAt: task.completedAt,
     alertTriggeredAt: task.alertTriggeredAt,
+    linkUrl: task.linkUrl,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
     createdBy: task.user,
@@ -355,6 +357,7 @@ export async function updateTodoTask(
         reminderEnabled: parsed.reminderEnabled,
         alertAt,
         status: nextStatus,
+        linkUrl: existing.linkUrl,
         completedAt: nextStatus === "COMPLETED" ? existing.completedAt ?? now : null,
         alertTriggeredAt:
           parsed.reminderEnabled && alertAt && existing.alertAt?.getTime() === alertAt.getTime()
