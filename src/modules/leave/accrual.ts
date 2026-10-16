@@ -76,8 +76,20 @@ export async function runMonthlyAccrual(orgId: string, asOf: Date) {
       }
 
       let amount = 0;
+      let idempotencyPeriod = period;
       if (config.entitlement.model === "FIXED") {
-        amount = config.entitlement.amount / 12; // annual amount prorated to a monthly credit
+        if (config.entitlement.creditFrequency === "INSTANT") {
+          // Flat one-time grant (e.g. Paternity's 15 days) — crediting it
+          // against the monthly idempotency key would let every subsequent
+          // month's run add another slice of amount/12, since each period
+          // string is a distinct key. Key it by eligibility year only, so
+          // whichever month first finds the user eligible grants the full
+          // amount once and every later run in that year is a no-op.
+          amount = config.entitlement.amount;
+          idempotencyPeriod = `instant-${asOf.getUTCFullYear()}`;
+        } else {
+          amount = config.entitlement.amount / 12; // annual amount prorated to a monthly credit
+        }
       } else {
         const record = await db.employmentRecord.findUnique({
           where: { userId: candidate.id },
@@ -116,8 +128,8 @@ export async function runMonthlyAccrual(orgId: string, asOf: Date) {
         effectiveDate: asOf,
         year: asOf.getFullYear(),
         source: "SCHEDULER",
-        reason: `Monthly accrual for ${period}`,
-        idempotencyKey: `accrual:${candidate.id}:${version.leaveTypeId}:${period}`,
+        reason: idempotencyPeriod === period ? `Monthly accrual for ${period}` : `One-time grant for ${asOf.getUTCFullYear()}`,
+        idempotencyKey: `accrual:${candidate.id}:${version.leaveTypeId}:${idempotencyPeriod}`,
       });
       creditedCount++;
     }

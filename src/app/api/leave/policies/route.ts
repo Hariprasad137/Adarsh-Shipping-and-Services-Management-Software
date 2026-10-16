@@ -15,6 +15,8 @@ const ApplicabilityRuleSchema = z.object({
 const BodySchema = z.object({
   name: z.string().min(1),
   code: z.string().min(1),
+  icon: z.string().optional(),
+  color: z.string().optional(),
   classification: z.enum(["PAID", "UNPAID", "ON_DUTY", "RESTRICTED_HOLIDAY", "PARTIALLY_PAID"]),
   unit: z.enum(["DAY", "HOUR"]).default("DAY"),
   effectiveFrom: z.string().transform((s) => new Date(s)),
@@ -46,7 +48,13 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return err("Invalid input");
 
     const leaveType = await createLeaveType(
-      { orgId: session!.user.orgId, name: parsed.data.name, code: parsed.data.code },
+      {
+        orgId: session!.user.orgId,
+        name: parsed.data.name,
+        code: parsed.data.code,
+        icon: parsed.data.icon,
+        color: parsed.data.color,
+      },
       session!.user.id,
     );
 

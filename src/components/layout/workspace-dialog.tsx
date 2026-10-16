@@ -91,7 +91,7 @@ export function WorkspaceDialogLayer({
   size = "default",
   style,
 }: WorkspaceDialogLayerProps) {
-  const surfaceRef = React.useRef<HTMLElement>(null);
+  const surfaceRef = React.useRef<HTMLDivElement>(null);
   const onCloseRef = React.useRef(onClose);
 
   // Portals cannot be server-rendered, so the first client render must match the
@@ -181,7 +181,7 @@ export function WorkspaceDialogLayer({
         aria-hidden="true"
         onMouseDown={onClose}
       />
-      <section
+      <div
         ref={surfaceRef}
         className={cn(
           "relative w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xl flex flex-col max-h-[90vh] overflow-hidden",
@@ -196,7 +196,7 @@ export function WorkspaceDialogLayer({
         tabIndex={-1}
       >
         {children}
-      </section>
+      </div>
     </div>,
     document.body,
   );

@@ -58,6 +58,7 @@ model Organisation {
   compOffCredits              CompOffCredit[]
   leaveGrants                 LeaveGrant[]
   leaveSchedulerRuns          LeaveSchedulerRun[]
+  leaveModuleSettings         LeaveModuleSettings?
   leaveApproverDelegations    LeaveApproverDelegation[]
   restrictedHolidaySelections RestrictedHolidaySelection[]
   leavePartialPayRecords      LeavePartialPayRecord[]
@@ -1053,6 +1054,8 @@ model LeaveType {
   code            String? // NEW — stable short code, e.g. "AL", "SL"; unique per org
   activeVersionId String? // NEW — points at the currently published LeavePolicyVersion
   isCompOffType   Boolean @default(false) // NEW — marks the org's comp-off-consumption leave type
+  icon            String? // NEW — catalogue glyph name shown next to the type in listings
+  color           String? // NEW — hex/token color for the leave type's swatch (e.g. "#3b82f6")
 
   org               Organisation            @relation(fields: [orgId], references: [id], onDelete: Cascade)
   balances          LeaveBalance[]
@@ -1266,6 +1269,19 @@ model RestrictedHolidaySelection {
 
   @@unique([userId, holidayId])
   @@index([orgId, userId, year])
+}
+
+// Org-wide leave settings that aren't per-policy — currently just the
+// cancellation permission matrix (spec: Zoho-parity "Leave Request"
+// settings page). One row per org, same singleton pattern as OtSettings.
+model LeaveModuleSettings {
+  id                         String  @id @default("global")
+  orgId                      String  @unique
+  cancellationPermissions    Json // CancellationPermissions — see src/modules/leave/leave-settings.ts
+  requireCancellationReason  Boolean @default(true)
+  updatedAt                  DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
 }
 
 model LeaveApproverDelegation {

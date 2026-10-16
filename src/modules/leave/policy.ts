@@ -12,6 +12,8 @@ export interface CreateLeaveTypeInput {
   name: string;
   code: string;
   isCompOffType?: boolean;
+  icon?: string | null;
+  color?: string | null;
 }
 
 export async function createLeaveType(input: CreateLeaveTypeInput, actorId: string) {
@@ -21,6 +23,8 @@ export async function createLeaveType(input: CreateLeaveTypeInput, actorId: stri
       name: input.name,
       code: input.code,
       isCompOffType: input.isCompOffType ?? false,
+      icon: input.icon ?? null,
+      color: input.color ?? null,
       paid: true,
       defaultBalance: 0,
     },
@@ -99,6 +103,71 @@ export async function createPolicyVersion(input: CreatePolicyVersionInput, actor
   });
 
   return created;
+}
+
+export interface UpdateDraftPolicyVersionInput {
+  classification: CreatePolicyVersionInput["classification"];
+  unit: "DAY" | "HOUR";
+  effectiveFrom: Date;
+  effectiveUntil?: Date | null;
+  configuration: LeavePolicyConfig;
+  applicabilityRules: ApplicabilityRuleInput[];
+}
+
+/**
+ * Edits a DRAFT version in place (spec §8: drafts are "freely editable
+ * (delete + recreate) until published"). Keeps the same id and version
+ * number so the Edit flow in the UI doesn't need to juggle a new row —
+ * the wizard just PATCHes the draft it loaded.
+ */
+export async function updateDraftPolicyVersion(
+  versionId: string,
+  orgId: string,
+  input: UpdateDraftPolicyVersionInput,
+  actorId: string,
+) {
+  const existing = await db.leavePolicyVersion.findUniqueOrThrow({
+    where: { id: versionId },
+    include: { leaveType: true },
+  });
+  if (existing.leaveType.orgId !== orgId) throw new Error("Not found");
+  if (existing.status !== "DRAFT") {
+    throw new Error("Only draft versions can be edited in place — publish a new version instead.");
+  }
+
+  const parsedConfig = LeavePolicyConfigSchema.parse(input.configuration);
+
+  const updated = await db.$transaction(async (tx) => {
+    await tx.leaveApplicabilityRule.deleteMany({ where: { policyVersionId: versionId } });
+    return tx.leavePolicyVersion.update({
+      where: { id: versionId },
+      data: {
+        classification: input.classification,
+        entitlementModel: parsedConfig.entitlement.model,
+        unit: input.unit,
+        effectiveFrom: input.effectiveFrom,
+        effectiveUntil: input.effectiveUntil,
+        configuration: parsedConfig as unknown as Prisma.InputJsonValue,
+        applicabilityRules: {
+          create: input.applicabilityRules.map((rule) => ({
+            mode: rule.mode,
+            dimension: rule.dimension,
+            value: rule.value,
+          })),
+        },
+      },
+      include: { applicabilityRules: true, leaveType: true },
+    });
+  });
+
+  await writeLeaveAudit({
+    orgId: existing.leaveType.orgId,
+    userId: actorId,
+    action: "LEAVE_POLICY_VERSION_CREATED",
+    details: { leaveTypeId: existing.leaveTypeId, version: existing.version, status: "DRAFT", edited: true },
+  });
+
+  return updated;
 }
 
 export async function publishPolicyVersion(

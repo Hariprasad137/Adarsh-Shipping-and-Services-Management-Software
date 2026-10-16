@@ -1,6 +1,57 @@
+import { z } from "zod";
 import { getSessionOrUnauth, ok, err } from "@/lib/api-helpers";
 import { requirePermission, apiError } from "@/lib/rbac";
 import { db } from "@/lib/db";
+import { updateDraftPolicyVersion } from "@/modules/leave/policy";
+import { LeavePolicyConfigSchema } from "@/modules/leave/policy-config.schema";
+
+const ApplicabilityRuleSchema = z.object({
+  mode: z.enum(["INCLUDE", "EXCLUDE"]),
+  dimension: z.enum(["BRANCH", "DEPARTMENT", "DIVISION", "DESIGNATION", "EMPLOYMENT_TYPE", "EMPLOYEE"]),
+  value: z.string().min(1),
+});
+
+const PatchBodySchema = z.object({
+  classification: z.enum(["PAID", "UNPAID", "ON_DUTY", "RESTRICTED_HOLIDAY", "PARTIALLY_PAID"]),
+  unit: z.enum(["DAY", "HOUR"]).default("DAY"),
+  effectiveFrom: z.string().transform((s) => new Date(s)),
+  configuration: LeavePolicyConfigSchema,
+  applicabilityRules: z.array(ApplicabilityRuleSchema).optional().default([]),
+});
+
+/** Edits a DRAFT version's configuration in place — the Edit action on the
+ *  policies table. Published versions can't be PATCHed; clone them first
+ *  (POST .../clone) to get an editable draft. */
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { session, error } = await getSessionOrUnauth();
+    if (error) return error;
+    await requirePermission(session!.user.id, "attendance.leave.manage");
+    const orgId = session!.user.orgId;
+    if (!orgId) return err("No active organisation", 403);
+
+    const parsed = PatchBodySchema.safeParse(await req.json());
+    if (!parsed.success) return err("Invalid input");
+
+    const { id } = await params;
+    const updated = await updateDraftPolicyVersion(
+      id,
+      orgId,
+      {
+        classification: parsed.data.classification,
+        unit: parsed.data.unit,
+        effectiveFrom: parsed.data.effectiveFrom,
+        configuration: parsed.data.configuration,
+        applicabilityRules: parsed.data.applicabilityRules,
+      },
+      session!.user.id,
+    );
+    return ok(updated);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Bad request";
+    return err(message);
+  }
+}
 
 /** Full detail view of a single policy version, including its parsed
  *  configuration and applicability rules — used by the "View" action on

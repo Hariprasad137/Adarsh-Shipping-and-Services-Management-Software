@@ -37,7 +37,16 @@ type CalculationPreview = {
   explanation: string[];
 };
 
-type LeaveType = { id: string; name: string; paid: boolean; classification?: string | null; unit?: string | null };
+type LeaveType = {
+  id: string;
+  name: string;
+  paid: boolean;
+  classification?: string | null;
+  unit?: string | null;
+  icon?: string | null;
+  color?: string | null;
+};
+type HolidayRow = { id: string; date: string; name: string };
 type Balance = { leaveType: LeaveType; balance: number };
 type LeaveRequest = {
   id: string;
@@ -50,6 +59,7 @@ type LeaveRequest = {
   user: { id: string; name: string };
   approver: { name: string } | null;
 };
+type Attachment = { id: string; driveFileId: string; fileName: string; createdAt: string };
 
 const STATUS_TONE: Record<
   string,
@@ -67,12 +77,18 @@ export function LeavesClient({
   balances,
   pendingApprovals,
   canApprove,
+  bookedByType = {},
+  holidays = [],
+  absentDates = [],
 }: {
   myRequests: LeaveRequest[];
   leaveTypes: LeaveType[];
   balances: Balance[];
   pendingApprovals: LeaveRequest[];
   canApprove: boolean;
+  bookedByType?: Record<string, number>;
+  holidays?: HolidayRow[];
+  absentDates?: string[];
 }) {
   const router = useRouter();
   const [showForm, setShowForm] = useState(false);
@@ -91,6 +107,10 @@ export function LeavesClient({
   const [extending, setExtending] = useState(false);
   const [onDutyLocation, setOnDutyLocation] = useState("");
   const [onDutyReference, setOnDutyReference] = useState("");
+  const [attachOpenId, setAttachOpenId] = useState<string | null>(null);
+  const [attachmentsByRequest, setAttachmentsByRequest] = useState<Record<string, Attachment[]>>({});
+  const [attachLoading, setAttachLoading] = useState(false);
+  const [attachUploading, setAttachUploading] = useState(false);
 
   const selectedLeaveType = leaveTypes.find((lt) => lt.id === leaveTypeId);
   const isOnDuty = selectedLeaveType?.classification === "ON_DUTY";
@@ -247,7 +267,73 @@ export function LeavesClient({
     }
   }
 
+  async function loadAttachments(requestId: string) {
+    setAttachLoading(true);
+    try {
+      const res = await fetch(`/api/leave/requests/${requestId}/attachments`);
+      if (!res.ok) throw new Error("Failed to load attachments");
+      const list: Attachment[] = await res.json();
+      setAttachmentsByRequest((prev) => ({ ...prev, [requestId]: list }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to load attachments");
+    } finally {
+      setAttachLoading(false);
+    }
+  }
+
+  function toggleAttachments(requestId: string) {
+    const next = attachOpenId === requestId ? null : requestId;
+    setAttachOpenId(next);
+    if (next) loadAttachments(next);
+  }
+
+  async function uploadAttachment(requestId: string, file: File) {
+    setAttachUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(`/api/leave/requests/${requestId}/attachments`, { method: "POST", body: fd });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error?.message ?? body.error ?? "Failed to upload attachment");
+      }
+      toast.success("Attachment uploaded");
+      loadAttachments(requestId);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to upload attachment");
+    } finally {
+      setAttachUploading(false);
+    }
+  }
+
   const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN");
+
+  function openApplyFormForDate(dateIso: string) {
+    const d = dateIso.slice(0, 10);
+    setShowForm(true);
+    setFromDate(d);
+    setToDate(d);
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const timeline = [
+    ...holidays.map((h) => ({
+      key: `holiday-${h.id}`,
+      date: h.date.slice(0, 10),
+      label: h.name,
+      kind: "holiday" as const,
+    })),
+    ...myRequests
+      .filter((r) => r.status.toLowerCase() === "approved")
+      .map((r) => ({
+        key: `leave-${r.id}`,
+        date: r.fromDate.slice(0, 10),
+        label: `${r.leaveType.name}${r.fromDate.slice(0, 10) !== r.toDate.slice(0, 10) ? ` (${fmtDate(r.fromDate)} – ${fmtDate(r.toDate)})` : ""}`,
+        kind: "leave" as const,
+      })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const upcomingTimeline = timeline.filter((t) => t.date >= todayIso);
+  const pastTimeline = [...timeline.filter((t) => t.date < todayIso)].reverse();
 
   function fillDemoData() {
     const demo = getLeaveDemoValues(leaveTypes[0]?.id);
@@ -261,24 +347,76 @@ export function LeavesClient({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {balances.map((b) => (
           <div
             key={b.leaveType.id}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
           >
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {b.leaveType.name}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              {b.balance}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {b.leaveType.paid ? "Paid" : "Unpaid"}
-            </p>
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={
+                  b.leaveType.color
+                    ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base"
+                    : "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-base"
+                }
+                style={b.leaveType.color ? { backgroundColor: `${b.leaveType.color}22` } : undefined}
+              >
+                {b.leaveType.icon ?? "📅"}
+              </span>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                {b.leaveType.name}
+              </p>
+            </div>
+            <div className="mt-3 flex items-center justify-between text-xs">
+              <div>
+                <p className="text-slate-500 dark:text-slate-400">Available</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100">{b.balance}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-slate-500 dark:text-slate-400">Booked</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                  {bookedByType[b.leaveType.id] ?? 0}
+                </p>
+              </div>
+            </div>
           </div>
         ))}
       </div>
+
+      {absentDates.length > 0 && (
+        <OperationalDataTable>
+          <OperationalDataTableHeader eyebrow="Attendance" title={`Absent · ${absentDates.length} day(s)`} />
+          <OperationalDataTableWrap>
+            <OperationalTable>
+              <thead>
+                <tr>
+                  {["Date", "Days", ""].map((h) => (
+                    <OperationalTableHead key={h}>{h}</OperationalTableHead>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {absentDates.map((d) => (
+                  <tr key={d}>
+                    <OperationalTableCell>{fmtDate(d)}</OperationalTableCell>
+                    <OperationalTableCell>1 day</OperationalTableCell>
+                    <OperationalTableCell>
+                      <MnxAction
+                        onClick={() => openApplyFormForDate(d)}
+                        className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
+                      >
+                        Apply Leave
+                      </MnxAction>
+                    </OperationalTableCell>
+                  </tr>
+                ))}
+              </tbody>
+            </OperationalTable>
+          </OperationalDataTableWrap>
+        </OperationalDataTable>
+      )}
 
       <OperationalDataTable>
         <OperationalDataTableHeader
@@ -551,9 +689,56 @@ export function LeavesClient({
                                 Cancel
                               </MnxAction>
                             )}
+                            <MnxAction
+                              onClick={() => toggleAttachments(r.id)}
+                              className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
+                            >
+                              {attachOpenId === r.id ? "Close" : `Attachments${attachmentsByRequest[r.id]?.length ? ` (${attachmentsByRequest[r.id].length})` : ""}`}
+                            </MnxAction>
                           </div>
                         </OperationalTableCell>
                       </tr>
+                      {attachOpenId === r.id && (
+                        <tr>
+                          <OperationalTableCell colSpan={7}>
+                            <div className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                              {attachLoading && !attachmentsByRequest[r.id] ? (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Loading…</p>
+                              ) : (attachmentsByRequest[r.id]?.length ?? 0) === 0 ? (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">No attachments yet.</p>
+                              ) : (
+                                <ul className="space-y-1 text-xs">
+                                  {attachmentsByRequest[r.id].map((a) => (
+                                    <li key={a.id}>
+                                      <a
+                                        href={`https://drive.google.com/file/d/${a.driveFileId}/view`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="text-blue-600 dark:text-blue-400 hover:underline"
+                                      >
+                                        {a.fileName}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              <label className="block text-xs font-medium text-slate-900 dark:text-slate-100">
+                                Upload a supporting document (e.g. medical certificate)
+                                <Input
+                                  type="file"
+                                  disabled={attachUploading}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) uploadAttachment(r.id, file);
+                                    e.target.value = "";
+                                  }}
+                                  className="mt-1 block"
+                                />
+                              </label>
+                            </div>
+                          </OperationalTableCell>
+                        </tr>
+                      )}
                       {isExtending && (
                         <tr>
                           <OperationalTableCell colSpan={7}>
@@ -591,6 +776,74 @@ export function LeavesClient({
         </OperationalDataTableWrap>
       </OperationalDataTable>
 
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <OperationalDataTable>
+          <OperationalDataTableHeader eyebrow="Calendar" title="Upcoming Leaves & Holidays" />
+          <OperationalDataTableWrap>
+            <OperationalTable>
+              <thead>
+                <tr>
+                  {["Date", "What"].map((h) => (
+                    <OperationalTableHead key={h}>{h}</OperationalTableHead>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {upcomingTimeline.length === 0 ? (
+                  <OperationalTableEmpty colSpan={2}>Nothing upcoming.</OperationalTableEmpty>
+                ) : (
+                  upcomingTimeline.map((t) => (
+                    <tr key={t.key}>
+                      <OperationalTableCell>{fmtDate(t.date)}</OperationalTableCell>
+                      <OperationalTableCell>
+                        {t.kind === "holiday" ? (
+                          <OperationalStatus tone="neutral">{t.label}</OperationalStatus>
+                        ) : (
+                          t.label
+                        )}
+                      </OperationalTableCell>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </OperationalTable>
+          </OperationalDataTableWrap>
+        </OperationalDataTable>
+
+        <OperationalDataTable>
+          <OperationalDataTableHeader eyebrow="Calendar" title="Past Leaves & Holidays" />
+          <OperationalDataTableWrap>
+            <OperationalTable>
+              <thead>
+                <tr>
+                  {["Date", "What"].map((h) => (
+                    <OperationalTableHead key={h}>{h}</OperationalTableHead>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {pastTimeline.length === 0 ? (
+                  <OperationalTableEmpty colSpan={2}>Nothing yet.</OperationalTableEmpty>
+                ) : (
+                  pastTimeline.map((t) => (
+                    <tr key={t.key}>
+                      <OperationalTableCell>{fmtDate(t.date)}</OperationalTableCell>
+                      <OperationalTableCell>
+                        {t.kind === "holiday" ? (
+                          <OperationalStatus tone="neutral">{t.label}</OperationalStatus>
+                        ) : (
+                          t.label
+                        )}
+                      </OperationalTableCell>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </OperationalTable>
+          </OperationalDataTableWrap>
+        </OperationalDataTable>
+      </div>
+
       {canApprove && pendingApprovals.length > 0 && (
         <OperationalDataTable>
           <OperationalDataTableHeader
@@ -614,33 +867,70 @@ export function LeavesClient({
                         new Date(r.fromDate).getTime()) /
                         86400000,
                     ) + 1;
+                  const attachmentsOpen = attachOpenId === r.id;
 
                   return (
-                    <tr key={r.id}>
-                      <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
-                        {r.user.name}
-                      </OperationalTableCell>
-                      <OperationalTableCell>{r.leaveType.name}</OperationalTableCell>
-                      <OperationalTableCell>{fmtDate(r.fromDate)}</OperationalTableCell>
-                      <OperationalTableCell>{fmtDate(r.toDate)}</OperationalTableCell>
-                      <OperationalTableCell>{r.halfDay ? "0.5" : days}</OperationalTableCell>
-                      <OperationalTableCell>
-                        <div className="flex gap-2">
-                          <MnxAction
-                            onClick={() => decide(r.id, "approved")}
-                            className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-emerald-500"
-                          >
-                            Approve
-                          </MnxAction>
-                          <MnxAction
-                            onClick={() => decide(r.id, "rejected")}
-                            className="rounded bg-rose-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-rose-500"
-                          >
-                            Reject
-                          </MnxAction>
-                        </div>
-                      </OperationalTableCell>
-                    </tr>
+                    <Fragment key={r.id}>
+                      <tr>
+                        <OperationalTableCell className="font-medium text-slate-900 dark:text-slate-100">
+                          {r.user.name}
+                        </OperationalTableCell>
+                        <OperationalTableCell>{r.leaveType.name}</OperationalTableCell>
+                        <OperationalTableCell>{fmtDate(r.fromDate)}</OperationalTableCell>
+                        <OperationalTableCell>{fmtDate(r.toDate)}</OperationalTableCell>
+                        <OperationalTableCell>{r.halfDay ? "0.5" : days}</OperationalTableCell>
+                        <OperationalTableCell>
+                          <div className="flex gap-2">
+                            <MnxAction
+                              onClick={() => decide(r.id, "approved")}
+                              className="rounded bg-emerald-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-emerald-500"
+                            >
+                              Approve
+                            </MnxAction>
+                            <MnxAction
+                              onClick={() => decide(r.id, "rejected")}
+                              className="rounded bg-rose-500 px-2 py-1 text-xs text-slate-900 dark:text-slate-100 hover:bg-rose-500"
+                            >
+                              Reject
+                            </MnxAction>
+                            <MnxAction
+                              onClick={() => toggleAttachments(r.id)}
+                              className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
+                            >
+                              {attachmentsOpen ? "Close" : "Attachments"}
+                            </MnxAction>
+                          </div>
+                        </OperationalTableCell>
+                      </tr>
+                      {attachmentsOpen && (
+                        <tr>
+                          <OperationalTableCell colSpan={6}>
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                              {attachLoading && !attachmentsByRequest[r.id] ? (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Loading…</p>
+                              ) : (attachmentsByRequest[r.id]?.length ?? 0) === 0 ? (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">No supporting documents attached.</p>
+                              ) : (
+                                <ul className="space-y-1 text-xs">
+                                  {attachmentsByRequest[r.id].map((a) => (
+                                    <li key={a.id}>
+                                      <a
+                                        href={`https://drive.google.com/file/d/${a.driveFileId}/view`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="text-blue-600 dark:text-blue-400 hover:underline"
+                                      >
+                                        {a.fileName}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </OperationalTableCell>
+                        </tr>
+                      )}
+                    </Fragment>
                   );
                 })}
               </tbody>

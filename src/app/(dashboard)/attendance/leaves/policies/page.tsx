@@ -55,6 +55,8 @@ export default async function LeavePoliciesPage() {
     id: lt.id,
     name: lt.name,
     code: lt.code,
+    icon: lt.icon,
+    color: lt.color,
     isCompOffType: lt.isCompOffType,
     activeVersionId: lt.activeVersionId,
     versions: lt.versions.map((v) => ({

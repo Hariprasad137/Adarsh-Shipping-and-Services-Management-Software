@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/modules/notifications/client";
-import {
-  PeopleControlButton as MnxAction,
-  PeopleControlInput as MnxInput,
-} from "@/modules/people/components/people-controls";
+import { Button } from "@/components/ui/button";
+import { NeonCheckbox } from "@/components/ui/neon-checkbox";
 import { Input } from "@/components/ui/input";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import type {
@@ -20,6 +18,27 @@ type ApplicabilityRule = { mode: "INCLUDE" | "EXCLUDE"; dimension: Applicability
 
 type Option = { id: string; name: string };
 
+/** What an edit/clone flow loads to prefill the wizard. Shaped like the
+ * GET /api/leave/policies/[id] response plus the parent LeaveType's
+ * name/code/icon/color. */
+export interface InitialPolicy {
+  /** The policy VERSION id this wizard edits. For a draft, submit PATCHes
+   * this id in place. For a published version, the caller must have
+   * already cloned it (POST .../clone) and passed the clone's draft id
+   * here instead — this component never publishes-then-edits in place. */
+  versionId: string;
+  leaveTypeId: string;
+  name: string;
+  code: string;
+  icon: string | null;
+  color: string | null;
+  classification: "PAID" | "UNPAID" | "ON_DUTY" | "RESTRICTED_HOLIDAY" | "PARTIALLY_PAID";
+  unit: "DAY" | "HOUR";
+  effectiveFrom: string;
+  configuration: LeavePolicyConfig;
+  applicabilityRules: ApplicabilityRule[];
+}
+
 export interface PolicyWizardProps {
   leaveTypes: { id: string; name: string }[];
   departments: Option[];
@@ -30,23 +49,30 @@ export interface PolicyWizardProps {
   employees: Option[];
   roles: Option[];
   onClose: () => void;
+  /** Present when editing an existing draft (or a clone made from a
+   * published version) instead of creating a brand-new leave type. */
+  initialPolicy?: InitialPolicy;
+  /** Preset from the "Add Leave Policy" type-picker modal (screen 1 of the
+   * Zoho-style flow). Ignored when initialPolicy is set. */
+  initialEntitlementModel?: EntitlementConfig["model"];
 }
 
-const STEP_LABELS = [
-  "Basics",
-  "Entitlement",
-  "Proration & Reset",
-  "Carry-forward & Encashment",
-  "Applicability",
-  "Restrictions & Sandwich",
-  "Clubbing",
-  "Approval Routing",
-  "Review & Publish",
-];
+const STEP_LABELS = ["Details & Entitlement", "Applicability", "Restrictions"];
 
-function defaultConfig(): LeavePolicyConfig {
+const ICON_OPTIONS = ["🌴", "🤒", "🏖️", "🍼", "👨‍👦", "🏠", "⏰", "📅", "🎖️", "⚖️"];
+const COLOR_OPTIONS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4", "#ec4899", "#64748b"];
+
+function defaultConfig(initialModel?: EntitlementConfig["model"]): LeavePolicyConfig {
+  const entitlement: EntitlementConfig =
+    initialModel === "EXPERIENCE_BASED"
+      ? { model: "EXPERIENCE_BASED", creditFrequency: "MONTHLY", tiers: [{ minServiceMonths: 0, maxServiceMonths: null, amount: 12 }] }
+      : initialModel === "GRANT_BASED"
+        ? { model: "GRANT_BASED", maxGrantsPerYear: null, requiresApproval: true }
+        : initialModel === "ATTENDANCE_BASED"
+          ? { model: "ATTENDANCE_BASED", metric: "WORKED_DAYS", creditFrequency: "MONTHLY", ratio: 1 }
+          : { model: "FIXED", amount: 12, creditFrequency: "MONTHLY" };
   return {
-    entitlement: { model: "FIXED", amount: 12, creditFrequency: "MONTHLY" },
+    entitlement,
     proration: { strategy: "START_OF_POLICY", rounding: "NEAREST" },
     reset: { cadence: "CALENDAR_YEAR" },
     carryForward: { mode: "FIXED_MAX", fixedMax: 5, expiryAfterDays: 90 },
@@ -86,11 +112,12 @@ const DIMENSION_LABELS: Record<ApplicabilityDimension, string> = {
 };
 
 /**
- * Full 9-step policy wizard (spec §5), replacing the single-form
- * simplified create-policy flow. Every step edits a slice of the same
- * LeavePolicyConfig object kept in this component's state; only step 9
- * submits, via the same POST /api/leave/policies used by the old form —
- * this is a UI-layer build, no backend change.
+ * Full 9-step policy wizard (spec §5). Every step edits a slice of the same
+ * LeavePolicyConfig object kept in this component's state; step 9 submits.
+ * With no `initialPolicy`, submit POSTs a brand-new leave type + draft
+ * version. With `initialPolicy` set (Edit or Clone-then-edit), submit
+ * PATCHes that draft version in place instead — name/code are then
+ * read-only since they belong to an already-existing LeaveType.
  */
 export function PolicyWizard({
   leaveTypes,
@@ -102,22 +129,33 @@ export function PolicyWizard({
   employees,
   roles,
   onClose,
+  initialPolicy,
+  initialEntitlementModel,
 }: PolicyWizardProps) {
   const router = useRouter();
+  const isEditing = Boolean(initialPolicy);
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
+  const [name, setName] = useState(initialPolicy?.name ?? "");
+  const [code, setCode] = useState(initialPolicy?.code ?? "");
+  const [icon, setIcon] = useState(initialPolicy?.icon ?? ICON_OPTIONS[0]);
+  const [color, setColor] = useState(initialPolicy?.color ?? COLOR_OPTIONS[0]);
   const [classification, setClassification] = useState<
     "PAID" | "UNPAID" | "ON_DUTY" | "RESTRICTED_HOLIDAY" | "PARTIALLY_PAID"
-  >("PAID");
-  const [unit, setUnit] = useState<"DAY" | "HOUR">("DAY");
-  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10));
+  >(initialPolicy?.classification ?? "PAID");
+  const [unit, setUnit] = useState<"DAY" | "HOUR">(initialPolicy?.unit ?? "DAY");
+  const [effectiveFrom, setEffectiveFrom] = useState(
+    initialPolicy?.effectiveFrom.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+  );
   const [publishNow, setPublishNow] = useState(true);
 
-  const [config, setConfig] = useState<LeavePolicyConfig>(defaultConfig);
-  const [applicabilityRules, setApplicabilityRules] = useState<ApplicabilityRule[]>([]);
+  const [config, setConfig] = useState<LeavePolicyConfig>(
+    initialPolicy?.configuration ?? defaultConfig(initialEntitlementModel),
+  );
+  const [applicabilityRules, setApplicabilityRules] = useState<ApplicabilityRule[]>(
+    initialPolicy?.applicabilityRules ?? [],
+  );
 
   function patchConfig(patch: Partial<LeavePolicyConfig>) {
     setConfig((prev) => ({ ...prev, ...patch }));
@@ -211,34 +249,48 @@ export function PolicyWizard({
   async function submit() {
     setSubmitting(true);
     try {
-      const res = await fetch("/api/leave/policies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          code,
-          classification,
-          unit,
-          effectiveFrom: new Date(effectiveFrom).toISOString(),
-          configuration: config,
-          applicabilityRules: applicabilityRules.filter((r) => r.value),
-          publishImmediately: publishNow,
-        }),
-      });
+      const res = isEditing
+        ? await fetch(`/api/leave/policies/${initialPolicy!.versionId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              classification,
+              unit,
+              effectiveFrom: new Date(effectiveFrom).toISOString(),
+              configuration: config,
+              applicabilityRules: applicabilityRules.filter((r) => r.value),
+            }),
+          })
+        : await fetch("/api/leave/policies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              code,
+              icon,
+              color,
+              classification,
+              unit,
+              effectiveFrom: new Date(effectiveFrom).toISOString(),
+              configuration: config,
+              applicabilityRules: applicabilityRules.filter((r) => r.value),
+              publishImmediately: publishNow,
+            }),
+          });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error?.message ?? body.error ?? "Failed to create policy");
+        throw new Error(body.error?.message ?? body.error ?? `Failed to ${isEditing ? "update" : "create"} policy`);
       }
       const body = await res.json().catch(() => ({}));
-      const warnings: string[] | undefined = body?.version?.warnings;
-      toast.success("Leave policy created");
+      const warnings: string[] | undefined = body?.version?.warnings ?? body?.warnings;
+      toast.success(isEditing ? "Leave policy updated" : "Leave policy created");
       if (warnings?.length) {
         for (const w of warnings) toast.warning(w);
       }
       router.refresh();
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to create policy");
+      toast.error(error instanceof Error ? error.message : `Failed to ${isEditing ? "update" : "create"} policy`);
     } finally {
       setSubmitting(false);
     }
@@ -248,6 +300,7 @@ export function PolicyWizard({
     <div className="space-y-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
       <nav aria-label="Policy wizard steps" className="flex flex-wrap gap-2 text-xs">
         {STEP_LABELS.map((label, i) => (
+          // eslint-disable-next-line no-restricted-syntax -- step pill, not an action button: needs the two-state pill shape Button doesn't offer
           <button
             key={label}
             type="button"
@@ -265,51 +318,95 @@ export function PolicyWizard({
       </nav>
 
       {step === 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="space-y-1">
-            <label htmlFor="wiz-name" className="text-xs font-medium text-slate-900 dark:text-slate-100">Name</label>
-            <Input id="wiz-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Annual Leave" />
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="space-y-1">
+              <label htmlFor="wiz-name" className="text-xs font-medium text-slate-900 dark:text-slate-100">Name</label>
+              <Input id="wiz-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Annual Leave" disabled={isEditing} />
+              {isEditing && <p className="text-xs text-slate-500 dark:text-slate-400">Name can&apos;t change on an existing leave type.</p>}
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="wiz-code" className="text-xs font-medium text-slate-900 dark:text-slate-100">Code</label>
+              <Input id="wiz-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="AL" disabled={isEditing} />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="wiz-classification" className="text-xs font-medium text-slate-900 dark:text-slate-100">Classification</label>
+              <DropdownSelect
+                id="wiz-classification"
+                value={classification}
+                onValueChange={(v) => setClassification(v as typeof classification)}
+                options={[
+                  { value: "PAID", label: "Paid" },
+                  { value: "UNPAID", label: "Unpaid / LOP" },
+                  { value: "ON_DUTY", label: "On Duty" },
+                  { value: "RESTRICTED_HOLIDAY", label: "Restricted Holiday" },
+                  { value: "PARTIALLY_PAID", label: "Partially Paid" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="wiz-unit" className="text-xs font-medium text-slate-900 dark:text-slate-100">Unit</label>
+              <DropdownSelect
+                id="wiz-unit"
+                value={unit}
+                onValueChange={(v) => setUnit(v as typeof unit)}
+                options={[
+                  { value: "DAY", label: "Day" },
+                  { value: "HOUR", label: "Hour (no automatic hour-level duration calc yet — see §8)" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="wiz-effective-from" className="text-xs font-medium text-slate-900 dark:text-slate-100">Effective from</label>
+              <Input id="wiz-effective-from" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
+            </div>
           </div>
-          <div className="space-y-1">
-            <label htmlFor="wiz-code" className="text-xs font-medium text-slate-900 dark:text-slate-100">Code</label>
-            <Input id="wiz-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="AL" />
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Icon</p>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Leave type icon">
+              {ICON_OPTIONS.map((opt) => (
+                // eslint-disable-next-line no-restricted-syntax -- swatch-shaped radio button, not an action button
+                <button
+                  key={opt}
+                  type="button"
+                  role="radio"
+                  aria-checked={icon === opt}
+                  onClick={() => setIcon(opt)}
+                  className={
+                    icon === opt
+                      ? "flex h-8 w-8 items-center justify-center rounded-lg border-2 border-blue-500 text-base"
+                      : "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-base"
+                  }
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="space-y-1">
-            <label htmlFor="wiz-classification" className="text-xs font-medium text-slate-900 dark:text-slate-100">Classification</label>
-            <DropdownSelect
-              id="wiz-classification"
-              value={classification}
-              onValueChange={(v) => setClassification(v as typeof classification)}
-              options={[
-                { value: "PAID", label: "Paid" },
-                { value: "UNPAID", label: "Unpaid / LOP" },
-                { value: "ON_DUTY", label: "On Duty" },
-                { value: "RESTRICTED_HOLIDAY", label: "Restricted Holiday" },
-                { value: "PARTIALLY_PAID", label: "Partially Paid" },
-              ]}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="wiz-unit" className="text-xs font-medium text-slate-900 dark:text-slate-100">Unit</label>
-            <DropdownSelect
-              id="wiz-unit"
-              value={unit}
-              onValueChange={(v) => setUnit(v as typeof unit)}
-              options={[
-                { value: "DAY", label: "Day" },
-                { value: "HOUR", label: "Hour (no automatic hour-level duration calc yet — see §8)" },
-              ]}
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="wiz-effective-from" className="text-xs font-medium text-slate-900 dark:text-slate-100">Effective from</label>
-            <Input id="wiz-effective-from" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Color</p>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Leave type color">
+              {COLOR_OPTIONS.map((opt) => (
+                // eslint-disable-next-line no-restricted-syntax -- swatch-shaped radio button, not an action button
+                <button
+                  key={opt}
+                  type="button"
+                  role="radio"
+                  aria-checked={color === opt}
+                  aria-label={opt}
+                  onClick={() => setColor(opt)}
+                  style={{ backgroundColor: opt }}
+                  className={color === opt ? "h-8 w-8 rounded-lg ring-2 ring-offset-2 ring-blue-500" : "h-8 w-8 rounded-lg"}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}
 
-      {step === 1 && (
-        <div className="space-y-3">
+      {step === 0 && (
+        <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
           <div className="space-y-1">
             <label htmlFor="wiz-entitlement-model" className="text-xs font-medium text-slate-900 dark:text-slate-100">Entitlement model</label>
             <DropdownSelect
@@ -434,20 +531,23 @@ export function PolicyWizard({
                       }}
                     />
                   </div>
-                  <MnxAction
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       if (config.entitlement.model !== "EXPERIENCE_BASED" || config.entitlement.tiers.length <= 1) return;
                       patchConfig({ entitlement: { ...config.entitlement, tiers: config.entitlement.tiers.filter((_, idx) => idx !== i) } });
                     }}
-                    className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   >
                     Remove tier
-                  </MnxAction>
+                  </Button>
                 </div>
               ))}
-              <MnxAction
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   if (config.entitlement.model !== "EXPERIENCE_BASED") return;
                   const lastTier = config.entitlement.tiers[config.entitlement.tiers.length - 1];
@@ -458,10 +558,9 @@ export function PolicyWizard({
                     },
                   });
                 }}
-                className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
               >
                 + Add tier
-              </MnxAction>
+              </Button>
             </div>
           )}
 
@@ -480,19 +579,17 @@ export function PolicyWizard({
                   }}
                 />
               </div>
-              <label htmlFor="wiz-grant-approval" className="flex items-center gap-2 self-end pb-2 text-sm text-slate-900 dark:text-slate-100">
-                <MnxInput
+              <div className="self-end pb-2">
+                <NeonCheckbox
                   id="wiz-grant-approval"
-                  type="checkbox"
                   checked={config.entitlement.requiresApproval}
                   onChange={(e) => {
                     if (config.entitlement.model !== "GRANT_BASED") return;
                     patchConfig({ entitlement: { ...config.entitlement, requiresApproval: e.target.checked } });
                   }}
-                  className="rounded"
+                  label="Grants require approval"
                 />
-                Grants require approval
-              </label>
+              </div>
             </div>
           )}
 
@@ -560,6 +657,7 @@ export function PolicyWizard({
 
       {step === 2 && (
         <div className="space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Proration & reset</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label htmlFor="wiz-proration-strategy" className="text-xs font-medium text-slate-900 dark:text-slate-100">Proration strategy</label>
@@ -621,8 +719,9 @@ export function PolicyWizard({
         </div>
       )}
 
-      {step === 3 && (
-        <div className="space-y-4">
+      {step === 2 && (
+        <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Carry-forward & encashment</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <label htmlFor="wiz-cf-mode" className="text-xs font-medium text-slate-900 dark:text-slate-100">Carry-forward mode</label>
@@ -761,7 +860,7 @@ export function PolicyWizard({
         </div>
       )}
 
-      {step === 4 && (
+      {step === 1 && (
         <div className="space-y-3">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             No rules = applies to everyone in the org. INCLUDE rules within the same dimension are OR&apos;d together;
@@ -797,19 +896,20 @@ export function PolicyWizard({
                   options={applicabilityValueOptions(rule.dimension)}
                 />
               </div>
-              <MnxAction type="button" onClick={() => removeApplicabilityRule(i)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+              <Button type="button" variant="outline" size="sm" onClick={() => removeApplicabilityRule(i)}>
                 Remove
-              </MnxAction>
+              </Button>
             </div>
           ))}
-          <MnxAction type="button" onClick={addApplicabilityRule} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+          <Button type="button" variant="outline" size="sm" onClick={addApplicabilityRule}>
             + Add rule
-          </MnxAction>
+          </Button>
         </div>
       )}
 
-      {step === 5 && (
-        <div className="space-y-4">
+      {step === 2 && (
+        <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Record-level restrictions</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <label htmlFor="wiz-r-max-consecutive" className="text-xs font-medium text-slate-900 dark:text-slate-100">Max consecutive units</label>
@@ -888,39 +988,53 @@ export function PolicyWizard({
             )}
           </div>
           <div className="flex flex-wrap gap-4">
-            <label htmlFor="wiz-r-past-dated" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-              <MnxInput id="wiz-r-past-dated" type="checkbox" checked={config.restrictions.allowPastDated} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowPastDated: e.target.checked } })} className="rounded" />
-              Allow past-dated requests
-            </label>
-            <label htmlFor="wiz-r-same-day" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-              <MnxInput id="wiz-r-same-day" type="checkbox" checked={config.restrictions.allowSameDay} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowSameDay: e.target.checked } })} className="rounded" />
-              Allow same-day requests
-            </label>
-            <label htmlFor="wiz-r-probation" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-              <MnxInput id="wiz-r-probation" type="checkbox" checked={config.restrictions.allowDuringProbation} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowDuringProbation: e.target.checked } })} className="rounded" />
-              Allow during probation
-            </label>
-            <label htmlFor="wiz-r-reason" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-              <MnxInput id="wiz-r-reason" type="checkbox" checked={config.restrictions.requireReason} onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, requireReason: e.target.checked } })} className="rounded" />
-              Require a reason
-            </label>
+            <NeonCheckbox
+              id="wiz-r-past-dated"
+              checked={config.restrictions.allowPastDated}
+              onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowPastDated: e.target.checked } })}
+              label="Allow past-dated requests"
+            />
+            <NeonCheckbox
+              id="wiz-r-same-day"
+              checked={config.restrictions.allowSameDay}
+              onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowSameDay: e.target.checked } })}
+              label="Allow same-day requests"
+            />
+            <NeonCheckbox
+              id="wiz-r-probation"
+              checked={config.restrictions.allowDuringProbation}
+              onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, allowDuringProbation: e.target.checked } })}
+              label="Allow during probation"
+            />
+            <NeonCheckbox
+              id="wiz-r-reason"
+              checked={config.restrictions.requireReason}
+              onChange={(e) => patchConfig({ restrictions: { ...config.restrictions, requireReason: e.target.checked } })}
+              label="Require a reason"
+            />
           </div>
 
           <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-            <label htmlFor="wiz-sandwich-enabled" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-              <MnxInput id="wiz-sandwich-enabled" type="checkbox" checked={config.sandwich.enabled} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, enabled: e.target.checked } })} className="rounded" />
-              Enable sandwich rule (non-working days between/adjacent to leave count as leave)
-            </label>
+            <NeonCheckbox
+              id="wiz-sandwich-enabled"
+              checked={config.sandwich.enabled}
+              onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, enabled: e.target.checked } })}
+              label="Enable sandwich rule (non-working days between/adjacent to leave count as leave)"
+            />
             {config.sandwich.enabled && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label htmlFor="wiz-sandwich-weekends" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-                  <MnxInput id="wiz-sandwich-weekends" type="checkbox" checked={config.sandwich.includeWeekends} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeWeekends: e.target.checked } })} className="rounded" />
-                  Include weekends
-                </label>
-                <label htmlFor="wiz-sandwich-holidays" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-                  <MnxInput id="wiz-sandwich-holidays" type="checkbox" checked={config.sandwich.includeHolidays} onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeHolidays: e.target.checked } })} className="rounded" />
-                  Include holidays
-                </label>
+                <NeonCheckbox
+                  id="wiz-sandwich-weekends"
+                  checked={config.sandwich.includeWeekends}
+                  onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeWeekends: e.target.checked } })}
+                  label="Include weekends"
+                />
+                <NeonCheckbox
+                  id="wiz-sandwich-holidays"
+                  checked={config.sandwich.includeHolidays}
+                  onChange={(e) => patchConfig({ sandwich: { ...config.sandwich, includeHolidays: e.target.checked } })}
+                  label="Include holidays"
+                />
                 <div className="space-y-1">
                   <label htmlFor="wiz-sandwich-threshold" className="text-xs font-medium text-slate-900 dark:text-slate-100">Activation threshold (units)</label>
                   <Input
@@ -937,8 +1051,9 @@ export function PolicyWizard({
         </div>
       )}
 
-      {step === 6 && (
-        <div className="space-y-3">
+      {step === 2 && (
+        <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Clubbing policy</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Controls how this leave type interacts with requests of OTHER leave types nearby in date. FORBID_COMBINE
             blocks an overlapping request; FORBID_ADJACENT blocks a request separated from the other type only by
@@ -966,32 +1081,29 @@ export function PolicyWizard({
                   ]}
                 />
               </div>
-              <MnxAction type="button" onClick={() => removeClubbingRule(i)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+              <Button type="button" variant="outline" size="sm" onClick={() => removeClubbingRule(i)}>
                 Remove
-              </MnxAction>
+              </Button>
             </div>
           ))}
-          <MnxAction type="button" onClick={addClubbingRule} disabled={leaveTypes.length === 0} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50">
+          <Button type="button" variant="outline" size="sm" onClick={addClubbingRule} disabled={leaveTypes.length === 0}>
             + Add clubbing rule
-          </MnxAction>
+          </Button>
           {leaveTypes.length === 0 && (
             <p className="text-xs text-slate-500 dark:text-slate-400">No other leave types exist yet to club against.</p>
           )}
         </div>
       )}
 
-      {step === 7 && (
-        <div className="space-y-4">
-          <label htmlFor="wiz-auto-approve" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-            <MnxInput
-              id="wiz-auto-approve"
-              type="checkbox"
-              checked={config.approvalRouting.autoApprove}
-              onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, autoApprove: e.target.checked } })}
-              className="rounded"
-            />
-            Auto-approve (skip manual approval entirely)
-          </label>
+      {step === 2 && (
+        <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Approval routing</p>
+          <NeonCheckbox
+            id="wiz-auto-approve"
+            checked={config.approvalRouting.autoApprove}
+            onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, autoApprove: e.target.checked } })}
+            label="Auto-approve (skip manual approval entirely)"
+          />
 
           {!config.approvalRouting.autoApprove && (
             <div className="space-y-4">
@@ -1000,9 +1112,9 @@ export function PolicyWizard({
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Route {ri + 1}</p>
                     {config.approvalRouting.routes.length > 1 && (
-                      <MnxAction type="button" onClick={() => removeApprovalRoute(ri)} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+                      <Button type="button" variant="outline" size="sm" onClick={() => removeApprovalRoute(ri)}>
                         Remove route
-                      </MnxAction>
+                      </Button>
                     )}
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1026,15 +1138,13 @@ export function PolicyWizard({
                         onChange={(e) => updateApprovalRoute(ri, { criteria: { ...route.criteria, minUnits: e.target.value ? Number(e.target.value) : undefined } })}
                       />
                     </div>
-                    <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-900 dark:text-slate-100">
-                      <MnxInput
-                        type="checkbox"
+                    <div className="self-end pb-2">
+                      <NeonCheckbox
                         checked={route.criteria.requiresLop ?? false}
                         onChange={(e) => updateApprovalRoute(ri, { criteria: { ...route.criteria, requiresLop: e.target.checked } })}
-                        className="rounded"
+                        label="Only when LOP is involved"
                       />
-                      Only when LOP is involved
-                    </label>
+                    </div>
                   </div>
 
                   <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Steps (in sequence)</p>
@@ -1076,30 +1186,34 @@ export function PolicyWizard({
                         </div>
                       )}
                       {route.steps.length > 1 && (
-                        <MnxAction type="button" onClick={() => removeApprovalStep(ri, si)} className="rounded border px-2 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+                        <Button type="button" variant="outline" size="sm" onClick={() => removeApprovalStep(ri, si)}>
                           Remove step
-                        </MnxAction>
+                        </Button>
                       )}
                     </div>
                   ))}
-                  <MnxAction type="button" onClick={() => addApprovalStep(ri)} disabled={route.steps.length >= 10} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100 disabled:opacity-50">
+                  <Button type="button" variant="outline" size="sm" onClick={() => addApprovalStep(ri)} disabled={route.steps.length >= 10}>
                     + Add step
-                  </MnxAction>
+                  </Button>
                 </div>
               ))}
-              <MnxAction type="button" onClick={addApprovalRoute} className="rounded border px-2 py-1 text-xs text-slate-900 dark:text-slate-100">
+              <Button type="button" variant="outline" size="sm" onClick={addApprovalRoute}>
                 + Add another route (different criteria, e.g. a separate route for large requests)
-              </MnxAction>
+              </Button>
 
-              <div className="flex flex-wrap gap-4 border-t border-slate-200 dark:border-slate-800 pt-3">
-                <label htmlFor="wiz-mandatory-approval-comment" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-                  <MnxInput id="wiz-mandatory-approval-comment" type="checkbox" checked={config.approvalRouting.mandatoryApprovalComment} onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryApprovalComment: e.target.checked } })} className="rounded" />
-                  Require a comment on approval
-                </label>
-                <label htmlFor="wiz-mandatory-rejection-comment" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-                  <MnxInput id="wiz-mandatory-rejection-comment" type="checkbox" checked={config.approvalRouting.mandatoryRejectionComment} onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryRejectionComment: e.target.checked } })} className="rounded" />
-                  Require a comment on rejection
-                </label>
+              <div className="flex flex-wrap items-end gap-4 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <NeonCheckbox
+                  id="wiz-mandatory-approval-comment"
+                  checked={config.approvalRouting.mandatoryApprovalComment}
+                  onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryApprovalComment: e.target.checked } })}
+                  label="Require a comment on approval"
+                />
+                <NeonCheckbox
+                  id="wiz-mandatory-rejection-comment"
+                  checked={config.approvalRouting.mandatoryRejectionComment}
+                  onChange={(e) => patchConfig({ approvalRouting: { ...config.approvalRouting, mandatoryRejectionComment: e.target.checked } })}
+                  label="Require a comment on rejection"
+                />
                 <div className="space-y-1">
                   <label htmlFor="wiz-sla-hours" className="text-xs font-medium text-slate-900 dark:text-slate-100">SLA (hours, blank = none)</label>
                   <Input
@@ -1116,10 +1230,13 @@ export function PolicyWizard({
         </div>
       )}
 
-      {step === 8 && (
-        <div className="space-y-3">
+      {step === 2 && (
+        <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs text-slate-900 dark:text-slate-100">
-            <p className="mb-2 font-medium">{name || "(unnamed)"} ({code || "?"}) — {classification}, unit {unit}</p>
+            <p className="mb-2 font-medium">
+              <span className="mr-1" style={{ color }}>{icon}</span>
+              {name || "(unnamed)"} ({code || "?"}) — {classification}, unit {unit}
+            </p>
             <p>Entitlement: {config.entitlement.model}</p>
             <p>Proration: {config.proration.strategy}, rounding {config.proration.rounding}</p>
             <p>Reset: {config.reset.cadence}</p>
@@ -1131,41 +1248,40 @@ export function PolicyWizard({
             <p>Clubbing rules: {config.clubbingRules.length}</p>
             <p>Approval: {config.approvalRouting.autoApprove ? "auto-approve" : `${config.approvalRouting.routes.length} route(s)`}</p>
           </div>
-          <label htmlFor="wiz-publish-now" className="flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
-            <MnxInput id="wiz-publish-now" type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} className="rounded" />
-            Publish immediately (uncheck to save as draft for further review)
-          </label>
+          {!isEditing && (
+            <NeonCheckbox
+              id="wiz-publish-now"
+              checked={publishNow}
+              onChange={(e) => setPublishNow(e.target.checked)}
+              label="Publish immediately (uncheck to save as draft for further review)"
+            />
+          )}
+          {isEditing && (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Saves back into this draft version. Publish it from the policies table when ready.
+            </p>
+          )}
         </div>
       )}
 
       <div className="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-        <MnxAction type="button" onClick={onClose} className="rounded-lg border px-4 py-1.5 text-sm">
+        <Button type="button" variant="outline" onClick={onClose}>
           Cancel
-        </MnxAction>
+        </Button>
         <div className="flex gap-2">
           {step > 0 && (
-            <MnxAction type="button" onClick={() => setStep((s) => s - 1)} className="rounded-lg border px-4 py-1.5 text-sm">
+            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)}>
               Back
-            </MnxAction>
+            </Button>
           )}
           {step < STEP_LABELS.length - 1 ? (
-            <MnxAction
-              type="button"
-              onClick={() => setStep((s) => s + 1)}
-              disabled={!canGoNext}
-              className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
-            >
+            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={!canGoNext}>
               Next
-            </MnxAction>
+            </Button>
           ) : (
-            <MnxAction
-              type="button"
-              onClick={submit}
-              disabled={submitting}
-              className="rounded-lg bg-blue-500 px-4 py-1.5 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-50"
-            >
-              {publishNow ? "Create & Publish" : "Save as Draft"}
-            </MnxAction>
+            <Button type="button" onClick={submit} disabled={submitting}>
+              {isEditing ? "Save changes" : publishNow ? "Create & Publish" : "Save as Draft"}
+            </Button>
           )}
         </div>
       </div>

@@ -40,6 +40,20 @@ const controlAreas = [
     icon: <Settings2 aria-hidden="true" />,
   },
   {
+    href: "/attendance/leaves/settings",
+    title: "Leave request settings",
+    description:
+      "Control who can cancel leave requests and for which dates — a permission matrix by role and date window.",
+    icon: <Settings2 aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/leaves/delegation",
+    title: "Approval delegation",
+    description:
+      "Hand off your own leave-approval authority to a backup approver for a date range, such as while you're away.",
+    icon: <CalendarClock aria-hidden="true" />,
+  },
+  {
     href: "/attendance/leaves/hr-console",
     title: "HR leave operations",
     description:

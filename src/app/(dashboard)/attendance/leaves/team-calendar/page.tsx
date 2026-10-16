@@ -5,7 +5,11 @@ import { db } from "@/lib/db";
 import { TeamCalendarClient } from "./team-calendar-client";
 import { ShieldAlert } from "lucide-react";
 
-export default async function TeamCalendarPage() {
+export default async function TeamCalendarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login");
 
@@ -31,9 +35,17 @@ export default async function TeamCalendarPage() {
     );
   }
 
+  const { month } = await searchParams;
   const now = new Date();
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
+  const [paramYear, paramMonth] = month?.match(/^\d{4}-\d{2}$/)
+    ? month.split("-").map(Number)
+    : [now.getUTCFullYear(), now.getUTCMonth() + 1];
+  const monthStart = new Date(Date.UTC(paramYear, paramMonth - 1, 1));
+  const monthEnd = new Date(Date.UTC(paramYear, paramMonth, 0));
+  const prevMonth = new Date(Date.UTC(paramYear, paramMonth - 2, 1));
+  const nextMonth = new Date(Date.UTC(paramYear, paramMonth, 1));
+  const fmtMonthParam = (d: Date) =>
+    `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 
   const reports = await db.user.findMany({
     where: { managerId: session.user.id, active: true },
@@ -76,6 +88,8 @@ export default async function TeamCalendarPage() {
       monthLabel={monthStart.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
       monthStart={monthStart.toISOString()}
       monthEnd={monthEnd.toISOString()}
+      prevMonthHref={`?month=${fmtMonthParam(prevMonth)}`}
+      nextMonthHref={`?month=${fmtMonthParam(nextMonth)}`}
       reports={reports}
       entries={entries}
     />
