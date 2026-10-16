@@ -26,6 +26,13 @@ const controlAreas = [
     icon: <Clock3 aria-hidden="true" />,
   },
   {
+    href: "/attendance/check-settings",
+    title: "Check-in & check-out methods",
+    description:
+      "Control web/mobile punch access, location requirements, facial recognition, and entry restrictions.",
+    icon: <Fingerprint aria-hidden="true" />,
+  },
+  {
     href: "/attendance/leaves",
     title: "Leave workflow",
     description:
