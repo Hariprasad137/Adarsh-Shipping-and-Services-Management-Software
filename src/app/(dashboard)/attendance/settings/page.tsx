@@ -82,6 +82,20 @@ const controlAreas = [
     icon: <Clock3 aria-hidden="true" />,
   },
   {
+    href: "/attendance/specific-policy",
+    title: "Specific Policies",
+    description:
+      "Customize total-hours calculation and web check-in/check-out behavior for specific shifts.",
+    icon: <Settings2 aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/kiosk-setup",
+    title: "Kiosk Setup",
+    description:
+      "Name the facial-recognition kiosk and track registered devices by country, language, and time zone.",
+    icon: <Fingerprint aria-hidden="true" />,
+  },
+  {
     href: "/attendance/pay-period",
     title: "Pay Period",
     description:
