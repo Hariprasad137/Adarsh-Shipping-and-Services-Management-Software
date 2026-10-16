@@ -1409,6 +1409,28 @@
 
 .mnx-crm-commercial-compose-sheet-window-actions {
   margin-left: auto;
+  flex-wrap: nowrap;
+}
+
+/* Icon-only buttons in the compose header/footer were rendering at the
+   browser's default SVG size (lucide ships no intrinsic width/height), which
+   is why they looked huge next to the text controls beside them. */
+.mnx-crm-commercial-compose-sheet-title svg,
+.mnx-crm-commercial-compose-sheet-window-actions svg,
+.mnx-crm-commercial-compose-footer-tools svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.mnx-crm-commercial-compose-sheet-window-actions .mnx-crm-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mnx-crm-commercial-template-select {
+  max-width: 11rem;
+  min-width: 7rem;
 }
 
 .mnx-crm-commercial-compose-inline-toggle {

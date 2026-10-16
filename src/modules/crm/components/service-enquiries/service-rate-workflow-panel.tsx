@@ -1410,6 +1410,7 @@ export function ServiceRateWorkflowPanel({
                         onChange={(event) => applyTemplate(event.target.value)}
                         disabled={isLoadingTemplates || templates.length === 0}
                         aria-label="Use a saved template"
+                        className="mnx-crm-commercial-template-select"
                       >
                         <option value="">
                           {isLoadingTemplates
