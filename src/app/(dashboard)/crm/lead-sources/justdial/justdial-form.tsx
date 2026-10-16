@@ -17,14 +17,18 @@ import { saveJustdialConfigAction } from "@/modules/crm/actions";
 interface JustdialFormProps {
   initialConfig: any;
   employees: { id: string; name: string }[];
+  roles: { id: string; name: string }[];
 }
 
 const fieldClassName =
   "w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-(--frappe-primary)";
 
-export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
+export function JustdialForm({ initialConfig, employees, roles }: JustdialFormProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
+  const [hotLeadRoutingEnabled, setHotLeadRoutingEnabled] = useState<boolean>(
+    initialConfig?.hotLeadRoutingEnabled || false,
+  );
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -186,6 +190,67 @@ export function JustdialForm({ initialConfig, employees }: JustdialFormProps) {
             <option value="CONTACTED">Contacted</option>
             <option value="QUALIFIED">Qualified</option>
           </NativeSelect>
+        </div>
+
+        {/* Sales Pool Role */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Sales Round-Robin Pool
+          </label>
+          <NativeSelect
+            name="salesPoolRoleId"
+            defaultValue={initialConfig?.salesPoolRoleId || ""}
+            className={fieldClassName}
+          >
+            <option value="">No pool (use Default Lead Owner only)</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </NativeSelect>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            New leads round-robin across every active user holding this
+            role. Manage who holds it from Roles &amp; Permissions.
+          </p>
+        </div>
+
+        {/* Hot Enquiry Routing */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Hot Enquiry Routing
+          </label>
+          <div className="flex items-center gap-2 py-2">
+            <CrmInput
+              type="checkbox"
+              id="hotLeadRoutingEnabled"
+              name="hotLeadRoutingEnabled"
+              value="true"
+              checked={hotLeadRoutingEnabled}
+              onChange={(e) => setHotLeadRoutingEnabled(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-(--frappe-primary) focus:ring-0 cursor-pointer"
+            />
+            <label
+              htmlFor="hotLeadRoutingEnabled"
+              className="text-xs text-slate-600 dark:text-slate-300 select-none cursor-pointer"
+            >
+              Split hot enquiries to a different pool
+            </label>
+          </div>
+          {hotLeadRoutingEnabled && (
+            <NativeSelect
+              name="hotLeadRoleId"
+              defaultValue={initialConfig?.hotLeadRoleId || ""}
+              className={fieldClassName}
+            >
+              <option value="">Select hot-enquiry pool role...</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
         </div>
 
         {/* Active Toggle */}

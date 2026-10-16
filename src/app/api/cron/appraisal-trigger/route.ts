@@ -3,8 +3,9 @@ import { getNow } from "@/lib/clock";
 import { requireCronSecret } from "@/lib/security";
 import { runAppraisalDailyJob } from "@/modules/ams/daily-job";
 
-// Vercel Cron: runs daily at 00:30 IST (19:00 UTC)
-// vercel.json: { "crons": [{ "path": "/api/cron/appraisal-trigger", "schedule": "0 19 * * *" }] }
+// Hostinger cron: runs daily at 00:30 IST (19:00 UTC) — see vercel.pro.json
+// for the full intended schedule (documentation only; the actual trigger is
+// a Hostinger cron job hitting this route with the x-cron-secret header).
 
 export async function GET(req: NextRequest) {
   const cronError = requireCronSecret(req);

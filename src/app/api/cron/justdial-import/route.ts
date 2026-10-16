@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireCronSecret } from "@/lib/security";
-import { createImportLog, setImportingLock } from "@/modules/crm/lead-source.service";
+import { createImportLog, setImportingLock, scheduleNextRun } from "@/modules/crm/lead-source.service";
 import { runJustdialImport } from "@/modules/crm/justdial-import.service";
 
 export async function GET(req: NextRequest) {
@@ -9,11 +9,19 @@ export async function GET(req: NextRequest) {
   if (cronError) return cronError;
 
   try {
+    // One shared Hostinger cron tick (every 5 minutes, the finest interval
+    // the settings UI offers) serves every org's own chosen interval — only
+    // configs whose nextRunAt has actually elapsed run this tick.
+    const now = new Date();
     const configs = await db.crmLeadSourceJustdialConfig.findMany({
-      where: { isActive: true, importMode: "SCHEDULED" }
+      where: {
+        isActive: true,
+        importMode: "SCHEDULED",
+        OR: [{ nextRunAt: null }, { nextRunAt: { lte: now } }],
+      },
     });
-    
-    console.log(`[Justdial Cron] Triggering scheduled sync for ${configs.length} active configurations.`);
+
+    console.log(`[Justdial Cron] Triggering scheduled sync for ${configs.length} due configurations.`);
     const results: any[] = [];
 
     for (const config of configs) {
@@ -24,7 +32,7 @@ export async function GET(req: NextRequest) {
 
       await setImportingLock(config.orgId, true);
       const log = await createImportLog(config.orgId);
-      
+
       try {
         await runJustdialImport(config.orgId, config.defaultOwnerId, log.id);
         results.push({ orgId: config.orgId, status: "SUCCESS", logId: log.id });
@@ -32,6 +40,7 @@ export async function GET(req: NextRequest) {
         results.push({ orgId: config.orgId, status: "FAILED", logId: log.id, error: err.message });
       } finally {
         await setImportingLock(config.orgId, false);
+        await scheduleNextRun(config.orgId, config.scheduleInterval, now);
       }
     }
 

@@ -5195,6 +5195,9 @@ export async function saveJustdialConfigAction(formData: FormData): Promise<Acti
       defaultStage: (formData.get("defaultStage") as string) || "NEW",
       cookiesJson: (formData.get("cookiesJson") as string) || null,
       isActive: formData.get("isActive") === "true",
+      salesPoolRoleId: (formData.get("salesPoolRoleId") as string) || null,
+      hotLeadRoutingEnabled: formData.get("hotLeadRoutingEnabled") === "true",
+      hotLeadRoleId: (formData.get("hotLeadRoleId") as string) || null,
     };
 
     const config = await leadSourceService.saveJustdialConfig(orgId, data);

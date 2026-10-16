@@ -98,10 +98,12 @@ export function OnboardForm({
   org,
   roles,
   managers,
+  designations = [],
 }: {
   org: { branches: Branch[]; departments: Department[] } | null;
   roles: Role[];
   managers: Manager[];
+  designations?: string[];
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -213,6 +215,11 @@ export function OnboardForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <datalist id="designation-options">
+        {designations.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       <section className="flex flex-col gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-5 sm:flex-row sm:items-center sm:p-6">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--frappe-primary-soft) text-(--frappe-primary)">
           <MailCheck className="size-5" aria-hidden="true" />
@@ -244,6 +251,7 @@ export function OnboardForm({
                 label="Designation"
                 name="designation"
                 placeholder="e.g. Senior Executive"
+                listId="designation-options"
               />
               <Field
                 label="Employee ID"
@@ -628,12 +636,14 @@ function Field({
   type = "text",
   required,
   placeholder,
+  listId,
 }: {
   label: string;
   name: string;
   type?: string;
   required?: boolean;
   placeholder?: string;
+  listId?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -645,6 +655,7 @@ function Field({
         type={type}
         required={required}
         placeholder={placeholder}
+        list={listId}
       />
     </div>
   );

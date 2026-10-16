@@ -89,9 +89,7 @@ export function getDatabasePoolMetrics() {
 
 function createPrismaClient() {
   const isServerless = Boolean(
-    process.env.VERCEL ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME ||
-      process.env.AWS_EXECUTION_ENV,
+    process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV,
   );
   // Serverless instances stay at one connection. Local development starts at
   // twelve; long-running production containers use a conservative nine.

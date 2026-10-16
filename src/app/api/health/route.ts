@@ -12,7 +12,7 @@ export async function GET() {
     {
       status: "ok",
       uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
-      version: process.env.APP_VERSION ?? process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+      version: process.env.APP_VERSION ?? null,
       timestamp: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "no-store" } },

@@ -11,7 +11,8 @@ import { runPeriod } from "@/modules/kpi/engine/run-period";
  * produces DRAFT results and notifies HR. It never auto-locks — HR reviews and
  * locks from /ams/kpi/periods.
  *
- * vercel.json: { "path": "/api/cron/kpi-monthly", "schedule": "0 20 1 * *" }
+ * Schedule: 1st of the month, 20:00 UTC — see vercel.pro.json for the full
+ * intended schedule (documentation only; a Hostinger cron job triggers this).
  */
 export async function GET(req: NextRequest) {
   const cronError = requireCronSecret(req);

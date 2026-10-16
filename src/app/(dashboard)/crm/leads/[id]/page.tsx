@@ -9,6 +9,7 @@ import {
   getAttachments,
   listActivities,
   getTimelineEvents,
+  markLeadViewed,
 } from "@/modules/crm/service";
 import { LeadDetailWrapper } from "./lead-detail-wrapper";
 import { AlertTriangle } from "lucide-react";
@@ -49,6 +50,11 @@ export default async function LeadDetailPage({ params }: LeadDetailPageProps) {
 
   if (lead.status === "INTERESTED" || lead.status === "FOLLOW_UP") {
     redirect(`/crm/enquiries/${id}`);
+  }
+
+  if (lead.status === "NEW") {
+    await markLeadViewed(orgId, id, session.user.id);
+    lead.status = "CONTACTED";
   }
 
   // Check manager status for playback and rating access

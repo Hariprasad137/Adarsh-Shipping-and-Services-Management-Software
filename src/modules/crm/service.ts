@@ -312,6 +312,29 @@ export async function updateLead(orgId: string, id: string, updatedById: string,
   return lead;
 }
 
+/**
+ * Flips a lead off "NEW" the first time someone actually opens its detail
+ * page — a lead a rep has looked at shouldn't still read as untouched in
+ * the list view. Only fires on that first transition (guarded by the
+ * status check), so re-opening an already-contacted lead is a no-op, and a
+ * rep's own subsequent stage changes are never overwritten by this.
+ */
+export async function markLeadViewed(orgId: string, id: string, viewedById: string) {
+  const result = await db.crmLead.updateMany({
+    where: { id, orgId, status: "NEW" },
+    data: { status: "CONTACTED", updatedById: viewedById },
+  });
+  if (result.count === 0) return;
+
+  await addTimelineEvent(orgId, {
+    relatedToType: "LEAD",
+    relatedToId: id,
+    eventType: "LEAD_UPDATED",
+    description: "Lead viewed for the first time — status moved to Contacted",
+    createdById: viewedById,
+  });
+}
+
 export async function deleteLead(orgId: string, id: string, userId: string) {
   await db.crmLead.delete({
     where: { id },

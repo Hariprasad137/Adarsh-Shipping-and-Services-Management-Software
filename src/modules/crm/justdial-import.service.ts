@@ -31,6 +31,52 @@ class CookieExpiredError extends Error {
   }
 }
 
+// Static fallback set of known Justdial badge/status pill text, kept in
+// sync with the dynamic per-card set computed from the actual badges on
+// each card (see the extraction loop below) so a name is never mistaken
+// for a badge even if a card's badges fail to read for some reason.
+export const JUSTDIAL_BADGE_TEXT = new Set([
+  "read", "new", "missed enquiry", "hot", "hot enquiry", "unresponded",
+  "very high", "high", "medium", "low",
+]);
+
+export function isJustdialBadgeText(text: string, dynamicBadgeText?: Iterable<string>): boolean {
+  const normalized = text.trim().toLowerCase();
+  if (JUSTDIAL_BADGE_TEXT.has(normalized)) return true;
+  if (dynamicBadgeText) {
+    for (const badge of dynamicBadgeText) {
+      if (badge.trim().toLowerCase() === normalized) return true;
+    }
+  }
+  return false;
+}
+
+// Matches Justdial's relative enquiry-timestamp header ("Yesterday, 03:05
+// pm", "Today, 12:31 am", "27 Jul, 09:23 AM") so it's never mistaken for the
+// customer's name when a name selector fails to match.
+const DATE_TIME_LINE_RE =
+  /^(today|yesterday|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*\d{1,2}:\d{2}\s*(am|pm)?$/i;
+const BARE_TIME_RE = /^\d{1,2}:\d{2}\s*(am|pm)$/i;
+const DATE_ONLY_RE = /^\d{1,2}\s+[A-Za-z]{3},?\s*\d{1,2}:\d{2}\s*(am|pm)$/i;
+
+export function isJustdialDateTimeText(text: string): boolean {
+  const normalized = text.trim();
+  return (
+    DATE_TIME_LINE_RE.test(normalized) ||
+    BARE_TIME_RE.test(normalized) ||
+    DATE_ONLY_RE.test(normalized)
+  );
+}
+
+// Promo/CTA banner lines Justdial injects above the name on some cards
+// (e.g. "BE THE 1st TO RESPOND") — confirmed from a real scraped record
+// where this got picked up as the customer name.
+const CTA_BANNER_RE = /^be the \d+(st|nd|rd|th) to respond$/i;
+
+export function isJustdialNoiseText(text: string): boolean {
+  return CTA_BANNER_RE.test(text.trim());
+}
+
 // UI (src/app/(dashboard)/crm/lead-sources/page.tsx) looks for this exact
 // prefix to decide whether to show "Offline (Update Needed)" — keep both in
 // sync if you change it.
@@ -72,6 +118,45 @@ function updateScrapeProgress(
     currentUrl,
     timestamp: new Date().toISOString(),
   };
+}
+
+// Justdial's own dashboard shows unrelated promo noise on top of the leads
+// list — a "Competitors are Staying Ahead" modal, floating offer widgets,
+// etc. None of them block the DOM underneath, but they can intercept clicks
+// (Call button, Show Details, the All tab) and they clutter screenshots.
+// Bounded, best-effort, never fatal: if nothing matches, this is a no-op.
+async function dismissKnownOverlays(page: any): Promise<number> {
+  const closeSelectors = [
+    '[aria-label*="close" i]',
+    '[aria-label*="dismiss" i]',
+    'button:has-text("×")',
+    'button.close',
+    '.modal-close',
+    '[class*="close-icon" i]',
+    '[class*="modal" i] [class*="close" i]',
+    '[class*="popup" i] [class*="close" i]',
+  ];
+
+  let dismissed = 0;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let clickedThisRound = false;
+    for (const selector of closeSelectors) {
+      try {
+        const candidate = page.locator(selector).first();
+        if ((await candidate.count()) > 0 && (await candidate.isVisible())) {
+          await candidate.click({ timeout: 2000 });
+          dismissed++;
+          clickedThisRound = true;
+          await page.waitForTimeout(400);
+          break;
+        }
+      } catch (e) {
+        // Overlay may have closed itself or detached mid-click — move on.
+      }
+    }
+    if (!clickedThisRound) break;
+  }
+  return dismissed;
 }
 
 async function captureScrapeScreenshot(orgId: string, page: any) {
@@ -176,7 +261,10 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
 
     // 2. Launch Browser
     const headless = process.env.JUSTDIAL_HEADLESS !== "false";
-    const isVercel = !!process.env.VERCEL || !!process.env.VERCEL_ENV;
+    // Production (Hostinger shared Node hosting) has no display server to run
+    // a headful browser against — always configure BROWSERLESS_URL there,
+    // this is only a safety fallback if that's ever unset.
+    const isHeadlessOnlyEnvironment = process.env.NODE_ENV === "production";
     const remoteUrl = process.env.PLAYWRIGHT_SERVICE_URL || process.env.BROWSERLESS_URL;
 
     if (remoteUrl) {
@@ -187,10 +275,9 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
         "--disable-http2",
         "--disable-blink-features=AutomationControlled"
       ];
-      
+
       let runHeadless = headless;
-      if (isVercel) {
-        // Vercel serverless environment does not support GUI/display server, must run headless
+      if (isHeadlessOnlyEnvironment) {
         runHeadless = true;
       } else if (headless) {
         // Local dev: run headful offscreen to bypass bot WAF detection filters
@@ -274,6 +361,15 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
 
     updateProgress("Session verified. Loading leads container...", "Justdial session cookie verified. Locating leads grid...");
 
+    // Dismiss promo noise (e.g. "Competitors are Staying Ahead" modal, the
+    // floating offer widget) before it can intercept clicks on the All tab,
+    // Show Details, or the Call button below.
+    const dismissedAtLoad = await dismissKnownOverlays(page);
+    if (dismissedAtLoad > 0) {
+      updateProgress(`Dismissed ${dismissedAtLoad} overlay(s)`, `Closed ${dismissedAtLoad} promo/notification overlay(s) on load.`);
+      await captureScrapeScreenshot(orgId, page);
+    }
+
     // Confirmed by manually watching the dashboard: Justdial's filter tabs
     // (My City / Date / All / New / Missed / Unresponded / ...) are pure
     // client-side state — the page always lands on "Unresponded" regardless
@@ -327,6 +423,8 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
       }
     }
 
+    await dismissKnownOverlays(page);
+
     // 3. Extract Lead Cards
     // Wait for the cards container to render
     const cardWrapper = page.locator('div.enquiry-card');
@@ -359,6 +457,7 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
       updateProgress(`Scrolling to load more leads... (Found: ${currentCount})`, `Scrolling to load more leads. Found so far: ${currentCount}`);
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.waitForTimeout(2000);
+      await dismissKnownOverlays(page);
       await captureScrapeScreenshot(orgId, page);
     }
 
@@ -386,25 +485,50 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
         // badge instead — every card ended up with customerName === "READ".
         // Fix: skip badge elements and reject known badge/status strings at
         // every extraction step, not just the primary selector.
-        const BADGE_TEXT = new Set([
-          "read", "new", "missed enquiry", "hot",
-          "very high", "high", "medium", "low",
-        ]);
-        const looksLikeBadge = (t: string) => BADGE_TEXT.has(t.trim().toLowerCase());
+        // Status Badges & isHot — read BEFORE the name so the exact badge
+        // strings this card actually rendered (not just our guessed set)
+        // can be excluded from name candidates below. This is what makes
+        // the exclusion resilient to Justdial wording we haven't seen yet,
+        // instead of only the hardcoded BADGE_TEXT list.
+        const badges = await card.locator('span.badge').all();
+        const statusTags: string[] = [];
+        let isHot = false;
+        let originalStatus = "NEW";
+
+        for (const badge of badges) {
+          const text = (await badge.innerText()).trim();
+          statusTags.push(text);
+          if (text.toLowerCase().includes("hot")) {
+            isHot = true;
+          }
+          if (text.toLowerCase() === "read" || text.toLowerCase() === "missed enquiry") {
+            originalStatus = text;
+          }
+        }
+
+        const looksLikeBadge = (t: string) => isJustdialBadgeText(t, statusTags);
 
         let customerName = "";
         const nameCandidates = card.locator('span.font14.fw-semibold:not(.badge)');
         const nameCandidateCount = await nameCandidates.count();
         for (let n = 0; n < nameCandidateCount; n++) {
           const text = (await nameCandidates.nth(n).innerText()).trim();
-          if (text && !looksLikeBadge(text)) {
+          if (text && !looksLikeBadge(text) && !isJustdialDateTimeText(text) && !isJustdialNoiseText(text)) {
             customerName = text;
             break;
           }
         }
         if (!customerName) {
+          // CONFIRMED BUG (2026-10-16): the primary selector above is now
+          // matching nothing on live cards (markup drifted again), so this
+          // full-text fallback is the one actually running. The card's
+          // first visible line is now a relative "Yesterday, 03:05 pm"
+          // timestamp header (or, on some cards, a "BE THE 1st TO RESPOND"
+          // promo banner above that) — not the name. "name is always
+          // first" no longer holds. Skip anything that looks like either,
+          // not just badge text.
           const cardTextForName = (await card.innerText()).trim();
-          customerName = cardTextForName.split("\n").map((l: string) => l.trim()).find((l: string) => l.length > 0 && !looksLikeBadge(l)) || "";
+          customerName = cardTextForName.split("\n").map((l: string) => l.trim()).find((l: string) => l.length > 0 && !looksLikeBadge(l) && !isJustdialDateTimeText(l) && !isJustdialNoiseText(l)) || "";
         }
 
         if (!customerName) {
@@ -416,12 +540,27 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
         }
 
         updateProgress(`Extracting lead ${i + 1}/${totalCount}: ${customerName}`, `Retrieving details for ${customerName}...`);
-        
+
         try {
           await card.scrollIntoViewIfNeeded();
           await page.waitForTimeout(500);
           await captureScrapeScreenshot(orgId, page);
         } catch (e) {}
+
+        // A card can render collapsed ("Show Details" link, query/source
+        // hidden) or already expanded. Only the expanded view has the
+        // query/enquiry-source fields below, so expand it first — same as
+        // clicking the Call button further down, this is best-effort and
+        // never fatal if the link isn't there (card already expanded).
+        try {
+          const showDetailsLink = card.locator(':text-is("Show Details")').first();
+          if ((await showDetailsLink.count()) > 0) {
+            await showDetailsLink.click({ timeout: 5000 });
+            await page.waitForTimeout(500);
+          }
+        } catch (e: any) {
+          console.warn(`[Justdial Scraper] Could not expand "Show Details" for ${customerName}:`, e.message);
+        }
 
         // Location — same hashed-class fragility as name above, dropped.
         const locEl = card.locator('p.font12.mb-0').first();
@@ -439,23 +578,6 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
           (await dateEl.count()) > 0
             ? (await dateEl.first().innerText()).trim()
             : new Date().toISOString();
-
-        // Status Badges & isHot
-        const badges = await card.locator('span.badge').all();
-        const statusTags: string[] = [];
-        let isHot = false;
-        let originalStatus = "NEW";
-
-        for (const badge of badges) {
-          const text = (await badge.innerText()).trim();
-          statusTags.push(text);
-          if (text.toLowerCase().includes("hot")) {
-            isHot = true;
-          }
-          if (text.toLowerCase() === "read" || text.toLowerCase() === "missed enquiry") {
-            originalStatus = text;
-          }
-        }
 
         // Scrape Intent Score (VERY HIGH, HIGH, etc.)
         let intentScore = "";
@@ -484,17 +606,19 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
           }
         }
 
-        // Many enquiries already show the number in plain text (e.g. "Anitha
-        // connected via call on 9841136551") — check that first since it's
-        // instant and doesn't depend on a popover rendering correctly. Only
-        // fall back to clicking the Call button when nothing is visible.
+        // CONFIRMED BUG (2026-10-16): scanning the card's plain text for a
+        // phone-looking number before clicking Call used to grab whatever
+        // matched first — including a *different* number embedded in the
+        // Query line itself ("Rahuul connected via call on 7305005118" is
+        // not necessarily the customer's number). The only number that's
+        // actually the customer's is the one Justdial reveals from the Call
+        // button's own tooltip/popover — always click it, never pattern-
+        // match the surrounding card text (Query/source text can contain
+        // unrelated numbers).
         let mobile = "";
+        // Stored verbatim in rawPayload.innerText for audit/debugging and
+        // future name-recovery passes — never used for phone matching.
         const visibleCardText = await card.innerText();
-        const visiblePhoneMatch = visibleCardText.match(/(?:\+?91[-\s]?)?[6-9]\d{9}\b/);
-        if (visiblePhoneMatch) {
-          mobile = visiblePhoneMatch[0];
-          updateProgress(`Extracting lead ${i + 1}/${totalCount}: Phone found in enquiry text`, `Phone number already visible in enquiry text for ${customerName}: ${mobile}`);
-        }
 
         // Click Call Button to get Phone. Justdial's markup for this control
         // has changed before without warning, so try a few known shapes
@@ -509,14 +633,12 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
         ];
         let callBtn = null;
         let callBtnSelectorUsed: string | null = null;
-        if (!mobile) {
-          for (const selector of callBtnCandidates) {
-            const candidate = card.locator(selector).first();
-            if ((await candidate.count()) > 0) {
-              callBtn = candidate;
-              callBtnSelectorUsed = selector;
-              break;
-            }
+        for (const selector of callBtnCandidates) {
+          const candidate = card.locator(selector).first();
+          if ((await candidate.count()) > 0) {
+            callBtn = candidate;
+            callBtnSelectorUsed = selector;
+            break;
           }
         }
 
@@ -526,24 +648,20 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
           await page.waitForTimeout(1500); // wait for popover rendering
           await captureScrapeScreenshot(orgId, page);
 
-          // Same story for the number reveal: try the known tooltip class,
-          // then fall back to scanning nearby text for an Indian mobile
-          // pattern in case Justdial swapped tooltip for inline text.
+          // Only the tooltip Justdial reveals from this exact click counts
+          // as the customer's number — no card-text fallback here, that's
+          // the contamination source the bug above came from.
           const tooltip = page.locator('.tooltip-inner').last();
           if ((await tooltip.count()) > 0) {
-            mobile = (await tooltip.innerText()).trim();
-          } else {
-            const cardText = await card.innerText();
-            const phoneMatch = cardText.match(/(?:\+?91[-\s]?)?[6-9]\d{9}\b/);
-            if (phoneMatch) {
-              mobile = phoneMatch[0];
-            }
+            const tooltipText = (await tooltip.innerText()).trim();
+            const tooltipPhoneMatch = tooltipText.match(/(?:\+?91[-\s]?)?[6-9]\d{9}\b/);
+            mobile = tooltipPhoneMatch ? tooltipPhoneMatch[0] : tooltipText;
           }
 
           if (mobile) {
             updateProgress(`Extracting lead ${i + 1}/${totalCount}: Phone retrieved`, `Retrieved phone number for ${customerName}: ${mobile}`);
           } else {
-            updateProgress(`Extracting lead ${i + 1}/${totalCount}: Tooltip missing`, `Warning: call button clicked (${callBtnSelectorUsed}) but no phone number tooltip or pattern found for ${customerName}`);
+            updateProgress(`Extracting lead ${i + 1}/${totalCount}: Tooltip missing`, `Warning: call button clicked (${callBtnSelectorUsed}) but no phone number tooltip found for ${customerName}`);
           }
         } else if (!mobile) {
           updateProgress(`Extracting lead ${i + 1}/${totalCount}: Call button missing`, `Warning: no call button matched any known selector for ${customerName}`);
@@ -593,7 +711,10 @@ async function attemptJustdialImport(orgId: string, sysUserId: string, logId: st
       const result = await processJustdialLead(orgId, sysUserId, lead, {
         duplicateHandling: config.duplicateHandling,
         defaultOwnerId: config.defaultOwnerId,
-        defaultStage: config.defaultStage
+        defaultStage: config.defaultStage,
+        salesPoolRoleId: config.salesPoolRoleId,
+        hotLeadRoutingEnabled: config.hotLeadRoutingEnabled,
+        hotLeadRoleId: config.hotLeadRoleId,
       });
 
       if (result.ok) {
@@ -736,7 +857,7 @@ export async function testJustdialSession(orgId: string): Promise<{ ok: boolean;
     }));
 
     const headless = process.env.JUSTDIAL_HEADLESS !== "false";
-    const isVercel = !!process.env.VERCEL || !!process.env.VERCEL_ENV;
+    const isHeadlessOnlyEnvironment = process.env.NODE_ENV === "production";
     const remoteUrl = process.env.PLAYWRIGHT_SERVICE_URL || process.env.BROWSERLESS_URL;
 
     if (remoteUrl) {
@@ -746,9 +867,9 @@ export async function testJustdialSession(orgId: string): Promise<{ ok: boolean;
         "--disable-http2",
         "--disable-blink-features=AutomationControlled"
       ];
-      
+
       let runHeadless = headless;
-      if (isVercel) {
+      if (isHeadlessOnlyEnvironment) {
         runHeadless = true;
       } else if (headless) {
         runHeadless = false;

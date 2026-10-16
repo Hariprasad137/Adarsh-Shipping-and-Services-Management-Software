@@ -40,11 +40,20 @@ export default async function JustdialConfigPage() {
     orderBy: { name: "asc" }
   });
 
+  // Roles the admin can point the sales/hot-lead pools at — whichever ones
+  // they've named "Sales", "Customer Support", etc. Nothing here assumes a
+  // fixed name.
+  const roles = await db.role.findMany({
+    where: { orgId },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" }
+  });
+
   const config = await getJustdialConfig(orgId);
 
   return (
     <div className="space-y-6">
-      <JustdialForm initialConfig={config} employees={employees} />
+      <JustdialForm initialConfig={config} employees={employees} roles={roles} />
     </div>
   );
 }

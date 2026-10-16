@@ -23,9 +23,7 @@ export function hasExternalDocumentAutomation() {
 
 export function isServerlessDocumentRuntime() {
   return Boolean(
-    process.env.VERCEL ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME ||
-      process.env.AWS_EXECUTION_ENV,
+    process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV,
   );
 }
 

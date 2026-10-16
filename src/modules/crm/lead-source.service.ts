@@ -67,6 +67,9 @@ export async function saveJustdialConfig(orgId: string, data: {
   defaultStage: string;
   cookiesJson?: string | null;
   isActive?: boolean;
+  salesPoolRoleId?: string | null;
+  hotLeadRoutingEnabled?: boolean;
+  hotLeadRoleId?: string | null;
 }) {
   return db.crmLeadSourceJustdialConfig.upsert({
     where: { orgId },
@@ -82,6 +85,27 @@ export async function setImportingLock(orgId: string, isImporting: boolean) {
   return db.crmLeadSourceJustdialConfig.updateMany({
     where: { orgId },
     data: { isImporting }
+  });
+}
+
+const INTERVAL_MS: Record<string, number> = {
+  "5m": 5 * 60_000,
+  "15m": 15 * 60_000,
+  "30m": 30 * 60_000,
+  "1h": 60 * 60_000,
+};
+
+export function parseIntervalMs(scheduleInterval: string): number {
+  return INTERVAL_MS[scheduleInterval] ?? INTERVAL_MS["1h"];
+}
+
+/** Called after a scheduled run completes, so the next cron tick skips this
+ * org until its own interval has actually elapsed. */
+export async function scheduleNextRun(orgId: string, scheduleInterval: string, from = new Date()) {
+  const nextRunAt = new Date(from.getTime() + parseIntervalMs(scheduleInterval));
+  return db.crmLeadSourceJustdialConfig.updateMany({
+    where: { orgId },
+    data: { nextRunAt },
   });
 }
 

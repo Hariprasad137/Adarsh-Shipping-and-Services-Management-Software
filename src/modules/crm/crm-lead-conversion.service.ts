@@ -97,47 +97,42 @@ export function generateLeadKey(mobile: string, name: string, category: string, 
   return `${normMobile}_${normName}_${normCategory}${datePart}`;
 }
 
-async function getNextSalesPersonId(orgId: string, fallbackId: string): Promise<string> {
+/**
+ * Round robin within whichever Role the org admin designated as the pool
+ * (CrmLeadSourceJustdialConfig.salesPoolRoleId / hotLeadRoleId) — no
+ * hardcoded names. Picks the pool member with the fewest Justdial-sourced
+ * leads so far; falls back to `fallbackId` if no pool role is configured or
+ * it has no active members.
+ */
+async function getNextPooledOwnerId(orgId: string, roleId: string | null | undefined, fallbackId: string): Promise<string> {
+  if (!roleId) return fallbackId;
+
   try {
-    const salesUsers = await db.user.findMany({
+    const poolUsers = await db.user.findMany({
       where: {
         orgId,
         active: true,
-        OR: [
-          { name: { contains: "Poornima", mode: "insensitive" } },
-          { name: { contains: "Bhuvaneshwari", mode: "insensitive" } },
-          { email: { in: ["poornima.v@adarshshipping.in", "poornivenki1909@gmail.com", "bhubhuvi529@gmail.com", "bhuvaneshwari.s@adarshshipping.in"] } }
-        ]
-      }
+        roles: { some: { roleId } },
+      },
     });
 
-    if (salesUsers.length === 0) {
-      return fallbackId;
-    }
-    if (salesUsers.length === 1) {
-      return salesUsers[0].id;
-    }
+    if (poolUsers.length === 0) return fallbackId;
+    if (poolUsers.length === 1) return poolUsers[0].id;
 
-    // Count leads created from Justdial assigned to each of these users
-    const userIds = salesUsers.map(u => u.id);
+    const userIds = poolUsers.map((u) => u.id);
     const leadCounts = await Promise.all(
       userIds.map(async (userId) => {
         const count = await db.crmLead.count({
-          where: {
-            orgId,
-            ownerId: userId,
-            source: "Justdial"
-          }
+          where: { orgId, ownerId: userId, source: "Justdial" },
         });
         return { userId, count };
-      })
+      }),
     );
 
-    // Sort by count ascending
     leadCounts.sort((a, b) => a.count - b.count);
     return leadCounts[0].userId;
   } catch (e) {
-    console.error("[RoundRobin Assignment] Failed to resolve sales person:", e);
+    console.error("[RoundRobin Assignment] Failed to resolve pooled owner:", e);
     return fallbackId;
   }
 }
@@ -162,6 +157,9 @@ export async function processJustdialLead(
     duplicateHandling: string;
     defaultOwnerId: string;
     defaultStage: string;
+    salesPoolRoleId?: string | null;
+    hotLeadRoutingEnabled?: boolean;
+    hotLeadRoleId?: string | null;
   }
 ): Promise<{ ok: boolean; status: "NEW_LEAD" | "DUPLICATE_UPDATED" | "DUPLICATE_SKIPPED" | "FAILED"; leadId?: string; error?: string }> {
   try {
@@ -204,7 +202,11 @@ export async function processJustdialLead(
           }
         });
 
-        // Also update the linked CRM lead status/stage if applicable
+        // Re-scraping the same enquiry must never reset work already in
+        // progress: only `rating` (and the audit stamp) get touched here —
+        // never `status`, `ownerId`, or anything else a sales rep may have
+        // already moved forward. Do not add fields to this update without
+        // checking they're safe to overwrite mid-workflow.
         if (existingSnapshot.crmLeadId) {
           await db.crmLead.update({
             where: { id: existingSnapshot.crmLeadId },
@@ -232,8 +234,14 @@ export async function processJustdialLead(
     const firstName = parts.length > 1 ? parts[0] : null;
     const lastName = parts.length > 1 ? parts.slice(1).join(" ") : rawLead.customerName;
 
-    // Determine the owner dynamically
-    const ownerId = await getNextSalesPersonId(orgId, config.defaultOwnerId);
+    // Determine the owner dynamically: hot enquiries route to the (optional)
+    // hot-lead pool when enabled, everything else round-robins across the
+    // sales pool role; either falls back to the configured default owner.
+    const poolRoleId =
+      rawLead.isHot && config.hotLeadRoutingEnabled && config.hotLeadRoleId
+        ? config.hotLeadRoleId
+        : config.salesPoolRoleId;
+    const ownerId = await getNextPooledOwnerId(orgId, poolRoleId, config.defaultOwnerId);
 
     // Build the CRM Lead fields
     const leadData = {

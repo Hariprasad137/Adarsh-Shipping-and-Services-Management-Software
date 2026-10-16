@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { SettingsServices } from "@/modules/hrms/components/settings-services";
 import { EmployeeProfileFields } from "@/modules/hrms/components/employee-profile-fields";
 import { WorkReportSettings } from "@/modules/hrms/components/work-report-settings";
+import { DesignationsSettings } from "@/modules/hrms/components/designations-settings";
 
 export function HrmsAppSettingsPage() {
   const handleFetchServices = useCallback(async () => {
@@ -32,6 +33,7 @@ export function HrmsAppSettingsPage() {
       />
       <EmployeeProfileFields />
       <WorkReportSettings />
+      <DesignationsSettings />
     </div>
   );
 }

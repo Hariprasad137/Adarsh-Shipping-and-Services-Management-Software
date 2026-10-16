@@ -340,6 +340,20 @@ async function createEmployeeInvitation(params: {
     await tx.userRole.createMany({
       data: roleIds.map((roleId) => ({ userId: user.id, roleId })),
     });
+
+    // Additive: if this designation has a mapped CRM role (set in HRMS
+    // Settings → Designations), grant it too, alongside whatever roles were
+    // explicitly picked above.
+    if (input.designation) {
+      const designation = await tx.designation.findFirst({
+        where: { orgId, name: input.designation, isActive: true, crmDefaultRoleId: { not: null } },
+      });
+      if (designation?.crmDefaultRoleId && !roleIds.includes(designation.crmDefaultRoleId)) {
+        await tx.userRole.create({
+          data: { userId: user.id, roleId: designation.crmDefaultRoleId },
+        });
+      }
+    }
     if (input.joinDate) {
       await tx.employmentRecord.create({
         data: {
