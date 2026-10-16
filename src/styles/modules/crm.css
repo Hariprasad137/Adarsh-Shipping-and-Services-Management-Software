@@ -1152,13 +1152,107 @@
 }
 
 .mnx-crm-commercial-suggestion-dock-rail {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(18rem, 20rem);
-  gap: var(--mn-space-3);
-  overflow-x: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
   padding-bottom: var(--mn-space-1);
-  scroll-snap-type: x proximity;
+}
+
+.mnx-crm-commercial-suggestion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  max-width: 16rem;
+  padding: var(--mn-space-2) var(--mn-space-3);
+  border: 1px solid color-mix(in srgb, var(--mnx-border) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mnx-surface-soft) 52%, var(--mnx-surface));
+  text-align: left;
+  transition:
+    border-color var(--mn-motion-fast),
+    background var(--mn-motion-fast);
+}
+
+.mnx-crm-commercial-suggestion-chip:hover,
+.mnx-crm-commercial-suggestion-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--mnx-accent) 32%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-accent-soft) 28%, var(--mnx-surface));
+  outline: none;
+}
+
+.mnx-crm-commercial-suggestion-chip[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--mnx-success) 34%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-success-bg) 70%, var(--mnx-surface));
+}
+
+.mnx-crm-commercial-suggestion-chip-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mnx-accent-soft) 76%, var(--mnx-surface));
+  color: var(--mnx-accent-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.mnx-crm-commercial-suggestion-chip-body {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.mnx-crm-commercial-suggestion-chip-body strong {
+  color: var(--mnx-text-strong);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnx-crm-commercial-suggestion-chip-body small {
+  color: var(--mnx-text-muted);
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnx-crm-commercial-suggestion-chip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mnx-crm-commercial-suggestion-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--mn-space-2));
+  left: 0;
+  width: max-content;
+  max-width: 20rem;
+  padding: var(--mn-space-3);
+  border: 1px solid color-mix(in srgb, var(--mnx-border) 82%, transparent);
+  border-radius: var(--mn-radius-control);
+  background: var(--mnx-surface);
+  box-shadow: var(--mnx-shadow);
+  color: var(--mnx-text);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  animation: mnx-crm-suggestion-popover-in var(--mn-motion-fast) ease-out;
+}
+
+@keyframes mnx-crm-suggestion-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .mnx-crm-commercial-suggestion-dock-card {
@@ -1916,6 +2010,104 @@
   display: grid;
   gap: var(--mn-space-1);
   min-width: 0;
+}
+
+/* Single connected progress track — replaces the separate command-grid
+   metrics tiles + 7-card stage grid with one live, dynamic list. */
+.mnx-crm-commercial-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mnx-crm-commercial-timeline-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--mn-space-3);
+  padding-bottom: var(--mn-space-4);
+}
+
+.mnx-crm-commercial-timeline-step:last-child {
+  padding-bottom: 0;
+}
+
+.mnx-crm-commercial-timeline-step::before {
+  content: "";
+  position: absolute;
+  left: 1.125rem;
+  top: 2.25rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--mnx-border);
+  transform: translateX(-50%);
+}
+
+.mnx-crm-commercial-timeline-step:last-child::before {
+  display: none;
+}
+
+.mnx-crm-commercial-timeline-step.is-done::before {
+  background: var(--mnx-success, var(--mnx-accent));
+}
+
+.mnx-crm-commercial-timeline-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--mnx-accent-soft) 76%, var(--mnx-surface));
+  color: var(--mnx-accent-text);
+  border: 2px solid transparent;
+}
+
+.mnx-crm-commercial-timeline-step.is-done .mnx-crm-commercial-timeline-dot {
+  background: var(--mnx-success, var(--mnx-accent));
+  color: var(--mnx-on-accent, #fff);
+}
+
+.mnx-crm-commercial-timeline-step.is-active .mnx-crm-commercial-timeline-dot {
+  border-color: var(--mnx-accent-text);
+}
+
+.mnx-crm-commercial-timeline-step.is-upcoming .mnx-crm-commercial-timeline-dot {
+  background: var(--mnx-surface-soft);
+  color: var(--mnx-text-muted);
+}
+
+.mnx-crm-commercial-timeline-copy {
+  display: grid;
+  gap: var(--mn-space-1);
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+
+.mnx-crm-commercial-timeline-header {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  flex-wrap: wrap;
+}
+
+.mnx-crm-commercial-timeline-header strong {
+  color: var(--mnx-text-strong);
+}
+
+.mnx-crm-commercial-timeline-copy p {
+  margin: 0;
+  color: var(--mnx-text-muted);
+}
+
+.mnx-crm-commercial-timeline-step.is-upcoming .mnx-crm-commercial-timeline-copy {
+  opacity: 0.72;
 }
 
 .mnx-crm-commercial-sheet-header,

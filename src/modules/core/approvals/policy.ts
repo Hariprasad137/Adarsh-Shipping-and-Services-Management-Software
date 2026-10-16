@@ -8,7 +8,13 @@
 
 import { db } from "@/lib/db";
 
-export type ApproverMode = "PERMISSION" | "USER";
+/**
+ * "REPORTING_MANAGER" resolves dynamically at decision time to whoever is the
+ * *requester's* manager (`User.managerId`) — unlike "USER", which bakes a
+ * fixed approver into the policy itself. Use it for "my manager must sign off
+ * on what I did", where the actual approver varies per requester.
+ */
+export type ApproverMode = "PERMISSION" | "USER" | "REPORTING_MANAGER";
 
 export type ApprovalStepInput = {
   level: number;

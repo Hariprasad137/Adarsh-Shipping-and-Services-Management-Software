@@ -305,7 +305,12 @@ const CRM_ACTS = [
   "conversion-ratio",
   "tickets-resolved",
   "tickets-escalated",
+  "lead-response-hours",
+  "engaged-work-hours",
+  "ticket-response-hours",
 ];
+const CRM_NON_CREATION_EVENTS = { notIn: ["LEAD_CREATED", "LEAD_IMPORT"] };
+
 const crmCollector: KpiCollector = {
   module: "crm",
   supports: (d) => d.sourceModule === "crm" && CRM_ACTS.includes(d.sourceActivity ?? ""),
@@ -314,20 +319,130 @@ const crmCollector: KpiCollector = {
     if (!defs.length) return [];
     const ids = ctx.employees.map((e) => e.id);
     const inPeriod = { gte: ctx.periodStart, lte: ctx.periodEnd };
+    const needsTimeTracking = defs.some(
+      (d) => d.sourceActivity === "lead-response-hours" || d.sourceActivity === "engaged-work-hours",
+    );
+    const needsTicketResponseTime = defs.some((d) => d.sourceActivity === "ticket-response-hours");
 
-    const [leadsCreated, leadsConverted, calls, activities, quotes, ticketsResolved, ticketsEsc] =
-      await Promise.all([
-        db.crmLead.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, createdAt: inPeriod }, _count: { _all: true } }),
-        db.crmLead.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, isConverted: true, convertedAt: inPeriod }, _count: { _all: true } }),
-        db.crmCallAttempt.groupBy({ by: ["salespersonId"], where: { salespersonId: { in: ids }, status: "COMPLETED", callStartedAt: inPeriod }, _count: { _all: true } }),
-        db.crmActivity.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, status: "COMPLETED", updatedAt: inPeriod, type: { in: ["CALL", "TASK"] } }, _count: { _all: true } }),
-        db.crmInvoice.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, type: "QUOTE", date: inPeriod }, _count: { _all: true } }),
-        db.crmTicket.groupBy({ by: ["assigneeId"], where: { assigneeId: { in: ids }, status: { in: ["RESOLVED", "CLOSED"] }, updatedAt: inPeriod }, _count: { _all: true } }),
-        db.crmTicket.groupBy({ by: ["assigneeId"], where: { assigneeId: { in: ids }, priority: "URGENT", status: { in: ["OPEN", "IN_PROGRESS"] }, updatedAt: inPeriod }, _count: { _all: true } }),
-      ]);
+    const [
+      leadsCreated,
+      leadsConverted,
+      calls,
+      activities,
+      quotes,
+      ticketsResolved,
+      ticketsEsc,
+      ownedLeads,
+      completedCalls,
+      manualLogs,
+      assignedTickets,
+    ] = await Promise.all([
+      db.crmLead.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, createdAt: inPeriod }, _count: { _all: true } }),
+      db.crmLead.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, isConverted: true, convertedAt: inPeriod }, _count: { _all: true } }),
+      db.crmCallAttempt.groupBy({ by: ["salespersonId"], where: { salespersonId: { in: ids }, status: "COMPLETED", callStartedAt: inPeriod }, _count: { _all: true } }),
+      db.crmActivity.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, status: "COMPLETED", updatedAt: inPeriod, type: { in: ["CALL", "TASK"] } }, _count: { _all: true } }),
+      db.crmInvoice.groupBy({ by: ["ownerId"], where: { ownerId: { in: ids }, type: "QUOTE", date: inPeriod }, _count: { _all: true } }),
+      db.crmTicket.groupBy({ by: ["assigneeId"], where: { assigneeId: { in: ids }, status: { in: ["RESOLVED", "CLOSED"] }, updatedAt: inPeriod }, _count: { _all: true } }),
+      db.crmTicket.groupBy({ by: ["assigneeId"], where: { assigneeId: { in: ids }, priority: "URGENT", status: { in: ["OPEN", "IN_PROGRESS"] }, updatedAt: inPeriod }, _count: { _all: true } }),
+      // Response-time denominator: every lead this employee owns that was
+      // created in the period — only fetched when a time-based KPI is active.
+      needsTimeTracking
+        ? db.crmLead.findMany({
+            where: { ownerId: { in: ids }, createdAt: inPeriod },
+            select: { id: true, ownerId: true, createdAt: true },
+          })
+        : Promise.resolve([] as { id: string; ownerId: string; createdAt: Date }[]),
+      // Auto-tracked engagement hours: real call durations, same signal the
+      // lead detail page's Time Tracker tab shows — zero manual input needed.
+      needsTimeTracking
+        ? db.crmCallAttempt.findMany({
+            where: { salespersonId: { in: ids }, status: "COMPLETED", callStartedAt: inPeriod, durationSeconds: { gt: 0 } },
+            select: { salespersonId: true, durationSeconds: true },
+          })
+        : Promise.resolve([] as { salespersonId: string; durationSeconds: number | null }[]),
+      // Manual top-up for desk work a call can't see (rates prep, meetings).
+      needsTimeTracking
+        ? db.crmWorkTimeLog.findMany({
+            where: { userId: { in: ids }, loggedAt: inPeriod },
+            select: { userId: true, durationHours: true },
+          })
+        : Promise.resolve([] as { userId: string; durationHours: number }[]),
+      // Response-time denominator: tickets assigned to this employee, created
+      // in the period — only fetched when that KPI is active.
+      needsTicketResponseTime
+        ? db.crmTicket.findMany({
+            where: { assigneeId: { in: ids }, createdAt: inPeriod },
+            select: { id: true, assigneeId: true, raisedById: true, createdAt: true },
+          })
+        : Promise.resolve(
+            [] as { id: string; assigneeId: string | null; raisedById: string; createdAt: Date }[],
+          ),
+    ]);
 
     const num = (rows: { _count: { _all: number } }[], key: string, id: string) =>
       (rows.find((r) => (r as Record<string, unknown>)[key] === id)?._count._all ?? 0);
+
+    // First non-creation timeline event per lead → response latency, mirroring
+    // the lead detail page's "Response Time" metric but aggregated org-wide.
+    const responseHoursByOwner = new Map<string, number[]>();
+    if (needsTimeTracking && ownedLeads.length > 0) {
+      const events = await db.crmTimelineEvent.findMany({
+        where: {
+          relatedToType: "LEAD",
+          relatedToId: { in: ownedLeads.map((l) => l.id) },
+          eventType: CRM_NON_CREATION_EVENTS,
+        },
+        orderBy: { createdAt: "asc" },
+        select: { relatedToId: true, createdAt: true },
+      });
+      const firstEventByLead = new Map<string, Date>();
+      for (const e of events) {
+        if (!firstEventByLead.has(e.relatedToId)) firstEventByLead.set(e.relatedToId, e.createdAt);
+      }
+      for (const lead of ownedLeads) {
+        const firstEvent = firstEventByLead.get(lead.id);
+        if (!firstEvent) continue; // unresponded lead → no signal, not a free perfect score
+        const hours = (firstEvent.getTime() - lead.createdAt.getTime()) / 3600000;
+        const arr = responseHoursByOwner.get(lead.ownerId) ?? [];
+        arr.push(Math.max(0, hours));
+        responseHoursByOwner.set(lead.ownerId, arr);
+      }
+    }
+
+    // First comment from anyone other than the raiser → support reply latency.
+    const ticketResponseHoursByAssignee = new Map<string, number[]>();
+    if (needsTicketResponseTime && assignedTickets.length > 0) {
+      const comments = await db.crmTicketComment.findMany({
+        where: { ticketId: { in: assignedTickets.map((t) => t.id) } },
+        orderBy: { createdAt: "asc" },
+        select: { ticketId: true, authorId: true, createdAt: true },
+      });
+      const firstReplyByTicket = new Map<string, Date>();
+      for (const ticket of assignedTickets) {
+        const reply = comments.find(
+          (c) => c.ticketId === ticket.id && c.authorId !== ticket.raisedById,
+        );
+        if (reply) firstReplyByTicket.set(ticket.id, reply.createdAt);
+      }
+      for (const ticket of assignedTickets) {
+        if (!ticket.assigneeId) continue;
+        const firstReply = firstReplyByTicket.get(ticket.id);
+        if (!firstReply) continue; // unanswered ticket → no signal, not a free perfect score
+        const hours = (firstReply.getTime() - ticket.createdAt.getTime()) / 3600000;
+        const arr = ticketResponseHoursByAssignee.get(ticket.assigneeId) ?? [];
+        arr.push(Math.max(0, hours));
+        ticketResponseHoursByAssignee.set(ticket.assigneeId, arr);
+      }
+    }
+
+    const engagedHoursByUser = new Map<string, number>();
+    for (const c of completedCalls) {
+      const hrs = (c.durationSeconds ?? 0) / 3600;
+      engagedHoursByUser.set(c.salespersonId, (engagedHoursByUser.get(c.salespersonId) ?? 0) + hrs);
+    }
+    for (const l of manualLogs) {
+      engagedHoursByUser.set(l.userId, (engagedHoursByUser.get(l.userId) ?? 0) + l.durationHours);
+    }
 
     const facts: CollectedFact[] = [];
     for (const emp of ctx.employees) {
@@ -357,6 +472,29 @@ const crmCollector: KpiCollector = {
           case "tickets-escalated":
             facts.push(aggregateFact(def, emp.id, num(ticketsEsc, "assigneeId", emp.id), {}));
             break;
+          case "lead-response-hours": {
+            const samples = responseHoursByOwner.get(emp.id);
+            // No responded leads yet → unmeasured, not a free perfect score.
+            if (samples && samples.length > 0) {
+              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+              facts.push(aggregateFact(def, emp.id, Math.round(avg * 10) / 10, { leads: samples.length }));
+            }
+            break;
+          }
+          case "engaged-work-hours": {
+            const hours = engagedHoursByUser.get(emp.id) ?? 0;
+            facts.push(aggregateFact(def, emp.id, Math.round(hours * 10) / 10, { hours }));
+            break;
+          }
+          case "ticket-response-hours": {
+            const samples = ticketResponseHoursByAssignee.get(emp.id);
+            // No answered tickets yet → unmeasured, not a free perfect score.
+            if (samples && samples.length > 0) {
+              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+              facts.push(aggregateFact(def, emp.id, Math.round(avg * 10) / 10, { tickets: samples.length }));
+            }
+            break;
+          }
         }
       }
     }

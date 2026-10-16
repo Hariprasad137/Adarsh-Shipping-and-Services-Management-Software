@@ -52,6 +52,7 @@ export default async function EnquiryDetailPage({ params }: EnquiryDetailPagePro
   return (
     <EnquiryDetailClient
       {...detailData}
+      currentUserId={session.user.id}
       backHref="/crm/enquiries"
       backLabel="Back to Enquiries"
     />

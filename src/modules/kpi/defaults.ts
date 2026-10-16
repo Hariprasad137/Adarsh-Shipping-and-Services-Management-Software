@@ -314,12 +314,19 @@ export const DEPARTMENT_KPIS: Record<string, CatalogueKpi[]> = {
     mk("SALES_QUOTATIONS", "Quotations generated", "crm", "Quotations", "quotations-created", "COUNT", "quotations", "POSITIVE", true, { mode: "POINTS_PER_UNIT", pointsPerUnit: 200, cap: 3000 }, ["Conversion Efficiency"]),
     mk("SALES_CONVERSION", "Conversion rate", "crm", "Leads", "conversion-ratio", "RATIO", "ratio", "POSITIVE", true, { mode: "TARGET_RATIO", allocationPoints: 3000, target: 0.15, cap: 1.5 }, ["Revenue Performance", "Conversion Efficiency"]),
     mk("SALES_CRM_HYGIENE", "CRM data completeness", "manual", "CRM", "crm-completeness", "MANUAL", "ratio", "POSITIVE", false, { mode: "TARGET_RATIO", allocationPoints: 2000, target: 1, cap: 1 }, ["Sales Discipline"]),
+    // Both derived from the lead record itself (call recordings + timeline
+    // events) — no manual entry required, so reps who never log time manually
+    // still get scored on real engagement instead of a blank "no signal".
+    mk("SALES_RESPONSE_TIME", "Lead response time", "crm", "Leads", "lead-response-hours", "DURATION_AVG", "hours", "NEGATIVE", true, { mode: "ALLOCATION_MINUS_DEDUCTION", allocationPoints: 2000, deductionPerUnit: 100 }, ["Client & Stakeholder Satisfaction", "Sales Discipline"]),
+    mk("SALES_ENGAGED_HOURS", "Lead engagement hours", "crm", "Leads", "engaged-work-hours", "SUM", "hours", "POSITIVE", true, { mode: "POINTS_PER_UNIT", pointsPerUnit: 60, cap: 2500 }, ["Sales Discipline", "Core Performance & Efficiency"]),
   ],
   "Customer Support": [
     mk("CS_CASES_RESOLVED", "Tickets resolved", "crm", "Support Tickets", "tickets-resolved", "COUNT", "tickets", "POSITIVE", true, { mode: "POINTS_PER_UNIT", pointsPerUnit: 150, cap: 4000 }, ["Client & Stakeholder Satisfaction"]),
     mk("CS_ESCALATIONS", "Urgent escalations open", "crm", "Support Tickets", "tickets-escalated", "COUNT", "tickets", "NEGATIVE", true, { mode: "ALLOCATION_MINUS_DEDUCTION", allocationPoints: 3000, deductionPerUnit: 300 }, ["Problem-Solving & Crisis Management"]),
     mk("CS_FOLLOWUPS", "Customer follow-ups completed", "crm", "Activities", "followups-completed", "COUNT", "activities", "POSITIVE", true, { mode: "POINTS_PER_UNIT", pointsPerUnit: 120, cap: 3000 }, ["Client & Stakeholder Satisfaction"]),
-    mk("CS_RESPONSE_TIME", "First response time", "manual", "Support Tickets", "avg-first-response-hours", "MANUAL", "hours", "NEGATIVE", false, { mode: "ALLOCATION_MINUS_DEDUCTION", allocationPoints: 3000, deductionPerUnit: 200 }, ["Client & Stakeholder Satisfaction"]),
+    // First reply (by anyone other than the raiser) on a ticket this employee
+    // is assigned — real timestamps from CrmTicketComment, no manual entry.
+    mk("CS_RESPONSE_TIME", "First response time", "crm", "Support Tickets", "ticket-response-hours", "DURATION_AVG", "hours", "NEGATIVE", true, { mode: "ALLOCATION_MINUS_DEDUCTION", allocationPoints: 3000, deductionPerUnit: 200 }, ["Client & Stakeholder Satisfaction"]),
     mk("CS_CSAT", "Customer satisfaction", "manual", "CSAT", "csat-score", "MANUAL", "score", "POSITIVE", false, { mode: "TARGET_RATIO", allocationPoints: 2000, target: 4.7, cap: 1.06 }, ["Client & Stakeholder Satisfaction"]),
   ],
   "Customs Broker – Documentation": [

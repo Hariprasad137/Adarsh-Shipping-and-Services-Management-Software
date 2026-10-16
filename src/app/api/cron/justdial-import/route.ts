@@ -49,3 +49,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ triggered: false, error: err.message }, { status: 500 });
   }
 }
+
+// Hostinger cron jobs POST to trigger (hPanel cron command uses curl -X POST);
+// alias so the same handler answers both verbs instead of 405ing every tick.
+export const POST = GET;

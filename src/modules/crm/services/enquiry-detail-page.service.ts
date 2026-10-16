@@ -7,6 +7,12 @@ import {
   getTimelineEvents,
   listActivities,
 } from "@/modules/crm/service";
+import { listFieldDefinitions, getFieldValues } from "@/modules/core/custom-fields";
+import { ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE } from "@/modules/crm/customer-fields";
+import {
+  getActiveServiceScope,
+  listServiceScopeChangeRequests,
+} from "@/modules/crm/services/service-scope-change.service";
 
 export async function loadEnquiryDetailPageData(params: {
   orgId: string;
@@ -42,7 +48,7 @@ export async function loadEnquiryDetailPageData(params: {
     );
   });
 
-  const [notes, attachments, activities, timeline, workTimeLogs, calls] =
+  const [notes, attachments, activities, timeline, workTimeLogs, calls, customerFieldDefs, customerFieldValues, scopeChangeRequests] =
     await Promise.all([
       getNotes(params.orgId, "LEAD", params.leadId),
       getAttachments(params.orgId, "LEAD", params.leadId),
@@ -89,6 +95,9 @@ export async function loadEnquiryDetailPageData(params: {
           orderBy: { callStartedAt: "desc" },
         }),
       ),
+      listFieldDefinitions(params.orgId, ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE),
+      getFieldValues(params.orgId, ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE, params.leadId),
+      listServiceScopeChangeRequests(params.orgId, params.leadId),
     ]);
 
   return {
@@ -101,5 +110,9 @@ export async function loadEnquiryDetailPageData(params: {
     workTimeLogs,
     calls,
     isManager,
+    customerFieldDefs,
+    customerFieldValues,
+    scopeChangeRequests: JSON.parse(JSON.stringify(scopeChangeRequests)),
+    currentServiceScope: getActiveServiceScope(lead.serviceEnquiries),
   };
 }

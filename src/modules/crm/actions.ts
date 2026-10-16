@@ -36,6 +36,23 @@ import { buildAgentRecommendationProfiles } from "./services/agent-recommendatio
 import { buildBestRateRecommendation } from "./services/best-rate-recommendation.service";
 import { buildFinalizedBuyRateVersion } from "./services/finalized-buy-rate.service";
 import { buildPricingSnapshot } from "./services/pricing-snapshot.service";
+import { setFieldValues } from "@/modules/core/custom-fields";
+import { ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE } from "./customer-fields";
+import { findLeakedCustomerPii } from "./services/rate-request-pii-guard";
+import { getAppUrl } from "@/lib/app-url";
+import {
+  createRateRequestTemplate,
+  deleteRateRequestTemplate,
+  listRateRequestTemplates,
+  RateRequestTemplateError,
+} from "./services/rate-request-templates.service";
+import {
+  decideServiceScopeChange,
+  listServiceScopeChangeRequests,
+  requestServiceScopeChange,
+  ServiceScopeChangeError,
+  type ServiceScope,
+} from "./services/service-scope-change.service";
 import { buildRateComparisonWorkspace } from "./services/rate-comparison.service";
 import {
   buildQuotePricingTrace,
@@ -1551,6 +1568,12 @@ export async function sendEnquiryRateRequestsAction(
           id: true,
           enquiryRef: true,
           enquiryDetails: true,
+          firstName: true,
+          lastName: true,
+          company: true,
+          email: true,
+          phone: true,
+          crmExternalLead: { select: { customerName: true, mobileNumber: true } },
         },
       }),
       db.crmVendor.findMany({
@@ -1585,6 +1608,17 @@ export async function sendEnquiryRateRequestsAction(
       };
     }
 
+    // Agents are external vendors — they must only see cargo/route details,
+    // never who the end customer is. Block the send rather than silently
+    // stripping anything, so the rep can see and fix exactly what leaked.
+    const leaked = findLeakedCustomerPii(`${subject}\n${body}\n${notes ?? ""}`, lead);
+    if (leaked) {
+      return {
+        ok: false,
+        error: `Rate request blocked: the message appears to contain customer contact details ("${leaked}"). Remove the customer's name, company, email, or phone before sending to an external agent.`,
+      };
+    }
+
     const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
     const baseCc = dedupeEmails([
       user?.manager?.email?.trim() || "",
@@ -1597,17 +1631,28 @@ export async function sendEnquiryRateRequestsAction(
     for (const vendor of validVendors) {
       const recipientName = getRateRequestRecipientName(vendor);
       const resolvedBody = body.replaceAll("{{recipientName}}", recipientName);
+      const requestId = `${vendor.id}:${Date.now().toString(36)}:${rateRequests.length + 1}`;
+
+      const trackingToken = (
+        await db.crmRateRequestTrackingToken.create({
+          data: { orgId, leadId: lead.id, requestId },
+          select: { token: true },
+        })
+      ).token;
+      const pixelUrl = `${getAppUrl()}/api/crm/track/${trackingToken}`;
+      const htmlBody = `${textToHtml(resolvedBody)}<img src="${pixelUrl}" width="1" height="1" alt="" style="display:none" />`;
+
       const result = await sendEmail({
         userId: session.user.id,
         to: vendor.email!,
         cc: baseCc.length > 0 ? baseCc.join(", ") : undefined,
         subject,
-        body: textToHtml(resolvedBody),
+        body: htmlBody,
         textBody: resolvedBody,
       });
 
       rateRequests.unshift({
-        id: `${vendor.id}:${Date.now().toString(36)}:${rateRequests.length + 1}`,
+        id: requestId,
         vendorId: vendor.id,
         vendorName: vendor.name,
         recipientName,
@@ -1625,6 +1670,7 @@ export async function sendEnquiryRateRequestsAction(
         opened: false,
         firstOpenAt: null,
         lastOpenAt: null,
+        trackingToken,
         replyStatus: "PENDING",
         replyTimestamp: null,
         replyMessageId: null,
@@ -6197,3 +6243,154 @@ export async function lookupIndianPincodeAction(
   }
 }
 
+
+export async function saveEnquiryCustomerFieldsAction(
+  leadId: string,
+  patch: Record<string, unknown>,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const lead = await db.crmLead.findFirst({ where: { id: leadId, orgId }, select: { id: true } });
+    if (!lead) return { ok: false, error: "Lead not found" };
+
+    const values = await setFieldValues(orgId, ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE, leadId, patch);
+    return { ok: true, data: values };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to save customer details" };
+  }
+}
+
+export async function requestServiceScopeChangeAction(
+  leadId: string,
+  toScope: ServiceScope,
+  remarks: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const result = await requestServiceScopeChange({
+      orgId,
+      leadId,
+      requestedByUserId: session.user.id,
+      toScope,
+      remarks,
+    });
+    revalidatePath(`/crm/enquiries/${leadId}`);
+    return { ok: true, data: result };
+  } catch (err: any) {
+    if (err instanceof ServiceScopeChangeError) return { ok: false, error: err.message };
+    return { ok: false, error: err.message || "Failed to request scope change" };
+  }
+}
+
+export async function decideServiceScopeChangeAction(
+  leadId: string,
+  approvalRequestId: string,
+  action: "APPROVE" | "REJECT",
+  note?: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    if (action === "REJECT" && !note?.trim()) {
+      return { ok: false, error: "A reason is required to reject a scope change." };
+    }
+
+    const result = await decideServiceScopeChange({
+      approvalRequestId,
+      actorUserId: session.user.id,
+      action,
+      note,
+      orgId,
+    });
+    revalidatePath(`/crm/enquiries/${leadId}`);
+    revalidatePath(`/crm/leads/${leadId}`);
+    return { ok: true, data: result };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to decide on scope change" };
+  }
+}
+
+export async function listServiceScopeChangeRequestsAction(leadId: string): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    const requests = await listServiceScopeChangeRequests(orgId, leadId);
+    return { ok: true, data: requests };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to load scope change requests" };
+  }
+}
+
+export async function listRateRequestTemplatesAction(): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    const templates = await listRateRequestTemplates(orgId);
+    return { ok: true, data: templates };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to load templates" };
+  }
+}
+
+export async function createRateRequestTemplateAction(
+  name: string,
+  subject: string,
+  body: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const template = await createRateRequestTemplate({
+      orgId,
+      createdById: session.user.id,
+      name,
+      subject,
+      body,
+    });
+    return { ok: true, data: template };
+  } catch (err: any) {
+    if (err instanceof RateRequestTemplateError) return { ok: false, error: err.message };
+    return { ok: false, error: err.message || "Failed to save template" };
+  }
+}
+
+export async function deleteRateRequestTemplateAction(id: string): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    await deleteRateRequestTemplate(orgId, id);
+    return { ok: true };
+  } catch (err: any) {
+    if (err instanceof RateRequestTemplateError) return { ok: false, error: err.message };
+    return { ok: false, error: err.message || "Failed to delete template" };
+  }
+}

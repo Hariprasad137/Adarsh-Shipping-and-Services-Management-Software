@@ -8,23 +8,19 @@ import {
   assignLeadOwnerAction,
   updateLeadStatusAction,
   updatePerishableDetailsAction,
-  simulateInboundEmailAction,
   updateLeadAction,
   getCallAttemptsAction,
+  saveEnquiryCustomerFieldsAction,
+  requestServiceScopeChangeAction,
+  decideServiceScopeChangeAction,
 } from "@/modules/crm/actions";
+import { CustomerAdditionalDetailsCard } from "@/modules/crm/components/service-enquiries/customer-additional-details-card";
+import { ServiceScopeChangeCard } from "@/modules/crm/components/service-enquiries/service-scope-change-card";
 import { NotesPanel } from "@/modules/crm/components/records/notes-panel";
 import { ActivitiesPanel } from "@/modules/crm/components/records/activities-panel";
 import { TimelinePanel } from "@/modules/crm/components/records/timeline-panel";
 import { ServiceRateWorkflowPanel } from "@/modules/crm/components/service-enquiries/service-rate-workflow-panel";
-import {
-  ArrowLeft,
-  Clock,
-
-  Edit2,
-  Save,
-  Mail,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Clock, Edit2, Save, X } from "lucide-react";
 
 interface EnquiryDetailClientProps {
   lead: any;
@@ -39,6 +35,11 @@ interface EnquiryDetailClientProps {
   backHref?: string;
   backLabel?: string;
   serviceType?: "FREIGHT_FORWARDING" | "CUSTOMS_CLEARANCE";
+  customerFieldDefs: any[];
+  customerFieldValues: Record<string, unknown>;
+  scopeChangeRequests: any[];
+  currentServiceScope: "BOTH_FREIGHT_AND_CLEARANCE" | "ONLY_FREIGHT" | "ONLY_CLEARANCE" | null;
+  currentUserId: string;
 }
 
 const cardClass =
@@ -103,6 +104,11 @@ export function EnquiryDetailClient({
   backHref = "/crm/enquiries",
   backLabel = "Back to Enquiries",
   serviceType,
+  customerFieldDefs,
+  customerFieldValues,
+  scopeChangeRequests,
+  currentServiceScope,
+  currentUserId,
 }: EnquiryDetailClientProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -217,21 +223,6 @@ export function EnquiryDetailClient({
     enquiryDetails.purpose || "Commercial",
   );
 
-  // Email simulation states
-  const [simSubject, setSimSubject] = useState(
-    `Re: Rates request [${lead.enquiryRef || "GEN-ENQ"}]`,
-  );
-  const [simFromEmail, setSimFromEmail] = useState(
-    "agent.pricing@freightpartner.com",
-  );
-  const [simBody, setSimBody] = useState(
-    `Hello Team,\n\nHere are the rates matching your request ${lead.enquiryRef || "ADR-ENQ-XXXXX"}:\n\nOcean Freight charges is USD 1,200\nCFS Charges is Rs. 4,500\nCustoms Clearance rate is Rs. 3,500\nDO Charges is Rs. 1,800\n\nRegards,\nAgent Team`,
-  );
-  const [isSimulatingEmail, setIsSimulatingEmail] = useState(false);
-
-  // Manual Paste parsing states
-  const [pasteText, setPasteText] = useState("");
-  const [isParsingPaste, setIsParsingPaste] = useState(false);
   // Handle Mark as Follow-up status update
   const handleMarkAsFollowUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -352,79 +343,6 @@ export function EnquiryDetailClient({
       toast.error(res.error || "Failed to update contact info");
     }
     setIsSubmitting(false);
-  };
-
-  // Handle email simulation
-  const handleSimulateEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSimulatingEmail(true);
-    const res = await simulateInboundEmailAction(
-      simSubject,
-      simBody,
-      simFromEmail,
-    );
-    setIsSimulatingEmail(false);
-
-    if (res.ok) {
-      toast.success("Simulated reply processed successfully!");
-      const data = (res as any).data;
-      if (data && data.parsedRates) {
-        toast.info(`Parsed rates: ${Object.keys(data.parsedRates).join(", ")}`);
-      }
-      router.refresh();
-    } else {
-      toast.error(res.error || "Failed to simulate email");
-    }
-  };
-
-  // Client side regex rate parsing test
-  const handleParsePasteText = () => {
-    setIsParsingPaste(true);
-
-    // Regular expressions matching pricing rates
-    const regexRules = [
-      { key: "oceanFreight", keywords: ["ocean", "freight", "sea"] },
-      { key: "airFreight", keywords: ["air", "flight", "airfreight"] },
-      { key: "cfsCharges", keywords: ["cfs", "container freight station"] },
-      { key: "customsClearance", keywords: ["customs", "clearance", "cha"] },
-      { key: "blCharges", keywords: ["bl", "bill of lading"] },
-      { key: "doCharges", keywords: ["do", "delivery order"] },
-      { key: "awbCharges", keywords: ["awb", "airway bill"] },
-    ];
-
-    const results: any = {};
-    regexRules.forEach((rule) => {
-      for (const keyword of rule.keywords) {
-        const pattern = new RegExp(
-          `${keyword}\\s*(?:charges|freight)?\\s*(?:[:=-]|\\bis\\b)\\s*(?:rs\\.?|inr|usd|\\$)?\\s*([\\d,]+(?:\\.\\d+)?)`,
-          "i",
-        );
-        const match = pasteText.match(pattern);
-        if (match && match[1]) {
-          const val = parseFloat(match[1].replace(/,/g, ""));
-          results[rule.key] = val;
-          break;
-        }
-      }
-    });
-
-    setIsParsingPaste(false);
-    if (Object.keys(results).length > 0) {
-      toast.success(
-        `Successfully parsed ${Object.keys(results).length} rates!`,
-      );
-      // Update local rates states if saved in lead rates sheet or prompt save
-      const displayParsed = Object.entries(results)
-        .map(([k, v]) => `${k}: ₹${v}`)
-        .join("\n");
-      alert(
-        `Parsed Rates Results:\n\n${displayParsed}\n\nYou can input these below or trigger the simulated email to update the database.`,
-      );
-    } else {
-      toast.error(
-        "Could not parse any charges. Make sure the text matches patterns like 'Ocean Freight: 1200' or 'cfs charges is Rs. 3500'",
-      );
-    }
   };
 
   return (
@@ -645,6 +563,37 @@ export function EnquiryDetailClient({
           </form>
         </div>
       ) : null}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Left: lead-owned record data. Right: shared activity context (notes/tasks/audit/calls) — mirrors the lead detail page's layout so switching between the two feels like one system. */}
+        <div className="lg:col-span-2 space-y-4">
+      {customerFieldDefs.length > 0 ? (
+        <CustomerAdditionalDetailsCard
+          leadId={lead.id}
+          fieldDefs={customerFieldDefs}
+          initialValues={customerFieldValues}
+          onSave={saveEnquiryCustomerFieldsAction}
+          cardClass={cardClass}
+          fieldLabelClass={fieldLabelClass}
+          inputClass={inputClass}
+          primaryBtnClass={primaryBtnClass}
+          compactSecondaryBtnClass={compactSecondaryBtnClass}
+        />
+      ) : null}
+
+      <ServiceScopeChangeCard
+        leadId={lead.id}
+        currentScope={currentServiceScope}
+        currentUserId={currentUserId}
+        requests={scopeChangeRequests}
+        cardClass={cardClass}
+        fieldLabelClass={fieldLabelClass}
+        inputClass={inputClass}
+        primaryBtnClass={primaryBtnClass}
+        compactSecondaryBtnClass={compactSecondaryBtnClass}
+        onRequest={requestServiceScopeChangeAction}
+        onDecide={decideServiceScopeChangeAction}
+      />
 
       <div className={`${cardClass} p-6 space-y-5`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1149,111 +1098,9 @@ export function EnquiryDetailClient({
           </div>
         </div>
       )}
-
-      {false && (
-        <div className={`${cardClass} p-6 space-y-4`}>
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-              Automation checks
-            </span>
-            <h3 className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-100">
-              Inbound email rate parser and simulator
-            </h3>
-            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 dark:text-slate-400">
-              Verify automatic pricing extraction by pasting pricing feedback or simulating agent inbound email replies.
-            </p>
-          </div>
-
-            {/* Paste box tool */}
-            <div className="space-y-3">
-              <span className="text-[10px] font-bold text-(--frappe-primary) uppercase tracking-wide block font-mono">
-                1. Direct Text Paste Parser (Test Regex)
-              </span>
-              <div className="space-y-2">
-                <textarea
-                  rows={3}
-                  value={pasteText}
-                  onChange={(e) => setPasteText(e.target.value)}
-                  placeholder="Paste raw quote email text here. E.g., 'Ocean Freight: 1500 USD, CFS Charges: 4000 INR...'"
-                  className={`${inputClass} py-2 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
-                />
-                <button
-                  type="button"
-                  onClick={handleParsePasteText}
-                  disabled={isParsingPaste || !pasteText.trim()}
-                  className={secondaryBtnClass}
-                >
-                  {isParsingPaste ? "Extracting..." : "Parse Text & Test"}
-                </button>
-              </div>
-            </div>
-
-            {/* Simulation form */}
-            <div className="space-y-3 border-t border-slate-200/90 dark:border-slate-800 pt-3">
-              <span className="text-[10px] font-bold text-(--frappe-primary) uppercase tracking-wide block font-mono">
-                2. Simulate Inbound Agent Reply Email (Database Update)
-              </span>
-              <form
-                onSubmit={handleSimulateEmail}
-                className="space-y-3 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800"
-              >
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
-                      From Address
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={simFromEmail}
-                      onChange={(e) => setSimFromEmail(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
-                      Email Subject Line (Ref Required)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={simSubject}
-                      onChange={(e) => setSimSubject(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">
-                    Email Body Content
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={simBody}
-                    onChange={(e) => setSimBody(e.target.value)}
-                    className={`${inputClass} font-mono leading-relaxed`}
-                  />
-                </div>
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSimulatingEmail}
-                    className={primaryBtnClass}
-                  >
-                    <Mail className="size-3.5" />
-                    <span>
-                      {isSimulatingEmail
-                        ? "Processing Simulation..."
-                        : "Trigger Simulation"}
-                    </span>
-                  </button>
-                </div>
-              </form>
-            </div>
         </div>
-      )}
 
+        <div className="space-y-4">
       <div className={`${cardClass} p-6 space-y-4`}>
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
@@ -1747,6 +1594,8 @@ export function EnquiryDetailClient({
                 </div>
               )}
           </div>
+        </div>
+      </div>
         </div>
       </div>
 

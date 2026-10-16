@@ -9,3 +9,7 @@ export async function GET(req: NextRequest) {
   const sent = await flushEmailQueue(50);
   return NextResponse.json({ sent });
 }
+
+// Hostinger cron jobs POST to trigger (hPanel cron command uses curl -X POST);
+// alias so the same handler answers both verbs instead of 405ing every tick.
+export const POST = GET;

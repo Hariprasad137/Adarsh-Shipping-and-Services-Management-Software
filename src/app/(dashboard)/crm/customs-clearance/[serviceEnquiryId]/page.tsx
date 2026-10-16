@@ -59,6 +59,7 @@ export default async function CrmCustomsClearanceDetailPage({
   return (
     <EnquiryDetailClient
       {...detailData}
+      currentUserId={session.user.id}
       backHref="/crm/customs-clearance"
       backLabel="Back to Customs Clearance"
       serviceType="CUSTOMS_CLEARANCE"

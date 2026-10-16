@@ -3,6 +3,7 @@ import {
   CircleDollarSign,
   FileText,
   Gauge,
+  ListPlus,
   Settings2,
   Sparkles,
   Truck,
@@ -54,6 +55,13 @@ const controlAreas = [
     description:
       "Keep reusable sales and service guidance aligned with the commercial operating model.",
     icon: FileText,
+  },
+  {
+    href: "/crm/settings/customer-fields",
+    title: "Enquiry customer fields",
+    description:
+      "Add or remove the dynamic fields collected on step 1 of the enquiry workflow — no code change needed.",
+    icon: ListPlus,
   },
 ];
 

@@ -88,6 +88,9 @@ export type EnquiryRateRequestRecord = {
   opened: boolean;
   firstOpenAt: string | null;
   lastOpenAt: string | null;
+  /** Opaque pixel-tracking token (CrmRateRequestTrackingToken.token); null for
+   *  requests sent before open-tracking existed. */
+  trackingToken: string | null;
   replyStatus: "PENDING" | "REPLIED" | "BOUNCED";
   replyTimestamp: string | null;
   replyMessageId: string | null;
@@ -724,6 +727,10 @@ function normalizeStoredRateRequest(raw: unknown): EnquiryRateRequestRecord | nu
     lastOpenAt:
       typeof record.lastOpenAt === "string" && record.lastOpenAt.trim()
         ? record.lastOpenAt
+        : null,
+    trackingToken:
+      typeof record.trackingToken === "string" && record.trackingToken.trim()
+        ? record.trackingToken
         : null,
     replyStatus:
       record.replyStatus === "REPLIED" || record.replyStatus === "BOUNCED"

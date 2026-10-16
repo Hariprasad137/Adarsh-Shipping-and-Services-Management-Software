@@ -89,10 +89,18 @@ export async function openApprovalRequest(input: OpenRequestInput): Promise<Appr
 async function actorEligibleForStep(
   step: { approverMode: string; permissionKey: string | null; approverUserId: string | null },
   actorUserId: string,
+  requesterUserId: string,
 ): Promise<boolean> {
   if (step.approverMode === "USER") return step.approverUserId === actorUserId;
   if (step.approverMode === "PERMISSION") {
     return step.permissionKey ? can(actorUserId, step.permissionKey) : false;
+  }
+  if (step.approverMode === "REPORTING_MANAGER") {
+    const requester = await db.user.findUnique({
+      where: { id: requesterUserId },
+      select: { managerId: true },
+    });
+    return Boolean(requester?.managerId) && requester!.managerId === actorUserId;
   }
   return false;
 }
@@ -143,7 +151,7 @@ export async function submitApprovalDecision(input: {
     level: request.currentLevel,
   });
 
-  if (!(await actorEligibleForStep(step, actorUserId))) {
+  if (!(await actorEligibleForStep(step, actorUserId, request.requestedByUserId))) {
     throw new ApprovalRuleError("You are not an eligible approver for this level.", "NOT_ELIGIBLE");
   }
 

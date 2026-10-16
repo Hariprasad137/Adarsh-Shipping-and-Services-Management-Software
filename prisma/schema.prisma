@@ -37,6 +37,7 @@ model Organisation {
   approvalRequests   ApprovalRequest[]
   customFieldDefinitions CustomFieldDefinition[]
   customFieldValues      CustomFieldValue[]
+  crmRateRequestTemplates CrmRateRequestTemplate[]
   configAuditEntries     ConfigAuditEntry[]
   memberships            OrganisationMembership[]
   backgroundJobs         BackgroundJob[]
@@ -612,6 +613,7 @@ model User {
   crmActivitiesOwned                        CrmActivity[]                     @relation("CrmActivityOwner")
   crmInvoicesOwned                          CrmInvoice[]                      @relation("CrmInvoiceOwner")
   crmVendorsOwned                           CrmVendor[]                       @relation("CrmVendorOwner")
+  crmRateRequestTemplatesCreated             CrmRateRequestTemplate[]          @relation("CrmRateRequestTemplateCreator")
   crmProjectsOwned                          CrmProject[]                      @relation("CrmProjectOwner")
   incentiveEntriesForEmployee               IncentiveEntry[]                  @relation("IncentiveEntryEmployee")
   incentiveEntriesCreated                   IncentiveEntry[]                  @relation("IncentiveEntryCreator")
@@ -3156,6 +3158,41 @@ model CrmVendor {
 
   @@index([orgId])
   @@index([ownerId])
+}
+
+/// Reusable rate-request email templates — org-wide, not per-owner: any user
+/// in the org can see and use any template regardless of who created it.
+model CrmRateRequestTemplate {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  subject     String
+  body        String
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdBy User         @relation("CrmRateRequestTemplateCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, name])
+  @@index([orgId])
+}
+
+/// Resolves an opaque tracking-pixel token (embedded in an outbound agent
+/// rate-request email) back to the lead + rate-request it belongs to. Rate
+/// requests themselves live in CrmLead.enquiryDetails (Json), not a relational
+/// table, so this tiny index exists purely so the public, unauthenticated
+/// pixel route isn't forced to scan every lead's JSON on every email open.
+model CrmRateRequestTrackingToken {
+  token     String   @id @default(cuid())
+  orgId     String
+  leadId    String
+  requestId String
+  createdAt DateTime @default(now())
+
+  @@index([orgId])
+  @@index([leadId])
 }
 
 model CrmInvoice {

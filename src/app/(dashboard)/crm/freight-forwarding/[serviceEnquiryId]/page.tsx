@@ -59,6 +59,7 @@ export default async function CrmFreightForwardingDetailPage({
   return (
     <EnquiryDetailClient
       {...detailData}
+      currentUserId={session.user.id}
       backHref="/crm/freight-forwarding"
       backLabel="Back to Freight Forwarding"
       serviceType="FREIGHT_FORWARDING"

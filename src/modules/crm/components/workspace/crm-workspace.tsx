@@ -507,11 +507,33 @@ export function getCrmRouteMeta(pathname: string | null): CrmRouteMeta {
   };
 }
 
+type CrmRouteHeaderOverride = Partial<Pick<CrmRouteMeta, "eyebrow" | "title" | "description">>;
+
+const CrmRouteHeaderOverrideContext = React.createContext<
+  ((override: CrmRouteHeaderOverride | null) => void) | null
+>(null);
+
+/**
+ * Lets a detail page (e.g. a single lead) replace the generic route title/
+ * description/eyebrow with record-specific identity, without every CRM route
+ * needing to know about it. Clears the override on unmount.
+ */
+export function useCrmRouteHeaderOverride(override: CrmRouteHeaderOverride | null) {
+  const setOverride = React.useContext(CrmRouteHeaderOverrideContext);
+  React.useEffect(() => {
+    setOverride?.(override);
+    return () => setOverride?.(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [override?.eyebrow, override?.title, override?.description]);
+}
+
 export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const meta = getCrmRouteMeta(pathname);
-  const Icon = meta.icon;
-  const showIcon = Boolean(Icon) && !meta.hideHeaderIcon;
+  const routeMeta = getCrmRouteMeta(pathname);
+  const [override, setOverride] = React.useState<CrmRouteHeaderOverride | null>(null);
+  const meta = { ...routeMeta, ...override };
+  const Icon = routeMeta.icon;
+  const showIcon = Boolean(Icon) && !routeMeta.hideHeaderIcon;
 
   return (
     <WorkspacePage className="mnx-crm-page" data-crm-workspace="true">
@@ -537,7 +559,11 @@ export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
           </div>
         </div>
       </section>
-      <div className="mnx-crm-content">{children}</div>
+      <div className="mnx-crm-content">
+        <CrmRouteHeaderOverrideContext.Provider value={setOverride}>
+          {children}
+        </CrmRouteHeaderOverrideContext.Provider>
+      </div>
     </WorkspacePage>
   );
 }

@@ -2,23 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Mail, RefreshCw, Send } from "lucide-react";
+import { ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
 import {
   CrmButton,
   CrmField,
   CrmInput,
-  CrmSection,
+  CrmPanel,
   CrmSelect,
   CrmStatus,
   CrmTabs,
   CrmTextarea,
 } from "@/modules/crm/components/workspace/crm-workspace";
 import {
+  createRateRequestTemplateAction,
+  deleteRateRequestTemplateAction,
   finalizeEnquiryBuyRatesAction,
   generateEnquiryBestRateRecommendationAction,
   listRateRequestRecipientsAction,
+  listRateRequestTemplatesAction,
   parseEnquiryAgentResponseDraftAction,
   saveEnquiryPricingSnapshotAction,
   saveEnquiryRateComparisonSelectionAction,
@@ -56,6 +59,14 @@ import type { ParsedAgentRateDraft } from "@/modules/crm/services/rate-response-
 import { buildRateComparisonWorkspace } from "@/modules/crm/services/rate-comparison.service";
 
 type TabKey = CrmRateDepartment;
+
+type RateRequestTemplateOption = {
+  id: string;
+  name: string;
+  subject: string;
+  body: string;
+  createdBy: { name: string | null } | null;
+};
 
 type RecipientOption = {
   id: string;
@@ -445,6 +456,7 @@ export function ServiceRateWorkflowPanel({
   const [additionalChargeUnit, setAdditionalChargeUnit] = useState<ChargeUnit>("BL");
   const [recipientSearch, setRecipientSearch] = useState("");
   const [recipients, setRecipients] = useState<RecipientOption[]>([]);
+  const [openSuggestionId, setOpenSuggestionId] = useState<string | null>(null);
   const [selectedRecipientIds, setSelectedRecipientIds] = useState<string[]>([]);
   const [reportingCc, setReportingCc] = useState<string[]>([]);
   const [reportingContacts, setReportingContacts] = useState<ReportingContact[]>([]);
@@ -461,6 +473,10 @@ export function ServiceRateWorkflowPanel({
       "poornima.v@adarshshipping.in",
     ),
   );
+  const [templates, setTemplates] = useState<RateRequestTemplateOption[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const [selectedResponseRequestId, setSelectedResponseRequestId] = useState(
     workflow.rateRequests[0]?.id ?? "",
   );
@@ -548,6 +564,59 @@ export function ServiceRateWorkflowPanel({
       active = false;
     };
   }, [lead, requestNotes]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadTemplates() {
+      setIsLoadingTemplates(true);
+      const result = await listRateRequestTemplatesAction();
+      if (!active) return;
+      if (result.ok) setTemplates((result.data as RateRequestTemplateOption[]) || []);
+      setIsLoadingTemplates(false);
+    }
+    void loadTemplates();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function applyTemplate(templateId: string) {
+    setSelectedTemplateId(templateId);
+    const template = templates.find((t) => t.id === templateId);
+    if (!template) return;
+    setMailSubject(template.subject);
+    setMailBody(template.body);
+  }
+
+  async function handleSaveTemplate() {
+    const name = window.prompt("Save this subject + body as a template named:");
+    if (!name || !name.trim()) return;
+    setIsSavingTemplate(true);
+    const result = await createRateRequestTemplateAction(name, mailSubject, mailBody);
+    setIsSavingTemplate(false);
+    if (!result.ok) {
+      toast.error(result.error || "Failed to save template");
+      return;
+    }
+    toast.success(`Template "${name.trim()}" saved — available to every user in your org.`);
+    const refreshed = await listRateRequestTemplatesAction();
+    if (refreshed.ok) {
+      setTemplates((refreshed.data as RateRequestTemplateOption[]) || []);
+      setSelectedTemplateId((refreshed.data as RateRequestTemplateOption[])?.find((t) => t.name === name.trim())?.id ?? "");
+    }
+  }
+
+  async function handleDeleteTemplate(templateId: string) {
+    if (!window.confirm("Delete this template for everyone in the org?")) return;
+    const result = await deleteRateRequestTemplateAction(templateId);
+    if (!result.ok) {
+      toast.error(result.error || "Failed to delete template");
+      return;
+    }
+    setTemplates((prev) => prev.filter((t) => t.id !== templateId));
+    if (selectedTemplateId === templateId) setSelectedTemplateId("");
+    toast.success("Template deleted");
+  }
 
   const activeCharges =
     activeTab === "FREIGHT_FORWARDING" ? freightCharges : customsCharges;
@@ -691,9 +760,6 @@ export function ServiceRateWorkflowPanel({
     stageCards.findIndex((card) => card.key === activeStageCard.key),
     0,
   );
-  const nextStageCard = stageCards[activeStageIndex + 1] ?? null;
-  const responseCount = workflow.rateResponses.length;
-  const finalizedCount = workflow.finalizedBuyRateVersions.length;
   const pricingLines = pricingLineSeeds.map((line) => ({
     ...line,
     ...(pricingLineEdits[line.finalizedLineId] ?? {}),
@@ -1215,11 +1281,10 @@ export function ServiceRateWorkflowPanel({
 
   return (
     <div className="mnx-crm-commercial-page">
-      <CrmSection
-        eyebrow="Commercial worksheet"
-        title="Rate acquisition worksheet"
-        description="Phase 2 connects enquiry rate requests to the live communication stack, tracks sent agent mail, and keeps the costing worksheet ready for incoming buy rates."
-      >
+      {/* No header here — the parent "Commercial workflow" card already
+          titles this panel; repeating it was pure duplication. */}
+      <CrmPanel className="mnx-crm-section">
+        <div className="mnx-crm-section-content">
         <div className="mnx-crm-commercial-workbench">
           <div className="mnx-crm-commercial-summary">
             <div className="mnx-crm-commercial-summary-shell">
@@ -1244,6 +1309,9 @@ export function ServiceRateWorkflowPanel({
                     ? `The enquiry charge list is generated from ${workflow.chargeContext.scenarioLabel}. Agent requests, sent-mail history, and worksheet pricing now stay on the same commercial surface.`
                     : "Complete the enquiry direction, mode, and load type to unlock the seeded commercial charge catalogue for this enquiry."}
                 </p>
+                {/* "Next milestone" dropped — the timeline below already
+                    shows every stage, current and next, so repeating the
+                    next one here in a separate tile was pure duplication. */}
                 <div className="mnx-crm-commercial-summary-inline">
                   <div className="mnx-crm-commercial-summary-inline-card">
                     <span>Pending departments</span>
@@ -1260,68 +1328,38 @@ export function ServiceRateWorkflowPanel({
                     </strong>
                   </div>
                   <div className="mnx-crm-commercial-summary-inline-card">
-                    <span>Next milestone</span>
-                    <strong>{nextStageCard?.label ?? activeStageCard.label}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mnx-crm-commercial-command-board">
-                <div className="mnx-crm-commercial-command-head">
-                  <span>Control board</span>
-                  <strong>
-                    Stage {activeStageIndex + 1} of {stageCards.length}
-                  </strong>
-                  <p>{activeStageCard.description}</p>
-                </div>
-                <div className="mnx-crm-commercial-command-grid">
-                  <div className="mnx-crm-commercial-command-metric">
-                    <span>Requests</span>
-                    <strong>{workflow.rateRequests.length}</strong>
-                    <small>Outbound agent mails logged</small>
-                  </div>
-                  <div className="mnx-crm-commercial-command-metric">
-                    <span>Responses</span>
-                    <strong>{responseCount}</strong>
-                    <small>Structured buy-rate inputs captured</small>
-                  </div>
-                  <div className="mnx-crm-commercial-command-metric">
-                    <span>Finalized</span>
-                    <strong>{finalizedCount}</strong>
-                    <small>Buy-rate snapshot revisions stored</small>
-                  </div>
-                  <div className="mnx-crm-commercial-command-metric">
-                    <span>Costing</span>
-                    <strong>{workflow.costingLocked ? "Locked" : "Open"}</strong>
-                    <small>
-                      {workflow.costingLocked
-                        ? "Pricing unlocks after buy-rate finalization"
-                        : "Pricing worksheet can now be edited"}
-                    </small>
+                    <span>Live progress</span>
+                    <strong>
+                      Stage {activeStageIndex + 1} of {stageCards.length}: {activeStageCard.label}
+                    </strong>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mnx-crm-commercial-stage-grid">
-            {stageCards.map((card, index) => (
-              <div key={card.key} className="mnx-crm-commercial-stage-card">
-                <div className="mnx-crm-commercial-stage-step">
-                  {String(index + 1).padStart(2, "0")}
-                </div>
-                <div className="mnx-crm-commercial-stage-copy">
-                  <div className="mnx-crm-commercial-stage-header">
-                    <strong>{card.label}</strong>
-                    <CrmStatus variant={getStageBadgeVariant(card.state)}>
-                      {card.state}
-                    </CrmStatus>
+          {/* Single live timeline — one connected track instead of a separate
+              metrics grid plus a 7-card grid repeating the same stage data. */}
+          <ol className="mnx-crm-commercial-timeline" aria-label="Rate acquisition stage progress">
+            {stageCards.map((card, index) => {
+              const position =
+                index < activeStageIndex ? "done" : index === activeStageIndex ? "active" : "upcoming";
+              return (
+                <li key={card.key} className={`mnx-crm-commercial-timeline-step is-${position}`}>
+                  <span className="mnx-crm-commercial-timeline-dot" aria-hidden="true">
+                    {position === "done" ? "✓" : index + 1}
+                  </span>
+                  <div className="mnx-crm-commercial-timeline-copy">
+                    <div className="mnx-crm-commercial-timeline-header">
+                      <strong>{card.label}</strong>
+                      <CrmStatus variant={getStageBadgeVariant(card.state)}>{card.state}</CrmStatus>
+                    </div>
+                    <p>{card.description}</p>
                   </div>
-                  <p>{card.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ol>
 
           <div className="mnx-crm-commercial-mailer">
             <div className="mnx-crm-commercial-sheet-header">
@@ -1367,6 +1405,46 @@ export function ServiceRateWorkflowPanel({
                       <h3>To</h3>
                     </div>
                     <div className="mnx-crm-commercial-compose-sheet-window-actions">
+                      <CrmSelect
+                        value={selectedTemplateId}
+                        onChange={(event) => applyTemplate(event.target.value)}
+                        disabled={isLoadingTemplates || templates.length === 0}
+                        aria-label="Use a saved template"
+                      >
+                        <option value="">
+                          {isLoadingTemplates
+                            ? "Loading templates..."
+                            : templates.length === 0
+                              ? "No saved templates"
+                              : "Use a saved template..."}
+                        </option>
+                        {templates.map((template) => (
+                          <option key={template.id} value={template.id}>
+                            {template.name}
+                            {template.createdBy?.name ? ` (${template.createdBy.name})` : ""}
+                          </option>
+                        ))}
+                      </CrmSelect>
+                      {selectedTemplateId ? (
+                        <CrmButton
+                          type="button"
+                          variant="secondary"
+                          size="compact"
+                          onClick={() => handleDeleteTemplate(selectedTemplateId)}
+                          aria-label="Delete selected template"
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </CrmButton>
+                      ) : null}
+                      <CrmButton
+                        type="button"
+                        variant="secondary"
+                        size="compact"
+                        disabled={isSavingTemplate}
+                        onClick={handleSaveTemplate}
+                      >
+                        {isSavingTemplate ? "Saving..." : "Save as template"}
+                      </CrmButton>
                       <CrmButton
                         type="button"
                         variant="secondary"
@@ -1381,6 +1459,7 @@ export function ServiceRateWorkflowPanel({
                         variant="secondary"
                         size="compact"
                         onClick={regenerateTemplate}
+                        aria-label="Reset to the default enquiry template"
                       >
                         <RefreshCw aria-hidden="true" />
                       </CrmButton>
@@ -1578,53 +1657,66 @@ export function ServiceRateWorkflowPanel({
                 </CrmStatus>
               </div>
 
+              {/* Compact chip rail — one line per agent instead of a tall
+                  mini-card; the "why recommended" explanation moves into a
+                  native tooltip (title attr) so it costs zero layout space. */}
               <div className="mnx-crm-commercial-suggestion-dock-rail">
                 {isLoadingRecipients ? (
                   <p className="text-sm text-[var(--mnx-text-muted)]">Loading agent suggestions...</p>
                 ) : suggestedRecipientsDock.length > 0 ? (
                   suggestedRecipientsDock.map((recipient) => {
                     const isSelected = selectedRecipientIds.includes(recipient.id);
+                    const rec = recipient.recommendation;
+                    const tooltip = rec?.explanation
+                      ? rec.explanation
+                      : `${recipient.contactName || "Primary contact pending"} · ${recipient.email || "Email missing"}`;
+                    const initials = recipient.name
+                      .split(" ")
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase())
+                      .join("") || "?";
+                    const isOpen = openSuggestionId === recipient.id;
                     return (
-                      /* eslint-disable-next-line no-restricted-syntax -- This is an intentional quick-add suggestion card that behaves like a compact recipient-picker widget. */
-                      <button
+                      <div
                         key={recipient.id}
-                        type="button"
-                        className="mnx-crm-commercial-suggestion-dock-card"
-                        data-selected={isSelected ? "true" : "false"}
-                        onClick={() => toggleRecipient(recipient.id)}
+                        className="mnx-crm-commercial-suggestion-chip-wrap"
+                        onMouseEnter={() => setOpenSuggestionId(recipient.id)}
+                        onMouseLeave={() => setOpenSuggestionId((current) => (current === recipient.id ? null : current))}
                       >
-                        <div className="mnx-crm-commercial-suggestion-dock-card-head">
-                          <strong>{recipient.name}</strong>
-                          <CrmStatus variant={isSelected ? "success" : "neutral"}>
-                            {isSelected ? "Added" : "Tap to add"}
-                          </CrmStatus>
-                        </div>
-                        <p>
-                          {recipient.contactName || "Primary contact pending"} ·{" "}
-                          {recipient.email || "Email missing"}
-                        </p>
-                        <span>{recipient.services || "Service tags not set"}</span>
-                        {recipient.recommendation ? (
-                          <div className="mnx-crm-commercial-suggestion-dock-insight">
-                            <div className="mnx-crm-commercial-recipient-insight-badges">
-                              {recipient.recommendation.recommended ? (
-                                <CrmStatus variant="success">Recommended</CrmStatus>
-                              ) : recipient.recommendation.rank ? (
-                                <CrmStatus variant="accent">
-                                  Rank #{recipient.recommendation.rank}
-                                </CrmStatus>
-                              ) : null}
-                              <CrmStatus variant="neutral">
-                                {recipient.recommendation.metrics.similarEnquiryCount} similar
-                              </CrmStatus>
-                            </div>
-                            <small>
-                              {recipient.recommendation.explanation ||
-                                "Historical recommendation evidence is still building."}
-                            </small>
+                        {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional quick-add suggestion chip that behaves like a compact recipient-picker widget. */}
+                        <button
+                          type="button"
+                          className="mnx-crm-commercial-suggestion-chip"
+                          data-selected={isSelected ? "true" : "false"}
+                          onClick={() => toggleRecipient(recipient.id)}
+                          onFocus={() => setOpenSuggestionId(recipient.id)}
+                          onBlur={() => setOpenSuggestionId((current) => (current === recipient.id ? null : current))}
+                          aria-describedby={isOpen ? `suggestion-insight-${recipient.id}` : undefined}
+                        >
+                          <span className="mnx-crm-commercial-suggestion-chip-avatar" aria-hidden="true">
+                            {initials}
+                          </span>
+                          <span className="mnx-crm-commercial-suggestion-chip-body">
+                            <strong>{recipient.name}</strong>
+                            <small>{recipient.services || "Service tags not set"}</small>
+                          </span>
+                          {rec?.recommended ? (
+                            <CrmStatus variant="success">Top</CrmStatus>
+                          ) : rec?.rank ? (
+                            <CrmStatus variant="accent">#{rec.rank}</CrmStatus>
+                          ) : null}
+                        </button>
+                        {isOpen ? (
+                          <div
+                            id={`suggestion-insight-${recipient.id}`}
+                            role="tooltip"
+                            className="mnx-crm-commercial-suggestion-popover"
+                          >
+                            {tooltip}
                           </div>
                         ) : null}
-                      </button>
+                      </div>
                     );
                   })
                 ) : (
@@ -3248,7 +3340,8 @@ export function ServiceRateWorkflowPanel({
             </div>
           ) : null}
         </div>
-      </CrmSection>
+        </div>
+      </CrmPanel>
     </div>
   );
 }
