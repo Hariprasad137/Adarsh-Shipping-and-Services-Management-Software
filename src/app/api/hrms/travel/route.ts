@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     if (action === "submit_expense") {
       await requirePermission(session.user.id, "hrms.travel.request");
       const { travelRequestId, amount, category, billFileKey } = body;
-      const data = await createTravelExpense(travelRequestId, Number(amount), category, billFileKey);
+      const data = await createTravelExpense(travelRequestId, Number(amount), category, billFileKey, session.user.orgId!);
       return NextResponse.json({ ok: true, data });
     }
 

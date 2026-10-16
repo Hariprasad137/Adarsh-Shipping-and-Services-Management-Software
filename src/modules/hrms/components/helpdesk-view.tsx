@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   CircleAlert,
   CircleHelp,
@@ -12,6 +13,7 @@ import {
   RefreshCcw,
   Search,
   Send,
+  Settings2,
   Siren,
   Ticket,
   UserCog,
@@ -1135,10 +1137,16 @@ export function HelpDeskView() {
           title={`${selectedDesk === "IT" ? "IT support" : "HR"} request register`}
           description="Track queue health, search live requests, and prioritise items that need triage or escalation."
           actions={
-            <button type="button" onClick={() => void loadCases()} disabled={loading} className={outlineButtonClass}>
-              <RefreshCcw className="size-4" aria-hidden="true" />
-              <span className="whitespace-nowrap">Refresh</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <Link href="/hrms/helpdesk-settings" className={outlineButtonClass}>
+                <Settings2 className="size-4" aria-hidden="true" />
+                <span className="whitespace-nowrap">Manage categories</span>
+              </Link>
+              <button type="button" onClick={() => void loadCases()} disabled={loading} className={outlineButtonClass}>
+                <RefreshCcw className="size-4" aria-hidden="true" />
+                <span className="whitespace-nowrap">Refresh</span>
+              </button>
+            </div>
           }
         />
         <div className="space-y-4">

@@ -13,6 +13,7 @@ import {
 import { appendAttendancePunchEvent, calculateOtForPunch } from "@/lib/ot";
 import { invalidateDashboardMetricSnapshots } from "@/modules/dashboard/cache";
 import { submitLeaveRequest, decideLeaveRequest } from "@/modules/leave/request";
+import { getTravelPolicySettings } from "@/modules/hrms/travel-policy-settings";
 import type { Prisma } from "@/generated/prisma/client";
 
 // ─── Core & Dashboard ──────────────────────────────────────────────────────────
@@ -1667,7 +1668,16 @@ export async function createTravelExpense(
   amount: number,
   category: string,
   billFileKey?: string,
+  orgId?: string,
 ) {
+  if (orgId) {
+    const policy = await getTravelPolicySettings(orgId);
+    const limit = policy.limits[category as keyof typeof policy.limits]?.maxAmount;
+    if (limit && limit > 0 && amount > limit) {
+      throw new Error(`Amount exceeds the travel policy limit of ${limit} for ${category}`);
+    }
+  }
+
   return db.travelExpense.create({
     data: {
       travelRequestId,

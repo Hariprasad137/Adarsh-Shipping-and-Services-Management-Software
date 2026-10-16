@@ -8,6 +8,7 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { DateInput } from "@/components/ui/date-input";
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Plane,
   Plus,
@@ -15,6 +16,7 @@ import {
   Calendar,
   MapPin,
   Receipt,
+  Settings2,
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 
@@ -149,14 +151,23 @@ export function TravelView() {
             </div>
           </div>
 
-          <MnxAction
-            type="button"
-            onClick={() => setShowRequestForm(!showRequestForm)}
-            className="inline-flex items-center justify-center gap-2 bg-[var(--mnx-accent)]/15 hover:bg-[var(--mnx-accent)]/25 border border-[var(--mnx-accent)]/35 rounded-2xl px-4 py-2 text-xs font-black text-[var(--mnx-accent)] cursor-pointer transition-all uppercase tracking-wider"
-          >
-            <Plus className="size-4" />
-            <span>Request Trip</span>
-          </MnxAction>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/hrms/travel-settings"
+              className="inline-flex items-center justify-center gap-2 bg-[var(--mnx-surface)] hover:bg-[var(--mnx-accent)]/10 border border-[var(--mnx-border)] rounded-2xl px-4 py-2 text-xs font-black text-[var(--mnx-muted)] cursor-pointer transition-all uppercase tracking-wider"
+            >
+              <Settings2 className="size-4" />
+              <span>Policy Settings</span>
+            </Link>
+            <MnxAction
+              type="button"
+              onClick={() => setShowRequestForm(!showRequestForm)}
+              className="inline-flex items-center justify-center gap-2 bg-[var(--mnx-accent)]/15 hover:bg-[var(--mnx-accent)]/25 border border-[var(--mnx-accent)]/35 rounded-2xl px-4 py-2 text-xs font-black text-[var(--mnx-accent)] cursor-pointer transition-all uppercase tracking-wider"
+            >
+              <Plus className="size-4" />
+              <span>Request Trip</span>
+            </MnxAction>
+          </div>
         </div>
       </div>
 

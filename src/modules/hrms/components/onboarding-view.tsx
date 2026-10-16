@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -16,6 +17,7 @@ import {
   Mail,
   MapPin,
   RefreshCw,
+  Settings2,
   ShieldCheck,
   Sparkles,
   UserRoundPlus,
@@ -769,6 +771,10 @@ export function OnboardingView() {
               description="Reframed as a real lifecycle workspace with candidate-to-employee flow control, checklist orchestration, ownership tracking, compliance gates, and first-30-day readiness."
               actions={
                 <>
+                  <Link href="/hrms/onboarding-settings" className={outlineButtonClass}>
+                    <Settings2 className="size-4" aria-hidden="true" />
+                    <span className="whitespace-nowrap">Checklist templates</span>
+                  </Link>
                   <button type="button" onClick={() => void loadWorkspace(true)} disabled={refreshing} className={outlineButtonClass}>
                     <RefreshCw className="size-4" aria-hidden="true" />
                     <span className="whitespace-nowrap">{refreshing ? "Refreshing" : "Refresh"}</span>
