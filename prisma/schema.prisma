@@ -79,6 +79,7 @@ model Organisation {
   otSettings            OtSettings?
   attendanceCheckSettings AttendanceCheckSettings?
   orgModuleSettings       OrgModuleSettings[]
+  orgModuleListItems      OrgModuleListItem[]
   themeSettings         OrganisationThemeSettings?
   attendancePunchEvents AttendancePunchEvent[]
   shifts                Shift[]
@@ -1775,6 +1776,22 @@ model OrgModuleSettings {
   org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@unique([orgId, module])
+}
+
+model OrgModuleListItem {
+  id        String   @id @default(cuid())
+  orgId     String
+  module    String // e.g. "attendance.payPeriod" — see src/lib/module-list-settings.ts
+  name      String
+  config    Json
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, module])
 }
 
 model AttendanceCheckSettings {

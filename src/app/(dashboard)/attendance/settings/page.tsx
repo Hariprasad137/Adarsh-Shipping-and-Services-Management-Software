@@ -61,6 +61,34 @@ const controlAreas = [
     icon: <Fingerprint aria-hidden="true" />,
   },
   {
+    href: "/attendance/remote-work-policy",
+    title: "Remote Work Policy",
+    description:
+      "Limit how many remote work days employees can take within a week or month.",
+    icon: <CalendarClock aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/hourly-permission",
+    title: "Hourly Permission",
+    description:
+      "Set up short time-away requests employees can raise during office hours, with a period-based allowance.",
+    icon: <Clock3 aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/break",
+    title: "Break",
+    description:
+      "Define paid and unpaid break windows employees can log during the workday.",
+    icon: <Clock3 aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/pay-period",
+    title: "Pay Period",
+    description:
+      "Define the payroll cycle and processing day used to automate payroll reporting.",
+    icon: <FileText aria-hidden="true" />,
+  },
+  {
     href: "/attendance/leaves",
     title: "Leave workflow",
     description:
