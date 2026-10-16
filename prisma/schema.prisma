@@ -78,6 +78,7 @@ model Organisation {
   workingCalendar       WorkingCalendar?
   otSettings            OtSettings?
   attendanceCheckSettings AttendanceCheckSettings?
+  orgModuleSettings       OrgModuleSettings[]
   themeSettings         OrganisationThemeSettings?
   attendancePunchEvents AttendancePunchEvent[]
   shifts                Shift[]
@@ -1762,6 +1763,18 @@ model OtSettings {
   compOffSlabs  Json? // comp-off rules/slabs
 
   org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model OrgModuleSettings {
+  id        String   @id @default(cuid())
+  orgId     String
+  module    String // e.g. "attendance.officeInRemoteIn" — see src/lib/module-settings.ts
+  config    Json
+  updatedAt DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, module])
 }
 
 model AttendanceCheckSettings {

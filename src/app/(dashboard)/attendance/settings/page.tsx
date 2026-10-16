@@ -33,6 +33,34 @@ const controlAreas = [
     icon: <Fingerprint aria-hidden="true" />,
   },
   {
+    href: "/attendance/office-in-settings",
+    title: "Office In and Remote In",
+    description:
+      "Differentiate office-in vs. remote-in by source, IP/geo ranges, and tie-break preference.",
+    icon: <Fingerprint aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/regularization-settings",
+    title: "Regularization",
+    description:
+      "Control how employees rectify missed or incorrect attendance entries, reasons, and raise-window limits.",
+    icon: <Settings2 aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/on-duty-settings",
+    title: "On Duty",
+    description:
+      "Configure allowed durations, on-duty types, and field requirements for off-site attendance.",
+    icon: <CalendarClock aria-hidden="true" />,
+  },
+  {
+    href: "/attendance/location-tracking-settings",
+    title: "Location Tracking",
+    description:
+      "Set GPS capture interval, auto-checkout on capture failure, and notification recipients.",
+    icon: <Fingerprint aria-hidden="true" />,
+  },
+  {
     href: "/attendance/leaves",
     title: "Leave workflow",
     description:
