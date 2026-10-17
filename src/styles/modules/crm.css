@@ -128,6 +128,21 @@
   padding: var(--mn-space-5);
 }
 
+/* Rate-workflow outer wrapper sits flush on the page background — only the
+   individual phase cards inside it (mailer/history/manual/comparison/
+   recommendation/compat) carry card chrome. */
+.mnx-crm-commercial-root-panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.mnx-crm-commercial-root-panel > .mnx-crm-section-content {
+  padding: 0;
+}
+
 .mnx-crm-enquiry-context-shell {
   display: grid;
   gap: var(--mn-space-4);
@@ -2291,6 +2306,10 @@
 
 /* Per-phase minimize/expand toggle — pins to the end of whichever header
    row it's placed in (status badges, actions) across all phases. */
+.mnx-crm-commercial-action-primary {
+  margin-left: auto;
+}
+
 .mnx-crm-commercial-phase-toggle {
   margin-left: auto;
 }
@@ -2521,14 +2540,9 @@
 }
 
 .mnx-crm-commercial-summary,
-.mnx-crm-commercial-mailer,
 .mnx-crm-commercial-sheet,
-.mnx-crm-commercial-compat,
 .mnx-crm-commercial-preview-shell,
-.mnx-crm-commercial-suggestion-dock,
-.mnx-crm-commercial-history-shell,
-.mnx-crm-commercial-manual-shell,
-.mnx-crm-commercial-comparison-shell {
+.mnx-crm-commercial-suggestion-dock {
   display: grid;
   gap: var(--mn-space-4);
   width: 100%;
@@ -2540,13 +2554,39 @@
 }
 
 .mnx-crm-commercial-summary,
-.mnx-crm-commercial-mailer,
-.mnx-crm-commercial-sheet,
-.mnx-crm-commercial-compat,
-.mnx-crm-commercial-history-shell,
-.mnx-crm-commercial-comparison-shell {
+.mnx-crm-commercial-sheet {
   padding-top: var(--mn-space-4);
   border-top: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
+}
+
+/* Each workflow phase (compose, agent responses, response capture,
+   comparison, recommendation, finalize, pricing) gets its own real card —
+   matching the bordered-card style already used by the enquiry-detail
+   sections above this panel — instead of one continuous flat scroll. */
+.mnx-crm-commercial-mailer,
+.mnx-crm-commercial-compat,
+.mnx-crm-commercial-history-shell,
+.mnx-crm-commercial-manual-shell,
+.mnx-crm-commercial-comparison-shell,
+.mnx-crm-commercial-recommendation-panel {
+  display: grid;
+  gap: var(--mn-space-4);
+  width: 100%;
+  padding: var(--mn-space-5, 1.5rem);
+  border: 1px solid var(--mnx-border);
+  border-radius: var(--mn-radius-panel, var(--mn-radius-control));
+  background: var(--mnx-surface);
+  box-shadow: var(--mn-shadow-card, 0 1px 2px color-mix(in srgb, var(--mnx-border) 40%, transparent));
+}
+
+.mnx-crm-commercial-mailer + .mnx-crm-commercial-history-shell,
+.mnx-crm-commercial-history-shell + .mnx-crm-commercial-manual-shell,
+.mnx-crm-commercial-manual-shell + .mnx-crm-commercial-comparison-shell,
+.mnx-crm-commercial-comparison-shell + .mnx-crm-commercial-recommendation-panel,
+.mnx-crm-commercial-recommendation-panel + .mnx-crm-commercial-recommendation-panel,
+.mnx-crm-commercial-recommendation-panel + .mnx-crm-commercial-compat,
+.mnx-crm-commercial-comparison-shell + .mnx-crm-commercial-compat {
+  margin-top: var(--mn-space-5, 1.5rem);
 }
 
 .mnx-crm-commercial-summary-shell,

@@ -1563,7 +1563,7 @@ export function ServiceRateWorkflowPanel({
     <div className="mnx-crm-commercial-page">
       {/* No header here — the parent "Commercial workflow" card already
           titles this panel; repeating it was pure duplication. */}
-      <CrmPanel className="mnx-crm-section">
+      <CrmPanel className="mnx-crm-section mnx-crm-commercial-root-panel">
         <div className="mnx-crm-section-content">
         <div className="mnx-crm-commercial-workbench">
           <div className="mnx-crm-commercial-summary">
@@ -1930,6 +1930,7 @@ export function ServiceRateWorkflowPanel({
                     <div className="mnx-crm-commercial-compose-footer-tools">
                       <CrmButton
                         type="button"
+                        variant="primary"
                         onClick={handleSendRateRequests}
                         disabled={isSendingRequests || isLoadingRecipients}
                       >
@@ -2680,6 +2681,7 @@ export function ServiceRateWorkflowPanel({
                     </div>
                     <CrmButton
                       type="button"
+                      variant="primary"
                       onClick={handleSaveAgentResponse}
                       disabled={isSavingResponse || !selectedResponseRequestId}
                     >
@@ -2740,7 +2742,9 @@ export function ServiceRateWorkflowPanel({
                       </CrmButton>
                       <CrmButton
                         type="button"
+                        variant="primary"
                         size="compact"
+                        className="mnx-crm-commercial-action-primary"
                         onClick={handleSaveComparisonSelection}
                         disabled={isSavingComparison}
                       >
@@ -2976,8 +2980,9 @@ export function ServiceRateWorkflowPanel({
                       <div className="mnx-crm-commercial-recommendation-actions">
                         <CrmButton
                           type="button"
-                          variant="secondary"
+                          variant="primary"
                           size="compact"
+                          className="mnx-crm-commercial-action-primary"
                           onClick={handleGenerateRecommendation}
                           disabled={isGeneratingRecommendation || comparisonWorkspace.responses.length === 0}
                         >
@@ -3062,6 +3067,7 @@ export function ServiceRateWorkflowPanel({
                           <div className="mnx-crm-commercial-recommendation-decision-controls">
                             <CrmButton
                               type="button"
+                              variant="primary"
                               size="compact"
                               onClick={handleAcceptRecommendation}
                               disabled={isSavingRecommendationDecision}
@@ -3199,6 +3205,7 @@ export function ServiceRateWorkflowPanel({
                         </CrmField>
                         <CrmButton
                           type="button"
+                          variant="primary"
                           size="compact"
                           onClick={handleFinalizeBuyRates}
                           disabled={
@@ -3638,6 +3645,7 @@ export function ServiceRateWorkflowPanel({
                     <div className="flex items-end gap-2">
                       <CrmButton
                         type="button"
+                        variant="primary"
                         onClick={handleSavePricingSnapshot}
                         disabled={isSavingPricingSnapshot}
                       >
