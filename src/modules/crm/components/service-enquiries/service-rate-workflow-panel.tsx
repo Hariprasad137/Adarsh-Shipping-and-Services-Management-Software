@@ -418,6 +418,87 @@ function buildTemplateBody(
   return lines.join("\n");
 }
 
+/**
+ * Landed-cost ranking bars for the agent comparison view — one row per
+ * agent on a shared 0..max scale, so "who's cheapest" reads at a glance
+ * instead of requiring a left-to-right scan of a currency-formatted list.
+ * Plain divs on a percentage grid (no chart library), styled entirely off
+ * --mnx-* tokens so it follows Light/Night/Violet theming automatically.
+ * Pattern adapted from the 21st.dev "Leaderboard Bars" reference component.
+ */
+function AgentLandedCostBars({
+  rows,
+}: {
+  rows: Array<{
+    responseId: string;
+    vendorName: string;
+    amount: number | null;
+    currency: string;
+    recommended: boolean;
+    comparable: boolean;
+  }>;
+}) {
+  const comparableAmounts = rows
+    .map((row) => row.amount)
+    .filter((amount): amount is number => typeof amount === "number" && Number.isFinite(amount));
+  const max = comparableAmounts.length > 0 ? Math.max(...comparableAmounts) : 0;
+
+  return (
+    <div className="mnx-crm-commercial-landed-bars" role="img" aria-label="Landed buy cost by agent, lowest is best">
+      {rows.map((row) => {
+        const pct = row.amount !== null && max > 0 ? Math.max(2, Math.min(100, (row.amount / max) * 100)) : 0;
+        return (
+          <div key={row.responseId} className="mnx-crm-commercial-landed-bar-row">
+            <div className="mnx-crm-commercial-landed-bar-label">
+              <strong>{row.vendorName}</strong>
+              {row.recommended ? <span className="mnx-crm-commercial-landed-bar-tag">Best</span> : null}
+            </div>
+            <div className="mnx-crm-commercial-landed-bar-track">
+              <div
+                className="mnx-crm-commercial-landed-bar-fill"
+                data-recommended={row.recommended ? "true" : "false"}
+                data-comparable={row.comparable ? "true" : "false"}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <span className="mnx-crm-commercial-landed-bar-value">
+              {row.amount !== null ? formatCurrencyAmount(row.amount, row.currency) : "Not comparable"}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Small SVG ring showing mandatory-charge coverage for one agent — a
+ *  quick "how complete is this quote" read next to the amount figures. */
+function CoverageRing({ coveredPct, recommended }: { coveredPct: number; recommended: boolean }) {
+  const radius = 15;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, coveredPct));
+  const offset = circumference * (1 - clamped / 100);
+
+  return (
+    <svg width="36" height="36" viewBox="0 0 36 36" className="mnx-crm-commercial-coverage-ring" aria-hidden="true">
+      <circle cx="18" cy="18" r={radius} className="mnx-crm-commercial-coverage-ring-track" />
+      <circle
+        cx="18"
+        cy="18"
+        r={radius}
+        className="mnx-crm-commercial-coverage-ring-value"
+        data-recommended={recommended ? "true" : "false"}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        transform="rotate(-90 18 18)"
+      />
+      <text x="18" y="21" textAnchor="middle" className="mnx-crm-commercial-coverage-ring-text">
+        {Math.round(clamped)}%
+      </text>
+    </svg>
+  );
+}
+
 export function ServiceRateWorkflowPanel({
   lead,
   serviceType,
@@ -2659,8 +2740,29 @@ export function ServiceRateWorkflowPanel({
                     </div>
                   </div>
 
+                  <AgentLandedCostBars
+                    rows={comparisonWorkspace.agentSummaries.map((summary) => ({
+                      responseId: summary.responseId,
+                      vendorName: summary.vendorName,
+                      amount: summary.comparableTotalInBaseCurrency,
+                      currency: comparisonWorkspace.baseCurrency,
+                      recommended:
+                        comparisonWorkspace.recommendedEntireAgentResponseId === summary.responseId,
+                      comparable: summary.eligibleForRecommendation,
+                    }))}
+                  />
+
                   <div className="mnx-crm-commercial-agent-grid">
-                    {comparisonWorkspace.agentSummaries.map((summary) => (
+                    {comparisonWorkspace.agentSummaries.map((summary) => {
+                      const totalMandatory =
+                        summary.coveredMandatoryCharges + summary.missingMandatoryCharges;
+                      const coveredPct =
+                        totalMandatory > 0
+                          ? (summary.coveredMandatoryCharges / totalMandatory) * 100
+                          : 0;
+                      const isRecommended =
+                        comparisonWorkspace.recommendedEntireAgentResponseId === summary.responseId;
+                      return (
                       <div key={summary.responseId} className="mnx-crm-commercial-agent-card">
                         <div className="mnx-crm-commercial-agent-card-head">
                           <strong>{summary.vendorName}</strong>
@@ -2674,18 +2776,24 @@ export function ServiceRateWorkflowPanel({
                               : "Needs review"}
                           </CrmStatus>
                         </div>
-                        <p>
-                          Landed buy cost:{" "}
-                          {formatCurrencyAmount(
-                            summary.comparableTotalInBaseCurrency,
-                            comparisonWorkspace.baseCurrency,
-                          )}
-                        </p>
-                        <p>
-                          Mandatory covered: {summary.coveredMandatoryCharges} · Missing:{" "}
-                          {summary.missingMandatoryCharges}
-                        </p>
-                        <p>Issue count: {summary.issueCount}</p>
+                        <div className="mnx-crm-commercial-agent-card-body">
+                          <CoverageRing coveredPct={coveredPct} recommended={isRecommended} />
+                          <div className="mnx-crm-commercial-agent-card-stats">
+                            <p>
+                              Landed buy cost:{" "}
+                              <strong>
+                                {formatCurrencyAmount(
+                                  summary.comparableTotalInBaseCurrency,
+                                  comparisonWorkspace.baseCurrency,
+                                )}
+                              </strong>
+                            </p>
+                            <p>
+                              Mandatory: {summary.coveredMandatoryCharges}/{totalMandatory} covered
+                            </p>
+                            <p>Issue count: {summary.issueCount}</p>
+                          </div>
+                        </div>
                         <div className="mnx-crm-commercial-agent-card-actions">
                           <CrmButton
                             type="button"
@@ -2706,7 +2814,8 @@ export function ServiceRateWorkflowPanel({
                           ) : null}
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   <div className="mnx-crm-commercial-comparison-table-shell">

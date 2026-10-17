@@ -1992,6 +1992,127 @@
   background: var(--mnx-surface-soft);
 }
 
+/* Landed-cost ranking bars — one row per agent on a shared scale. */
+.mnx-crm-commercial-landed-bars {
+  display: grid;
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-4);
+  border: 1px solid var(--mnx-border);
+  border-radius: var(--mn-radius-control);
+  background: var(--mnx-surface-soft);
+}
+
+.mnx-crm-commercial-landed-bar-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: var(--mn-space-3);
+}
+
+.mnx-crm-commercial-landed-bar-label {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--mnx-text-strong);
+}
+
+.mnx-crm-commercial-landed-bar-label strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnx-crm-commercial-landed-bar-tag {
+  flex-shrink: 0;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mnx-success) 18%, var(--mnx-surface));
+  color: var(--mnx-success);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mnx-crm-commercial-landed-bar-track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mnx-border) 55%, transparent);
+  overflow: hidden;
+}
+
+.mnx-crm-commercial-landed-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mnx-text-muted);
+  transition: width var(--mn-motion-fast, 160ms ease);
+}
+
+.mnx-crm-commercial-landed-bar-fill[data-recommended="true"] {
+  background: var(--mnx-success);
+}
+
+.mnx-crm-commercial-landed-bar-fill[data-comparable="false"] {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mnx-warning, #d97706) 55%, transparent),
+    color-mix(in srgb, var(--mnx-warning, #d97706) 55%, transparent) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.mnx-crm-commercial-landed-bar-value {
+  text-align: right;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mnx-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.mnx-crm-commercial-agent-card-body {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-3);
+}
+
+.mnx-crm-commercial-agent-card-stats {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.mnx-crm-commercial-coverage-ring {
+  flex-shrink: 0;
+}
+
+.mnx-crm-commercial-coverage-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mnx-border) 70%, transparent);
+  stroke-width: 3;
+}
+
+.mnx-crm-commercial-coverage-ring-value {
+  fill: none;
+  stroke: var(--mnx-text-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--mn-motion-fast, 160ms ease);
+}
+
+.mnx-crm-commercial-coverage-ring-value[data-recommended="true"] {
+  stroke: var(--mnx-success);
+}
+
+.mnx-crm-commercial-coverage-ring-text {
+  fill: var(--mnx-text-strong);
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
 .mnx-crm-commercial-comparison-actions,
 .mnx-crm-commercial-agent-card-actions,
 .mnx-crm-commercial-agent-card-head {
