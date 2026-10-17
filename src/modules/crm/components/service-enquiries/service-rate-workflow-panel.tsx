@@ -522,6 +522,7 @@ export function ServiceRateWorkflowPanel({
     });
   }
   const [parsedResponseMeta, setParsedResponseMeta] = useState<ParsedResponseMeta | null>(null);
+  const [comparisonTableExpanded, setComparisonTableExpanded] = useState(false);
   const [comparisonMode, setComparisonMode] = useState<RateComparisonSelectionMode>(
     comparisonWorkspace.selection.mode,
   );
@@ -2545,6 +2546,16 @@ export function ServiceRateWorkflowPanel({
                       </p>
                     </div>
                     <div className="mnx-crm-commercial-comparison-actions">
+                      <CrmButton
+                        type="button"
+                        variant="secondary"
+                        size="compact"
+                        onClick={() => setComparisonTableExpanded((current) => !current)}
+                      >
+                        {comparisonTableExpanded
+                          ? "Hide rate comparison"
+                          : `View rate comparison (${comparisonWorkspace.responses.length} agent${comparisonWorkspace.responses.length === 1 ? "" : "s"})`}
+                      </CrmButton>
                       <CrmField label="Selection mode">
                         <CrmSelect
                           value={comparisonMode}
@@ -2573,6 +2584,8 @@ export function ServiceRateWorkflowPanel({
                     </div>
                   </div>
 
+                  {comparisonTableExpanded ? (
+                  <>
                   <div className="mnx-crm-commercial-comparison-summary">
                     <div>
                       <span>Base currency</span>
@@ -2752,6 +2765,8 @@ export function ServiceRateWorkflowPanel({
                       </tbody>
                     </table>
                   </div>
+                  </>
+                  ) : null}
 
                   <div className="mnx-crm-commercial-recommendation-panel">
                     <div className="mnx-crm-commercial-recommendation-header">
