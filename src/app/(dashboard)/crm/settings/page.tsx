@@ -3,6 +3,7 @@ import {
   CircleDollarSign,
   FileText,
   Gauge,
+  Hash,
   ListPlus,
   Settings2,
   Sparkles,
@@ -62,6 +63,13 @@ const controlAreas = [
     description:
       "Add or remove the dynamic fields collected on step 1 of the enquiry workflow — no code change needed.",
     icon: ListPlus,
+  },
+  {
+    href: "/crm/settings/enquiry-numbering",
+    title: "Enquiry numbering",
+    description:
+      "Set the prefix, serial digit count, and reset schedule for enquiry/department reference numbers.",
+    icon: Hash,
   },
 ];
 

@@ -10,6 +10,7 @@ import {
   Video,
 } from "lucide-react";
 import { CommunicationButton } from "@/modules/communication/components/workspace/communication-workspace";
+import { Calendar, type CalendarDay } from "@/components/ui/calendar";
 
 type CalendarMoment = { dateTime?: string; date?: string };
 
@@ -86,23 +87,6 @@ export function CalendarMonthView({ events }: { events: CalendarViewEvent[] }) {
     return map;
   }, [events]);
 
-  const weeks = useMemo(() => {
-    const first = startOfMonth(viewMonth);
-    const gridStart = new Date(first);
-    gridStart.setDate(first.getDate() - first.getDay());
-    const cells: Date[] = [];
-    for (let i = 0; i < 42; i += 1) {
-      const cell = new Date(gridStart);
-      cell.setDate(gridStart.getDate() + i);
-      cells.push(cell);
-    }
-    const rows: Date[][] = [];
-    for (let i = 0; i < 6; i += 1) {
-      rows.push(cells.slice(i * 7, i * 7 + 7));
-    }
-    return rows;
-  }, [viewMonth]);
-
   const monthLabel = new Intl.DateTimeFormat("en-IN", {
     month: "long",
     year: "numeric",
@@ -157,60 +141,36 @@ export function CalendarMonthView({ events }: { events: CalendarViewEvent[] }) {
           </div>
         </div>
 
-        <div className="mnx-communication-calendar-weekdays">
-          {WEEKDAYS.map((day) => (
-            <span key={day}>{day}</span>
-          ))}
-        </div>
-
-        <div className="mnx-communication-calendar-grid">
-          {weeks.map((week, weekIndex) => (
-            <div className="mnx-communication-calendar-week" key={weekIndex}>
-              {week.map((day) => {
-                const key = toDayKey(day);
-                const dayEvents = eventsByDay.get(key) ?? [];
-                const outside = day.getMonth() !== viewMonth.getMonth();
-                const classNames = [
-                  "mnx-communication-calendar-cell",
-                  outside ? "is-outside" : "",
-                  key === todayKey ? "is-today" : "",
-                  key === selectedKey ? "is-selected" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ");
-                return (
-                  // eslint-disable-next-line no-restricted-syntax -- calendar day cell, not a generic button action
-                  <button
-                    type="button"
-                    key={key}
-                    className={classNames}
-                    onClick={() => setSelectedKey(key)}
+        <Calendar
+          month={viewMonth}
+          weekStartsOn={0}
+          weekdayLabels={WEEKDAYS}
+          header={false}
+          selectedDate={selectedDate}
+          onSelectDay={(date) => setSelectedKey(toDayKey(date))}
+          renderDay={(day: CalendarDay) => {
+            const dayEvents = eventsByDay.get(toDayKey(day.date)) ?? [];
+            if (dayEvents.length === 0) return null;
+            return (
+              <span className="mnx-communication-calendar-cell-events">
+                {dayEvents.slice(0, 3).map((event) => (
+                  <span
+                    key={event.id}
+                    className="mnx-communication-calendar-chip"
+                    title={event.summary}
                   >
-                    <span className="mnx-communication-calendar-daynum">
-                      {day.getDate()}
-                    </span>
-                    <span className="mnx-communication-calendar-cell-events">
-                      {dayEvents.slice(0, 3).map((event) => (
-                        <span
-                          key={event.id}
-                          className="mnx-communication-calendar-chip"
-                          title={event.summary}
-                        >
-                          {event.summary}
-                        </span>
-                      ))}
-                      {dayEvents.length > 3 ? (
-                        <span className="mnx-communication-calendar-more">
-                          +{dayEvents.length - 3} more
-                        </span>
-                      ) : null}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                    {event.summary}
+                  </span>
+                ))}
+                {dayEvents.length > 3 ? (
+                  <span className="mnx-communication-calendar-more">
+                    +{dayEvents.length - 3} more
+                  </span>
+                ) : null}
+              </span>
+            );
+          }}
+        />
       </div>
 
       <aside className="mnx-communication-calendar-agenda">

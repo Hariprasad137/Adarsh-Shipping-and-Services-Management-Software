@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Card, type CardVariant } from "./ds-card";
+import { Card, type CardVariant } from "@/components/ui";
 import { TrendBadge, type TrendDirection } from "./ds-badge";
 
 /**
@@ -66,7 +66,7 @@ function Body({ label, value, unit, trend, caption, icon, tone }: MetricCardProp
 
 export function MetricCard({
   boxed = true,
-  variant = "default",
+  variant = "flat",
   tone = "default",
   className,
   label,
@@ -96,7 +96,13 @@ export function MetricCard({
     );
   }
   return (
-    <Card variant={variant} data-tone={tone} pad="sm" className={className} {...rest}>
+    <Card
+      variant={variant}
+      data-tone={tone}
+      pad="sm"
+      className={cn("ds-card", className)}
+      {...rest}
+    >
       {body}
     </Card>
   );

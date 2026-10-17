@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { format } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   OperationalDataTable,
   OperationalDataTableHeader,
 } from "@/components/data-display/operational-data-table";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkspaceDialog } from "@/components/layout/workspace-dialog";
+import { Calendar } from "@/components/ui/calendar";
 
 type Entry = {
   id: string;
@@ -68,36 +70,25 @@ export function TeamCalendarClient({
     return [...new Set(warnings)];
   }, [entries]);
 
-  const cells = useMemo(() => {
+  const entriesByDay = useMemo(() => {
     const start = toDateOnly(monthStart);
-    const daysInMonth = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate();
-    const leadingBlanks = start.getUTCDay();
-
-    const entriesByDay = new Map<string, Entry[]>();
+    const map = new Map<string, Entry[]>();
     for (const e of entries) {
       const from = toDateOnly(e.fromDate);
       const to = toDateOnly(e.toDate);
       for (let d = new Date(from); d <= to; d.setUTCDate(d.getUTCDate() + 1)) {
         if (d.getUTCMonth() !== start.getUTCMonth()) continue;
         const key = d.toISOString().slice(0, 10);
-        const list = entriesByDay.get(key) ?? [];
+        const list = map.get(key) ?? [];
         list.push(e);
-        entriesByDay.set(key, list);
+        map.set(key, list);
       }
     }
-
-    const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
-      const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), i + 1));
-      const key = date.toISOString().slice(0, 10);
-      return { key, day: i + 1, entries: entriesByDay.get(key) ?? [] };
-    });
-
-    const blanks = Array.from({ length: leadingBlanks }, (_, i) => ({ key: `blank-${i}`, day: null, entries: [] as Entry[] }));
-    return [...blanks, ...dayCells];
+    return map;
   }, [monthStart, entries]);
 
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const dialogEntries = activeDay ? cells.find((c) => c.key === activeDay)?.entries ?? [] : [];
+  const calendarMonth = useMemo(() => toDateOnly(monthStart), [monthStart]);
+  const dialogEntries = activeDay ? entriesByDay.get(activeDay) ?? [] : [];
 
   return (
     <div className="space-y-4">
@@ -128,47 +119,37 @@ export function TeamCalendarClient({
         {reports.length === 0 ? (
           <p className="text-sm text-slate-500 dark:text-slate-400 py-10 text-center">No direct reports.</p>
         ) : (
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
-            <div className="grid grid-cols-7 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/90 dark:border-slate-800">
-              {WEEKDAYS.map((w) => (
-                <div key={w} className="px-2 py-2 text-[11px] uppercase tracking-wide font-semibold text-slate-500 dark:text-slate-400 text-center">
-                  {w}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7">
-              {cells.map((cell) => (
-                <div
-                  key={cell.key}
-                  className={`min-h-28 border-b border-r border-slate-100 dark:border-slate-800 p-1.5 nth-[7n]:border-r-0 ${
-                    cell.key === todayKey ? "bg-(--frappe-primary-soft)" : "bg-white dark:bg-slate-900"
-                  }`}
-                >
-                  {cell.day !== null && (
-                    <>
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{cell.day}</span>
-                      <div className="mt-1 space-y-1">
-                        {cell.entries.slice(0, 2).map((e) => (
-                          <Badge key={e.id} variant={STATUS_VARIANT[e.status.toLowerCase()] ?? "secondary"} className="block w-full truncate text-left">
-                            {e.employeeName}
-                          </Badge>
-                        ))}
-                        {cell.entries.length > 2 && (
-                          <Button
-                            variant="link"
-                            size="xs"
-                            className="h-auto p-0 text-[11px]"
-                            onClick={() => setActiveDay(cell.key)}
-                          >
-                            +{cell.entries.length - 2} more
-                          </Button>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden p-2">
+            <Calendar
+              month={calendarMonth}
+              weekStartsOn={0}
+              weekdayLabels={WEEKDAYS}
+              header={false}
+              cellMinHeight={112}
+              onSelectDay={(date) => {
+                const key = format(date, "yyyy-MM-dd");
+                if ((entriesByDay.get(key)?.length ?? 0) > 0) setActiveDay(key);
+              }}
+              renderDay={(day) => {
+                const key = format(day.date, "yyyy-MM-dd");
+                const dayEntries = entriesByDay.get(key) ?? [];
+                if (dayEntries.length === 0) return null;
+                return (
+                  <>
+                    {dayEntries.slice(0, 2).map((e) => (
+                      <Badge key={e.id} variant={STATUS_VARIANT[e.status.toLowerCase()] ?? "secondary"} className="block w-full truncate text-left">
+                        {e.employeeName}
+                      </Badge>
+                    ))}
+                    {dayEntries.length > 2 && (
+                      <span className="block text-[11px] font-medium text-(--frappe-primary)">
+                        +{dayEntries.length - 2} more
+                      </span>
+                    )}
+                  </>
+                );
+              }}
+            />
           </div>
         )}
       </OperationalDataTable>

@@ -30,6 +30,7 @@ import {
 import { AccountingNoteReasonSelect, AccountingOptionalInvoiceLink } from "@/components/monolith";
 import { fetchAccountingItems } from "@/lib/items/accounting-item-client";
 import type { ItemListItem } from "@/lib/items/types";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import { QuotationDetailClient } from "./[id]/quotation-detail-client";
 
 const cardClass =
@@ -561,6 +562,10 @@ export function QuotationsClient({
   const [editingQuotationId, setEditingQuotationId] = useState<string | null>(
     initialEditDraft?.id ?? null,
   );
+  const [quotationPage, setQuotationPage] = useState(1);
+  const [quotationRowsPerPage, setQuotationRowsPerPage] = useState(25);
+  const [notePage, setNotePage] = useState(1);
+  const [noteRowsPerPage, setNoteRowsPerPage] = useState(25);
 
   useEffect(() => {
     void fetchAccountingItems({ activeOnly: true, limit: 500 })
@@ -720,6 +725,16 @@ export function QuotationsClient({
   );
   const selectedQuotationSummary =
     quotations.find((record) => record.id === selectedQuotationId) || null;
+  const {
+    totalPages: quotationTotalPages,
+    currentPage: quotationCurrentPage,
+    paginated: paginatedQuotations,
+  } = paginate(filteredQuotations, quotationPage, quotationRowsPerPage);
+  const {
+    totalPages: noteTotalPages,
+    currentPage: noteCurrentPage,
+    paginated: paginatedNotes,
+  } = paginate(notes, notePage, noteRowsPerPage);
 
   return (
     <div className="space-y-4">
@@ -812,7 +827,7 @@ export function QuotationsClient({
             description={`${filteredQuotations.length} quotation${filteredQuotations.length === 1 ? "" : "s"} visible in the current filter.`}
           >
             <div className="space-y-2" role="list">
-              {filteredQuotations.length ? filteredQuotations.map((record) => {
+              {filteredQuotations.length ? paginatedQuotations.map((record) => {
                 const isSelected = record.id === selectedQuotationId;
                 return (
                   <Link
@@ -849,6 +864,20 @@ export function QuotationsClient({
                 </div>
               )}
             </div>
+            {filteredQuotations.length ? (
+              <ListPagination
+                page={quotationCurrentPage}
+                totalPages={quotationTotalPages}
+                totalItems={filteredQuotations.length}
+                rowsPerPage={quotationRowsPerPage}
+                onPageChange={setQuotationPage}
+                onRowsPerPageChange={(value) => {
+                  setQuotationRowsPerPage(value);
+                  setQuotationPage(1);
+                }}
+                itemLabel="quotations"
+              />
+            ) : null}
           </AccountingSection>
 
           <div className="space-y-4 min-w-0">
@@ -944,7 +973,7 @@ export function QuotationsClient({
         <AccountingSection eyebrow="Customer adjustments" title="Credit and debit notes" description="Review commercial adjustments and control when they post to the ledger.">
           <AccountingTable>
             <thead><tr><th>Note</th><th>Type</th><th>Customer</th><th>Posting date</th><th>Taxable</th><th>GST</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>{notes.length ? notes.map((record) => (
+            <tbody>{notes.length ? paginatedNotes.map((record) => (
               <tr key={record.id}>
                 <td><strong>{record.noteNumber}</strong><span className="block text-xs text-slate-500 dark:text-slate-400">{record.reason || "No reason recorded"}</span></td>
                 <td>{record.noteType}</td>
@@ -958,6 +987,20 @@ export function QuotationsClient({
               </tr>
             )) : <AccountingEmptyTableRow colSpan={9}>No customer adjustment notes have been created.</AccountingEmptyTableRow>}</tbody>
           </AccountingTable>
+          {notes.length ? (
+            <ListPagination
+              page={noteCurrentPage}
+              totalPages={noteTotalPages}
+              totalItems={notes.length}
+              rowsPerPage={noteRowsPerPage}
+              onPageChange={setNotePage}
+              onRowsPerPageChange={(value) => {
+                setNoteRowsPerPage(value);
+                setNotePage(1);
+              }}
+              itemLabel="notes"
+            />
+          ) : null}
         </AccountingSection>
       )}
 

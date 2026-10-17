@@ -24,6 +24,7 @@ export default async function JobsPage() {
         },
       },
       orderBy: { startDate: "desc" },
+      take: 200,
     }),
     db.crmAccount.findMany({
       where: { orgId, type: "Customer" },

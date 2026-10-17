@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Bell, ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -499,6 +507,49 @@ function CoverageRing({ coveredPct, recommended }: { coveredPct: number; recomme
   );
 }
 
+function PhaseToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  return (
+    <CrmButton
+      type="button"
+      variant="secondary"
+      size="compact"
+      onClick={onToggle}
+      aria-expanded={!collapsed}
+      className="mnx-crm-commercial-phase-toggle"
+    >
+      <ChevronDown aria-hidden="true" data-collapsed={collapsed ? "true" : "false"} />
+      {collapsed ? "Expand" : "Minimize"}
+    </CrmButton>
+  );
+}
+
+function PhaseHeader({
+  headerClassName = "mnx-crm-commercial-sheet-header",
+  eyebrow,
+  title,
+  description,
+  actionsClassName = "mnx-crm-commercial-sheet-status",
+  actions,
+}: {
+  headerClassName?: string;
+  eyebrow: string;
+  title: ReactNode;
+  description: ReactNode;
+  actionsClassName?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className={headerClassName}>
+      <div className="mnx-crm-commercial-sheet-copy">
+        <span className="mnx-crm-commercial-eyebrow">{eyebrow}</span>
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </div>
+      {actions ? <div className={actionsClassName}>{actions}</div> : null}
+    </div>
+  );
+}
+
 export function ServiceRateWorkflowPanel({
   lead,
   serviceType,
@@ -617,22 +668,6 @@ export function ServiceRateWorkflowPanel({
   }
   function isPhaseCollapsed(key: string) {
     return collapsedPhases.has(key);
-  }
-  function PhaseToggle({ phaseKey }: { phaseKey: string }) {
-    const collapsed = isPhaseCollapsed(phaseKey);
-    return (
-      <CrmButton
-        type="button"
-        variant="secondary"
-        size="compact"
-        onClick={() => togglePhase(phaseKey)}
-        aria-expanded={!collapsed}
-        className="mnx-crm-commercial-phase-toggle"
-      >
-        <ChevronDown aria-hidden="true" data-collapsed={collapsed ? "true" : "false"} />
-        {collapsed ? "Expand" : "Minimize"}
-      </CrmButton>
-    );
   }
   const [comparisonMode, setComparisonMode] = useState<RateComparisonSelectionMode>(
     comparisonWorkspace.selection.mode,
@@ -1642,23 +1677,23 @@ export function ServiceRateWorkflowPanel({
           </ol>
 
           <div className="mnx-crm-commercial-mailer">
-            <div className="mnx-crm-commercial-sheet-header">
-              <div className="mnx-crm-commercial-sheet-copy">
-                <span className="mnx-crm-commercial-eyebrow">Phase 2</span>
-                <h3>Agent rate-request composer</h3>
-                <p>
-                  Select agents from the CRM master, keep reporting managers in CC automatically,
-                  and send separate mail to each selected agent with a live enquiry template.
-                </p>
-              </div>
-              <div className="mnx-crm-commercial-sheet-status">
-                <CrmStatus variant={workflow.rateRequests.length > 0 ? "success" : "warning"}>
-                  {workflow.rateRequests.length > 0 ? "Requests logged" : "No requests yet"}
-                </CrmStatus>
-                <span>{selectedRecipients.length} recipient(s) selected</span>
-                <PhaseToggle phaseKey="phase2" />
-              </div>
-            </div>
+            <PhaseHeader
+              eyebrow="Phase 2"
+              title="Agent rate-request composer"
+              description="Select agents from the CRM master, keep reporting managers in CC automatically, and send separate mail to each selected agent with a live enquiry template."
+              actions={
+                <>
+                  <CrmStatus variant={workflow.rateRequests.length > 0 ? "success" : "warning"}>
+                    {workflow.rateRequests.length > 0 ? "Requests logged" : "No requests yet"}
+                  </CrmStatus>
+                  <span>{selectedRecipients.length} recipient(s) selected</span>
+                  <PhaseToggle
+                    collapsed={isPhaseCollapsed("phase2")}
+                    onToggle={() => togglePhase("phase2")}
+                  />
+                </>
+              }
+            />
 
             {!isPhaseCollapsed("phase2") ? (
             <>
@@ -2055,26 +2090,29 @@ export function ServiceRateWorkflowPanel({
 
             {hasRateRequests ? (
             <div className="mnx-crm-commercial-history-shell">
-              <div className="mnx-crm-commercial-history-heading">
-                <div className="mnx-crm-commercial-sheet-copy">
-                  <span className="mnx-crm-commercial-eyebrow">Phase 3</span>
-                  <h3>Agent responses</h3>
-                  <p>
-                    Outbound requests are now synced against Gmail threads so replies, bounces, and
-                    response timing stay visible in the enquiry commercial workflow.
-                  </p>
-                </div>
-                <CrmButton
-                  type="button"
-                  variant="secondary"
-                  size="compact"
-                  onClick={handleSyncResponses}
-                  disabled={isSyncingResponses || workflow.rateRequests.length === 0}
-                >
-                  {isSyncingResponses ? "Syncing..." : "Sync agent responses"}
-                </CrmButton>
-                <PhaseToggle phaseKey="phase3" />
-              </div>
+              <PhaseHeader
+                headerClassName="mnx-crm-commercial-history-heading"
+                eyebrow="Phase 3"
+                title="Agent responses"
+                description="Outbound requests are now synced against Gmail threads so replies, bounces, and response timing stay visible in the enquiry commercial workflow."
+                actions={
+                  <>
+                    <CrmButton
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      onClick={handleSyncResponses}
+                      disabled={isSyncingResponses || workflow.rateRequests.length === 0}
+                    >
+                      {isSyncingResponses ? "Syncing..." : "Sync agent responses"}
+                    </CrmButton>
+                    <PhaseToggle
+                      collapsed={isPhaseCollapsed("phase3")}
+                      onToggle={() => togglePhase("phase3")}
+                    />
+                  </>
+                }
+              />
               {!isPhaseCollapsed("phase3") ? (
               <div className="mnx-crm-commercial-response-table-shell">
                 {workflow.rateRequests.length > 0 ? (
@@ -2173,18 +2211,17 @@ export function ServiceRateWorkflowPanel({
 
               {workflow.rateRequests.length > 0 ? (
                 <div className="mnx-crm-commercial-manual-shell">
-                  <div className="mnx-crm-commercial-sheet-copy">
-                    <span className="mnx-crm-commercial-eyebrow">Phase 5</span>
-                    <h3>AI-assisted response capture</h3>
-                    <p>
-                      Parse the latest agent reply into a reviewable structured draft, then edit or
-                      save it into the deterministic worksheet model. Manual entry remains the
-                      fallback whenever the parser is uncertain.
-                    </p>
-                  </div>
-                  <div className="mnx-crm-commercial-sheet-status">
-                    <PhaseToggle phaseKey="phase5" />
-                  </div>
+                  <PhaseHeader
+                    eyebrow="Phase 5"
+                    title="AI-assisted response capture"
+                    description="Parse the latest agent reply into a reviewable structured draft, then edit or save it into the deterministic worksheet model. Manual entry remains the fallback whenever the parser is uncertain."
+                    actions={
+                      <PhaseToggle
+                        collapsed={isPhaseCollapsed("phase5")}
+                        onToggle={() => togglePhase("phase5")}
+                      />
+                    }
+                  />
 
                   {!isPhaseCollapsed("phase5") ? (
                   <>
@@ -2702,57 +2739,54 @@ export function ServiceRateWorkflowPanel({
 
               {hasStructuredResponses ? (
                 <div className="mnx-crm-commercial-comparison-shell">
-                  <div className="mnx-crm-commercial-history-heading">
-                    <div className="mnx-crm-commercial-sheet-copy">
-                      <span className="mnx-crm-commercial-eyebrow">Phase 7</span>
-                      <h3>Rate comparison workspace</h3>
-                      <p>
-                        Deterministic comparison now normalizes comparable buy-rate lines, flags
-                        risky gaps, and recommends either a whole agent or a mixed charge
-                        selection without letting incomplete replies look artificially cheaper.
-                      </p>
-                    </div>
-                    <div className="mnx-crm-commercial-comparison-actions">
-                      <CrmButton
-                        type="button"
-                        variant="secondary"
-                        size="compact"
-                        onClick={() => setComparisonTableExpanded((current) => !current)}
-                      >
-                        {comparisonTableExpanded
-                          ? "Hide rate comparison"
-                          : `View rate comparison (${comparisonWorkspace.responses.length} agent${comparisonWorkspace.responses.length === 1 ? "" : "s"})`}
-                      </CrmButton>
-                      <CrmField label="Selection mode">
-                        <CrmSelect
-                          value={comparisonMode}
-                          onChange={(event) =>
-                            setComparisonMode(event.target.value as RateComparisonSelectionMode)
-                          }
+                  <PhaseHeader
+                    headerClassName="mnx-crm-commercial-history-heading"
+                    eyebrow="Phase 7"
+                    title="Rate comparison workspace"
+                    description="Deterministic comparison now normalizes comparable buy-rate lines, flags risky gaps, and recommends either a whole agent or a mixed charge selection without letting incomplete replies look artificially cheaper."
+                    actionsClassName="mnx-crm-commercial-comparison-actions"
+                    actions={
+                      <>
+                        <CrmButton
+                          type="button"
+                          variant="secondary"
+                          size="compact"
+                          onClick={() => setComparisonTableExpanded((current) => !current)}
                         >
-                          <option value="ENTIRE_AGENT">Select entire agent</option>
-                          <option value="PER_CHARGE">Select per charge</option>
-                        </CrmSelect>
-                      </CrmField>
-                      <CrmButton type="button" variant="secondary" size="compact" onClick={applyRecommendedWholeAgent}>
-                        Apply recommended agent
-                      </CrmButton>
-                      <CrmButton type="button" variant="secondary" size="compact" onClick={applyRecommendedChargeMix}>
-                        Apply recommended mix
-                      </CrmButton>
-                      <CrmButton
-                        type="button"
-                        variant="primary"
-                        size="compact"
-                        className="mnx-crm-commercial-action-primary"
-                        onClick={handleSaveComparisonSelection}
-                        disabled={isSavingComparison}
-                      >
-                        {isSavingComparison ? "Saving comparison..." : "Save comparison choice"}
-                      </CrmButton>
-                      <PhaseToggle phaseKey="phase7" />
-                    </div>
-                  </div>
+                          {comparisonTableExpanded
+                            ? "Hide rate comparison"
+                            : `View rate comparison (${comparisonWorkspace.responses.length} agent${comparisonWorkspace.responses.length === 1 ? "" : "s"})`}
+                        </CrmButton>
+                        <CrmField label="Selection mode">
+                          <CrmSelect
+                            value={comparisonMode}
+                            onChange={(event) =>
+                              setComparisonMode(event.target.value as RateComparisonSelectionMode)
+                            }
+                          >
+                            <option value="ENTIRE_AGENT">Select entire agent</option>
+                            <option value="PER_CHARGE">Select per charge</option>
+                          </CrmSelect>
+                        </CrmField>
+                        <CrmButton type="button" variant="secondary" size="compact" onClick={applyRecommendedWholeAgent}>
+                          Apply recommended agent
+                        </CrmButton>
+                        <CrmButton type="button" variant="secondary" size="compact" onClick={applyRecommendedChargeMix}>
+                          Apply recommended mix
+                        </CrmButton>
+                        <CrmButton
+                          type="button"
+                          variant="primary"
+                          size="compact"
+                          className="mnx-crm-commercial-action-primary"
+                          onClick={handleSaveComparisonSelection}
+                          disabled={isSavingComparison}
+                        >
+                          {isSavingComparison ? "Saving comparison..." : "Save comparison choice"}
+                        </CrmButton>
+                      </>
+                    }
+                  />
 
                   <CrmDialog
                     open={comparisonTableExpanded}
@@ -2971,34 +3005,35 @@ export function ServiceRateWorkflowPanel({
                   </CrmDialog>
 
                   <div className="mnx-crm-commercial-recommendation-panel">
-                    <div className="mnx-crm-commercial-recommendation-header">
-                      <div className="mnx-crm-commercial-sheet-copy">
-                        <span className="mnx-crm-commercial-eyebrow">Phase 9</span>
-                        <h3>Best-rate recommendation</h3>
-                        <p>
-                          This recommendation layer combines normalized landed buy cost with the
-                          existing historical agent-intelligence signals before buy-rate
-                          finalization unlocks later phases.
-                        </p>
-                      </div>
-                      <div className="mnx-crm-commercial-recommendation-actions">
-                        <CrmButton
-                          type="button"
-                          variant="primary"
-                          size="compact"
-                          className="mnx-crm-commercial-action-primary"
-                          onClick={handleGenerateRecommendation}
-                          disabled={isGeneratingRecommendation || comparisonWorkspace.responses.length === 0}
-                        >
-                          {isGeneratingRecommendation
-                            ? "Generating..."
-                            : workflow.rateRecommendation
-                              ? "Refresh recommendation"
-                              : "Generate recommendation"}
-                        </CrmButton>
-                        <PhaseToggle phaseKey="phase9" />
-                      </div>
-                    </div>
+                    <PhaseHeader
+                      headerClassName="mnx-crm-commercial-recommendation-header"
+                      eyebrow="Phase 9"
+                      title="Best-rate recommendation"
+                      description="This recommendation layer combines normalized landed buy cost with the existing historical agent-intelligence signals before buy-rate finalization unlocks later phases."
+                      actionsClassName="mnx-crm-commercial-recommendation-actions"
+                      actions={
+                        <>
+                          <CrmButton
+                            type="button"
+                            variant="primary"
+                            size="compact"
+                            className="mnx-crm-commercial-action-primary"
+                            onClick={handleGenerateRecommendation}
+                            disabled={isGeneratingRecommendation || comparisonWorkspace.responses.length === 0}
+                          >
+                            {isGeneratingRecommendation
+                              ? "Generating..."
+                              : workflow.rateRecommendation
+                                ? "Refresh recommendation"
+                                : "Generate recommendation"}
+                          </CrmButton>
+                          <PhaseToggle
+                            collapsed={isPhaseCollapsed("phase9")}
+                            onToggle={() => togglePhase("phase9")}
+                          />
+                        </>
+                      }
+                    />
 
                     {!isPhaseCollapsed("phase9") ? (
                     workflow.rateRecommendation ? (
@@ -3129,23 +3164,24 @@ export function ServiceRateWorkflowPanel({
                   </div>
 
                   <div className="mnx-crm-commercial-recommendation-panel">
-                    <div className="mnx-crm-commercial-recommendation-header">
-                      <div className="mnx-crm-commercial-sheet-copy">
-                        <span className="mnx-crm-commercial-eyebrow">Phase 10</span>
-                        <h3>Finalize buy rates</h3>
-                        <p>
-                          Create an immutable buy-rate snapshot from the accepted or overridden
-                          recommendation decision. Each finalization writes a new revision and
-                          unlocks costing for the next phase.
-                        </p>
-                      </div>
-                      <div className="mnx-crm-commercial-recommendation-actions">
-                        <CrmStatus variant={workflow.costingLocked ? "warning" : "success"}>
-                          {workflow.costingLocked ? "Costing locked" : "Costing unlocked"}
-                        </CrmStatus>
-                        <PhaseToggle phaseKey="phase10" />
-                      </div>
-                    </div>
+                    <PhaseHeader
+                      headerClassName="mnx-crm-commercial-recommendation-header"
+                      eyebrow="Phase 10"
+                      title="Finalize buy rates"
+                      description="Create an immutable buy-rate snapshot from the accepted or overridden recommendation decision. Each finalization writes a new revision and unlocks costing for the next phase."
+                      actionsClassName="mnx-crm-commercial-recommendation-actions"
+                      actions={
+                        <>
+                          <CrmStatus variant={workflow.costingLocked ? "warning" : "success"}>
+                            {workflow.costingLocked ? "Costing locked" : "Costing unlocked"}
+                          </CrmStatus>
+                          <PhaseToggle
+                            collapsed={isPhaseCollapsed("phase10")}
+                            onToggle={() => togglePhase("phase10")}
+                          />
+                        </>
+                      }
+                    />
 
                     {!isPhaseCollapsed("phase10") ? (
                     <>
@@ -3282,30 +3318,32 @@ export function ServiceRateWorkflowPanel({
 
           {hasRateRequests ? (
           <div className="mnx-crm-commercial-sheet">
-            <div className="mnx-crm-commercial-sheet-header">
-              <div className="mnx-crm-commercial-sheet-copy">
-                <span className="mnx-crm-commercial-eyebrow">Worksheet control</span>
-                <h3>{TAB_LABELS[activeTab]}</h3>
-                <p>
-                  Dynamic charges for this department are generated from the enquiry scenario and
-                  can be extended with additional commercial lines when the standard catalogue is
-                  not enough.
-                </p>
-              </div>
-              <div className="mnx-crm-commercial-sheet-status">
-                <CrmStatus
-                  variant={departmentHasSubmittedRates(workflow, activeTab) ? "success" : "warning"}
-                >
-                  {departmentHasSubmittedRates(workflow, activeTab)
-                    ? "Charges submitted"
-                    : "Charges pending"}
-                </CrmStatus>
-                {activeSubmitted ? (
-                  <span>Last updated {new Date(activeSubmitted).toLocaleString("en-IN")}</span>
-                ) : null}
-              </div>
-            </div>
+            <PhaseHeader
+              eyebrow="Worksheet control"
+              title={TAB_LABELS[activeTab]}
+              description="Dynamic charges for this department are generated from the enquiry scenario and can be extended with additional commercial lines when the standard catalogue is not enough."
+              actions={
+                <>
+                  <CrmStatus
+                    variant={departmentHasSubmittedRates(workflow, activeTab) ? "success" : "warning"}
+                  >
+                    {departmentHasSubmittedRates(workflow, activeTab)
+                      ? "Charges submitted"
+                      : "Charges pending"}
+                  </CrmStatus>
+                  {activeSubmitted ? (
+                    <span>Last updated {new Date(activeSubmitted).toLocaleString("en-IN")}</span>
+                  ) : null}
+                  <PhaseToggle
+                    collapsed={isPhaseCollapsed("worksheet")}
+                    onToggle={() => togglePhase("worksheet")}
+                  />
+                </>
+              }
+            />
 
+            {!isPhaseCollapsed("worksheet") ? (
+            <>
             <CrmTabs className="mnx-crm-commercial-tabs">
               {(["FREIGHT_FORWARDING", "CUSTOMS_CLEARANCE"] as const).map((tab) => (
                 <CrmButton
@@ -3425,32 +3463,35 @@ export function ServiceRateWorkflowPanel({
                 {isSaving ? "Saving..." : "Save department charges"}
               </CrmButton>
             </div>
+            </>
+            ) : null}
           </div>
           ) : null}
 
           {hasFinalizedBuyRates ? (
           <div className="mnx-crm-commercial-compat">
-            <div className="mnx-crm-commercial-sheet-header">
-              <div className="mnx-crm-commercial-sheet-copy">
-                <span className="mnx-crm-commercial-eyebrow">Phase 11</span>
-                <h3>Pricing worksheet</h3>
-                <p>
-                  Build sell rates from the current finalized buy-rate revision, review margin
-                  impact, save the pricing snapshot, and then seed the quotation form from that
-                  stored worksheet.
-                </p>
-              </div>
-              {workflow.latestQuoteVersion ? (
-                <CrmStatus variant="accent">
-                  Latest quotation version V{workflow.latestQuoteVersion}
-                </CrmStatus>
-              ) : (
-                <CrmStatus variant={workflow.pricingSnapshot ? "success" : "warning"}>
-                  {workflow.pricingSnapshot ? "Pricing snapshot saved" : "Pricing snapshot pending"}
-                </CrmStatus>
-              )}
-              <PhaseToggle phaseKey="phase11" />
-            </div>
+            <PhaseHeader
+              eyebrow="Phase 11"
+              title="Pricing worksheet"
+              description="Build sell rates from the current finalized buy-rate revision, review margin impact, save the pricing snapshot, and then seed the quotation form from that stored worksheet."
+              actions={
+                <>
+                  {workflow.latestQuoteVersion ? (
+                    <CrmStatus variant="accent">
+                      Latest quotation version V{workflow.latestQuoteVersion}
+                    </CrmStatus>
+                  ) : (
+                    <CrmStatus variant={workflow.pricingSnapshot ? "success" : "warning"}>
+                      {workflow.pricingSnapshot ? "Pricing snapshot saved" : "Pricing snapshot pending"}
+                    </CrmStatus>
+                  )}
+                  <PhaseToggle
+                    collapsed={isPhaseCollapsed("phase11")}
+                    onToggle={() => togglePhase("phase11")}
+                  />
+                </>
+              }
+            />
 
             {!isPhaseCollapsed("phase11") ? (
             <>

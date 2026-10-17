@@ -241,6 +241,12 @@ model Organisation {
   crmLeadSources                        CrmLeadSource[]
   crmEnquirySequences                   CrmEnquirySequence[]
   crmServiceEnquiries                   CrmServiceEnquiry[]
+  crmAgentMasters                       CrmAgentMaster[]
+  crmChargeMasters                      CrmChargeMaster[]
+  crmPortMasters                        CrmPortMaster[]
+  crmStateMasters                       CrmStateMaster[]
+  crmTerminalMasters                    CrmTerminalMaster[]
+  crmVesselMasters                      CrmVesselMaster[]
   units                                 Unit[]
 
   // KPI & Performance Management System
@@ -2858,6 +2864,153 @@ model CrmServiceEnquiry {
   @@index([chaJobId])
   @@index([customerId])
   @@index([orgId, sequenceDate, sharedSequence])
+}
+
+model CrmAgentMaster {
+  id             String   @id @default(cuid())
+  orgId          String
+  agentCode      String
+  agentName      String
+  contactPerson  String?
+  email          String?
+  phone          String?
+  address        String?
+  country        String?
+  branch         String?
+  supportedPorts String?
+  serviceTypes   String?
+  shipmentModes  String?
+  gstin          String?
+  status         String   @default("Active")
+  notes          String?
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, agentCode])
+  @@index([orgId, status])
+}
+
+model CrmChargeMaster {
+  id                   String    @id @default(cuid())
+  orgId                String
+  chargeCode           String
+  chargeDescription    String?
+  chargeGroup          String?
+  category             String?
+  applicability        String?
+  chargeType           String?
+  unit                 String?
+  hsnSacCode           String?
+  nvoccFlag            Boolean   @default(false)
+  forwardingFlag       Boolean   @default(false)
+  clearanceFlag        Boolean   @default(false)
+  transportFlag        Boolean   @default(false)
+  airCargoFlag         Boolean   @default(false)
+  warehouseFlag        Boolean   @default(false)
+  depositFlag          Boolean   @default(false)
+  order                Int?
+  validFrom            DateTime? @db.Date
+  validTo              DateTime? @db.Date
+  status               String    @default("Active")
+  notes                String?
+  chargeFCode          String?
+  chargeFDescription   String?
+  createdById          String?
+  updatedById          String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, chargeCode])
+  @@index([orgId, status])
+}
+
+model CrmPortMaster {
+  id          String   @id @default(cuid())
+  orgId       String
+  portCode    String
+  portName    String
+  country     String?
+  status      String   @default("Active")
+  portFCode   String?
+  portFName   String?
+  seaPort     Boolean  @default(false)
+  airport     Boolean  @default(false)
+  createdById String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, portCode])
+  @@index([orgId, status])
+}
+
+model CrmStateMaster {
+  id           String   @id @default(cuid())
+  orgId        String
+  stateCode    String
+  stateGstCode String?
+  stateName    String
+  country      String?
+  status       String   @default("Active")
+  stateType    String?
+  createdById  String?
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, stateCode])
+  @@index([orgId, status])
+}
+
+model CrmTerminalMaster {
+  id            String   @id @default(cuid())
+  orgId         String
+  terminalCode  String
+  terminalName  String
+  port          String?
+  vendorName    String?
+  status        String   @default("Active")
+  createdById   String?
+  updatedById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, terminalCode])
+  @@index([orgId, status])
+}
+
+model CrmVesselMaster {
+  id             String   @id @default(cuid())
+  orgId          String
+  vesselName     String
+  vesselCallSign String?
+  imoNumber      String?
+  vesselOwner    String?
+  nationality    String?
+  flag           String?
+  vesselId       String
+  status         String   @default("Active")
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, vesselId])
+  @@index([orgId, status])
 }
 
 model CrmLeadReminder {

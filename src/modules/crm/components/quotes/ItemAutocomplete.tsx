@@ -5,7 +5,7 @@ import { CrmButton, CrmInput } from "@/modules/crm/components/workspace/crm-work
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PlusCircle, Package } from "lucide-react";
-import { searchItems } from "@/lib/items/item-store";
+import { searchAccountingItems } from "@/lib/items/accounting-item-client";
 import type { ItemListItem } from "@/lib/items/types";
 import { NewItemDialog } from "@/modules/items/components";
 
@@ -47,7 +47,22 @@ export function ItemAutocomplete({
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const suggestions = value.trim().length > 0 ? searchItems(value) : [];
+  const [suggestions, setSuggestions] = useState<ItemListItem[]>([]);
+
+  useEffect(() => {
+    const query = value.trim();
+    if (!query) {
+      setSuggestions([]);
+      return;
+    }
+    let cancelled = false;
+    void searchAccountingItems(query).then((results) => {
+      if (!cancelled) setSuggestions(results);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [value]);
 
   const hasExactMatch = suggestions.some(
     (s) => s.name.toLowerCase() === value.trim().toLowerCase(),

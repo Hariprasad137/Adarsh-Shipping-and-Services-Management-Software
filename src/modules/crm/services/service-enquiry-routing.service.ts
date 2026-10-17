@@ -1,6 +1,10 @@
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { timeBlock } from "@/lib/performance";
+import {
+  getCrmEnquiryNumberingSettings,
+  resolveSequenceBucketDate,
+} from "@/modules/crm/enquiry-numbering-settings";
 
 type LegacyServiceScope =
   | "BOTH_FREIGHT_AND_CLEARANCE"
@@ -102,8 +106,10 @@ function buildDepartmentReference(params: {
   serviceCode: "SF" | "AF" | "SC" | "AC";
   sequenceDate: Date;
   serial: number;
+  prefix: string;
+  numberPadding: number;
 }) {
-  return `ASS-${params.movementDirection}-${params.serviceCode}-${formatSequenceDate(params.sequenceDate)}-${String(params.serial).padStart(4, "0")}`;
+  return `${params.prefix}-${params.movementDirection}-${params.serviceCode}-${formatSequenceDate(params.sequenceDate)}-${String(params.serial).padStart(params.numberPadding, "0")}`;
 }
 
 async function allocateSharedSerial(
@@ -179,6 +185,7 @@ export async function routeQualifiedEnquiry(input: RouteQualifiedEnquiryInput) {
   }
 
   const normalizedShipment = normalizeShipmentDetails(input.enquirySnapshot);
+  const numberingSettings = await getCrmEnquiryNumberingSettings(input.orgId);
 
   return db.$transaction(
     async (tx) => {
@@ -238,10 +245,11 @@ export async function routeQualifiedEnquiry(input: RouteQualifiedEnquiryInput) {
         reusableDepartmentRefs && existingServiceEnquiries[0]?.sequenceDate
           ? existingServiceEnquiries[0].sequenceDate
           : normalizeSequenceDate();
+      const bucketDate = resolveSequenceBucketDate(numberingSettings.resetPolicy, sequenceDate);
       const sharedSequence =
         reusableDepartmentRefs && existingServiceEnquiries[0]?.sharedSequence
           ? existingServiceEnquiries[0].sharedSequence
-          : await allocateSharedSerial(tx, input.orgId, sequenceDate);
+          : await allocateSharedSerial(tx, input.orgId, bucketDate);
 
       const currentEnquiryDetails =
         lead.enquiryDetails && typeof lead.enquiryDetails === "object"
@@ -277,6 +285,8 @@ export async function routeQualifiedEnquiry(input: RouteQualifiedEnquiryInput) {
             serviceCode,
             sequenceDate,
             serial: sharedSequence,
+            prefix: numberingSettings.prefix,
+            numberPadding: numberingSettings.numberPadding,
           });
 
         departmentRefs[serviceType] = departmentRef;

@@ -23,6 +23,7 @@ import {
   resumeRecurringExpenseProfileAction,
   skipRecurringExpenseOccurrenceAction,
 } from "@/modules/accounting/recurring-expense-actions";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 const cardClass =
   "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
@@ -292,6 +293,9 @@ export function RecurringExpenseClient({
   const [paymentMethod, setPaymentMethod] = useState("");
   const [paymentTermName, setPaymentTermName] = useState("");
   const [narration, setNarration] = useState("");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(profiles, page, rowsPerPage);
 
   const estimatedTotals = useMemo(() => {
     const subtotal = Number(amount || 0);
@@ -484,7 +488,7 @@ export function RecurringExpenseClient({
                 No recurring bill profiles are configured yet.
               </AccountingEmptyTableRow>
             ) : (
-              profiles.map((profile) => (
+              paginated.map((profile) => (
                 <tr key={profile.id}>
                   <td>
                     <div>
@@ -602,6 +606,20 @@ export function RecurringExpenseClient({
             )}
           </tbody>
         </AccountingTable>
+        {profiles.length > 0 ? (
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={profiles.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="profiles"
+          />
+        ) : null}
       </AccountingSection>
     </div>
   );

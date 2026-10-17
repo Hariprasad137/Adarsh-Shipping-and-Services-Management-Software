@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Search } from "lucide-react";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import {
   OperationalDataTable,
   OperationalDataTableFooter,
@@ -87,6 +89,10 @@ export function ServiceEnquiryQueue({
   serviceLabel: string;
   basePath: "/crm/freight-forwarding" | "/crm/customs-clearance";
 }) {
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(items, page, rowsPerPage);
+
   return (
     <OperationalDataTable className="mnx-crm-service-enquiry-queue">
       <OperationalDataTableHeader
@@ -153,7 +159,7 @@ export function ServiceEnquiryQueue({
               </tr>
             </thead>
               <tbody>
-                {items.map((item) => {
+                {paginated.map((item) => {
                 const snapshot = item.sourceSnapshot;
                 const mode = readSnapshotValue(snapshot, "type");
                 const direction = readSnapshotValue(snapshot, "seaType");
@@ -207,6 +213,21 @@ export function ServiceEnquiryQueue({
           </OperationalTable>
         </OperationalDataTableWrap>
       )}
+
+      {items.length > 0 ? (
+        <ListPagination
+          page={currentPage}
+          totalPages={totalPages}
+          totalItems={items.length}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setPage}
+          onRowsPerPageChange={(value) => {
+            setRowsPerPage(value);
+            setPage(1);
+          }}
+          itemLabel="enquiries"
+        />
+      ) : null}
 
       <OperationalDataTableFooter
         summary={`${items.length} ${items.length === 1 ? "record" : "records"} in this queue`}

@@ -44,6 +44,7 @@ type AccountingItemMasterDelegate = {
   findMany(args: unknown): Promise<AccountingItemRecord[]>;
   findFirst(args: unknown): Promise<AccountingItemRecord | null>;
   create(args: unknown): Promise<AccountingItemRecord>;
+  update(args: unknown): Promise<AccountingItemRecord>;
   updateMany(args: unknown): Promise<{ count: number }>;
   deleteMany(args: unknown): Promise<{ count: number }>;
 };
@@ -169,6 +170,64 @@ export async function createAccountingItem(orgId: string, data: ItemPayload) {
   });
 
   return mapItem(created);
+}
+
+export async function updateAccountingItem(orgId: string, id: string, data: ItemPayload) {
+  const existing = await accountingItemMaster.findFirst({ where: { orgId, id } });
+  if (!existing) throw new Error("Item not found");
+
+  const vendorId = data.preferredVendorId?.trim() || null;
+  let vendorName = data.preferredVendorName?.trim() || "";
+  if (vendorId) {
+    const vendor = await db.crmVendor.findFirst({
+      where: { orgId, id: vendorId, status: "ACTIVE" },
+      select: { id: true, name: true },
+    });
+    if (!vendor) throw new Error("Preferred vendor is invalid");
+    vendorName = vendor.name;
+  }
+
+  const updated = await accountingItemMaster.update({
+    where: { id },
+    data: {
+      name: data.name.trim(),
+      sku: data.sku?.trim() || null,
+      purchaseDescription: data.purchaseDescription?.trim() || null,
+      purchaseRate: toDecimal(data.purchaseInformation ? data.costPrice ?? 0 : 0),
+      salesDescription: data.salesDescription?.trim() || null,
+      salesRate: toDecimal(data.salesInformation ? data.sellingPrice : 0),
+      hsnSac: data.hsnSac?.trim() || null,
+      usageUnit: data.unit?.trim() || null,
+      itemType: data.type,
+      taxPreference: data.taxPreference,
+      priceList: (data.priceList ?? []) as unknown as Prisma.InputJsonValue,
+      priceListAuto: data.priceListAuto ?? true,
+      imageDataUrl: data.imageDataUrl?.trim() || null,
+      salesAccount: data.salesAccount?.trim() || null,
+      purchaseAccount: data.purchaseAccount?.trim() || null,
+      taxRate: data.taxRate?.trim() || null,
+      exemptionReason: data.exemptionReason?.trim() || null,
+      preferredVendorId: vendorId,
+      preferredVendorName: vendorName || null,
+      salesInformation: data.salesInformation,
+      purchaseInformation: data.purchaseInformation,
+      inventoryTracking: data.inventoryTracking,
+      openingStock:
+        data.inventoryTracking && data.openingStock != null
+          ? new Prisma.Decimal(data.openingStock)
+          : null,
+      reorderPoint:
+        data.inventoryTracking && data.reorderPoint != null
+          ? new Prisma.Decimal(data.reorderPoint)
+          : null,
+      chargeCategory: data.chargeCategory?.trim() || null,
+      applicableFor: data.applicableFor?.trim() || null,
+      defaultContainerType: data.defaultContainerType?.trim() || null,
+      rowVersion: { increment: 1 },
+    },
+  });
+
+  return mapItem(updated);
 }
 
 export async function updateAccountingItemsStatus(

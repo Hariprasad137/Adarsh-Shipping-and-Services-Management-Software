@@ -19,6 +19,7 @@ import {
   updateActivityAction,
   deleteActivityAction,
 } from "@/modules/crm/actions";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 export type ActivityRow = {
   id: string;
@@ -104,6 +105,8 @@ export function ActivityWorkspace({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState<"all" | "open" | "overdue" | "done">("open");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   // Snapshot "now" once per mount so overdue/soon calculations stay stable across re-renders.
   const [now] = useState(() => Date.now());
   const isEvent = kind === "EVENT";
@@ -148,6 +151,8 @@ export function ActivityWorkspace({
       return at - bt;
     });
   }, [decorated, filter]);
+
+  const { totalPages, currentPage, paginated } = paginate(visible, page, rowsPerPage);
 
   function toggleComplete(row: (typeof decorated)[number]) {
     setBusyId(row.id);
@@ -230,7 +235,10 @@ export function ActivityWorkspace({
           {(["open", "overdue", "done", "all"] as const).map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-lg border transition-colors ${
                 filter === f
                   ? "border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong)"
@@ -342,7 +350,7 @@ export function ActivityWorkspace({
             No {label}s in this view.
           </div>
         ) : (
-          visible.map((row) => (
+          paginated.map((row) => (
             <div key={row.id} className="flex items-start gap-3 p-4">
               <button
                 onClick={() => toggleComplete(row)}
@@ -423,6 +431,18 @@ export function ActivityWorkspace({
           ))
         )}
       </div>
+      <ListPagination
+        page={currentPage}
+        totalPages={totalPages}
+        totalItems={visible.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setPage}
+        onRowsPerPageChange={(value) => {
+          setRowsPerPage(value);
+          setPage(1);
+        }}
+        itemLabel={`${label}s`}
+      />
     </div>
   );
 }

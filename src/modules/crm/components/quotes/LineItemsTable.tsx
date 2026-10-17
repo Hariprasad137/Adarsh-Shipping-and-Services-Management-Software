@@ -3,7 +3,7 @@
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useFieldArray } from "react-hook-form";
@@ -14,7 +14,8 @@ import type { QuoteFormValues } from "@/modules/crm/components/quotes/lib/types"
 import { Button } from "@/components/ui/button";
 import { ItemAutocomplete } from "@/modules/crm/components/quotes/ItemAutocomplete";
 import { getCurrencies } from "@/lib/items/currency-store";
-import { getAllItems } from "@/lib/items/item-store";
+import { fetchAccountingItems } from "@/lib/items/accounting-item-client";
+import type { ItemListItem } from "@/lib/items/types";
 
 type LineItemsTableProps = {
   form: UseFormReturn<QuoteFormValues>;
@@ -27,8 +28,8 @@ const selectClass =
 const numInputClass =
   "h-9 w-full rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-right text-xs text-slate-800 dark:text-slate-200 outline-none font-mono focus:border-(--frappe-primary)";
 
-function resolveHsn(description: string, fallback?: string) {
-  const matchedItem = getAllItems().find((item) => item.name.toLowerCase() === description.trim().toLowerCase());
+function resolveHsn(items: ItemListItem[], description: string, fallback?: string) {
+  const matchedItem = items.find((item) => item.name.toLowerCase() === description.trim().toLowerCase());
   return matchedItem?.hsnSac || fallback || "";
 }
 
@@ -38,6 +39,7 @@ export function LineItemRow({
   remove,
   canRemove,
   form,
+  items,
   onImageChange,
   imagePreview,
   onDragStart,
@@ -51,6 +53,7 @@ export function LineItemRow({
   remove: (index: number) => void;
   canRemove: boolean;
   form: UseFormReturn<QuoteFormValues>;
+  items: ItemListItem[];
   onImageChange: (rowKey: string, event: ChangeEvent<HTMLInputElement>) => void;
   imagePreview?: string;
   onDragStart: (index: number) => void;
@@ -70,8 +73,7 @@ export function LineItemRow({
   const handleCurrencyChange = (newCurrCode: string) => {
     form.setValue(`lineItems.${index}.currency`, newCurrCode);
 
-    const allItems = getAllItems();
-    const matchedItem = allItems.find((i) => i.name === description);
+    const matchedItem = items.find((i) => i.name === description);
 
     let rate = 1.0;
     let customPrice: number | null = null;
@@ -105,7 +107,7 @@ export function LineItemRow({
     form.setValue(`lineItems.${index}.amount`, qty * itemRate * rate);
   };
 
-  const effectiveHsn = resolveHsn(description, hsnSac);
+  const effectiveHsn = resolveHsn(items, description, hsnSac);
 
   return (
     <tr
@@ -158,7 +160,7 @@ export function LineItemRow({
               value={description}
               onChange={(name) => {
                 form.setValue(`lineItems.${index}.description`, name);
-                form.setValue(`lineItems.${index}.hsnSac`, resolveHsn(name));
+                form.setValue(`lineItems.${index}.hsnSac`, resolveHsn(items, name));
               }}
               onSelectItem={(item) => {
                 form.setValue(`lineItems.${index}.description`, item.name);
@@ -342,6 +344,11 @@ export function LineItemsTable({ form }: LineItemsTableProps) {
   const [dragTargetIndex, setDragTargetIndex] = useState<number | null>(null);
   const [bulkAddOpen, setBulkAddOpen] = useState(false);
   const [bulkAddText, setBulkAddText] = useState("");
+  const [items, setItems] = useState<ItemListItem[]>([]);
+
+  useEffect(() => {
+    void fetchAccountingItems().then(setItems);
+  }, []);
 
   const handleBulkAdd = () => {
     const lines = bulkAddText
@@ -443,6 +450,7 @@ export function LineItemsTable({ form }: LineItemsTableProps) {
                 remove={handleRemove}
                 canRemove={fields.length > 1}
                 form={form}
+                items={items}
                 onImageChange={handleImageChange}
                 imagePreview={rowImages[field.fieldId]}
                 onDragStart={(nextIndex) => {

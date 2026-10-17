@@ -987,8 +987,7 @@
   box-shadow: none;
 }
 
-.mnx-crm-commercial-summary-heading,
-.mnx-crm-commercial-stage-header {
+.mnx-crm-commercial-summary-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -996,7 +995,6 @@
 }
 
 .mnx-crm-commercial-summary-text,
-.mnx-crm-commercial-stage-card p,
 .mnx-crm-commercial-charge-copy p,
 .mnx-crm-commercial-additional-copy p,
 .mnx-crm-commercial-sheet-copy p,
@@ -1436,13 +1434,12 @@
   display: grid;
   gap: var(--mn-space-3);
   width: 100%;
-  padding: var(--mn-space-5) var(--mn-space-6) var(--mn-space-4);
-  border: 1px solid color-mix(in srgb, var(--mnx-border) 84%, transparent);
-  border-radius: calc(var(--mn-radius-panel) + 0.35rem);
-  background: var(--mnx-surface);
-  box-shadow:
-    0 1.5rem 3rem color-mix(in srgb, var(--mnx-shadow-color, rgb(15 23 42 / 0.12)) 100%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--mnx-border) 52%, transparent);
+  padding-top: var(--mn-space-4);
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .mnx-crm-commercial-compose-sheet-header,
@@ -1865,28 +1862,14 @@
   gap: var(--mn-space-3);
 }
 
-.mnx-crm-commercial-lines-list {
-  display: grid;
-  gap: var(--mn-space-3);
-}
-
-.mnx-crm-commercial-line-card {
-  display: grid;
-  gap: var(--mn-space-3);
-  padding: var(--mn-space-4);
-  border: 1px solid var(--mnx-border);
-  border-radius: var(--mn-radius-control);
-  background: var(--mnx-surface-soft);
-}
-
 /* Rate lines: dense quotation-item-table style instead of a tall card per
    line — a row holds the fields that matter to compare at a glance, a
    chevron expands the rest (quantity/tax/notes/evidence) underneath. */
 .mnx-crm-commercial-lines-table-shell {
   overflow-x: auto;
-  border: 1px solid var(--mnx-border);
-  border-radius: var(--mn-radius-control);
-  background: var(--mnx-surface-soft);
+  border-top: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .mnx-crm-commercial-lines-table {
@@ -2019,8 +2002,7 @@
   font-size: var(--mn-font-size-xs);
 }
 
-.mnx-crm-commercial-meta-grid,
-.mnx-crm-commercial-stage-grid {
+.mnx-crm-commercial-meta-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--mn-space-3);
@@ -2333,8 +2315,7 @@
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
-.mnx-crm-commercial-meta-grid > div,
-.mnx-crm-commercial-stage-card {
+.mnx-crm-commercial-meta-grid > div {
   display: grid;
   gap: var(--mn-space-2);
   padding: var(--mn-space-4);
@@ -2378,35 +2359,8 @@
 .mnx-crm-commercial-meta-grid strong,
 .mnx-crm-commercial-sheet-copy h3,
 .mnx-crm-commercial-charge-title strong,
-.mnx-crm-commercial-additional-copy strong,
-.mnx-crm-commercial-stage-card strong {
+.mnx-crm-commercial-additional-copy strong {
   color: var(--mnx-text-strong);
-}
-
-.mnx-crm-commercial-stage-card {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  min-height: 0;
-}
-
-.mnx-crm-commercial-stage-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  min-height: 2.25rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--mnx-accent-soft) 76%, var(--mnx-surface));
-  color: var(--mnx-accent-text);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.mnx-crm-commercial-stage-copy {
-  display: grid;
-  gap: var(--mn-space-1);
-  min-width: 0;
 }
 
 /* Single connected progress track — replaces the separate command-grid
@@ -2591,7 +2545,6 @@
 }
 
 .mnx-crm-commercial-summary,
-.mnx-crm-commercial-sheet,
 .mnx-crm-commercial-preview-shell,
 .mnx-crm-commercial-suggestion-dock {
   display: grid;
@@ -2604,8 +2557,7 @@
   box-shadow: none;
 }
 
-.mnx-crm-commercial-summary,
-.mnx-crm-commercial-sheet {
+.mnx-crm-commercial-summary {
   padding-top: var(--mn-space-4);
   border-top: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
 }
@@ -2619,7 +2571,8 @@
 .mnx-crm-commercial-history-shell,
 .mnx-crm-commercial-manual-shell,
 .mnx-crm-commercial-comparison-shell,
-.mnx-crm-commercial-recommendation-panel {
+.mnx-crm-commercial-recommendation-panel,
+.mnx-crm-commercial-sheet {
   display: grid;
   gap: var(--mn-space-4);
   width: 100%;
@@ -2659,6 +2612,7 @@
 .mnx-crm-commercial-line-evidence,
 .mnx-crm-commercial-comparison-summary > div,
 .mnx-crm-commercial-agent-card,
+.mnx-crm-commercial-landed-bars,
 .mnx-crm-commercial-recommendation-summary,
 .mnx-crm-commercial-recommendation-empty,
 .mnx-crm-commercial-recommendation-decision,
@@ -2684,6 +2638,7 @@
 .mnx-crm-commercial-line-evidence,
 .mnx-crm-commercial-comparison-summary > div,
 .mnx-crm-commercial-agent-card,
+.mnx-crm-commercial-landed-bars,
 .mnx-crm-commercial-recommendation-summary,
 .mnx-crm-commercial-recommendation-empty,
 .mnx-crm-commercial-recommendation-decision,
@@ -2708,40 +2663,10 @@
   gap: var(--mn-space-3);
 }
 
-.mnx-crm-commercial-stage-grid {
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--mn-space-4);
-}
-
-.mnx-crm-commercial-stage-card {
-  gap: var(--mn-space-3);
-  padding: var(--mn-space-4);
-  border: 1px solid color-mix(in srgb, var(--mnx-border) 82%, transparent);
-  border-radius: var(--mn-radius-control);
-  background: color-mix(in srgb, var(--mnx-surface-soft) 52%, var(--mnx-surface));
-}
-
-.mnx-crm-commercial-stage-step {
-  width: auto;
-  min-height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--mnx-text-muted);
-}
-
 .mnx-crm-commercial-sheet-copy h3,
 .mnx-crm-commercial-compose-sheet-title h3 {
   font-size: clamp(1.1rem, 1.3vw, 1.35rem);
   font-weight: 600;
-}
-
-.mnx-crm-commercial-compose-sheet {
-  padding: var(--mn-space-5);
-  border: 1px solid color-mix(in srgb, var(--mnx-border) 82%, transparent);
-  border-radius: var(--mn-radius-panel);
-  background: color-mix(in srgb, var(--mnx-surface) 98%, white 2%);
-  box-shadow: none;
 }
 
 .mnx-crm-commercial-compose-sheet-header {
@@ -2908,7 +2833,6 @@
   .mnx-crm-commercial-manual-grid,
   .mnx-crm-commercial-line-grid,
   .mnx-crm-commercial-meta-grid,
-  .mnx-crm-commercial-stage-grid,
   .mnx-crm-commercial-comparison-summary,
   .mnx-crm-commercial-agent-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3017,7 +2941,6 @@
   .mnx-crm-commercial-manual-grid,
   .mnx-crm-commercial-line-grid,
   .mnx-crm-commercial-meta-grid,
-  .mnx-crm-commercial-stage-grid,
   .mnx-crm-commercial-comparison-summary,
   .mnx-crm-commercial-agent-grid {
     grid-template-columns: minmax(0, 1fr);

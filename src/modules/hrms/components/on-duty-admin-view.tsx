@@ -6,21 +6,20 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Clock3,
-  Coins,
   FileSearch,
   MapPinned,
   Plus,
   RefreshCw,
   Route,
+  Settings2,
   ShieldAlert,
   Wallet,
   Waypoints,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
 import { WorkspaceDialogLayer } from "@/components/layout/workspace-dialog";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 type PersonSummary = {
   id: string;
@@ -168,15 +167,6 @@ const inputClass =
 
 const textareaClass =
   "w-full resize-y rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:border-(--frappe-primary) focus:ring-2 focus:ring-(--frappe-primary-soft)";
-
-const primaryButtonClass =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
-
-const outlineButtonClass =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 disabled:pointer-events-none disabled:opacity-60";
-
-const destructiveButtonClass =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-(--frappe-danger-border) bg-(--frappe-danger-soft) px-3.5 py-2 text-xs font-bold text-(--mnx-danger) transition-all hover:bg-rose-100 dark:hover:bg-rose-950/60 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 
 const BADGE_TONE_CLASS: Record<BadgeTone, string> = {
   success:
@@ -632,9 +622,9 @@ export function OnDutyAdminView() {
         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
           {errorMessage || "On-duty administration is unavailable right now."}
         </p>
-        <button type="button" onClick={fetchData} className={outlineButtonClass}>
+        <Button variant="outline" onClick={fetchData}>
           Retry
-        </button>
+        </Button>
       </div>
     );
   }
@@ -662,44 +652,6 @@ export function OnDutyAdminView() {
       heartbeatLabel: formatMinutesSince(lastPoint?.timestamp),
     };
   });
-
-  const controlFrames = [
-    {
-      icon: <CheckCircle2 aria-hidden="true" className="size-4" />,
-      title: "Request intake",
-      detail: "Employee raises on-duty with purpose, visit window, and destination.",
-      badge: `${data.summary.pendingApprovals} pending`,
-      tone: "warning" as const,
-    },
-    {
-      icon: <MapPinned aria-hidden="true" className="size-4" />,
-      title: "Field visit link",
-      detail: "Attach the attendance request to client-site or field-work context.",
-      badge: `${data.summary.approvedAwaitingStart} ready`,
-      tone: data.summary.approvedAwaitingStart > 0 ? "accent" as const : "neutral" as const,
-    },
-    {
-      icon: <Route aria-hidden="true" className="size-4" />,
-      title: "Live route control",
-      detail: "Monitor active trips through heartbeat, waypoint, and route review.",
-      badge: `${data.summary.activeTrips} live`,
-      tone: data.summary.activeTrips > 0 ? "success" as const : "neutral" as const,
-    },
-    {
-      icon: <ShieldAlert aria-hidden="true" className="size-4" />,
-      title: "Policy exceptions",
-      detail: "Flag missing GPS, stale movement, and permission breaks before closure.",
-      badge: `${data.summary.openAlerts} alerts`,
-      tone: data.summary.openAlerts > 0 ? "danger" as const : "success" as const,
-    },
-    {
-      icon: <Wallet aria-hidden="true" className="size-4" />,
-      title: "Claim closure",
-      detail: "Keep distance-backed reimbursement attached to completed field work.",
-      badge: `${data.summary.claimsInFlight} claims`,
-      tone: data.summary.claimsInFlight > 0 ? "warning" as const : "success" as const,
-    },
-  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -742,52 +694,25 @@ export function OnDutyAdminView() {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={openCreateRequest} className={primaryButtonClass}>
+          <Button onClick={openCreateRequest}>
             <Plus className="size-4" aria-hidden="true" />
             <span className="whitespace-nowrap">Create request</span>
-          </button>
-          <Link href="/hrms/tracking" className={outlineButtonClass}>
+          </Button>
+          <ButtonLink variant="outline" href="/hrms/tracking">
             Field tracking
-          </Link>
-          <Link href="/hrms/reimbursement" className={outlineButtonClass}>
+          </ButtonLink>
+          <ButtonLink variant="outline" href="/hrms/reimbursement">
             Review claims
-          </Link>
-          <button type="button" onClick={fetchData} disabled={loading} className={outlineButtonClass}>
+          </ButtonLink>
+          <Button variant="outline" onClick={fetchData} disabled={loading}>
             <RefreshCw className="size-4" aria-hidden="true" />
             <span className="whitespace-nowrap">Refresh</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex flex-col gap-6">
-          <Section>
-            <SectionHeader eyebrow="Control frame" title="Field-duty operating model" />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {controlFrames.map((frame) => (
-                <article
-                  key={frame.title}
-                  className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 p-3.5"
-                >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary)">
-                    {frame.icon}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <strong className="block text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {frame.title}
-                    </strong>
-                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-                      {frame.detail}
-                    </p>
-                    <div className="mt-2">
-                      <Badge tone={frame.tone}>{frame.badge}</Badge>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </Section>
-
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Section>
               <SectionHeader eyebrow="Approval queue" title="Manager approvals" />
@@ -815,38 +740,29 @@ export function OnDutyAdminView() {
                         <strong className="block text-slate-800 dark:text-slate-100">
                           {request.purpose || request.reason}
                         </strong>
-                        <p>{formatDateRange(request)}</p>
                         <p>
+                          {formatDateRange(request)} •{" "}
                           {request.visitLocation || "Destination not provided"}
-                          {request.clientReference
-                            ? ` • Ref ${request.clientReference}`
-                            : ""}
-                        </p>
-                        <p className="text-slate-400 dark:text-slate-500">
-                          Requested on {formatDateTime(request.createdAt)} as part
-                          of the attendance trail.
+                          {request.clientReference ? ` • Ref ${request.clientReference}` : ""}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => handleAction(request.id, "approve")}
                           disabled={submittingAction != null}
-                          className={primaryButtonClass}
                         >
                           <Check className="size-3.5" aria-hidden="true" />
-                          Approve request
-                        </button>
-                        <button
-                          type="button"
+                          Approve
+                        </Button>
+                        <Button
+                          variant="outline"
                           onClick={() => setRejectModalRequest(request)}
                           disabled={submittingAction != null}
-                          className={outlineButtonClass}
                         >
                           <X className="size-3.5" aria-hidden="true" />
                           Reject
-                        </button>
+                        </Button>
                       </div>
                     </article>
                   ))
@@ -878,48 +794,24 @@ export function OnDutyAdminView() {
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Mission
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {trip.purpose || trip.reason}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Started
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatDateTime(trip.startedAt)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Latest point
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatCoordinates(
-                              trip.lastPoint?.latitude,
-                              trip.lastPoint?.longitude,
-                            )}
-                          </strong>
-                        </div>
-                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                        <strong className="text-slate-800 dark:text-slate-100">
+                          {trip.purpose || trip.reason}
+                        </strong>
+                        {" • Started "}
+                        {formatDateTime(trip.startedAt)}
+                        {" • "}
+                        {formatCoordinates(trip.lastPoint?.latitude, trip.lastPoint?.longitude)}
+                      </p>
 
                       <div className="flex items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3">
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {formatDistance(trip.totalDistanceKm)}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => openRouteReview(trip.id)}
-                          className={outlineButtonClass}
-                        >
+                        <Button variant="outline" onClick={() => openRouteReview(trip.id)}>
                           Review route
                           <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </button>
+                        </Button>
                       </div>
                     </article>
                   ))
@@ -959,32 +851,13 @@ export function OnDutyAdminView() {
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Alert type
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {alert.alertType.replace(/_/g, " ")}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Raised
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatDateTime(alert.createdAt)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Last known point
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatCoordinates(alert.lastKnownLat, alert.lastKnownLng)}
-                          </strong>
-                        </div>
-                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                        {alert.alertType.replace(/_/g, " ")}
+                        {" • "}
+                        {formatDateTime(alert.createdAt)}
+                        {" • "}
+                        {formatCoordinates(alert.lastKnownLat, alert.lastKnownLng)}
+                      </p>
                     </article>
                   ))
                 )}
@@ -1019,32 +892,15 @@ export function OnDutyAdminView() {
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Amount
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatCurrency(claim.amount)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Distance
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {claim.distanceKm.toFixed(1)} km
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500">
-                            Raised
-                          </span>
-                          <strong className="text-slate-800 dark:text-slate-100">
-                            {formatDate(claim.createdAt)}
-                          </strong>
-                        </div>
-                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                        <strong className="text-slate-800 dark:text-slate-100">
+                          {formatCurrency(claim.amount)}
+                        </strong>
+                        {" • "}
+                        {claim.distanceKm.toFixed(1)} km
+                        {" • Raised "}
+                        {formatDate(claim.createdAt)}
+                      </p>
                     </article>
                   ))
                 )}
@@ -1056,62 +912,34 @@ export function OnDutyAdminView() {
         <aside className="flex flex-col gap-6">
           <Section>
             <SectionHeader eyebrow="Manager scope" title="Desk posture" />
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  01
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  {data.summary.directReports} direct reports
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Direct reports</span>
+                <strong className="font-bold text-slate-800 dark:text-slate-100">
+                  {data.summary.directReports}
                 </strong>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  02
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  {data.summary.totalRequests} tracked requests
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Tracked requests</span>
+                <strong className="font-bold text-slate-800 dark:text-slate-100">
+                  {data.summary.totalRequests}
                 </strong>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  03
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Settlement exposure</span>
+                <strong className="font-bold text-slate-800 dark:text-slate-100">
                   {formatCurrency(data.summary.settlementExposure)}
                 </strong>
               </div>
             </div>
-          </Section>
-
-          <Section>
-            <SectionHeader eyebrow="Setup options" title="Field visit controls" />
-            <div className="space-y-2.5">
-              <article className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary)">
-                  <Clock3 className="size-4" aria-hidden="true" />
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  Request policy
-                </strong>
-              </article>
-              <article className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary)">
-                  <Route className="size-4" aria-hidden="true" />
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  Tracking rule
-                </strong>
-              </article>
-              <article className="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary)">
-                  <Coins className="size-4" aria-hidden="true" />
-                </span>
-                <strong className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  Claim rule
-                </strong>
-              </article>
-            </div>
+            <ButtonLink
+              variant="outline"
+              href="/attendance/on-duty-settings"
+              className="mt-4 w-full justify-center"
+            >
+              <Settings2 className="size-3.5" aria-hidden="true" />
+              On-duty settings
+            </ButtonLink>
           </Section>
         </aside>
       </div>
@@ -1204,14 +1032,10 @@ export function OnDutyAdminView() {
                         {formatDistance(request.totalDistanceKm)}
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => openRouteReview(request.id)}
-                          className={outlineButtonClass}
-                        >
+                        <Button variant="outline" onClick={() => openRouteReview(request.id)}>
                           <FileSearch className="size-3.5" aria-hidden="true" />
                           Review
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))
@@ -1390,22 +1214,12 @@ export function OnDutyAdminView() {
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-5">
-            <button
-              type="button"
-              onClick={() => setCreateModalOpen(false)}
-              disabled={creatingRequest}
-              className={outlineButtonClass}
-            >
+            <Button variant="outline" onClick={() => setCreateModalOpen(false)} disabled={creatingRequest}>
               Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => void submitCreateRequest()}
-              disabled={creatingRequest}
-              className={primaryButtonClass}
-            >
+            </Button>
+            <Button onClick={() => void submitCreateRequest()} disabled={creatingRequest}>
               {creatingRequest ? "Submitting..." : "Submit on-duty"}
-            </button>
+            </Button>
           </div>
         </div>
       </WorkspaceDialogLayer>
@@ -1469,28 +1283,26 @@ export function OnDutyAdminView() {
           </FieldWrap>
 
           <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
-            <button
-              type="button"
+            <Button
+              variant="outline"
               onClick={() => {
                 setRejectModalRequest(null);
                 setRejectReason("");
               }}
-              className={outlineButtonClass}
             >
               Cancel
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="destructive"
               onClick={() => {
                 if (rejectModalRequest) {
                   handleAction(rejectModalRequest.id, "reject", rejectReason);
                 }
               }}
               disabled={submittingAction != null}
-              className={destructiveButtonClass}
             >
               Reject request
-            </button>
+            </Button>
           </div>
         </div>
       </WorkspaceDialogLayer>

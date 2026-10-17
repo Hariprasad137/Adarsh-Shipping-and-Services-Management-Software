@@ -166,6 +166,9 @@ export function MonolithLogisticsLogin() {
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [needsMfa, setNeedsMfa] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
+  const [capsLockOn, setCapsLockOn] = useState(false);
+  const [emailInvalid, setEmailInvalid] = useState(false);
+  const [passwordInvalid, setPasswordInvalid] = useState(false);
   const [gameActive, setGameActive] = useState(false);
   const [gameTarget, setGameTarget] = useState<{ x: number; y: number } | null>(null);
   const gameRoundRef = useRef(0);
@@ -187,7 +190,8 @@ export function MonolithLogisticsLogin() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const motionScale = reduceMotion ? 0.35 : 1;
+    if (reduceMotion) return;
+    const motionScale = 1;
 
     const followPointer = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -373,6 +377,8 @@ export function MonolithLogisticsLogin() {
 
   function resetSubmitState() {
     setMessage("");
+    setEmailInvalid(false);
+    setPasswordInvalid(false);
     if (submitState !== "idle") setSubmitState("idle");
   }
 
@@ -383,6 +389,7 @@ export function MonolithLogisticsLogin() {
     const normalizedEmail = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setMessage("Enter a valid work email.");
+      setEmailInvalid(true);
       emailInputRef.current?.focus({ preventScroll: true });
       setMood("error");
       setPetMessage("That route looks incomplete.");
@@ -391,12 +398,15 @@ export function MonolithLogisticsLogin() {
 
     if (!password) {
       setMessage("Enter your password.");
+      setPasswordInvalid(true);
       passwordInputRef.current?.focus({ preventScroll: true });
       setMood("error");
       setPetMessage("The security code is missing.");
       return;
     }
 
+    setEmailInvalid(false);
+    setPasswordInvalid(false);
     setMessage("");
     setSubmitState("loading");
     setMood("charging");
@@ -457,6 +467,8 @@ export function MonolithLogisticsLogin() {
 
     if (!result || result.error) {
       setSubmitState("idle");
+      setEmailInvalid(true);
+      setPasswordInvalid(true);
       passwordInputRef.current?.focus({ preventScroll: true });
       setMood("error");
       setPetMessage("Access denied. Please try again.");
@@ -607,10 +619,11 @@ export function MonolithLogisticsLogin() {
                     name="email"
                     autoComplete="username"
                     inputMode="email"
+                    autoFocus
                     placeholder="name@company.com"
                     value={email}
                     disabled={busy}
-                    aria-invalid={Boolean(message && !email.includes("@"))}
+                    aria-invalid={emailInvalid}
                     aria-describedby={message ? "login-message" : undefined}
                     onFocus={() => {
                       target.current = { x: 0.7, y: -0.12 };
@@ -651,8 +664,14 @@ export function MonolithLogisticsLogin() {
                     placeholder="Enter your password"
                     value={password}
                     disabled={busy}
-                    aria-invalid={Boolean(message && !password)}
-                    aria-describedby={message ? "login-message" : undefined}
+                    aria-invalid={passwordInvalid}
+                    aria-describedby={
+                      message
+                        ? "login-message"
+                        : capsLockOn
+                          ? "caps-lock-warning"
+                          : undefined
+                    }
                     onFocus={() => {
                       passwordFocusedRef.current = true;
                       target.current = { x: -0.8, y: -0.08 };
@@ -663,6 +682,10 @@ export function MonolithLogisticsLogin() {
                       passwordFocusedRef.current = false;
                       target.current = { x: 0, y: 0 };
                       setMood("idle");
+                      setCapsLockOn(false);
+                    }}
+                    onKeyUp={(event) => {
+                      setCapsLockOn(event.getModifierState("CapsLock"));
                     }}
                     onChange={(event) => {
                       setPassword(event.target.value);
@@ -679,6 +702,11 @@ export function MonolithLogisticsLogin() {
                     {showPassword ? "●" : "◉"}
                   </button>
                 </span>
+                {capsLockOn ? (
+                  <span id="caps-lock-warning" className={styles.capsLockWarning} role="status">
+                    Caps Lock is on
+                  </span>
+                ) : null}
               </label>
 
               {needsMfa ? (

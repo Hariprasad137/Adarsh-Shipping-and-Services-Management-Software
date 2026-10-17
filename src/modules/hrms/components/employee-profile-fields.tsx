@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { NeonCheckbox } from "@/components/ui/neon-checkbox";
 
 type FieldType =
   | "TEXT"
@@ -265,52 +267,37 @@ export function EmployeeProfileFields() {
             </Field>
           </div>
         ) : null}
-        <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
-          <input
-            type="checkbox"
-            checked={form.required}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                required: event.target.checked,
-              }))
-            }
-            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
-          />
-          Required
-        </label>
-        <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
-          <input
-            type="checkbox"
-            checked={form.active}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                active: event.target.checked,
-              }))
-            }
-            className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
-          />
-          Active
-        </label>
+        <NeonCheckbox
+          label="Required"
+          checked={form.required}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              required: event.target.checked,
+            }))
+          }
+        />
+        <NeonCheckbox
+          label="Active"
+          checked={form.active}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              active: event.target.checked,
+            }))
+          }
+        />
       </div>
 
       <div className="mt-4 flex gap-2">
-        <button
-          onClick={save}
-          disabled={saving}
-          className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
-        >
+        <Button onClick={save} disabled={saving}>
           {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
           {editingId ? "Update field" : "Add field"}
-        </button>
+        </Button>
         {editingId ? (
-          <button
-            onClick={reset}
-            className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all"
-          >
+          <Button variant="outline" onClick={reset}>
             Cancel
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -338,24 +325,27 @@ export function EmployeeProfileFields() {
                   ) : null}
                 </div>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {field.section} · {field.type.toLowerCase()} · key: {field.key}
+                  {field.section} · {field.type.toLowerCase()}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="icon"
                   aria-label={`Edit ${field.label}`}
                   onClick={() => edit(field)}
-                  className="inline-flex items-center justify-center size-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <Pencil className="size-4" />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
                   aria-label={`Delete ${field.label}`}
                   onClick={() => remove(field)}
-                  className="inline-flex items-center justify-center size-9 rounded-lg border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                  className="text-rose-600 dark:text-rose-400"
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </Button>
               </div>
             </div>
           ))

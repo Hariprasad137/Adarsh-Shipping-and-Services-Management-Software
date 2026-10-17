@@ -14,7 +14,7 @@
  * structure from `@/components/monolith`. Do not add new exports here.
  */
 
-export { Card, type CardProps, type CardVariant, type CardPad } from "./ds-card";
+export { Card, type CardProps, type CardVariant, type CardPad } from "@/components/ui";
 export {
   StatusBadge,
   TrendBadge,

@@ -19,6 +19,7 @@ import {
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import type {
   SalaryRevisionStats,
   SalaryRevisionSummary,
@@ -93,6 +94,8 @@ export function SalaryRevisionsClient({
   const [expandedEmployeeId, setExpandedEmployeeId] = useState(
     initialEmployeeId ?? "",
   );
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const hasActiveCriteria =
     statusFilter !== "ALL" || sortMode !== "LATEST" || search.trim().length > 0;
 
@@ -140,6 +143,12 @@ export function SalaryRevisionsClient({
         (left.latestRevision?.effectiveSort ?? 0),
     );
   }, [search, sortMode, statusFilter, summaries]);
+
+  const { totalPages, currentPage, paginated: paginatedSummaries } = paginate(
+    filteredSummaries,
+    page,
+    rowsPerPage,
+  );
 
   return (
     <div className="space-y-4">
@@ -235,7 +244,7 @@ export function SalaryRevisionsClient({
                   No salary revisions match the current filters.
                 </OperationalTableEmpty>
               ) : (
-                filteredSummaries.map((summary) => {
+                paginatedSummaries.map((summary) => {
                   const latest = summary.latestRevision;
                   const hasHistory = summary.revisions.length > 1;
                   const isExpanded = expandedEmployeeId === summary.userId;
@@ -427,6 +436,20 @@ export function SalaryRevisionsClient({
             </tbody>
           </OperationalTable>
         </OperationalDataTableWrap>
+        <div className="px-5 py-4">
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredSummaries.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="salary revisions"
+          />
+        </div>
       </div>
     </div>
   );

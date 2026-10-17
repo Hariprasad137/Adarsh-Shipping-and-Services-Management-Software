@@ -849,6 +849,7 @@ export async function listReimbursementClaims(orgId: string, status?: string) {
       onDutyRequest: { select: { id: true, fromDate: true, toDate: true, purpose: true, totalDistanceKm: true } },
     },
     orderBy: { createdAt: "desc" },
+    take: 200,
   });
 }
 

@@ -23,6 +23,7 @@ import {
   createCustomerAdvanceRequestAction,
 } from "@/modules/accounting/customer-advance-actions";
 import { formatAccountingMoney } from "@/modules/accounting/operational-helpers";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 const cardClass =
   "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
@@ -331,6 +332,9 @@ export function CustomerAdvancesClient({
     {},
   );
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(requests, page, rowsPerPage);
 
   const totals = useMemo(
     () => ({
@@ -564,7 +568,7 @@ export function CustomerAdvancesClient({
                 No retainer or advance requests have been recorded yet.
               </AccountingEmptyTableRow>
             ) : (
-              requests.map((row) => (
+              paginated.map((row) => (
                 <tr key={row.id}>
                   <td>
                     <div>
@@ -695,6 +699,18 @@ export function CustomerAdvancesClient({
             )}
           </tbody>
         </AccountingTable>
+        <ListPagination
+          page={currentPage}
+          totalPages={totalPages}
+          totalItems={requests.length}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setPage}
+          onRowsPerPageChange={(value) => {
+            setRowsPerPage(value);
+            setPage(1);
+          }}
+          itemLabel="requests"
+        />
       </AccountingSection>
 
       <AccountingSection

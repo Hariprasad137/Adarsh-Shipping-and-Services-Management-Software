@@ -510,6 +510,7 @@ export async function getHRLetterRequests(orgId: string, userId: string, roleKey
       where: { orgId },
       include: { user: { select: { id: true, name: true, email: true, employeeNumber: true } } },
       orderBy: { createdAt: "desc" },
+      take: 200,
     });
   }
 
@@ -517,6 +518,7 @@ export async function getHRLetterRequests(orgId: string, userId: string, roleKey
     where: { orgId, userId },
     include: { user: { select: { id: true, name: true, email: true, employeeNumber: true } } },
     orderBy: { createdAt: "desc" },
+    take: 200,
   });
 }
 

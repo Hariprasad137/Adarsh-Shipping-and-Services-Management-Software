@@ -170,6 +170,7 @@ export async function listRecurringSalesInvoiceProfiles(orgId: string) {
       },
     },
     orderBy: [{ nextInvoiceDate: "asc" }, { createdAt: "desc" }],
+    take: 200,
   });
 
   const today = new Date();

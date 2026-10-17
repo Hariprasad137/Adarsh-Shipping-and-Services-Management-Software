@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
 import { updateTicketStatusAction, assignTicketAction } from "./actions";
 import { MessageSquare, User, Calendar, ArrowRight, Shield } from "lucide-react";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type UserBasic = {
   id: string;
@@ -63,6 +64,8 @@ export function TicketsClient({ initialTickets, admins, isAdmin }: TicketsClient
   const [searchTerm, setSearchTerm] = useState("");
   const [statusPending, startStatusTransition] = useTransition();
   const [assignPending, startAssignTransition] = useTransition();
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   function handleStatusChange(ticketId: string, newStatus: string) {
     startStatusTransition(async () => {
@@ -117,6 +120,12 @@ export function TicketsClient({ initialTickets, admins, isAdmin }: TicketsClient
       ticket.raisedBy.name.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesStatus && matchesPriority && matchesSearch;
   });
+
+  const { totalPages, currentPage, paginated: paginatedTickets } = paginate(
+    filteredTickets,
+    page,
+    rowsPerPage,
+  );
 
   return (
     <div className="space-y-4">
@@ -173,7 +182,7 @@ export function TicketsClient({ initialTickets, admins, isAdmin }: TicketsClient
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredTickets.map((ticket) => (
+          {paginatedTickets.map((ticket) => (
             <div
               key={ticket.id}
               className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs border-l-4 transition-shadow hover:shadow-sm p-5 ${
@@ -286,6 +295,18 @@ export function TicketsClient({ initialTickets, admins, isAdmin }: TicketsClient
               </div>
             </div>
           ))}
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredTickets.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="tickets"
+          />
         </div>
       )}
     </div>

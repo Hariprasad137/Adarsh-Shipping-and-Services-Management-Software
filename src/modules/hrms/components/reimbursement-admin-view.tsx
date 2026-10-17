@@ -35,6 +35,7 @@ import {
   OperationalTableHead,
 } from "@/components/data-display/operational-data-table";
 import { NativeSelect } from "@/components/ui/native-select";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type ReimbursementClaim = {
   id: string;
@@ -378,6 +379,8 @@ export function ReimbursementAdminView() {
   const [rejectReason, setRejectReason] = useState("");
   const [claimPendingRejection, setClaimPendingRejection] =
     useState<ReimbursementClaim | null>(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -456,6 +459,12 @@ export function ReimbursementAdminView() {
       return matchesQuery && matchesClaimFilter(claim, claimFilter);
     });
   }, [claimFilter, claims, query]);
+
+  const { totalPages, currentPage, paginated: paginatedClaims } = paginate(
+    filteredClaims,
+    page,
+    rowsPerPage,
+  );
 
   const selectedClaim =
     filteredClaims.find((claim) => claim.id === selectedClaimId) ||
@@ -1057,7 +1066,7 @@ export function ReimbursementAdminView() {
                       No reimbursement claims match the current queue filter.
                     </OperationalTableEmpty>
                   ) : (
-                    filteredClaims.map((claim) => (
+                    paginatedClaims.map((claim) => (
                       <tr
                         key={claim.id}
                         className={claim.id === selectedClaimId ? "bg-(--frappe-primary-soft)" : ""}
@@ -1122,6 +1131,18 @@ export function ReimbursementAdminView() {
 
             <OperationalDataTableFooter
               summary={`${filteredClaims.length} of ${claims.length} claim${claims.length === 1 ? "" : "s"} visible`}
+            />
+            <ListPagination
+              page={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredClaims.length}
+              rowsPerPage={rowsPerPage}
+              onPageChange={setPage}
+              onRowsPerPageChange={(value) => {
+                setRowsPerPage(value);
+                setPage(1);
+              }}
+              itemLabel="claims"
             />
           </OperationalDataTable>
 

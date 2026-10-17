@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { apiError, requirePermission } from "@/lib/rbac";
-import { getAccountingItem } from "@/modules/accounting/item-master";
+import { itemFormSchema } from "@/lib/items/validation";
+import { getAccountingItem, updateAccountingItem } from "@/modules/accounting/item-master";
 
 async function getAccountingItemsSession() {
   const session = await auth();
@@ -42,6 +43,36 @@ export async function GET(
       );
     }
 
+    return NextResponse.json({ ok: true, data });
+  } catch (error) {
+    return apiError(error);
+  }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { session, response } = await getAccountingItemsSession();
+    if (response) return response;
+
+    const { id } = await params;
+    const parsed = itemFormSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.issues[0]?.message ?? "Invalid item payload",
+          },
+        },
+        { status: 400 },
+      );
+    }
+
+    const data = await updateAccountingItem(session!.user.orgId!, id, parsed.data);
     return NextResponse.json({ ok: true, data });
   } catch (error) {
     return apiError(error);

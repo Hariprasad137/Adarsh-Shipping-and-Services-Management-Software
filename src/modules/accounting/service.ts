@@ -2462,7 +2462,7 @@ export async function validatePostingDateNotLocked(orgId: string, date: Date | s
 
 // 2. Quotation Preparation Services
 export async function listQuotations(orgId: string) {
-  const result = await listAccountingQuotations(orgId);
+  const result = await listAccountingQuotations(orgId, { pageSize: 100 });
   return result.items;
 }
 
@@ -2644,7 +2644,8 @@ export async function listCustomerNotes(orgId: string) {
       customer: { select: { name: true } },
       originalInvoice: { select: { invoiceNumber: true } },
     },
-    orderBy: { postingDate: "desc" }
+    orderBy: { postingDate: "desc" },
+    take: 200,
   });
 }
 
@@ -2814,7 +2815,8 @@ export async function listVendorNotes(orgId: string) {
       vendor: { select: { name: true } },
       originalInvoice: { select: { invoiceNumber: true } },
     },
-    orderBy: { postingDate: "desc" }
+    orderBy: { postingDate: "desc" },
+    take: 200,
   });
 }
 

@@ -121,6 +121,7 @@ export async function listRecurringExpenseProfiles(orgId: string) {
       },
     },
     orderBy: [{ nextDueDate: "asc" }, { createdAt: "desc" }],
+    take: 200,
   });
 
   const today = new Date();

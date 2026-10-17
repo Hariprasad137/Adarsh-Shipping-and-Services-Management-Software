@@ -102,6 +102,7 @@ export async function listCustomerAdvanceRequests(
       },
     },
     orderBy: [{ postingDate: "desc" }, { createdAt: "desc" }],
+    take: 200,
   });
 
   const paymentEntryIds = requests.flatMap((request) =>

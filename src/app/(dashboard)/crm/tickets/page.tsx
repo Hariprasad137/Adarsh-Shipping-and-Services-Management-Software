@@ -43,6 +43,7 @@ export default async function TicketsPage() {
     where: isAdmin
       ? { raisedBy: { orgId } }
       : { raisedById: session.user.id },
+    take: 200,
     orderBy: [
       { status: "asc" }, // open first
       { createdAt: "desc" },

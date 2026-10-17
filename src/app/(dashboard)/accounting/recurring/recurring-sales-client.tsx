@@ -23,6 +23,7 @@ import {
   resumeRecurringSalesInvoiceProfileAction,
   skipRecurringSalesInvoiceOccurrenceAction,
 } from "@/modules/accounting/recurring-sales-invoice-actions";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 const cardClass =
   "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
@@ -326,6 +327,9 @@ export function RecurringSalesClient({
   const [subject, setSubject] = useState("");
   const [remarks, setRemarks] = useState("");
   const [lines, setLines] = useState<ProfileLine[]>([EMPTY_LINE()]);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(profiles, page, rowsPerPage);
 
   const estimatedTotals = useMemo(() => {
     const subtotal = lines.reduce(
@@ -589,7 +593,7 @@ export function RecurringSalesClient({
             </tr>
           </thead>
           <tbody>
-            {profiles.length ? profiles.map((profile) => (
+            {profiles.length ? paginated.map((profile) => (
               <tr key={profile.id}>
                 <td>
                   <strong className="text-slate-900 dark:text-slate-100">{profile.profileName}</strong>
@@ -712,6 +716,20 @@ export function RecurringSalesClient({
             )}
           </tbody>
         </AccountingTable>
+        {profiles.length > 0 ? (
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={profiles.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="profiles"
+          />
+        ) : null}
       </AccountingSection>
     </div>
   );

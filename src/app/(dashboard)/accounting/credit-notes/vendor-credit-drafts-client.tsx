@@ -8,6 +8,7 @@ import { toast } from "@/modules/notifications/client";
 
 import { submitVendorNoteAction } from "@/modules/accounting/actions";
 import { formatAccountingMoney } from "@/modules/accounting/operational-helpers";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 const tableHeadClass =
   "text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 px-3 py-2 bg-slate-50 dark:bg-slate-800/40";
@@ -64,6 +65,9 @@ export function VendorCreditDraftsClient({
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(notes, page, rowsPerPage);
 
   async function submitDraft(id: string) {
     setBusyId(id);
@@ -105,7 +109,7 @@ export function VendorCreditDraftsClient({
               </td>
             </tr>
           ) : (
-            notes.map((note) => (
+            paginated.map((note) => (
               <tr key={note.id}>
                 <td className={tableCellClass}>
                   <p className="font-medium text-slate-900 dark:text-slate-100">
@@ -156,6 +160,22 @@ export function VendorCreditDraftsClient({
           )}
         </tbody>
       </table>
+      {notes.length > 0 ? (
+        <div className="px-3 py-3 border-t border-slate-200/90 dark:border-slate-800">
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={notes.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="notes"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

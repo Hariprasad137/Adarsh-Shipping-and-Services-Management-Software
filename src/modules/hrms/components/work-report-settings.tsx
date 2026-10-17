@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { NeonCheckbox } from "@/components/ui/neon-checkbox";
 
 type FieldType = "TEXT" | "TEXTAREA" | "NUMBER" | "DATE" | "SELECT" | "BOOLEAN";
 
@@ -263,37 +265,31 @@ export function WorkReportSettings() {
               </select>
             </SettingField>
 
-            <label className="flex items-start gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 p-3 text-xs text-slate-800 dark:text-slate-100">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
-                checked={settings.requireApprovedReportForOt}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    requireApprovedReportForOt: event.target.checked,
-                  }))
-                }
-              />
-              <span>
-                <span className="block font-semibold">
-                  Require an approved report for daily OT
+            <NeonCheckbox
+              checked={settings.requireApprovedReportForOt}
+              onChange={(event) =>
+                setSettings((current) => ({
+                  ...current,
+                  requireApprovedReportForOt: event.target.checked,
+                }))
+              }
+              label={
+                <span>
+                  <span className="block font-semibold">
+                    Require an approved report for daily OT
+                  </span>
+                  <span className="mt-1 block leading-relaxed text-slate-500 dark:text-slate-400">
+                    OT is zero for that day until the report completes every
+                    configured approval level.
+                  </span>
                 </span>
-                <span className="mt-1 block leading-relaxed text-slate-500 dark:text-slate-400">
-                  OT is zero for that day until the report completes every
-                  configured approval level.
-                </span>
-              </span>
-            </label>
+              }
+            />
 
-            <button
-              onClick={saveSettings}
-              disabled={savingSettings}
-              className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
-            >
+            <Button onClick={saveSettings} disabled={savingSettings}>
               <Save className="size-4" />
               {savingSettings ? "Saving…" : "Save workflow"}
-            </button>
+            </Button>
           </div>
 
           <div className="mt-6 border-t border-slate-200/90 dark:border-slate-800 pt-5">
@@ -369,51 +365,41 @@ export function WorkReportSettings() {
                   />
                 </SettingField>
               ) : null}
-              <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
-                <input
-                  type="checkbox"
-                  checked={fieldForm.required}
-                  onChange={(event) =>
-                    setFieldForm((current) => ({
-                      ...current,
-                      required: event.target.checked,
-                    }))
-                  }
-                  className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
-                />
-                Required
-              </label>
-              <label className="flex items-center gap-2 text-xs text-slate-800 dark:text-slate-100">
-                <input
-                  type="checkbox"
-                  checked={fieldForm.active}
-                  onChange={(event) =>
-                    setFieldForm((current) => ({
-                      ...current,
-                      active: event.target.checked,
-                    }))
-                  }
-                  className="size-4 rounded border-slate-300 dark:border-slate-600 accent-(--frappe-primary)"
-                />
-                Active
-              </label>
+              <NeonCheckbox
+                label="Required"
+                checked={fieldForm.required}
+                onChange={(event) =>
+                  setFieldForm((current) => ({
+                    ...current,
+                    required: event.target.checked,
+                  }))
+                }
+              />
+              <NeonCheckbox
+                label="Active"
+                checked={fieldForm.active}
+                onChange={(event) =>
+                  setFieldForm((current) => ({
+                    ...current,
+                    active: event.target.checked,
+                  }))
+                }
+              />
             </div>
 
             <div className="mt-4 flex gap-2">
-              <button
-                onClick={saveField}
-                disabled={savingField}
-                className="inline-flex items-center gap-1.5 py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.99] disabled:opacity-60"
-              >
+              <Button onClick={saveField} disabled={savingField}>
                 {editingId ? (
                   <Pencil className="size-4" />
                 ) : (
                   <Plus className="size-4" />
                 )}
                 {editingId ? "Update field" : "Add field"}
-              </button>
+              </Button>
               {editingId ? (
-                <button onClick={resetField} className="py-2.5 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl transition-all">Cancel</button>
+                <Button variant="outline" onClick={resetField}>
+                  Cancel
+                </Button>
               ) : null}
             </div>
 
@@ -445,24 +431,27 @@ export function WorkReportSettings() {
                         ) : null}
                       </div>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {field.type.toLowerCase()} · key: {field.key}
+                        {field.type.toLowerCase()}
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="icon"
                         aria-label={`Edit ${field.label}`}
                         onClick={() => editField(field)}
-                        className="inline-flex items-center justify-center size-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                       >
                         <Pencil className="size-4" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
                         aria-label={`Delete ${field.label}`}
                         onClick={() => removeField(field)}
-                        className="inline-flex items-center justify-center size-9 rounded-lg border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                        className="text-rose-600 dark:text-rose-400"
                       >
                         <Trash2 className="size-4" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))

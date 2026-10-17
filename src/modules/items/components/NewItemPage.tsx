@@ -8,8 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@/modules/notifications/client";
 
 import { itemFormSchema, type ItemFormSchema } from "@/lib/items/validation";
-import { saveCustomItem, generateItemId } from "@/lib/items/item-store";
-import type { ItemListItem } from "@/lib/items/types";
+import { createAccountingItemRequest } from "@/lib/items/accounting-item-client";
 import { ItemFormHeader } from "@/modules/items/components/ItemFormHeader";
 import { InventoryInfoBanner } from "@/modules/items/components/InventoryInfoBanner";
 import { ItemPrimaryInfoSection } from "@/modules/items/components/ItemPrimaryInfoSection";
@@ -67,27 +66,11 @@ export function NewItemPage({ backPath = "/crm/items" }: NewItemPageProps) {
   const handleSave = form.handleSubmit(async (data) => {
     setIsSubmitting(true);
     try {
-      console.log("Item payload:", data);
-      const newItem: ItemListItem = {
-        id: generateItemId(),
-        name: data.name,
-        sku: data.sku || undefined,
-        purchaseDescription: data.purchaseDescription || undefined,
-        purchaseRate: data.costPrice ?? 0,
-        description: data.salesDescription || undefined,
-        rate: data.sellingPrice,
-        hsnSac: data.hsnSac || undefined,
-        usageUnit: data.unit || undefined,
-        type: data.type,
-        taxPreference: data.taxPreference,
-        status: "Active",
-        priceList: data.priceList,
-        priceListAuto: data.priceListAuto,
-      };
-      saveCustomItem(newItem);
-      await new Promise((r) => setTimeout(r, 400));
+      await createAccountingItemRequest(data);
       toast.success("Item saved");
       router.push(backPath);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save item");
     } finally {
       setIsSubmitting(false);
     }
@@ -96,27 +79,11 @@ export function NewItemPage({ backPath = "/crm/items" }: NewItemPageProps) {
   const handleSaveAndNew = form.handleSubmit(async (data) => {
     setIsSubmitting(true);
     try {
-      console.log("Item payload:", data);
-      const newItem: ItemListItem = {
-        id: generateItemId(),
-        name: data.name,
-        sku: data.sku || undefined,
-        purchaseDescription: data.purchaseDescription || undefined,
-        purchaseRate: data.costPrice ?? 0,
-        description: data.salesDescription || undefined,
-        rate: data.sellingPrice,
-        hsnSac: data.hsnSac || undefined,
-        usageUnit: data.unit || undefined,
-        type: data.type,
-        taxPreference: data.taxPreference,
-        status: "Active",
-        priceList: data.priceList,
-        priceListAuto: data.priceListAuto,
-      };
-      saveCustomItem(newItem);
-      await new Promise((r) => setTimeout(r, 400));
+      await createAccountingItemRequest(data);
       toast.success("Item saved");
       form.reset(DEFAULT_VALUES);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save item");
     } finally {
       setIsSubmitting(false);
     }

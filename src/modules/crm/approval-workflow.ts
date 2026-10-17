@@ -2115,6 +2115,7 @@ export async function getPendingApprovals(orgId: string) {
       ],
     },
     orderBy: { submittedAt: "asc" },
+    take: 200,
     select: {
       id: true,
       invoiceNumber: true,

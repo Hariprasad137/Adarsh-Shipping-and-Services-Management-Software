@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CircleDollarSign, RefreshCcw, Send, TrendingUp, AlertTriangle } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type EmployeeOption = {
   id: string;
@@ -125,6 +126,8 @@ export function CrmIncentivesClient({
   const [rows, setRows] = useState(initialIncentives);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [form, setForm] = useState({
     employeeId: employees[0]?.id ?? "",
     incentiveType: INCENTIVE_TYPES[0],
@@ -150,6 +153,12 @@ export function CrmIncentivesClient({
       right.createdAt.localeCompare(left.createdAt),
     );
   }, [rows]);
+
+  const { totalPages, currentPage, paginated: paginatedRows } = paginate(
+    sortedRows,
+    page,
+    rowsPerPage,
+  );
 
   async function refresh() {
     setLoading(true);
@@ -443,7 +452,7 @@ export function CrmIncentivesClient({
                     </td>
                   </tr>
                 ) : (
-                  sortedRows.map((row) => (
+                  paginatedRows.map((row) => (
                     <tr key={row.id}>
                       <td className="py-2.5 pr-3">
                         <div className="grid gap-0.5">
@@ -473,6 +482,20 @@ export function CrmIncentivesClient({
                 )}
               </tbody>
             </table>
+            <div className="pt-3">
+              <ListPagination
+                page={currentPage}
+                totalPages={totalPages}
+                totalItems={sortedRows.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={setPage}
+                onRowsPerPageChange={(value) => {
+                  setRowsPerPage(value);
+                  setPage(1);
+                }}
+                itemLabel="incentive entries"
+              />
+            </div>
           </div>
         </div>
       </div>

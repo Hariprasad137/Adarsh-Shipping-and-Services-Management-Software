@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "@/modules/notifications/client";
 import { updateDealStageAction, deleteDealAction } from "@/modules/crm/actions";
 import { List, Kanban, Search, Plus, Eye, Trash2 } from "lucide-react";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 interface Deal {
   id: string;
@@ -49,6 +50,8 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
   const [viewMode, setViewMode] = useState<"KANBAN" | "LIST">("KANBAN");
   const [searchQuery, setSearchQuery] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const filteredDeals = useMemo(() => {
     return deals.filter((d) => {
@@ -66,6 +69,12 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
     const wonCount = deals.filter((d) => d.stage === "WON").length;
     return { totalPipeline, totalForecast, openCount: openDeals.length, wonCount };
   }, [deals]);
+
+  const { totalPages, currentPage, paginated: paginatedDeals } = paginate(
+    filteredDeals,
+    page,
+    rowsPerPage,
+  );
 
   const handleStageChange = async (dealId: string, newStage: string) => {
     setUpdatingId(dealId);
@@ -269,7 +278,7 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredDeals.map((deal) => (
+                  {paginatedDeals.map((deal) => (
                     <tr
                       key={deal.id}
                       className="border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
@@ -343,6 +352,20 @@ export function DealsClient({ initialDeals }: DealsClientProps) {
                   ))}
                 </tbody>
               </table>
+              <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+                <ListPagination
+                  page={currentPage}
+                  totalPages={totalPages}
+                  totalItems={filteredDeals.length}
+                  rowsPerPage={rowsPerPage}
+                  onPageChange={setPage}
+                  onRowsPerPageChange={(value) => {
+                    setRowsPerPage(value);
+                    setPage(1);
+                  }}
+                  itemLabel="deals"
+                />
+              </div>
             </div>
           )}
         </div>

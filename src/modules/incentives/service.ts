@@ -6,6 +6,7 @@ export async function listIncentiveEntries(orgId: string) {
   return db.incentiveEntry.findMany({
     where: { orgId },
     orderBy: [{ eligibleDate: "desc" }, { createdAt: "desc" }],
+    take: 200,
     include: {
       employee: {
         select: {

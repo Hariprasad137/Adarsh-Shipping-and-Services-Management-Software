@@ -76,6 +76,20 @@ export async function createAccountingItemRequest(data: ItemFormSchema) {
   return payload.data;
 }
 
+export async function updateAccountingItemRequest(id: string, data: ItemFormSchema) {
+  const response = await fetch(`/api/accounting/items/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, "Failed to update item"));
+  }
+
+  const payload = await readJson<ApiSuccess<ItemListItem>>(response);
+  return payload.data;
+}
+
 export async function updateAccountingItemsStatusRequest(
   ids: string[],
   status: "Active" | "Inactive",
@@ -90,6 +104,13 @@ export async function updateAccountingItemsStatusRequest(
       await readApiError(response, "Failed to update item statuses"),
     );
   }
+}
+
+export async function searchAccountingItems(query: string, limit = 10): Promise<ItemListItem[]> {
+  const q = query.trim().toLowerCase();
+  const all = await fetchAccountingItems({ activeOnly: true });
+  if (!q) return all.slice(0, limit);
+  return all.filter((i) => i.name.toLowerCase().includes(q)).slice(0, limit);
 }
 
 export async function deleteAccountingItemsRequest(ids: string[]) {

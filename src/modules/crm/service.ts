@@ -595,6 +595,7 @@ export async function listActivities(orgId: string, filters?: { type?: string; r
 
   return db.crmActivity.findMany({
     where,
+    take: 200,
     orderBy: { createdAt: "desc" },
     include: {
       owner: { select: { id: true, name: true } },
@@ -656,6 +657,7 @@ export async function listProducts(orgId: string, filters?: { search?: string })
 
   return db.crmProduct.findMany({
     where,
+    take: 200,
     orderBy: { name: "asc" },
   });
 }
@@ -678,6 +680,7 @@ export async function listVendors(orgId: string, filters?: { search?: string }) 
   return db.crmVendor.findMany({
     where,
     orderBy: { name: "asc" },
+    take: 200,
   });
 }
 

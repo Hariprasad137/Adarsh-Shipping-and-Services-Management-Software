@@ -6,6 +6,7 @@ import {ClipboardList,CheckCircle2,XCircle,RotateCcw,Clock,TrendingUp,FileText,S
 import { ApprovalStatusBadge } from "@/modules/crm/components/ApprovalActionBar";
 import {actionApproveDocument,actionRequestRework,actionDeclineDocument,} from "@/modules/crm/approval-actions";
 import { toast } from "@/modules/notifications/client";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type PendingItem = {
   id: string;
@@ -65,9 +66,13 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
   const [reworkNote, setReworkNote] = useState("");
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const filtered =
     filterType === "all" ? pending : pending.filter((p) => p.type === filterType);
+
+  const { totalPages, currentPage, paginated } = paginate(filtered, page, rowsPerPage);
 
   function approve(id: string) {
     setActing(id);
@@ -180,7 +185,7 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((item) => {
+          {paginated.map((item) => {
             const canAct = canActOn(item.type, caps);
             const isReworkOpen = reworkId === item.id;
             const isActing = acting === item.id && isPending;
@@ -292,6 +297,18 @@ export default function ApprovalsClient({ pending, metrics, caps }: ApprovalsCli
               </div>
             );
           })}
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="approvals"
+          />
         </div>
       )}
     </div>

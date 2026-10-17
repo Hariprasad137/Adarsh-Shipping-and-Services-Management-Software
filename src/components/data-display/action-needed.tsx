@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
-import { Card } from "@/components/ds/ds-card";
+import { Card } from "@/components/ui";
 import { DsButtonLink } from "@/components/ds/ds-button";
 import { SectionHeader } from "@/components/ds/section-header";
 import { cn } from "@/lib/utils";
@@ -114,7 +114,12 @@ export function ActionNeeded({
       : 0;
 
   return (
-    <Card as="section" className={cn("mnx-action-needed", className)} aria-labelledby="action-needed-title">
+    <Card
+      as="section"
+      variant="flat"
+      className={cn("ds-card", "mnx-action-needed", className)}
+      aria-labelledby="action-needed-title"
+    >
       <div className="mnx-action-needed-header">
         <SectionHeader
           title={<span id="action-needed-title">{title}</span>}

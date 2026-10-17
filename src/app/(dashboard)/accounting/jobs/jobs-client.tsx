@@ -16,6 +16,7 @@ import {
   createJobCostingAction,
   getJobCostingAction,
 } from "@/modules/accounting/actions";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 const cardClass =
   "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs";
@@ -299,6 +300,9 @@ export function JobsClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const { totalPages, currentPage, paginated } = paginate(jobs, page, rowsPerPage);
   const totalContractValue = jobs.reduce(
     (sum, job) => sum + job.contractValue,
     0,
@@ -394,7 +398,7 @@ export function JobsClient({
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {jobs.map((job) => (
+          {paginated.map((job) => (
             <AccountingRecordCard
               disabled={loadingDetails}
               key={job.id}
@@ -442,6 +446,20 @@ export function JobsClient({
             </AccountingRecordCard>
           ))}
         </div>
+        {jobs.length > 0 ? (
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={jobs.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="jobs"
+          />
+        ) : null}
       </AccountingSection>
 
       <AccountingDialog

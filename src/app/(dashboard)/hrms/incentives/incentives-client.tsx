@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type IncentiveRow = {
   id: string;
@@ -100,11 +101,15 @@ export function HrmsIncentivesClient({
   const [filter, setFilter] = useState("ALL");
   const [hrNotes, setHrNotes] = useState(initialIncentives[0]?.hrNotes ?? "");
   const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>("REVIEWED");
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const filteredRows = useMemo(() => {
     if (filter === "ALL") return rows;
     return rows.filter((row) => row.status === filter);
   }, [filter, rows]);
+
+  const { totalPages, currentPage, paginated } = paginate(filteredRows, page, rowsPerPage);
 
   const selected =
     rows.find((row) => row.id === selectedId) ??
@@ -262,7 +267,7 @@ export function HrmsIncentivesClient({
                       </td>
                     </tr>
                   ) : (
-                    filteredRows.map((row) => (
+                    paginated.map((row) => (
                       <tr key={row.id}>
                         <td className="px-4 py-2.5">
                           <div className="space-y-0.5">
@@ -304,6 +309,18 @@ export function HrmsIncentivesClient({
                 </tbody>
               </table>
             </div>
+            <ListPagination
+              page={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredRows.length}
+              rowsPerPage={rowsPerPage}
+              onPageChange={setPage}
+              onRowsPerPageChange={(value) => {
+                setRowsPerPage(value);
+                setPage(1);
+              }}
+              itemLabel="incentive entries"
+            />
           </div>
         </div>
 

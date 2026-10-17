@@ -25,6 +25,7 @@ import {
 import { toast } from "@/modules/notifications/client";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 import { finalizePayrollBatchAction } from "@/modules/accounting/actions";
 import { approvePayrollRunAction } from "@/modules/hrms/payroll-actions";
 import type {
@@ -199,6 +200,8 @@ export function PayrollClient({
   const [statusFilter, setStatusFilter] = useState<"ALL" | "READY" | "REVIEW">(
     "ALL",
   );
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const periodOptions = useMemo(
     () => buildPeriodOptions(workspace.period.key),
@@ -219,6 +222,12 @@ export function PayrollClient({
       return matchesSearch && matchesStatus;
     });
   }, [search, statusFilter, workspace.rows]);
+
+  const { totalPages, currentPage, paginated: paginatedRows } = paginate(
+    filteredRows,
+    page,
+    rowsPerPage,
+  );
 
   const selectedPeriod = searchParams.get("period") ?? workspace.period.key;
 
@@ -835,7 +844,7 @@ export function PayrollClient({
                     </td>
                   </tr>
                 ) : (
-                  filteredRows.map((row) => (
+                  paginatedRows.map((row) => (
                     <tr key={row.employeeId}>
                       <td className="px-4 py-2.5">
                         <div className="space-y-1">
@@ -916,6 +925,18 @@ export function PayrollClient({
               </tbody>
             </table>
           </div>
+          <ListPagination
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredRows.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setRowsPerPage(value);
+              setPage(1);
+            }}
+            itemLabel="payroll rows"
+          />
         </Section>
 
         <div className="space-y-6">

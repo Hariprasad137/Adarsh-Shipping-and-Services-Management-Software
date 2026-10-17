@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { getAllItems, deleteItems, updateItemsStatus, saveCustomItem, generateItemId } from "@/lib/items/item-store";
+import {
+  fetchAccountingItems,
+  deleteAccountingItemsRequest,
+  updateAccountingItemsStatusRequest,
+  createAccountingItemRequest,
+} from "@/lib/items/accounting-item-client";
 import type { ItemFilter, ItemListItem } from "@/lib/items/types";
 import { ItemsToolbar } from "@/modules/items/components/ItemsToolbar";
 import { ItemsTable } from "@/modules/items/components/ItemsTable";
@@ -44,9 +49,16 @@ export function ItemsListPage({ basePath = "/crm/items" }: ItemsListPageProps) {
   const [perPage, setPerPage] = useState(25);
   const [items, setItems] = useState<ItemListItem[]>([]);
 
+  const reloadItems = async () => {
+    try {
+      setItems(await fetchAccountingItems());
+    } catch {
+      toast.error("Could not load items.");
+    }
+  };
+
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setItems(getAllItems());
+    void reloadItems();
   }, []);
 
   const filtered = useMemo(() => applyFilter(items, filter, search), [items, filter, search]);
@@ -94,38 +106,50 @@ export function ItemsListPage({ basePath = "/crm/items" }: ItemsListPageProps) {
   const [editingItem, setEditingItem] = useState<ItemListItem | undefined>(undefined);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const handleAction = (action: string) => {
+  const handleAction = async (action: string) => {
     const selectedList = Array.from(selectedIds);
     if (action === "Refresh") {
-      setItems(getAllItems());
+      await reloadItems();
       toast.success("Items list refreshed");
     } else if (action === "Mark as Active") {
       if (selectedList.length === 0) {
         toast.error("No items selected");
         return;
       }
-      updateItemsStatus(selectedList, "Active");
-      setItems(getAllItems());
-      setSelectedIds(new Set());
-      toast.success("Selected items marked as Active");
+      try {
+        await updateAccountingItemsStatusRequest(selectedList, "Active");
+        await reloadItems();
+        setSelectedIds(new Set());
+        toast.success("Selected items marked as Active");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Could not update items");
+      }
     } else if (action === "Mark as Inactive") {
       if (selectedList.length === 0) {
         toast.error("No items selected");
         return;
       }
-      updateItemsStatus(selectedList, "Inactive");
-      setItems(getAllItems());
-      setSelectedIds(new Set());
-      toast.success("Selected items marked as Inactive");
+      try {
+        await updateAccountingItemsStatusRequest(selectedList, "Inactive");
+        await reloadItems();
+        setSelectedIds(new Set());
+        toast.success("Selected items marked as Inactive");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Could not update items");
+      }
     } else if (action === "Delete Selected") {
       if (selectedList.length === 0) {
         toast.error("No items selected");
         return;
       }
-      deleteItems(selectedList);
-      setItems(getAllItems());
-      setSelectedIds(new Set());
-      toast.success("Selected items deleted");
+      try {
+        await deleteAccountingItemsRequest(selectedList);
+        await reloadItems();
+        setSelectedIds(new Set());
+        toast.success("Selected items deleted");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Could not delete items");
+      }
     } else if (action === "Export Items") {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(items, null, 2));
       const downloadAnchor = document.createElement("a");
@@ -143,36 +167,43 @@ export function ItemsListPage({ basePath = "/crm/items" }: ItemsListPageProps) {
         const file = (e.target as HTMLInputElement).files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (event) => {
+        reader.onload = async (event) => {
           try {
             const parsedItems = JSON.parse(event.target?.result as string);
-            if (Array.isArray(parsedItems)) {
-              parsedItems.forEach((item: Partial<ItemListItem>) => {
-                if (item.name) {
-                  const newItem: ItemListItem = {
-                    id: item.id || generateItemId(),
-                    name: item.name,
-                    sku: item.sku || undefined,
-                    purchaseDescription: item.purchaseDescription || undefined,
-                    purchaseRate: item.purchaseRate || 0,
-                    description: item.description || undefined,
-                    rate: item.rate || 0,
-                    hsnSac: item.hsnSac || undefined,
-                    usageUnit: item.usageUnit || undefined,
-                    type: item.type || "Service",
-                    taxPreference: item.taxPreference || "Taxable",
-                    status: item.status || "Active",
-                  };
-                  saveCustomItem(newItem);
-                }
-              });
-              toast.success("Items imported successfully");
-              setItems(getAllItems());
-            } else {
+            if (!Array.isArray(parsedItems)) {
               toast.error("Invalid file format. Expected an array of items.");
+              return;
             }
+            let imported = 0;
+            for (const item of parsedItems as Partial<ItemListItem>[]) {
+              if (!item.name) continue;
+              await createAccountingItemRequest({
+                name: item.name,
+                salesInformation: true,
+                type: item.type || "Service",
+                unit: item.usageUnit || "",
+                sku: item.sku || "",
+                hsnSac: item.hsnSac || "",
+                taxPreference: item.taxPreference || "Taxable",
+                taxRate: "",
+                exemptionReason: "",
+                sellingPrice: item.rate || 0,
+                salesAccount: "Sales",
+                salesDescription: item.description || "",
+                purchaseInformation: Boolean(item.purchaseRate),
+                costPrice: item.purchaseRate || 0,
+                purchaseAccount: "",
+                purchaseDescription: item.purchaseDescription || "",
+                inventoryTracking: false,
+                priceList: [],
+                priceListAuto: true,
+              });
+              imported += 1;
+            }
+            toast.success(`${imported} item(s) imported successfully`);
+            await reloadItems();
           } catch {
-            toast.error("Failed to parse JSON file.");
+            toast.error("Failed to import items.");
           }
         };
         reader.readAsText(file);
@@ -228,7 +259,7 @@ export function ItemsListPage({ basePath = "/crm/items" }: ItemsListPageProps) {
         }}
         itemToEdit={editingItem}
         onSaveSuccess={() => {
-          setItems(getAllItems());
+          void reloadItems();
         }}
       />
     </div>

@@ -46,6 +46,7 @@ import {
   type TemplateRecord,
   renderDraftPreviewHtml,
 } from "@/modules/hrms/components/letters-shared";
+import { ListPagination, paginate } from "@/components/data-display/list-pagination";
 
 type BadgeTone = "success" | "danger" | "warning" | "accent" | "neutral";
 type AlertTone = "success" | "warning" | "info";
@@ -343,6 +344,10 @@ export function LettersView() {
   const [editorHtml, setEditorHtml] = useState("");
   const [templateUploading, setTemplateUploading] = useState(false);
   const templateUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [registryPage, setRegistryPage] = useState(1);
+  const [registryRowsPerPage, setRegistryRowsPerPage] = useState(25);
+  const [inboxPage, setInboxPage] = useState(1);
+  const [inboxRowsPerPage, setInboxRowsPerPage] = useState(25);
 
   const [settingsForm, setSettingsForm] = useState({
     numberingPattern: "",
@@ -434,6 +439,16 @@ export function LettersView() {
       (isManagement && request.status === "MGMT_APPROVAL") ||
       (isHR && request.status === "READY_TO_ISSUE"),
   );
+  const {
+    totalPages: registryTotalPages,
+    currentPage: registryCurrentPage,
+    paginated: paginatedRequests,
+  } = paginate(requests, registryPage, registryRowsPerPage);
+  const {
+    totalPages: inboxTotalPages,
+    currentPage: inboxCurrentPage,
+    paginated: paginatedInboxRequests,
+  } = paginate(inboxRequests, inboxPage, inboxRowsPerPage);
   const selectedRequestTemplate = selectedRequest
     ? templates.find((template) => template.id === selectedRequest.templateId) ??
       null
@@ -742,7 +757,7 @@ export function LettersView() {
                     No letters generated yet.
                   </OperationalTableEmpty>
                 ) : (
-                  requests.map((request) => {
+                  paginatedRequests.map((request) => {
                     const template = templates.find(
                       (item) => item.id === request.templateId,
                     );
@@ -833,6 +848,18 @@ export function LettersView() {
           <OperationalDataTableFooter
             summary={`${requests.length} ${requests.length === 1 ? "letter" : "letters"} in registry`}
           />
+          <ListPagination
+            page={registryCurrentPage}
+            totalPages={registryTotalPages}
+            totalItems={requests.length}
+            rowsPerPage={registryRowsPerPage}
+            onPageChange={setRegistryPage}
+            onRowsPerPageChange={(value) => {
+              setRegistryRowsPerPage(value);
+              setRegistryPage(1);
+            }}
+            itemLabel="letters"
+          />
         </OperationalDataTable>
       ) : null}
 
@@ -846,7 +873,7 @@ export function LettersView() {
               </p>
             </Alert>
           ) : (
-            inboxRequests.map((request) => {
+            paginatedInboxRequests.map((request) => {
               const template = templates.find(
                 (item) => item.id === request.templateId,
               );
@@ -931,6 +958,18 @@ export function LettersView() {
               );
             })
           )}
+          <ListPagination
+            page={inboxCurrentPage}
+            totalPages={inboxTotalPages}
+            totalItems={inboxRequests.length}
+            rowsPerPage={inboxRowsPerPage}
+            onPageChange={setInboxPage}
+            onRowsPerPageChange={(value) => {
+              setInboxRowsPerPage(value);
+              setInboxPage(1);
+            }}
+            itemLabel="approval items"
+          />
         </div>
       ) : null}
 

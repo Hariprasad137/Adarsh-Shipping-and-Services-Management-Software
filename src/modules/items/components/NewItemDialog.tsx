@@ -10,7 +10,10 @@ import { toast } from "@/modules/notifications/client";
 
 import { itemFormSchema, type ItemFormSchema } from "@/lib/items/validation";
 import type { ItemListItem } from "@/lib/items/types";
-import { saveCustomItem, saveItemOverride, generateItemId } from "@/lib/items/item-store";
+import {
+  createAccountingItemRequest,
+  updateAccountingItemRequest,
+} from "@/lib/items/accounting-item-client";
 import { InventoryInfoBanner } from "@/modules/items/components/InventoryInfoBanner";
 import { ItemPrimaryInfoSection } from "@/modules/items/components/ItemPrimaryInfoSection";
 import { ItemSalesInfoSection } from "@/modules/items/components/ItemSalesInfoSection";
@@ -107,51 +110,15 @@ export function NewItemDialog({ open, onClose, onSaveSuccess, initialName = "", 
   const handleSave = form.handleSubmit(async (data) => {
     setIsSubmitting(true);
     try {
-      const id = itemToEdit ? itemToEdit.id : generateItemId();
-      const status = itemToEdit ? itemToEdit.status : "Active";
-      
-      const newItem: ItemListItem = {
-        id,
-        name: data.name,
-        sku: data.sku || undefined,
-        purchaseDescription: data.purchaseDescription || undefined,
-        purchaseRate: data.costPrice ?? 0,
-        description: data.salesDescription || undefined,
-        rate: data.sellingPrice,
-        hsnSac: data.hsnSac || undefined,
-        usageUnit: data.unit || undefined,
-        type: data.type,
-        taxPreference: data.taxPreference,
-        status,
-        priceList: data.priceList,
-        priceListAuto: data.priceListAuto,
-      };
-
-      saveCustomItem(newItem);
-
-      if (itemToEdit && !itemToEdit.id.startsWith("ITEM-USR-")) {
-        saveItemOverride(itemToEdit.id, {
-          name: data.name,
-          sku: data.sku || undefined,
-          purchaseDescription: data.purchaseDescription || undefined,
-          purchaseRate: data.costPrice ?? 0,
-          description: data.salesDescription || undefined,
-          rate: data.sellingPrice,
-          hsnSac: data.hsnSac || undefined,
-          usageUnit: data.unit || undefined,
-          type: data.type,
-          taxPreference: data.taxPreference,
-          priceList: data.priceList,
-          priceListAuto: data.priceListAuto,
-        });
-      }
+      const saved = itemToEdit
+        ? await updateAccountingItemRequest(itemToEdit.id, data)
+        : await createAccountingItemRequest(data);
 
       toast.success(itemToEdit ? "Item updated" : `"${data.name}" added to Items master`);
-      onSaveSuccess(newItem);
+      onSaveSuccess(saved);
       onClose();
     } catch (e) {
-      console.error(e);
-      toast.error("Failed to save item");
+      toast.error(e instanceof Error ? e.message : "Failed to save item");
     } finally {
       setIsSubmitting(false);
     }
