@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Bell, ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
 import {
   CrmButton,
+  CrmDialog,
   CrmField,
   CrmInput,
   CrmPanel,
@@ -20,7 +21,10 @@ import {
   deleteRateRequestTemplateAction,
   finalizeEnquiryBuyRatesAction,
   generateEnquiryBestRateRecommendationAction,
+  listEnquiryAgentReplyMessagesAction,
   listRateRequestRecipientsAction,
+  listUnreadAgentReplyBadgesAction,
+  markAgentReplyBadgeSeenAction,
   listRateRequestTemplatesAction,
   parseEnquiryAgentResponseDraftAction,
   saveEnquiryPricingSnapshotAction,
@@ -102,6 +106,14 @@ type ReportingContact = {
   name: string;
   email: string;
   role: string;
+};
+
+type ReplyMessageOption = {
+  id: string;
+  from: string;
+  date: string;
+  subject: string;
+  snippet: string;
 };
 
 type ResponseLineDraft = AgentRateLineRecord & {
@@ -483,6 +495,10 @@ export function ServiceRateWorkflowPanel({
   );
   const [isSavingResponse, setIsSavingResponse] = useState(false);
   const [isParsingResponse, setIsParsingResponse] = useState(false);
+  const [isLoadingReplyOptions, setIsLoadingReplyOptions] = useState(false);
+  const [unreadReplyBadges, setUnreadReplyBadges] = useState<Map<string, string>>(new Map());
+  const [replyOptions, setReplyOptions] = useState<ReplyMessageOption[]>([]);
+  const [replyPickerOpen, setReplyPickerOpen] = useState(false);
   const [responseReceivedAt, setResponseReceivedAt] = useState(
     new Date().toISOString().slice(0, 16),
   );
@@ -495,6 +511,16 @@ export function ServiceRateWorkflowPanel({
   const [responseLines, setResponseLines] = useState<ResponseLineDraft[]>([
     createResponseLineDraft(),
   ]);
+  const [expandedLineIds, setExpandedLineIds] = useState<Set<string>>(new Set());
+
+  function toggleLineExpanded(lineId: string) {
+    setExpandedLineIds((current) => {
+      const next = new Set(current);
+      if (next.has(lineId)) next.delete(lineId);
+      else next.add(lineId);
+      return next;
+    });
+  }
   const [parsedResponseMeta, setParsedResponseMeta] = useState<ParsedResponseMeta | null>(null);
   const [comparisonMode, setComparisonMode] = useState<RateComparisonSelectionMode>(
     comparisonWorkspace.selection.mode,
@@ -580,6 +606,31 @@ export function ServiceRateWorkflowPanel({
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadReplyBadges() {
+      const result = await listUnreadAgentReplyBadgesAction(lead.id);
+      if (!active || !result.ok) return;
+      const entries = result.data as Array<{ notificationId: string; vendorId: string }>;
+      setUnreadReplyBadges(new Map(entries.map((entry) => [entry.vendorId, entry.notificationId])));
+    }
+    void loadReplyBadges();
+    return () => {
+      active = false;
+    };
+  }, [lead.id]);
+
+  async function dismissReplyBadge(vendorId: string) {
+    const notificationId = unreadReplyBadges.get(vendorId);
+    if (!notificationId) return;
+    setUnreadReplyBadges((current) => {
+      const next = new Map(current);
+      next.delete(vendorId);
+      return next;
+    });
+    await markAgentReplyBadgeSeenAction(notificationId);
+  }
 
   function applyTemplate(templateId: string) {
     setSelectedTemplateId(templateId);
@@ -1081,7 +1132,10 @@ export function ServiceRateWorkflowPanel({
     router.refresh();
   }
 
-  async function handleParseAgentResponse(requestId = selectedResponseRequestId) {
+  async function handleParseAgentResponse(
+    requestId = selectedResponseRequestId,
+    messageId?: string,
+  ) {
     if (!requestId) {
       toast.error("Choose an agent request before parsing a reply.");
       return;
@@ -1089,7 +1143,7 @@ export function ServiceRateWorkflowPanel({
 
     setSelectedResponseRequestId(requestId);
     setIsParsingResponse(true);
-    const result = await parseEnquiryAgentResponseDraftAction(lead.id, requestId);
+    const result = await parseEnquiryAgentResponseDraftAction(lead.id, requestId, messageId);
     setIsParsingResponse(false);
 
     if (!result.ok) {
@@ -1121,9 +1175,54 @@ export function ServiceRateWorkflowPanel({
     });
     toast.success(
       parsed.lines.length > 0
-        ? `Parsed ${parsed.lines.length} rate line(s) from the latest reply. Review before saving.`
+        ? `Parsed ${parsed.lines.length} rate line(s) from the reply. Review before saving.`
         : "The reply was parsed, but no rate lines were found automatically.",
     );
+  }
+
+  /**
+   * Entry point for "Capture rates". Opens the saved/blank editor for this
+   * request, then checks how many inbound replies exist on the thread: one
+   * reply parses straight away, several open a picker so the user confirms
+   * which message actually has the rates before anything is extracted.
+   */
+  async function handleCaptureRates(requestId: string) {
+    loadResponseIntoEditor(requestId);
+
+    const request = workflow.rateRequests.find((entry) => entry.id === requestId);
+    if (request?.vendorId) void dismissReplyBadge(request.vendorId);
+    if (!request?.threadId) {
+      return;
+    }
+
+    setIsLoadingReplyOptions(true);
+    const result = await listEnquiryAgentReplyMessagesAction(lead.id, requestId);
+    setIsLoadingReplyOptions(false);
+
+    if (!result.ok) {
+      toast.error(result.error || "Failed to load replies on this thread.");
+      return;
+    }
+
+    const options = result.data as ReplyMessageOption[];
+    if (options.length === 0) {
+      toast.error("No replies have been detected on this thread yet.");
+      return;
+    }
+
+    if (options.length === 1) {
+      await handleParseAgentResponse(requestId, options[0].id);
+      return;
+    }
+
+    setReplyOptions(options);
+    setReplyPickerOpen(true);
+  }
+
+  async function handlePickReply(messageId: string) {
+    setReplyPickerOpen(false);
+    if (!selectedResponseRequestId) return;
+    await handleParseAgentResponse(selectedResponseRequestId, messageId);
   }
 
   function applyRecommendedWholeAgent() {
@@ -1837,7 +1936,18 @@ export function ServiceRateWorkflowPanel({
                         <tr key={request.id}>
                           <td>
                             <div className="mnx-crm-commercial-table-agent">
-                              <strong>{request.vendorName}</strong>
+                              <strong>
+                                {request.vendorName}
+                                {request.vendorId && unreadReplyBadges.has(request.vendorId) ? (
+                                  <span
+                                    className="mnx-crm-commercial-reply-badge"
+                                    title="New reply since you last checked"
+                                    aria-label="New reply"
+                                  >
+                                    <Bell aria-hidden="true" />
+                                  </span>
+                                ) : null}
+                              </strong>
                               <span>{request.replyFromEmail || request.recipientEmail}</span>
                             </div>
                           </td>
@@ -1868,23 +1978,16 @@ export function ServiceRateWorkflowPanel({
                                 type="button"
                                 variant="secondary"
                                 size="compact"
-                                onClick={() => loadResponseIntoEditor(request.id)}
+                                onClick={() => void handleCaptureRates(request.id)}
+                                disabled={
+                                  (isParsingResponse || isLoadingReplyOptions) &&
+                                  selectedResponseRequestId === request.id
+                                }
                               >
-                                Capture rates
-                              </CrmButton>
-                              <CrmButton
-                                type="button"
-                                variant="secondary"
-                                size="compact"
-                                onClick={async () => {
-                                  loadResponseIntoEditor(request.id);
-                                  await handleParseAgentResponse(request.id);
-                                }}
-                                disabled={isParsingResponse || !request.threadId || request.replyStatus !== "REPLIED"}
-                              >
-                                {isParsingResponse && selectedResponseRequestId === request.id
-                                  ? "Parsing..."
-                                  : "Parse latest reply"}
+                                {(isParsingResponse || isLoadingReplyOptions) &&
+                                selectedResponseRequestId === request.id
+                                  ? "Capturing..."
+                                  : "Capture rates"}
                               </CrmButton>
                               {request.threadId ? (
                                 <Link href={`/communication/mail?threadId=${encodeURIComponent(request.threadId)}`}>
@@ -2023,11 +2126,11 @@ export function ServiceRateWorkflowPanel({
                           variant="secondary"
                           size="compact"
                           onClick={() => {
-                            void handleParseAgentResponse();
+                            if (selectedResponseRequestId) void handleCaptureRates(selectedResponseRequestId);
                           }}
-                          disabled={isParsingResponse || !selectedResponseRequestId}
+                          disabled={(isParsingResponse || isLoadingReplyOptions) || !selectedResponseRequestId}
                         >
-                          {isParsingResponse ? "Parsing latest reply..." : "Re-parse latest reply"}
+                          {isParsingResponse || isLoadingReplyOptions ? "Capturing..." : "Re-capture rates"}
                         </CrmButton>
                       </div>
                       <p className="text-sm text-[var(--mnx-text-muted)]">
@@ -2054,19 +2157,19 @@ export function ServiceRateWorkflowPanel({
                     <div className="mnx-crm-commercial-parser-summary">
                       <div className="mnx-crm-commercial-parser-summary-head">
                         <p className="text-sm text-[var(--mnx-text-muted)]">
-                          Use `Parse latest reply` to draft rates from the newest Gmail response,
-                          or enter them manually if you prefer.
+                          Use `Capture rates` to draft rates from the agent's reply, or enter them
+                          manually if you prefer.
                         </p>
                         <CrmButton
                           type="button"
                           variant="secondary"
                           size="compact"
                           onClick={() => {
-                            void handleParseAgentResponse();
+                            if (selectedResponseRequestId) void handleCaptureRates(selectedResponseRequestId);
                           }}
-                          disabled={isParsingResponse || !selectedResponseRequestId}
+                          disabled={(isParsingResponse || isLoadingReplyOptions) || !selectedResponseRequestId}
                         >
-                          {isParsingResponse ? "Parsing latest reply..." : "Parse latest reply"}
+                          {isParsingResponse || isLoadingReplyOptions ? "Capturing..." : "Capture rates"}
                         </CrmButton>
                       </div>
                     </div>
@@ -2080,282 +2183,324 @@ export function ServiceRateWorkflowPanel({
                       </CrmButton>
                     </div>
 
-                    <div className="mnx-crm-commercial-lines-list">
-                      {responseLines.map((line, index) => (
-                        <div key={line.id} className="mnx-crm-commercial-line-card">
-                          <div className="mnx-crm-commercial-line-card-header">
-                            <strong>Line {index + 1}</strong>
-                            <CrmButton
-                              type="button"
-                              variant="secondary"
-                              size="compact"
-                              onClick={() => removeResponseLine(line.id)}
-                            >
-                              Remove
-                            </CrmButton>
-                          </div>
-                          <div className="mnx-crm-commercial-line-grid">
-                            <CrmField label="Original description">
-                              <CrmInput
-                                value={line.originalDescription}
-                                onChange={(event) => {
-                                  const nextValue = event.target.value;
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    originalDescription: nextValue,
-                                  }));
-                                  applyCanonicalSuggestion(line.id, nextValue);
-                                }}
-                                placeholder="Example: Terminal Handling Fee"
-                              />
-                            </CrmField>
-                            <CrmField label="Canonical charge">
-                              <CrmSelect
-                                value={line.canonicalChargeCode}
-                                onChange={(event) => {
-                                  const selectedOption =
-                                    canonicalChargeOptions.find(
-                                      (option) => option.code === event.target.value,
-                                    ) ?? null;
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    canonicalChargeCode: event.target.value,
-                                    canonicalChargeName:
-                                      selectedOption?.name || current.canonicalChargeName,
-                                  }));
-                                }}
-                              >
-                                <option value="">Choose canonical charge</option>
-                                {canonicalChargeOptions.map((option) => (
-                                  <option key={option.code} value={option.code}>
-                                    {option.name}
-                                  </option>
-                                ))}
-                              </CrmSelect>
-                            </CrmField>
-                            <CrmField label="Amount">
-                              <CrmInput
-                                type="number"
-                                value={line.amount}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    amount: Number(event.target.value || 0),
-                                    amountMissing: false,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Currency">
-                              <CrmInput
-                                value={line.currency}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    currency: event.target.value.toUpperCase(),
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Unit">
-                              <CrmInput
-                                value={line.unit}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    unit: event.target.value,
-                                  }))
-                                }
-                                placeholder="BL / Container / Kg"
-                              />
-                            </CrmField>
-                            <CrmField label="Quantity basis">
-                              <CrmInput
-                                value={line.quantityBasis}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    quantityBasis: event.target.value,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Quantity / container">
-                              <CrmInput
-                                value={
-                                  [line.quantityText || "", line.containerText || ""]
-                                    .filter(Boolean)
-                                    .join(" · ")
-                                }
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    quantityText: event.target.value,
-                                  }))
-                                }
-                                placeholder="Example: 1 container · 40HC"
-                              />
-                            </CrmField>
-                            <CrmField label="Minimum">
-                              <CrmInput
-                                value={line.minimumCharge || ""}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    minimumCharge: event.target.value,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Tax">
-                              <CrmInput
-                                value={line.taxText || ""}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    taxText: event.target.value,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Free days">
-                              <CrmInput
-                                value={line.freeDaysText || ""}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    freeDaysText: event.target.value,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                            <CrmField label="Included / excluded">
-                              <CrmSelect
-                                value={line.inclusionStatus}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    inclusionStatus: event.target.value as ResponseLineDraft["inclusionStatus"],
-                                  }))
-                                }
-                              >
-                                <option value="UNSPECIFIED">Unspecified</option>
-                                <option value="INCLUDED">Included</option>
-                                <option value="EXCLUDED">Excluded</option>
-                              </CrmSelect>
-                            </CrmField>
-                            <CrmField label="Notes">
-                              <CrmInput
-                                value={line.notes || ""}
-                                onChange={(event) =>
-                                  updateResponseLine(line.id, (current) => ({
-                                    ...current,
-                                    notes: event.target.value,
-                                  }))
-                                }
-                              />
-                            </CrmField>
-                          </div>
+                    <div className="mnx-crm-commercial-lines-table-shell">
+                      <table className="mnx-crm-commercial-lines-table">
+                        <thead>
+                          <tr>
+                            <th className="w-8" />
+                            <th>Description</th>
+                            <th>Canonical charge</th>
+                            <th className="text-right">Amount</th>
+                            <th>Currency</th>
+                            <th>Unit</th>
+                            <th>Confidence</th>
+                            <th className="w-8" />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {responseLines.map((line) => {
+                            const isExpanded = expandedLineIds.has(line.id);
+                            return (
+                              <Fragment key={line.id}>
+                                <tr className="mnx-crm-commercial-lines-row">
+                                  <td>
+                                    {/* eslint-disable-next-line no-restricted-syntax -- Intentional compact row-expand toggle matching the quotation line-items table pattern. */}
+                                    <button
+                                      type="button"
+                                      className="mnx-crm-commercial-lines-row-toggle"
+                                      onClick={() => toggleLineExpanded(line.id)}
+                                      aria-expanded={isExpanded}
+                                      aria-label={isExpanded ? "Collapse line details" : "Expand line details"}
+                                      data-expanded={isExpanded ? "true" : "false"}
+                                    >
+                                      <ChevronDown aria-hidden="true" />
+                                    </button>
+                                  </td>
+                                  <td>
+                                    <CrmInput
+                                      value={line.originalDescription}
+                                      onChange={(event) => {
+                                        const nextValue = event.target.value;
+                                        updateResponseLine(line.id, (current) => ({
+                                          ...current,
+                                          originalDescription: nextValue,
+                                        }));
+                                        applyCanonicalSuggestion(line.id, nextValue);
+                                      }}
+                                      placeholder="Example: Terminal Handling Fee"
+                                    />
+                                  </td>
+                                  <td>
+                                    <CrmSelect
+                                      value={line.canonicalChargeCode}
+                                      onChange={(event) => {
+                                        const selectedOption =
+                                          canonicalChargeOptions.find(
+                                            (option) => option.code === event.target.value,
+                                          ) ?? null;
+                                        updateResponseLine(line.id, (current) => ({
+                                          ...current,
+                                          canonicalChargeCode: event.target.value,
+                                          canonicalChargeName:
+                                            selectedOption?.name || current.canonicalChargeName,
+                                        }));
+                                      }}
+                                    >
+                                      <option value="">Choose charge</option>
+                                      {canonicalChargeOptions.map((option) => (
+                                        <option key={option.code} value={option.code}>
+                                          {option.name}
+                                        </option>
+                                      ))}
+                                    </CrmSelect>
+                                  </td>
+                                  <td className="mnx-crm-commercial-lines-amount-cell">
+                                    <CrmInput
+                                      type="number"
+                                      value={line.amount}
+                                      onChange={(event) =>
+                                        updateResponseLine(line.id, (current) => ({
+                                          ...current,
+                                          amount: Number(event.target.value || 0),
+                                          amountMissing: false,
+                                        }))
+                                      }
+                                    />
+                                  </td>
+                                  <td className="mnx-crm-commercial-lines-narrow-cell">
+                                    <CrmInput
+                                      value={line.currency}
+                                      onChange={(event) =>
+                                        updateResponseLine(line.id, (current) => ({
+                                          ...current,
+                                          currency: event.target.value.toUpperCase(),
+                                        }))
+                                      }
+                                    />
+                                  </td>
+                                  <td className="mnx-crm-commercial-lines-narrow-cell">
+                                    <CrmInput
+                                      value={line.unit}
+                                      onChange={(event) =>
+                                        updateResponseLine(line.id, (current) => ({
+                                          ...current,
+                                          unit: event.target.value,
+                                        }))
+                                      }
+                                      placeholder="BL / Kg"
+                                    />
+                                  </td>
+                                  <td>
+                                    {line.confidenceLabel ? (
+                                      <CrmStatus
+                                        variant={
+                                          line.confidenceLabel === "HIGH"
+                                            ? "success"
+                                            : line.confidenceLabel === "MEDIUM"
+                                              ? "accent"
+                                              : "warning"
+                                        }
+                                      >
+                                        {line.confidenceLabel}
+                                      </CrmStatus>
+                                    ) : null}
+                                  </td>
+                                  <td>
+                                    <CrmButton
+                                      type="button"
+                                      variant="secondary"
+                                      size="compact"
+                                      onClick={() => removeResponseLine(line.id)}
+                                      aria-label="Remove line"
+                                    >
+                                      <Trash2 aria-hidden="true" />
+                                    </CrmButton>
+                                  </td>
+                                </tr>
+                                {isExpanded ? (
+                                  <tr className="mnx-crm-commercial-lines-detail-row">
+                                    <td colSpan={8}>
+                                      <div className="mnx-crm-commercial-line-grid">
+                                        <CrmField label="Quantity basis">
+                                          <CrmInput
+                                            value={line.quantityBasis}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                quantityBasis: event.target.value,
+                                              }))
+                                            }
+                                          />
+                                        </CrmField>
+                                        <CrmField label="Quantity / container">
+                                          <CrmInput
+                                            value={
+                                              [line.quantityText || "", line.containerText || ""]
+                                                .filter(Boolean)
+                                                .join(" · ")
+                                            }
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                quantityText: event.target.value,
+                                              }))
+                                            }
+                                            placeholder="Example: 1 container · 40HC"
+                                          />
+                                        </CrmField>
+                                        <CrmField label="Minimum">
+                                          <CrmInput
+                                            value={line.minimumCharge || ""}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                minimumCharge: event.target.value,
+                                              }))
+                                            }
+                                          />
+                                        </CrmField>
+                                        <CrmField label="Tax">
+                                          <CrmInput
+                                            value={line.taxText || ""}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                taxText: event.target.value,
+                                              }))
+                                            }
+                                          />
+                                        </CrmField>
+                                        <CrmField label="Free days">
+                                          <CrmInput
+                                            value={line.freeDaysText || ""}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                freeDaysText: event.target.value,
+                                              }))
+                                            }
+                                          />
+                                        </CrmField>
+                                        <CrmField label="Included / excluded">
+                                          <CrmSelect
+                                            value={line.inclusionStatus}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                inclusionStatus: event.target.value as ResponseLineDraft["inclusionStatus"],
+                                              }))
+                                            }
+                                          >
+                                            <option value="UNSPECIFIED">Unspecified</option>
+                                            <option value="INCLUDED">Included</option>
+                                            <option value="EXCLUDED">Excluded</option>
+                                          </CrmSelect>
+                                        </CrmField>
+                                        <CrmField label="Notes">
+                                          <CrmInput
+                                            value={line.notes || ""}
+                                            onChange={(event) =>
+                                              updateResponseLine(line.id, (current) => ({
+                                                ...current,
+                                                notes: event.target.value,
+                                              }))
+                                            }
+                                          />
+                                        </CrmField>
+                                      </div>
 
-                          <div className="mnx-crm-commercial-line-evidence">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {line.confidenceLabel ? (
-                                <CrmStatus
-                                  variant={
-                                    line.confidenceLabel === "HIGH"
-                                      ? "success"
-                                      : line.confidenceLabel === "MEDIUM"
-                                        ? "accent"
-                                        : "warning"
-                                  }
-                                >
-                                  {line.confidenceLabel} confidence
-                                </CrmStatus>
-                              ) : null}
-                              <span className="text-xs text-[var(--mnx-text-muted)]">
-                                Review state: {line.reviewStatus.replace(/_/g, " ").toLowerCase()}
-                              </span>
-                              {line.amountMissing ? (
-                                <span className="text-xs text-[var(--mnx-text-muted)]">
-                                  Amount: Not Provided
-                                </span>
-                              ) : null}
-                            </div>
-                            {line.missingFields.length > 0 ? (
-                              <p className="text-xs text-[var(--mnx-text-muted)]">
-                                Missing: {line.missingFields.join(", ")}
-                              </p>
-                            ) : null}
-                            {line.evidence.length > 0 ? (
-                              <div className="mnx-crm-commercial-line-evidence-list">
-                                {line.evidence.map((evidence, evidenceIndex) => (
-                                  <p key={`${line.id}-evidence-${evidenceIndex}`}>
-                                    {evidence.sourceName}: {evidence.excerpt}
-                                  </p>
-                                ))}
-                              </div>
-                            ) : null}
-                            {line.standardRateReference ? (
-                              <div className="mnx-crm-commercial-standard-reference">
-                                <div className="mnx-crm-commercial-standard-reference-head">
-                                  <strong>Standard master reference</strong>
-                                  <CrmStatus
-                                    variant={
-                                      line.standardRateReference.explicitAgentOverride
-                                        ? "warning"
-                                        : "success"
-                                    }
-                                  >
-                                    {line.standardRateReference.explicitAgentOverride
-                                      ? "Explicit agent amount kept"
-                                      : "Standard rate applied"}
-                                  </CrmStatus>
-                                </div>
-                                <p>
-                                  {line.standardRateReference.canonicalChargeName}:{" "}
-                                  {line.standardRateReference.currency}{" "}
-                                  {line.standardRateReference.rate} /{" "}
-                                  {line.standardRateReference.unit}
-                                  {line.standardRateReference.containerType
-                                    ? ` · ${line.standardRateReference.containerType}`
-                                    : ""}
-                                </p>
-                                <p>
-                                  Trigger: {getStandardSignalCopy(line.standardRateReference.appliedReason)}
-                                  {line.standardRateReference.revision
-                                    ? ` · Revision ${line.standardRateReference.revision}`
-                                    : ""}
-                                  {line.standardRateReference.effectiveFrom
-                                    ? ` · Effective ${line.standardRateReference.effectiveFrom}`
-                                    : ""}
-                                  {line.standardRateReference.effectiveTo
-                                    ? ` to ${line.standardRateReference.effectiveTo}`
-                                    : ""}
-                                </p>
-                                <p>
-                                  Source: {line.standardRateReference.sourceDocument} -{" "}
-                                  {line.standardRateReference.sourceExcerpt}
-                                </p>
-                              </div>
-                            ) : null}
-                          </div>
+                                      <div className="mnx-crm-commercial-line-evidence">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="text-xs text-[var(--mnx-text-muted)]">
+                                            Review state: {line.reviewStatus.replace(/_/g, " ").toLowerCase()}
+                                          </span>
+                                          {line.amountMissing ? (
+                                            <span className="text-xs text-[var(--mnx-text-muted)]">
+                                              Amount: Not Provided
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                        {line.missingFields.length > 0 ? (
+                                          <p className="text-xs text-[var(--mnx-text-muted)]">
+                                            Missing: {line.missingFields.join(", ")}
+                                          </p>
+                                        ) : null}
+                                        {line.evidence.length > 0 ? (
+                                          <div className="mnx-crm-commercial-line-evidence-list">
+                                            {line.evidence.map((evidence, evidenceIndex) => (
+                                              <p key={`${line.id}-evidence-${evidenceIndex}`}>
+                                                {evidence.sourceName}: {evidence.excerpt}
+                                              </p>
+                                            ))}
+                                          </div>
+                                        ) : null}
+                                        {line.standardRateReference ? (
+                                          <div className="mnx-crm-commercial-standard-reference">
+                                            <div className="mnx-crm-commercial-standard-reference-head">
+                                              <strong>Standard master reference</strong>
+                                              <CrmStatus
+                                                variant={
+                                                  line.standardRateReference.explicitAgentOverride
+                                                    ? "warning"
+                                                    : "success"
+                                                }
+                                              >
+                                                {line.standardRateReference.explicitAgentOverride
+                                                  ? "Explicit agent amount kept"
+                                                  : "Standard rate applied"}
+                                              </CrmStatus>
+                                            </div>
+                                            <p>
+                                              {line.standardRateReference.canonicalChargeName}:{" "}
+                                              {line.standardRateReference.currency}{" "}
+                                              {line.standardRateReference.rate} /{" "}
+                                              {line.standardRateReference.unit}
+                                              {line.standardRateReference.containerType
+                                                ? ` · ${line.standardRateReference.containerType}`
+                                                : ""}
+                                            </p>
+                                            <p>
+                                              Trigger: {getStandardSignalCopy(line.standardRateReference.appliedReason)}
+                                              {line.standardRateReference.revision
+                                                ? ` · Revision ${line.standardRateReference.revision}`
+                                                : ""}
+                                              {line.standardRateReference.effectiveFrom
+                                                ? ` · Effective ${line.standardRateReference.effectiveFrom}`
+                                                : ""}
+                                              {line.standardRateReference.effectiveTo
+                                                ? ` to ${line.standardRateReference.effectiveTo}`
+                                                : ""}
+                                            </p>
+                                            <p>
+                                              Source: {line.standardRateReference.sourceDocument} -{" "}
+                                              {line.standardRateReference.sourceExcerpt}
+                                            </p>
+                                          </div>
+                                        ) : null}
+                                      </div>
 
-                          <label className="mnx-crm-commercial-alias-toggle">
-                            {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional confirmation checkbox for alias persistence. */}
-                            <input
-                              type="checkbox"
-                              checked={line.saveAlias}
-                              onChange={(event) =>
-                                updateResponseLine(line.id, (current) => ({
-                                  ...current,
-                                  saveAlias: event.target.checked,
-                                }))
-                              }
-                            />
-                            <span>Confirm this external charge name as a reusable alias</span>
-                          </label>
-                        </div>
-                      ))}
+                                      <label className="mnx-crm-commercial-alias-toggle">
+                                        {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional confirmation checkbox for alias persistence. */}
+                                        <input
+                                          type="checkbox"
+                                          checked={line.saveAlias}
+                                          onChange={(event) =>
+                                            updateResponseLine(line.id, (current) => ({
+                                              ...current,
+                                              saveAlias: event.target.checked,
+                                            }))
+                                          }
+                                        />
+                                        <span>Confirm this external charge name as a reusable alias</span>
+                                      </label>
+                                    </td>
+                                  </tr>
+                                ) : null}
+                              </Fragment>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
 
@@ -3412,6 +3557,32 @@ export function ServiceRateWorkflowPanel({
         </div>
         </div>
       </CrmPanel>
+
+      <CrmDialog
+        open={replyPickerOpen}
+        onClose={() => setReplyPickerOpen(false)}
+        title="Choose the reply to capture"
+        description="This thread has more than one reply. Pick the message with the actual rates."
+        size="default"
+      >
+        <div className="mnx-crm-commercial-reply-picker">
+          {replyOptions.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className="mnx-crm-commercial-reply-picker-item"
+              onClick={() => void handlePickReply(option.id)}
+            >
+              <div className="mnx-crm-commercial-reply-picker-item-head">
+                <strong>{option.from}</strong>
+                <span>{new Date(option.date).toLocaleString("en-IN")}</span>
+              </div>
+              <p>{option.subject}</p>
+              <small>{option.snippet || "No preview available"}</small>
+            </button>
+          ))}
+        </div>
+      </CrmDialog>
     </div>
   );
 }

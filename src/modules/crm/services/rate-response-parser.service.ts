@@ -321,7 +321,19 @@ function buildDeterministicFallback(
   sources: SourceDocument[],
 ): ParserStructuredResponse {
   const mergedText = sources.map((source) => source.text).join("\n");
-  const lines = sources.flatMap((source) => extractLinesFromText(source, params.workflow));
+  // The email body and its HTML rendering usually carry the same content, so
+  // parsing both sources finds every real rate line twice. Keep the first
+  // occurrence (plain text, since it's listed first and is cleaner) and drop
+  // the rest.
+  const seenLineSignatures = new Set<string>();
+  const lines = sources
+    .flatMap((source) => extractLinesFromText(source, params.workflow))
+    .filter((line) => {
+      const signature = `${line.originalDescription.trim().toLowerCase()}:${line.amount}`;
+      if (seenLineSignatures.has(signature)) return false;
+      seenLineSignatures.add(signature);
+      return true;
+    });
   return {
     currency: firstRegexMatch(mergedText, [
       /\b(INR|USD|EUR|AED|SGD)\b/i,
@@ -353,20 +365,41 @@ function buildDeterministicFallback(
   };
 }
 
+// Terms-and-conditions / disclaimer boilerplate common in agent replies —
+// never a rate line even when it happens to contain a digit (list numbering,
+// percentages, day counts).
+const NON_RATE_LINE_PATTERNS = [
+  /^\s*\d+\s*[>.)]/, // numbered T&C bullets: "1>", "2.", "3)"
+  /\bterms\s+(?:and|&)\s+conditions\b/i,
+  /\brevised\s+(?:by|with(?:out)?)\b/i,
+  /\bat\s+cost\s+if\s+any\b/i,
+  /\bgeneral\s+goods\s+on\b/i,
+  /\bincluding\s+our\s+profit\s+share\b/i,
+];
+
 function extractLinesFromText(source: SourceDocument, workflow: RateWorkflowSnapshot) {
+  // A real rate line pairs a currency code/symbol with a number right next to
+  // it (e.g. "USD2.02/KG", "USD 208") — not just any digit anywhere in the
+  // line, which also matches list numbering ("2>"), day counts ("2D-3D"),
+  // flight numbers, etc.
+  const amountPattern = /(INR|USD|EUR|AED|SGD|Rs\.?|\$)\s*([\d,]+(?:\.\d+)?)/i;
+
   const candidates = source.text
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => /[\d$]|rs\.?|inr|usd|eur|aed|sgd/i.test(line) && line.length > 3);
+    .filter(
+      (line) =>
+        line.length > 3 &&
+        amountPattern.test(line) &&
+        !NON_RATE_LINE_PATTERNS.some((pattern) => pattern.test(line)),
+    );
 
   return candidates
     .map((line): ParserStructuredLine => {
-      const amountMatch = line.match(
-        /(?:INR|USD|EUR|AED|SGD|Rs\.?|\$)?\s*([\d,]+(?:\.\d+)?)/i,
-      );
-      const amountValue = amountMatch?.[1] || "Not Provided";
+      const amountMatch = line.match(amountPattern);
+      const amountValue = amountMatch?.[2] || "Not Provided";
       const description = line
-        .replace(/(?:INR|USD|EUR|AED|SGD|Rs\.?|\$)?\s*[\d,]+(?:\.\d+)?/gi, " ")
+        .replace(amountPattern, " ")
         .replace(/\s+/g, " ")
         .replace(/[:=\-]+/g, " ")
         .trim();
@@ -377,7 +410,7 @@ function extractLinesFromText(source: SourceDocument, workflow: RateWorkflowSnap
         canonicalChargeCode: suggested?.code || "",
         canonicalChargeName: suggested?.name || "",
         amount: amountValue,
-        currency: detectCurrency(line),
+        currency: amountMatch ? normalizeCurrencyToken(amountMatch[1]) : detectCurrency(line),
         unit: detectUnit(line),
         quantityBasis: detectQuantityBasis(line),
         quantity: firstRegexGroup(line, [/\bper\s+([^\s,;]+)/i, /\bqty\s*(?::|-)?\s*([^\s,;]+)/i]),
@@ -704,11 +737,22 @@ function htmlToText(value: string) {
     .replace(/<\/p>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
+    .replace(/&gt;/gi, ">")
+    .replace(/&lt;/gi, "<")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
     .replace(/&amp;/gi, "&")
     .replace(/\r/g, "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function normalizeCurrencyToken(token: string) {
+  const upper = token.toUpperCase();
+  if (upper.startsWith("RS")) return "INR";
+  if (upper === "$") return "USD";
+  return upper;
 }
 
 function detectCurrency(value: string) {

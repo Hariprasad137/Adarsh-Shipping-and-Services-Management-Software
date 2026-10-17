@@ -1090,6 +1090,59 @@
   background: var(--mnx-surface-soft);
 }
 
+.mnx-crm-commercial-reply-picker {
+  display: grid;
+  gap: var(--mn-space-2);
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.mnx-crm-commercial-reply-picker-item {
+  display: grid;
+  gap: var(--mn-space-1);
+  padding: var(--mn-space-3);
+  border: 1px solid var(--mnx-border);
+  border-radius: var(--mn-radius-control);
+  background: var(--mnx-surface-soft);
+  text-align: left;
+  transition: border-color var(--mn-motion-fast), background var(--mn-motion-fast);
+}
+
+.mnx-crm-commercial-reply-picker-item:hover,
+.mnx-crm-commercial-reply-picker-item:focus-visible {
+  border-color: color-mix(in srgb, var(--mnx-accent) 32%, var(--mnx-border));
+  background: color-mix(in srgb, var(--mnx-accent-soft) 28%, var(--mnx-surface));
+  outline: none;
+}
+
+.mnx-crm-commercial-reply-picker-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mn-space-2);
+}
+
+.mnx-crm-commercial-reply-picker-item-head strong {
+  color: var(--mnx-text-strong);
+  font-size: 0.85rem;
+}
+
+.mnx-crm-commercial-reply-picker-item-head span {
+  color: var(--mnx-text-muted);
+  font-size: var(--mn-font-size-xs);
+}
+
+.mnx-crm-commercial-reply-picker-item p {
+  color: var(--mnx-text-strong);
+  font-size: 0.8rem;
+}
+
+.mnx-crm-commercial-reply-picker-item small {
+  color: var(--mnx-text-muted);
+  font-size: var(--mn-font-size-xs);
+}
+
 .mnx-crm-commercial-recipient-card {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
@@ -1698,6 +1751,38 @@
   font-size: var(--mn-font-size-xs);
 }
 
+.mnx-crm-commercial-table-agent strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+}
+
+.mnx-crm-commercial-reply-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mnx-warning, #d97706) 18%, var(--mnx-surface));
+  color: var(--mnx-warning, #d97706);
+  animation: mnx-crm-reply-badge-pulse 2s ease-in-out infinite;
+}
+
+.mnx-crm-commercial-reply-badge svg {
+  width: 0.65rem;
+  height: 0.65rem;
+}
+
+@keyframes mnx-crm-reply-badge-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mnx-warning, #d97706) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--mnx-warning, #d97706) 0%, transparent);
+  }
+}
+
 .mnx-crm-commercial-table-actions,
 .mnx-crm-commercial-lines-header,
 .mnx-crm-commercial-line-card-header,
@@ -1739,6 +1824,85 @@
   border: 1px solid var(--mnx-border);
   border-radius: var(--mn-radius-control);
   background: var(--mnx-surface-soft);
+}
+
+/* Rate lines: dense quotation-item-table style instead of a tall card per
+   line — a row holds the fields that matter to compare at a glance, a
+   chevron expands the rest (quantity/tax/notes/evidence) underneath. */
+.mnx-crm-commercial-lines-table-shell {
+  overflow-x: auto;
+  border: 1px solid var(--mnx-border);
+  border-radius: var(--mn-radius-control);
+  background: var(--mnx-surface-soft);
+}
+
+.mnx-crm-commercial-lines-table {
+  width: 100%;
+  min-width: 56rem;
+  border-collapse: collapse;
+}
+
+.mnx-crm-commercial-lines-table th {
+  padding: var(--mn-space-2) var(--mn-space-2);
+  color: var(--mnx-text-muted);
+  font-size: var(--mn-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  border-bottom: 1px solid var(--mnx-border);
+}
+
+.mnx-crm-commercial-lines-table td {
+  padding: var(--mn-space-2);
+  vertical-align: middle;
+  border-bottom: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
+}
+
+.mnx-crm-commercial-lines-row:last-child td {
+  border-bottom: 0;
+}
+
+.mnx-crm-commercial-lines-amount-cell {
+  min-width: 7rem;
+}
+
+.mnx-crm-commercial-lines-narrow-cell {
+  min-width: 5rem;
+}
+
+.mnx-crm-commercial-lines-row-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--mn-radius-control);
+  color: var(--mnx-text-muted);
+  transition: transform var(--mn-motion-fast), background var(--mn-motion-fast);
+}
+
+.mnx-crm-commercial-lines-row-toggle:hover {
+  background: var(--mnx-surface);
+}
+
+.mnx-crm-commercial-lines-row-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--mn-motion-fast);
+}
+
+.mnx-crm-commercial-lines-row-toggle[data-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.mnx-crm-commercial-lines-detail-row td {
+  padding: var(--mn-space-3) var(--mn-space-4) var(--mn-space-4);
+  background: var(--mnx-surface);
+}
+
+.mnx-crm-commercial-lines-detail-row .mnx-crm-commercial-line-grid {
+  margin-bottom: var(--mn-space-3);
 }
 
 .mnx-crm-commercial-parser-summary,

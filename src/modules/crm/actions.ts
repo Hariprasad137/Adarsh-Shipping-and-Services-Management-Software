@@ -41,6 +41,7 @@ import { ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE } from "./customer-fields";
 import { findLeakedCustomerPii } from "./services/rate-request-pii-guard";
 import { extractFirstEmailAddress } from "./services/email-match-utils";
 import { syncLeadRateRequestResponses } from "./services/rate-request-sync.service";
+import * as notificationsService from "@/modules/notifications/service";
 import { getAppUrl } from "@/lib/app-url";
 import {
   createRateRequestTemplate,
@@ -1785,9 +1786,147 @@ export async function syncEnquiryRateRequestResponsesAction(
   return syncLeadRateRequestResponses({ leadId, orgId, actorUserId: session.user.id });
 }
 
+async function resolveReplyMessagesForRequest(
+  userId: string,
+  request: { threadId: string | null; sentAt: string },
+): Promise<
+  | { error: string }
+  | { thread: Awaited<ReturnType<typeof getThread>>; replies: Awaited<ReturnType<typeof getThread>>["messages"] }
+> {
+  if (!request.threadId) {
+    return { error: "This request does not have a linked Gmail thread yet." };
+  }
+
+  const thread = await getThread(userId, request.threadId);
+  const selfEmail = extractFirstEmailAddress(
+    (await db.user.findUnique({ where: { id: userId }, select: { email: true } }))?.email ?? "",
+  );
+  const sentAt = new Date(request.sentAt);
+  const inboundMessages = thread.messages.filter((message) => {
+    const senderEmail = extractFirstEmailAddress(message.from);
+    const messageDate = new Date(message.date);
+    const afterSend =
+      !Number.isNaN(sentAt.getTime()) &&
+      !Number.isNaN(messageDate.getTime()) &&
+      messageDate.getTime() >= sentAt.getTime();
+    return Boolean(senderEmail) && senderEmail !== selfEmail && afterSend;
+  });
+
+  const nonBounceReplies = inboundMessages
+    .filter((message) => {
+      const senderRaw = message.from.toLowerCase();
+      const subjectRaw = message.subject.toLowerCase();
+      return !(
+        senderRaw.includes("mailer-daemon") ||
+        senderRaw.includes("postmaster") ||
+        subjectRaw.includes("undeliver") ||
+        subjectRaw.includes("delivery status notification") ||
+        subjectRaw.includes("failure")
+      );
+    })
+    .sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime());
+
+  return { thread, replies: nonBounceReplies };
+}
+
+/**
+ * Unread "agent replied" notifications for this lead, keyed by vendorId, so
+ * the Agent responses table can show a badge on exactly the rows with a new
+ * reply the user hasn't looked at yet.
+ */
+export async function listUnreadAgentReplyBadgesAction(
+  leadId: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const notifications = await db.notification.findMany({
+      where: {
+        userId: session.user.id,
+        kind: "CRM_AGENT_RATE_REPLY_RECEIVED",
+        readAt: null,
+        payload: { path: ["leadId"], equals: leadId },
+      },
+      select: { id: true, payload: true },
+    });
+
+    return {
+      ok: true,
+      data: notifications
+        .map((notification) => {
+          const payload = notification.payload as Record<string, unknown> | null;
+          const vendorId = typeof payload?.vendorId === "string" ? payload.vendorId : null;
+          return vendorId ? { notificationId: notification.id, vendorId } : null;
+        })
+        .filter((entry): entry is { notificationId: string; vendorId: string } => Boolean(entry)),
+    };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to load reply notifications" };
+  }
+}
+
+export async function markAgentReplyBadgeSeenAction(
+  notificationId: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    await notificationsService.markNotificationRead(session.user.id, notificationId);
+    return { ok: true, data: null };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to mark notification read" };
+  }
+}
+
+export async function listEnquiryAgentReplyMessagesAction(
+  leadId: string,
+  requestId: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const lead = await db.crmLead.findFirst({
+      where: { id: leadId, orgId },
+      select: { id: true, enquiryDetails: true },
+    });
+    if (!lead) return { ok: false, error: "Lead not found" };
+
+    const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
+    const request = workflow.rateRequests.find((entry) => entry.id === requestId);
+    if (!request) {
+      return { ok: false, error: "Agent request not found for this enquiry." };
+    }
+
+    const resolved = await resolveReplyMessagesForRequest(session.user.id, request);
+    if ("error" in resolved) return { ok: false, error: resolved.error };
+
+    return {
+      ok: true,
+      data: resolved.replies.map((message) => ({
+        id: message.id,
+        from: message.from,
+        date: message.date,
+        subject: message.subject,
+        snippet: (message.bodyText || "").trim().slice(0, 240),
+      })),
+    };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to list agent reply messages" };
+  }
+}
+
 export async function parseEnquiryAgentResponseDraftAction(
   leadId: string,
   requestId: string,
+  messageId?: string,
 ): Promise<ActionResponse> {
   try {
     const session = await auth();
@@ -1812,43 +1951,21 @@ export async function parseEnquiryAgentResponseDraftAction(
     if (!request) {
       return { ok: false, error: "Agent request not found for this enquiry." };
     }
-    if (!request.threadId) {
-      return { ok: false, error: "This request does not have a linked Gmail thread yet." };
-    }
 
-    const thread = await getThread(session.user.id, request.threadId);
-    const selfEmail = extractFirstEmailAddress(session.user.email ?? "");
-    const sentAt = new Date(request.sentAt);
-    const inboundMessages = thread.messages.filter((message) => {
-      const senderEmail = extractFirstEmailAddress(message.from);
-      const messageDate = new Date(message.date);
-      const afterSend =
-        !Number.isNaN(sentAt.getTime()) &&
-        !Number.isNaN(messageDate.getTime()) &&
-        messageDate.getTime() >= sentAt.getTime();
-      return Boolean(senderEmail) && senderEmail !== selfEmail && afterSend;
-    });
+    const resolved = await resolveReplyMessagesForRequest(session.user.id, request);
+    if ("error" in resolved) return { ok: false, error: resolved.error };
+    const { thread, replies } = resolved;
 
-    const latestReply =
-      inboundMessages
-        .filter((message) => {
-          const senderRaw = message.from.toLowerCase();
-          const subjectRaw = message.subject.toLowerCase();
-          return !(
-            senderRaw.includes("mailer-daemon") ||
-            senderRaw.includes("postmaster") ||
-            subjectRaw.includes("undeliver") ||
-            subjectRaw.includes("delivery status notification") ||
-            subjectRaw.includes("failure")
-          );
-        })
-        .sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime())[0] ||
-      null;
+    const latestReply = messageId
+      ? replies.find((message) => message.id === messageId) || null
+      : replies[0] || null;
 
     if (!latestReply) {
       return {
         ok: false,
-        error: "No non-bounce reply message was found in the linked thread yet.",
+        error: messageId
+          ? "The selected reply message was not found in this thread."
+          : "No non-bounce reply message was found in the linked thread yet.",
       };
     }
 
