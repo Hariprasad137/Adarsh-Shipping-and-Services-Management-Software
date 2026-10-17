@@ -1460,12 +1460,32 @@
 
 .mnx-crm-commercial-compose-sheet-title,
 .mnx-crm-commercial-compose-sheet-window-actions,
-.mnx-crm-commercial-compose-footer-primary,
 .mnx-crm-commercial-compose-footer-tools,
 .mnx-crm-commercial-compose-address-row {
   display: flex;
   align-items: center;
   gap: var(--mn-space-2);
+}
+
+.mnx-crm-commercial-compose-footer-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: var(--mn-space-3);
+  column-gap: var(--mn-space-4);
+}
+
+.mnx-crm-commercial-compose-footer-primary > .mnx-crm-button {
+  margin-bottom: 1px;
+}
+
+.mnx-crm-commercial-compose-footer-primary > div {
+  min-width: 10rem;
+}
+
+.mnx-crm-commercial-compose-footer-primary > span {
+  flex-basis: 100%;
+  max-width: 28rem;
 }
 
 .mnx-crm-commercial-reminder-hours-input {
@@ -1803,12 +1823,26 @@
 }
 
 .mnx-crm-commercial-table-actions,
-.mnx-crm-commercial-lines-header,
 .mnx-crm-commercial-line-card-header,
 .mnx-crm-commercial-manual-footer {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mn-space-2);
+}
+
+.mnx-crm-commercial-lines-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-space-2);
+  padding-bottom: var(--mn-space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
+}
+
+.mnx-crm-commercial-lines-header strong {
+  font-size: var(--mn-type-title-size, 0.95rem);
+  color: var(--mnx-text-strong);
 }
 
 .mnx-crm-commercial-table-actions,
@@ -1940,6 +1974,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--mn-space-2);
+  padding-bottom: var(--mn-space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--mnx-border) 72%, transparent);
 }
 
 .mnx-crm-commercial-parser-warning-list,
@@ -2128,13 +2164,28 @@
   font-weight: 700;
 }
 
-.mnx-crm-commercial-comparison-actions,
 .mnx-crm-commercial-agent-card-actions,
 .mnx-crm-commercial-agent-card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--mn-space-2);
+}
+
+.mnx-crm-commercial-comparison-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: var(--mn-space-3);
+  column-gap: var(--mn-space-3);
+}
+
+.mnx-crm-commercial-comparison-actions > .mnx-crm-button {
+  margin-bottom: 1px;
+}
+
+.mnx-crm-commercial-comparison-actions > div {
+  min-width: 9rem;
 }
 
 .mnx-crm-commercial-comparison-table-shell {

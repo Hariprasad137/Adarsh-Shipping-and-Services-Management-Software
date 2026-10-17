@@ -2754,8 +2754,13 @@ export function ServiceRateWorkflowPanel({
                     </div>
                   </div>
 
-                  {!isPhaseCollapsed("phase7") && comparisonTableExpanded ? (
-                  <>
+                  <CrmDialog
+                    open={comparisonTableExpanded}
+                    onClose={() => setComparisonTableExpanded(false)}
+                    title="Rate comparison workspace"
+                    description="Compare normalized landed buy cost across every agent response. Click a cell to select it when selection mode is set to per-charge."
+                    size="workspace"
+                  >
                   <div className="mnx-crm-commercial-comparison-summary">
                     <div>
                       <span>Base currency</span>
@@ -2963,8 +2968,7 @@ export function ServiceRateWorkflowPanel({
                       </tbody>
                     </table>
                   </div>
-                  </>
-                  ) : null}
+                  </CrmDialog>
 
                   <div className="mnx-crm-commercial-recommendation-panel">
                     <div className="mnx-crm-commercial-recommendation-header">
