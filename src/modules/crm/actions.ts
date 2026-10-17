@@ -11,7 +11,7 @@ import * as driveClient from "@/lib/google-drive-client";
 import { fetchGstPortalDetails } from "./gst-portal";
 import { routeQualifiedEnquiry } from "./services/service-enquiry-routing.service";
 import { getQuoteEnquiryNumber } from "./service-enquiry-reference";
-import { getAttachment, getThread, listThreads, sendEmail } from "@/lib/google-gmail-client";
+import { getAttachment, getThread, sendEmail } from "@/lib/google-gmail-client";
 import {
   createAgentRateLineRecord,
   createRatesSignature,
@@ -39,6 +39,8 @@ import { buildPricingSnapshot } from "./services/pricing-snapshot.service";
 import { setFieldValues } from "@/modules/core/custom-fields";
 import { ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE } from "./customer-fields";
 import { findLeakedCustomerPii } from "./services/rate-request-pii-guard";
+import { extractFirstEmailAddress } from "./services/email-match-utils";
+import { syncLeadRateRequestResponses } from "./services/rate-request-sync.service";
 import { getAppUrl } from "@/lib/app-url";
 import {
   createRateRequestTemplate,
@@ -148,19 +150,6 @@ function getRateRequestRecipientName(vendor: {
   name: string;
 }) {
   return vendor.contactName?.trim() || vendor.name;
-}
-
-function extractFirstEmailAddress(value: string | null | undefined) {
-  if (!value) return null;
-  const match = value.match(/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i);
-  return match ? match[1].toLowerCase() : value.trim().toLowerCase() || null;
-}
-
-function normalizeSubjectForMatch(value: string | null | undefined) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
 }
 
 function resolveCanonicalChargeDetails(
@@ -1396,20 +1385,20 @@ export async function listRateRequestRecipientsAction(leadId?: string): Promise<
 
     await requirePermission(session.user.id, "crm.lead.create");
 
-    const [vendors, user, currentLead, historicalLeadsRaw] = await Promise.all([
-      db.crmVendor.findMany({
+    const [agentMasters, user, currentLead, historicalLeadsRaw] = await Promise.all([
+      db.crmAgentMaster.findMany({
         where: {
           orgId,
-          status: "ACTIVE",
+          status: "Active",
           email: { not: null },
         },
-        orderBy: { name: "asc" },
+        orderBy: { agentName: "asc" },
         select: {
           id: true,
-          name: true,
-          contactName: true,
+          agentName: true,
+          contactPerson: true,
           email: true,
-          services: true,
+          serviceTypes: true,
           status: true,
         },
       }),
@@ -1456,6 +1445,14 @@ export async function listRateRequestRecipientsAction(leadId?: string): Promise<
           })
         : Promise.resolve([]),
     ]);
+    const vendors = agentMasters.map((agent) => ({
+      id: agent.id,
+      name: agent.agentName,
+      contactName: agent.contactPerson,
+      email: agent.email,
+      services: agent.serviceTypes,
+      status: agent.status,
+    }));
     const historicalLeads = historicalLeadsRaw.filter((lead) => Boolean(lead.enquiryDetails));
     const recommendationProfiles =
       currentLead?.enquiryDetails
@@ -1561,7 +1558,7 @@ export async function sendEnquiryRateRequestsAction(
       return { ok: false, error: "Email body is required." };
     }
 
-    const [lead, vendors, user] = await Promise.all([
+    const [lead, agentMasters, user] = await Promise.all([
       db.crmLead.findFirst({
         where: { id: leadId, orgId },
         select: {
@@ -1576,15 +1573,15 @@ export async function sendEnquiryRateRequestsAction(
           crmExternalLead: { select: { customerName: true, mobileNumber: true } },
         },
       }),
-      db.crmVendor.findMany({
+      db.crmAgentMaster.findMany({
         where: {
           id: { in: vendorIds },
           orgId,
         },
         select: {
           id: true,
-          name: true,
-          contactName: true,
+          agentName: true,
+          contactPerson: true,
           email: true,
         },
       }),
@@ -1599,6 +1596,13 @@ export async function sendEnquiryRateRequestsAction(
     ]);
 
     if (!lead) return { ok: false, error: "Lead not found" };
+
+    const vendors = agentMasters.map((agent) => ({
+      id: agent.id,
+      name: agent.agentName,
+      contactName: agent.contactPerson,
+      email: agent.email,
+    }));
 
     const validVendors = vendors.filter((vendor) => vendor.email?.trim());
     if (validVendors.length !== vendorIds.length) {
@@ -1770,301 +1774,15 @@ export async function sendEnquiryRateRequestsAction(
 export async function syncEnquiryRateRequestResponsesAction(
   leadId: string,
 ): Promise<ActionResponse> {
-  try {
-    const session = await auth();
-    if (!session?.user) return { ok: false, error: "Unauthorized" };
+  const session = await auth();
+  if (!session?.user) return { ok: false, error: "Unauthorized" };
 
-    const orgId = session.user.orgId;
-    if (!orgId) return { ok: false, error: "Missing organisation config" };
+  const orgId = session.user.orgId;
+  if (!orgId) return { ok: false, error: "Missing organisation config" };
 
-    await requirePermission(session.user.id, "crm.lead.create");
+  await requirePermission(session.user.id, "crm.lead.create");
 
-    const lead = await db.crmLead.findFirst({
-      where: { id: leadId, orgId },
-      select: {
-        id: true,
-        enquiryRef: true,
-        enquiryDetails: true,
-        ownerId: true,
-        owner: {
-          select: {
-            id: true,
-            managerId: true,
-          },
-        },
-      },
-    });
-    if (!lead) return { ok: false, error: "Lead not found" };
-
-    const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
-    if (workflow.rateRequests.length === 0) {
-      return { ok: true, data: { updatedCount: 0, repliedCount: 0, bouncedCount: 0 } };
-    }
-
-    const selfEmail = extractFirstEmailAddress(session.user.email ?? "");
-    const enquiryRef = lead.enquiryRef?.trim() || null;
-    let updatedCount = 0;
-
-    const nextRequests = await Promise.all(
-      workflow.rateRequests.map(async (request) => {
-        const searchTerms = [
-          request.threadId ? null : request.recipientEmail,
-          request.threadId ? null : enquiryRef,
-          request.threadId ? null : request.subject,
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        let resolvedThreadId = request.threadId;
-        if (!resolvedThreadId && searchTerms) {
-          const threadSearch = await listThreads({
-            userId: session.user.id,
-            query: searchTerms,
-            maxResults: 10,
-          });
-
-          const matchingThread = threadSearch.threads.find((thread) => {
-            const subjectMatch = normalizeSubjectForMatch(thread.subject).includes(
-              normalizeSubjectForMatch(request.subject),
-            );
-            const enquiryMatch = enquiryRef
-              ? normalizeSubjectForMatch(thread.subject).includes(
-                  normalizeSubjectForMatch(enquiryRef),
-                ) || normalizeSubjectForMatch(thread.snippet).includes(normalizeSubjectForMatch(enquiryRef))
-              : false;
-            const fromMatch =
-              extractFirstEmailAddress(thread.from) ===
-              extractFirstEmailAddress(request.recipientEmail);
-            return fromMatch || enquiryMatch || subjectMatch;
-          });
-
-          resolvedThreadId = matchingThread?.id || null;
-        }
-
-        if (!resolvedThreadId) {
-          return request;
-        }
-
-        const thread = await getThread(session.user.id, resolvedThreadId);
-        const sentAt = new Date(request.sentAt);
-        const inboundMessages = thread.messages.filter((message) => {
-          const senderEmail = extractFirstEmailAddress(message.from);
-          const messageDate = new Date(message.date);
-          const afterSend =
-            !Number.isNaN(sentAt.getTime()) &&
-            !Number.isNaN(messageDate.getTime()) &&
-            messageDate.getTime() >= sentAt.getTime();
-          return Boolean(senderEmail) && senderEmail !== selfEmail && afterSend;
-        });
-
-        const bounceMessage =
-          inboundMessages.find((message) => {
-            const senderRaw = message.from.toLowerCase();
-            const subjectRaw = message.subject.toLowerCase();
-            return (
-              senderRaw.includes("mailer-daemon") ||
-              senderRaw.includes("postmaster") ||
-              subjectRaw.includes("undeliver") ||
-              subjectRaw.includes("delivery status notification") ||
-              subjectRaw.includes("failure")
-            );
-          }) || null;
-
-        const replyMessage =
-          inboundMessages
-            .filter((message) => message.id !== request.messageId)
-            .sort(
-              (left, right) =>
-                new Date(right.date).getTime() - new Date(left.date).getTime(),
-            )[0] || null;
-
-        const deliveryState = bounceMessage
-          ? "BOUNCED"
-          : replyMessage
-            ? "REPLIED"
-            : "DELIVERED";
-        const replyStatus = bounceMessage
-          ? "BOUNCED"
-          : replyMessage
-            ? "REPLIED"
-            : "PENDING";
-        const replyTimestamp = bounceMessage
-          ? bounceMessage.date || request.replyTimestamp
-          : replyMessage
-            ? replyMessage.date || request.replyTimestamp
-            : request.replyTimestamp;
-        const replyMessageId = bounceMessage
-          ? bounceMessage.id
-          : replyMessage
-            ? replyMessage.id
-            : request.replyMessageId;
-        const replyFromEmail = bounceMessage
-          ? extractFirstEmailAddress(bounceMessage.from)
-          : replyMessage
-            ? extractFirstEmailAddress(replyMessage.from)
-            : request.replyFromEmail;
-
-        const nextRequest = {
-          ...request,
-          threadId: resolvedThreadId,
-          deliveryState,
-          bounce: Boolean(bounceMessage),
-          replyStatus,
-          replyTimestamp,
-          replyMessageId,
-          replyFromEmail,
-          responseThreadSubject: thread.subject || request.responseThreadSubject,
-          lastSyncedAt: new Date().toISOString(),
-        };
-
-        const changed =
-          nextRequest.threadId !== request.threadId ||
-          nextRequest.deliveryState !== request.deliveryState ||
-          nextRequest.replyStatus !== request.replyStatus ||
-          nextRequest.replyMessageId !== request.replyMessageId ||
-          nextRequest.replyTimestamp !== request.replyTimestamp ||
-          nextRequest.replyFromEmail !== request.replyFromEmail ||
-          nextRequest.responseThreadSubject !== request.responseThreadSubject;
-
-        if (changed) {
-          updatedCount += 1;
-        }
-
-        return nextRequest;
-      }),
-    );
-
-    const replyRecipients = new Set<string>();
-    if (lead.ownerId) replyRecipients.add(lead.ownerId);
-    if (lead.owner?.managerId) replyRecipients.add(lead.owner.managerId);
-
-    const requestsNeedingNotification = nextRequests.filter((request, index) => {
-      const previous = workflow.rateRequests[index];
-      return (
-        request.replyStatus === "REPLIED" &&
-        request.replyMessageId &&
-        request.replyMessageId !== previous.replyMessageId &&
-        !request.replyNotifiedAt
-      );
-    });
-
-    const nowIso = new Date().toISOString();
-    const notifiedRequests = new Set(requestsNeedingNotification.map((request) => request.id));
-    const finalRequests = nextRequests.map((request) =>
-      notifiedRequests.has(request.id)
-        ? {
-            ...request,
-            replyNotifiedAt: nowIso,
-          }
-        : request,
-    );
-
-    for (const request of requestsNeedingNotification) {
-      for (const userId of replyRecipients) {
-        await db.notification.create({
-          data: {
-            orgId,
-            userId,
-            kind: "CRM_AGENT_RATE_REPLY_RECEIVED",
-            title: `${request.vendorName} replied to ${lead.enquiryRef || "this enquiry"}`,
-            body: `${request.replyFromEmail || request.recipientEmail} replied to the rate request.`,
-            link: request.threadId
-              ? `/communication/mail?threadId=${encodeURIComponent(request.threadId)}`
-              : `/crm/enquiries/${lead.id}`,
-            payload: {
-              leadId: lead.id,
-              enquiryRef: lead.enquiryRef,
-              vendorId: request.vendorId,
-              vendorName: request.vendorName,
-              threadId: request.threadId,
-              replyMessageId: request.replyMessageId,
-            } as any,
-            source: "crm.rate-request-replies",
-            priority: "normal",
-          },
-        });
-      }
-    }
-
-    const repliedRequestCount = finalRequests.filter(
-      (request) => request.replyStatus === "REPLIED",
-    ).length;
-    const terminalRequestCount = finalRequests.filter(
-      (request) => request.replyStatus === "REPLIED" || request.replyStatus === "BOUNCED",
-    ).length;
-
-    const nextCommercialStatus =
-      repliedRequestCount === 0
-        ? "AWAITING_AGENT_RATES"
-        : terminalRequestCount >= finalRequests.length
-          ? "RATES_RECEIVED"
-          : "PARTIALLY_RECEIVED";
-
-    const currentEnquiry = (lead.enquiryDetails as any) || {};
-    const currentWorkflow = (currentEnquiry.rateWorkflow as any) || {};
-
-    await db.crmLead.update({
-      where: { id: lead.id },
-      data: {
-        enquiryDetails: {
-          ...currentEnquiry,
-          rateWorkflow: {
-            ...currentWorkflow,
-            commercialStatus: nextCommercialStatus,
-            chargeContext: workflow.chargeContext,
-            costingLocked: true,
-            freightCharges: workflow.freightCharges,
-            customsCharges: workflow.customsCharges,
-            freightRates: workflow.freightRates,
-            customsRates: workflow.customsRates,
-            freightSubmittedAt: workflow.freightSubmittedAt,
-            customsSubmittedAt: workflow.customsSubmittedAt,
-            freightSubmittedById: workflow.freightSubmittedById,
-            customsSubmittedById: workflow.customsSubmittedById,
-            latestQuoteId: workflow.latestQuoteId,
-            latestQuoteVersion: workflow.latestQuoteVersion,
-            quoteBaseNumber: workflow.quoteBaseNumber,
-            lastQuotedFreightSignature: workflow.lastQuotedFreightSignature,
-            lastQuotedCustomsSignature: workflow.lastQuotedCustomsSignature,
-            rateRequests: finalRequests,
-          },
-        } as any,
-      },
-    });
-
-    if (requestsNeedingNotification.length > 0) {
-      await crmService.addTimelineEvent(orgId, {
-        relatedToType: "LEAD",
-        relatedToId: lead.id,
-        eventType: "RATE_REPLY_RECEIVED",
-        description: `${requestsNeedingNotification.length} agent reply${requestsNeedingNotification.length === 1 ? "" : "ies"} detected for the enquiry.`,
-        details: {
-          replies: requestsNeedingNotification.map((request) => ({
-            id: request.id,
-            vendorName: request.vendorName,
-            replyFromEmail: request.replyFromEmail,
-            replyTimestamp: request.replyTimestamp,
-            threadId: request.threadId,
-          })),
-        } as any,
-        createdById: session.user.id,
-      });
-    }
-
-    revalidatePath(`/crm/leads/${lead.id}`);
-    revalidatePath(`/crm/enquiries/${lead.id}`);
-
-    return {
-      ok: true,
-      data: {
-        updatedCount,
-        repliedCount: finalRequests.filter((request) => request.replyStatus === "REPLIED").length,
-        bouncedCount: finalRequests.filter((request) => request.replyStatus === "BOUNCED").length,
-      },
-    };
-  } catch (err: any) {
-    return { ok: false, error: err.message || "Failed to sync rate request responses" };
-  }
+  return syncLeadRateRequestResponses({ leadId, orgId, actorUserId: session.user.id });
 }
 
 export async function parseEnquiryAgentResponseDraftAction(

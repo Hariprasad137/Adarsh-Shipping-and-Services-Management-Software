@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { useRouter } from "next/navigation";
@@ -463,7 +463,8 @@ export function ServiceRateWorkflowPanel({
   const [senderName, setSenderName] = useState("Poornima Venkatesan");
   const [senderEmail, setSenderEmail] = useState("poornima.v@adarshshipping.in");
   const [requestNotes, setRequestNotes] = useState("");
-  const [additionalCc, setAdditionalCc] = useState("");
+  const [additionalCcEmails, setAdditionalCcEmails] = useState<string[]>([]);
+  const [ccDraft, setCcDraft] = useState("");
   const [mailSubject, setMailSubject] = useState(buildEmailSubject(lead));
   const [mailBody, setMailBody] = useState(
     buildTemplateBody(
@@ -858,10 +859,53 @@ export function ServiceRateWorkflowPanel({
     setMailBody(buildTemplateBody(lead, requestNotes, senderName, senderEmail));
   }
 
+  function commitCcDraft() {
+    const candidates = ccDraft
+      .split(/[,;\s]+/)
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (candidates.length === 0) return;
+
+    setAdditionalCcEmails((current) => {
+      const next = [...current];
+      for (const candidate of candidates) {
+        if (!next.some((email) => email.toLowerCase() === candidate.toLowerCase())) {
+          next.push(candidate);
+        }
+      }
+      return next;
+    });
+    setCcDraft("");
+  }
+
+  function removeCcEmail(email: string) {
+    setAdditionalCcEmails((current) => current.filter((entry) => entry !== email));
+  }
+
+  function handleCcDraftKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" || event.key === "," || event.key === " ") {
+      event.preventDefault();
+      commitCcDraft();
+    } else if (event.key === "Backspace" && ccDraft.length === 0 && additionalCcEmails.length > 0) {
+      removeCcEmail(additionalCcEmails[additionalCcEmails.length - 1]);
+    }
+  }
+
   async function handleSendRateRequests() {
     if (selectedRecipientIds.length === 0) {
       toast.error("Choose at least one agent before sending rate requests.");
       return;
+    }
+
+    const pendingDraftEmails = ccDraft
+      .split(/[,;\s]+/)
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    const finalCcEmails = [...additionalCcEmails];
+    for (const candidate of pendingDraftEmails) {
+      if (!finalCcEmails.some((email) => email.toLowerCase() === candidate.toLowerCase())) {
+        finalCcEmails.push(candidate);
+      }
     }
 
     setIsSendingRequests(true);
@@ -870,7 +914,7 @@ export function ServiceRateWorkflowPanel({
       subject: mailSubject,
       body: mailBody,
       notes: requestNotes,
-      cc: additionalCc,
+      cc: finalCcEmails.join(", "),
     });
     setIsSendingRequests(false);
 
@@ -881,7 +925,8 @@ export function ServiceRateWorkflowPanel({
 
     toast.success(`Sent ${result.data.sentCount} rate request(s).`);
     setSelectedRecipientIds([]);
-    setAdditionalCc("");
+    setAdditionalCcEmails([]);
+    setCcDraft("");
     router.refresh();
   }
 
@@ -1539,12 +1584,36 @@ export function ServiceRateWorkflowPanel({
                               <span>Not configured</span>
                             </div>
                           )}
-                          <CrmInput
-                            ref={additionalCcInputRef}
-                            value={additionalCc}
-                            onChange={(event) => setAdditionalCc(event.target.value)}
-                            placeholder="Optional extra CC emails, comma separated"
-                          />
+                          <div className="mnx-crm-commercial-compose-recipients">
+                            {additionalCcEmails.map((email) => (
+                              /* eslint-disable-next-line no-restricted-syntax -- This is an intentional tokenized CC chip matching the To field's recipient-picker pattern. */
+                              <button
+                                key={email}
+                                type="button"
+                                className="mnx-crm-commercial-recipient-pill"
+                                onClick={() => removeCcEmail(email)}
+                                aria-label={`Remove ${email} from CC`}
+                              >
+                                <span>{email}</span>
+                                <b>Remove</b>
+                              </button>
+                            ))}
+                            {/* eslint-disable-next-line no-restricted-syntax -- This is an intentional inline CC input matching the To field's recipient-picker pattern. */}
+                            <input
+                              ref={additionalCcInputRef}
+                              value={ccDraft}
+                              onChange={(event) => setCcDraft(event.target.value)}
+                              onKeyDown={handleCcDraftKeyDown}
+                              onBlur={commitCcDraft}
+                              placeholder={
+                                additionalCcEmails.length > 0
+                                  ? "Add more CC emails"
+                                  : "Type an email and press Enter to add CC"
+                              }
+                              className="mnx-crm-commercial-compose-inline-input"
+                              aria-label="Add extra CC email"
+                            />
+                          </div>
                         </div>
                         {reportingContacts.length > 0 ? (
                           <div className="mnx-crm-commercial-reporting-list">
