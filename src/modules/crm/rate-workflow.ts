@@ -98,6 +98,12 @@ export type EnquiryRateRequestRecord = {
   responseThreadSubject: string | null;
   lastSyncedAt: string | null;
   replyNotifiedAt: string | null;
+  /** Hours after sentAt to auto-send a follow-up reminder if still pending;
+   *  null means no reminder was configured for this request. */
+  reminderAfterHours: number | null;
+  /** Set once the one-time reminder has been sent, so it never repeats and
+   *  the cron can skip already-handled requests cheaply. */
+  reminderSentAt: string | null;
 };
 
 export type EnquiryChargeAliasRecord = {
@@ -759,6 +765,14 @@ function normalizeStoredRateRequest(raw: unknown): EnquiryRateRequestRecord | nu
     replyNotifiedAt:
       typeof record.replyNotifiedAt === "string" && record.replyNotifiedAt.trim()
         ? record.replyNotifiedAt
+        : null,
+    reminderAfterHours:
+      typeof record.reminderAfterHours === "number" && Number.isFinite(record.reminderAfterHours) && record.reminderAfterHours > 0
+        ? record.reminderAfterHours
+        : null,
+    reminderSentAt:
+      typeof record.reminderSentAt === "string" && record.reminderSentAt.trim()
+        ? record.reminderSentAt
         : null,
   };
 }

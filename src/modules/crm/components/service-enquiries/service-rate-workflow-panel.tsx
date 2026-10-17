@@ -475,6 +475,7 @@ export function ServiceRateWorkflowPanel({
   const [senderName, setSenderName] = useState("Poornima Venkatesan");
   const [senderEmail, setSenderEmail] = useState("poornima.v@adarshshipping.in");
   const [requestNotes, setRequestNotes] = useState("");
+  const [reminderAfterHours, setReminderAfterHours] = useState("");
   const [additionalCcEmails, setAdditionalCcEmails] = useState<string[]>([]);
   const [ccDraft, setCcDraft] = useState("");
   const [mailSubject, setMailSubject] = useState(buildEmailSubject(lead));
@@ -960,6 +961,12 @@ export function ServiceRateWorkflowPanel({
       }
     }
 
+    const reminderHoursValue = reminderAfterHours.trim() ? Number(reminderAfterHours) : null;
+    if (reminderHoursValue !== null && (!Number.isFinite(reminderHoursValue) || reminderHoursValue <= 0)) {
+      toast.error("Auto-reminder hours must be a positive number.");
+      return;
+    }
+
     setIsSendingRequests(true);
     const result = await sendEnquiryRateRequestsAction(lead.id, {
       vendorIds: selectedRecipientIds,
@@ -967,6 +974,7 @@ export function ServiceRateWorkflowPanel({
       body: mailBody,
       notes: requestNotes,
       cc: finalCcEmails.join(", "),
+      reminderAfterHours: reminderHoursValue,
     });
     setIsSendingRequests(false);
 
@@ -979,6 +987,7 @@ export function ServiceRateWorkflowPanel({
     setSelectedRecipientIds([]);
     setAdditionalCcEmails([]);
     setCcDraft("");
+    setReminderAfterHours("");
     router.refresh();
   }
 
@@ -1773,6 +1782,21 @@ export function ServiceRateWorkflowPanel({
                       >
                         Reset to template
                       </CrmButton>
+                      <CrmField label="Auto-reminder after (hours)">
+                        <CrmInput
+                          type="number"
+                          min={1}
+                          value={reminderAfterHours}
+                          onChange={(event) => setReminderAfterHours(event.target.value)}
+                          placeholder="e.g. 48"
+                          className="mnx-crm-commercial-reminder-hours-input"
+                        />
+                      </CrmField>
+                      <span className="text-xs text-[var(--mnx-text-muted)]">
+                        {reminderAfterHours.trim()
+                          ? `A one-time follow-up mails each agent if they haven't replied within ${reminderAfterHours} hour(s); stops as soon as any reply comes in.`
+                          : "Leave blank to skip automatic follow-up reminders."}
+                      </span>
                     </div>
                     <div className="mnx-crm-commercial-compose-footer-tools">
                       <CrmButton

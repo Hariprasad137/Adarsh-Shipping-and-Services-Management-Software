@@ -1531,6 +1531,7 @@ export async function sendEnquiryRateRequestsAction(
     body: string;
     notes?: string;
     cc?: string;
+    reminderAfterHours?: number | null;
   },
 ): Promise<ActionResponse> {
   try {
@@ -1631,6 +1632,12 @@ export async function sendEnquiryRateRequestsAction(
       ...splitEmailList(payload.cc),
     ]);
     const sentAt = new Date().toISOString();
+    const reminderAfterHours =
+      typeof payload.reminderAfterHours === "number" &&
+      Number.isFinite(payload.reminderAfterHours) &&
+      payload.reminderAfterHours > 0
+        ? payload.reminderAfterHours
+        : null;
     const rateRequests = [...workflow.rateRequests];
 
     for (const vendor of validVendors) {
@@ -1683,6 +1690,8 @@ export async function sendEnquiryRateRequestsAction(
         responseThreadSubject: null,
         lastSyncedAt: null,
         replyNotifiedAt: null,
+        reminderAfterHours,
+        reminderSentAt: null,
       });
     }
 

@@ -1453,6 +1453,10 @@
   gap: var(--mn-space-2);
 }
 
+.mnx-crm-commercial-reminder-hours-input {
+  width: 5rem;
+}
+
 .mnx-crm-commercial-compose-sheet-title h3 {
   margin: 0;
   color: var(--mnx-text-strong);
