@@ -116,12 +116,54 @@ export async function fetchGstPortalDetails(
   gstin: string,
 ): Promise<GstPortalLookupResult> {
   const cleanGstin = normalizeGstin(gstin);
+
+  const gstincheckApiKey = optionalEnv("GSTINCHECK_API_KEY");
+  if (gstincheckApiKey) {
+    return fetchFromGstincheck(cleanGstin, gstincheckApiKey);
+  }
+
   const config = readConfig();
   const token = await resolveAuthToken(config);
   const payload = await fetchLookupPayload(config, token, cleanGstin);
   const data = unwrapPortalPayload(payload);
 
   return normalizeLookupResult(cleanGstin, data, payload);
+}
+
+const GSTINCHECK_BASE_URL = "https://sheet.gstincheck.co.in/check";
+
+async function fetchFromGstincheck(
+  gstin: string,
+  apiKey: string,
+): Promise<GstPortalLookupResult> {
+  const controller = new AbortController();
+  const timeoutHandle = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+
+  let payload: unknown;
+  try {
+    const response = await fetch(
+      `${GSTINCHECK_BASE_URL}/${encodeURIComponent(apiKey)}/${gstin}`,
+      { cache: "no-store", signal: controller.signal },
+    );
+    payload = await response.json();
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("GST lookup request timed out.");
+    }
+    throw new Error("GST lookup request failed.");
+  } finally {
+    clearTimeout(timeoutHandle);
+  }
+
+  const flag = readUnknown(payload, "flag");
+  if (flag !== true) {
+    throw new Error(
+      readString(payload, "message") ?? "GST lookup failed for this GSTIN.",
+    );
+  }
+
+  const data = readUnknown(payload, "data") ?? payload;
+  return normalizeLookupResult(gstin, data, payload);
 }
 
 function normalizeGstin(gstin: string) {
