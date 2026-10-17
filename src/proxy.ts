@@ -25,6 +25,7 @@ const PUBLIC_PATHS = [
   "/api/mobile",
   "/api/google-chat",
   "/api/cron",
+  "/api/crm/track", // outbound rate-request email open-tracking pixel — hit by the recipient's mail client, never authenticated
   "/customer-portal",
   "/api/customer-portal",
   "/google-chat-link",
