@@ -606,6 +606,34 @@ export function ServiceRateWorkflowPanel({
   }
   const [parsedResponseMeta, setParsedResponseMeta] = useState<ParsedResponseMeta | null>(null);
   const [comparisonTableExpanded, setComparisonTableExpanded] = useState(false);
+  const [collapsedPhases, setCollapsedPhases] = useState<Set<string>>(new Set());
+  function togglePhase(key: string) {
+    setCollapsedPhases((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+  function isPhaseCollapsed(key: string) {
+    return collapsedPhases.has(key);
+  }
+  function PhaseToggle({ phaseKey }: { phaseKey: string }) {
+    const collapsed = isPhaseCollapsed(phaseKey);
+    return (
+      <CrmButton
+        type="button"
+        variant="secondary"
+        size="compact"
+        onClick={() => togglePhase(phaseKey)}
+        aria-expanded={!collapsed}
+        className="mnx-crm-commercial-phase-toggle"
+      >
+        <ChevronDown aria-hidden="true" data-collapsed={collapsed ? "true" : "false"} />
+        {collapsed ? "Expand" : "Minimize"}
+      </CrmButton>
+    );
+  }
   const [comparisonMode, setComparisonMode] = useState<RateComparisonSelectionMode>(
     comparisonWorkspace.selection.mode,
   );
@@ -1628,9 +1656,12 @@ export function ServiceRateWorkflowPanel({
                   {workflow.rateRequests.length > 0 ? "Requests logged" : "No requests yet"}
                 </CrmStatus>
                 <span>{selectedRecipients.length} recipient(s) selected</span>
+                <PhaseToggle phaseKey="phase2" />
               </div>
             </div>
 
+            {!isPhaseCollapsed("phase2") ? (
+            <>
             <div className="mnx-crm-commercial-mailer-grid">
               <div className="mnx-crm-commercial-compose-pane mnx-crm-commercial-compose-pane-priority">
                 <div className="mnx-crm-commercial-compose-sheet">
@@ -2018,6 +2049,8 @@ export function ServiceRateWorkflowPanel({
                 )}
               </div>
             </div>
+            </>
+            ) : null}
 
             {hasRateRequests ? (
             <div className="mnx-crm-commercial-history-shell">
@@ -2039,7 +2072,9 @@ export function ServiceRateWorkflowPanel({
                 >
                   {isSyncingResponses ? "Syncing..." : "Sync agent responses"}
                 </CrmButton>
+                <PhaseToggle phaseKey="phase3" />
               </div>
+              {!isPhaseCollapsed("phase3") ? (
               <div className="mnx-crm-commercial-response-table-shell">
                 {workflow.rateRequests.length > 0 ? (
                   <table className="mnx-crm-commercial-response-table">
@@ -2133,6 +2168,7 @@ export function ServiceRateWorkflowPanel({
                   </p>
                 )}
               </div>
+              ) : null}
 
               {workflow.rateRequests.length > 0 ? (
                 <div className="mnx-crm-commercial-manual-shell">
@@ -2145,7 +2181,12 @@ export function ServiceRateWorkflowPanel({
                       fallback whenever the parser is uncertain.
                     </p>
                   </div>
+                  <div className="mnx-crm-commercial-sheet-status">
+                    <PhaseToggle phaseKey="phase5" />
+                  </div>
 
+                  {!isPhaseCollapsed("phase5") ? (
+                  <>
                   <div className="mnx-crm-commercial-manual-grid">
                     <CrmField label="Agent request">
                       <CrmSelect
@@ -2645,6 +2686,8 @@ export function ServiceRateWorkflowPanel({
                       {isSavingResponse ? "Saving response..." : "Save structured response"}
                     </CrmButton>
                   </div>
+                  </>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -2703,10 +2746,11 @@ export function ServiceRateWorkflowPanel({
                       >
                         {isSavingComparison ? "Saving comparison..." : "Save comparison choice"}
                       </CrmButton>
+                      <PhaseToggle phaseKey="phase7" />
                     </div>
                   </div>
 
-                  {comparisonTableExpanded ? (
+                  {!isPhaseCollapsed("phase7") && comparisonTableExpanded ? (
                   <>
                   <div className="mnx-crm-commercial-comparison-summary">
                     <div>
@@ -2943,10 +2987,12 @@ export function ServiceRateWorkflowPanel({
                               ? "Refresh recommendation"
                               : "Generate recommendation"}
                         </CrmButton>
+                        <PhaseToggle phaseKey="phase9" />
                       </div>
                     </div>
 
-                    {workflow.rateRecommendation ? (
+                    {!isPhaseCollapsed("phase9") ? (
+                    workflow.rateRecommendation ? (
                       <div className="mnx-crm-commercial-recommendation-body">
                         <div className="mnx-crm-commercial-recommendation-summary">
                           <div className="mnx-crm-commercial-recommendation-badges">
@@ -3069,7 +3115,7 @@ export function ServiceRateWorkflowPanel({
                           agent response is available.
                         </p>
                       </div>
-                    )}
+                    )) : null}
                   </div>
 
                   <div className="mnx-crm-commercial-recommendation-panel">
@@ -3087,9 +3133,12 @@ export function ServiceRateWorkflowPanel({
                         <CrmStatus variant={workflow.costingLocked ? "warning" : "success"}>
                           {workflow.costingLocked ? "Costing locked" : "Costing unlocked"}
                         </CrmStatus>
+                        <PhaseToggle phaseKey="phase10" />
                       </div>
                     </div>
 
+                    {!isPhaseCollapsed("phase10") ? (
+                    <>
                     <div className="mnx-crm-commercial-recommendation-summary">
                       <div className="mnx-crm-commercial-recommendation-badges">
                         <CrmStatus
@@ -3195,6 +3244,8 @@ export function ServiceRateWorkflowPanel({
                             </div>
                           ))}
                       </div>
+                    ) : null}
+                    </>
                     ) : null}
                   </div>
                 </div>
@@ -3387,8 +3438,11 @@ export function ServiceRateWorkflowPanel({
                   {workflow.pricingSnapshot ? "Pricing snapshot saved" : "Pricing snapshot pending"}
                 </CrmStatus>
               )}
+              <PhaseToggle phaseKey="phase11" />
             </div>
 
+            {!isPhaseCollapsed("phase11") ? (
+            <>
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2">
                 {currentFinalizedVersion ? (
@@ -3704,6 +3758,8 @@ export function ServiceRateWorkflowPanel({
                 stored sell-rate snapshot instead of the editable charge worksheet.
               </div>
             ) : null}
+          </>
+          ) : null}
           </div>
           ) : hasStructuredResponses ? (
             <div className="mnx-crm-commercial-flat-note">

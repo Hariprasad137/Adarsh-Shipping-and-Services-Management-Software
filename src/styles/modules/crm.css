@@ -2289,6 +2289,22 @@
   text-transform: uppercase;
 }
 
+/* Per-phase minimize/expand toggle — pins to the end of whichever header
+   row it's placed in (status badges, actions) across all phases. */
+.mnx-crm-commercial-phase-toggle {
+  margin-left: auto;
+}
+
+.mnx-crm-commercial-phase-toggle svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform var(--mn-motion-fast, 160ms ease);
+}
+
+.mnx-crm-commercial-phase-toggle svg[data-collapsed="true"] {
+  transform: rotate(-90deg);
+}
+
 .mnx-crm-commercial-meta-grid strong,
 .mnx-crm-commercial-sheet-copy h3,
 .mnx-crm-commercial-charge-title strong,
