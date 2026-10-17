@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Bell, ChevronDown, Mail, RefreshCw, Send, Trash2 } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CrmButton,
   CrmDialog,
@@ -430,6 +430,7 @@ export function ServiceRateWorkflowPanel({
   serviceType?: CrmRateDepartment | null;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const workflow = useMemo(
     () => getRateWorkflowSnapshot(lead.enquiryDetails),
     [lead.enquiryDetails],
@@ -622,6 +623,22 @@ export function ServiceRateWorkflowPanel({
       active = false;
     };
   }, [lead.id]);
+
+  // Deep link from the Communication > Mail "Capture rates" shortcut
+  // (?captureRequestId=...) — open and parse that request once, then drop
+  // the param so a refresh doesn't re-trigger it.
+  useEffect(() => {
+    const requestId = searchParams.get("captureRequestId");
+    if (!requestId) return;
+    if (!workflow.rateRequests.some((entry) => entry.id === requestId)) return;
+
+    void handleCaptureRates(requestId);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("captureRequestId");
+    const query = params.toString();
+    router.replace(`/crm/enquiries/${lead.id}${query ? `?${query}` : ""}`, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function dismissReplyBadge(vendorId: string) {
     const notificationId = unreadReplyBadges.get(vendorId);

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import DOMPurify from "isomorphic-dompurify";
+import { findCrmRateRequestByThreadIdAction } from "@/modules/crm/actions";
 import {
   Archive,
   ArrowLeft,
@@ -393,6 +394,12 @@ export function CommunicationMailWorkspace({
   const [threads, setThreads] = useState<MailThread[]>([]);
   const [selectedThread, setSelectedThread] = useState<MailThreadDetails | null>(null);
   const [selectedThreadIds, setSelectedThreadIds] = useState<string[]>([]);
+  const [crmRateRequestMatch, setCrmRateRequestMatch] = useState<{
+    leadId: string;
+    enquiryRef: string | null;
+    requestId: string;
+    vendorName: string;
+  } | null>(null);
   const [labels, setLabels] = useState<MailLabel[]>([]);
   const [jobs, setJobs] = useState<JobOption[]>([]);
   const [chatDestinations, setChatDestinations] = useState<ChatDestination[]>([]);
@@ -1230,6 +1237,29 @@ ${message.bodyText || message.snippet}
     const timer = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    let active = true;
+    setCrmRateRequestMatch(null);
+    const threadId = selectedThread?.id;
+    if (!threadId) return;
+
+    void findCrmRateRequestByThreadIdAction(threadId).then((result) => {
+      if (!active || !result.ok || !result.data) return;
+      setCrmRateRequestMatch(
+        result.data as {
+          leadId: string;
+          enquiryRef: string | null;
+          requestId: string;
+          vendorName: string;
+        },
+      );
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedThread?.id]);
 
   useEffect(() => {
     if (!openMessageMenuId && !openReactionPickerId) return;
@@ -2191,6 +2221,26 @@ ${message.bodyText || message.snippet}
                       </ButtonLink>
                     </div>
                   </header>
+
+                  {crmRateRequestMatch ? (
+                    <div className="mnx-gmail-crm-rate-banner">
+                      <span>
+                        This is a CRM rate-request thread with{" "}
+                        <strong>{crmRateRequestMatch.vendorName}</strong>
+                        {crmRateRequestMatch.enquiryRef
+                          ? ` for ${crmRateRequestMatch.enquiryRef}`
+                          : ""}
+                        .
+                      </span>
+                      <ButtonLink
+                        href={`/crm/enquiries/${crmRateRequestMatch.leadId}?captureRequestId=${encodeURIComponent(crmRateRequestMatch.requestId)}`}
+                        variant="inverse"
+                        size="sm"
+                      >
+                        Capture rates
+                      </ButtonLink>
+                    </div>
+                  ) : null}
 
                   <div className="mnx-gmail-conversation-shell">
                     <div className="mnx-gmail-conversation-main">

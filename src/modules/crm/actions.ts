@@ -1843,6 +1843,58 @@ async function resolveReplyMessagesForRequest(
  * the Agent responses table can show a badge on exactly the rows with a new
  * reply the user hasn't looked at yet.
  */
+/**
+ * Looks up whether a Gmail thread (as viewed in Communication > Mail) is a
+ * CRM rate-request thread, so that view can offer a "Capture rates" shortcut
+ * back into the right enquiry/agent without the user hunting for it.
+ */
+export async function findCrmRateRequestByThreadIdAction(
+  threadId: string,
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    const matches = await db.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM "CrmLead"
+      WHERE "orgId" = ${orgId}
+      AND jsonb_path_exists(
+        "enquiryDetails",
+        '$.rateWorkflow.rateRequests[*] ? (@.threadId == $tid)'::jsonpath,
+        jsonb_build_object('tid', ${threadId}::text)
+      )
+      LIMIT 1
+    `;
+    const leadRef = matches[0];
+    if (!leadRef) return { ok: true, data: null };
+
+    const lead = await db.crmLead.findFirst({
+      where: { id: leadRef.id, orgId },
+      select: { id: true, enquiryRef: true, enquiryDetails: true },
+    });
+    if (!lead) return { ok: true, data: null };
+
+    const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
+    const request = workflow.rateRequests.find((entry) => entry.threadId === threadId);
+    if (!request) return { ok: true, data: null };
+
+    return {
+      ok: true,
+      data: {
+        leadId: lead.id,
+        enquiryRef: lead.enquiryRef,
+        requestId: request.id,
+        vendorName: request.vendorName,
+      },
+    };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to look up CRM rate request" };
+  }
+}
+
 export async function listUnreadAgentReplyBadgesAction(
   leadId: string,
 ): Promise<ActionResponse> {
