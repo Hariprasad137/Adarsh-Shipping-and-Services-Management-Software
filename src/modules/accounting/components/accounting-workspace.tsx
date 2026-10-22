@@ -50,7 +50,6 @@ import {
   WorkspaceField,
   WorkspaceInput,
   WorkspaceMetric,
-  WorkspacePage,
   WorkspacePageHeader,
   WorkspacePanel,
   WorkspacePanelHeader,
@@ -477,13 +476,13 @@ export function AccountingWorkspaceFrame({
   children: ReactNode;
 }) {
   return (
-    <WorkspacePage
-      className="w-full max-w-400 mx-auto"
+    <div
+      className="w-full max-w-400 mx-auto space-y-6"
       data-workspace-surface="single"
       data-accounting-workspace="true"
     >
       <div className="grid gap-6 min-w-0 *:min-w-0">{children}</div>
-    </WorkspacePage>
+    </div>
   );
 }
 

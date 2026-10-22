@@ -648,6 +648,8 @@ model User {
   crmJdConfigs                              CrmLeadSourceJustdialConfig[]     @relation("CrmJdConfigOwner")
   crmExternalLeadsAssigned                  CrmExternalLeadSnapshot[]         @relation("CrmExternalLeadAssignee")
   crmLeadReminders                          CrmLeadReminder[]                 @relation("CrmLeadReminderUser")
+  bizDevCampaignsCreated                    BizDevCampaign[]                  @relation("BizDevCampaignCreatedBy")
+  bizDevSalesThreadsAssigned                BizDevSalesThread[]               @relation("BizDevSalesThreadAssignee")
   crmWorkTimeLogs                           CrmWorkTimeLog[]                  @relation("CrmWorkTimeLogUser")
   crmServiceEnquiriesAssigned               CrmServiceEnquiry[]               @relation("CrmServiceEnquiryAssignee")
   crmServiceEnquiriesManaged                CrmServiceEnquiry[]               @relation("CrmServiceEnquiryManager")
@@ -2737,6 +2739,7 @@ model CrmLead {
   convertedContactId      String?
   convertedDealId         String?
   crmExternalLead         CrmExternalLeadSnapshot? @relation("CrmExternalLeadToLead")
+  bizDevProspect          BizDevProspect?          @relation("BizDevProspectToLead")
   enquiryDetails          Json?
   notInterestedReason     String?
   isPerishable            Boolean                  @default(false)
@@ -3625,6 +3628,239 @@ model CrmLeadImportLog {
 
   @@index([orgId])
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Biz-Dev Agent Pod — autonomous 6-agent business-development/lead-gen system.
+// See docs/biz-dev-agents/inputs.md and the approved plan for the full design.
+// Agents are NOT real Users/RBAC identities (deliberate divergence from the
+// alpha-testing AgentProfile model) — they're rows scoped to org+campaign with
+// a narrow tool allow-list enforced in code, not a permission check.
+// ---------------------------------------------------------------------------
+
+model BizDevNiche {
+  id            String   @id @default(cuid())
+  orgId         String
+  name          String
+  evidence      Json // array of {claim, sourceUrl} — never a bare claim with no source
+  sourceUrls    String[]
+  discoveredAt  DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  complianceReports BizDevComplianceReport[]
+  ratings           BizDevNicheRating[]
+  campaigns         BizDevCampaign[]
+
+  @@index([orgId])
+}
+
+model BizDevComplianceReport {
+  id                String   @id @default(cuid())
+  orgId             String
+  nicheId           String
+  content           Json // structured research doc: sections, each claim tagged with trust tier
+  trustTier         String // VERIFIED | AI_INFERRED | UNVERIFIED (overall report tier)
+  requiredDocs      String[]
+  authorityActions  String[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  niche   BizDevNiche          @relation(fields: [nicheId], references: [id], onDelete: Cascade)
+  ratings BizDevNicheRating[]
+
+  @@index([orgId])
+  @@index([nicheId])
+}
+
+model BizDevNicheRating {
+  id                  String   @id @default(cuid())
+  orgId               String
+  nicheId             String
+  complianceReportId  String
+  stars               Int // 1-5
+  rationale           String
+  createdAt           DateTime @default(now())
+
+  niche             BizDevNiche            @relation(fields: [nicheId], references: [id], onDelete: Cascade)
+  complianceReport  BizDevComplianceReport @relation(fields: [complianceReportId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([nicheId])
+}
+
+model BizDevCampaign {
+  id          String   @id @default(cuid())
+  orgId       String
+  nicheId     String
+  name        String // e.g. "PVC Board — Aug 2026"
+  startMonth  DateTime @db.Date
+  status      String   @default("ACTIVE") // ACTIVE | PAUSED | COMPLETED
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  niche       BizDevNiche              @relation(fields: [nicheId], references: [id])
+  createdBy   User                     @relation("BizDevCampaignCreatedBy", fields: [createdById], references: [id])
+  prospects   BizDevProspect[]
+  touches     BizDevMarketingTouch[]
+  threads     BizDevSalesThread[]
+  messages    BizDevAgentMessage[]
+  budgets     BizDevStrategyBudget[]
+  actionLogs  BizDevAgentActionLog[]
+
+  @@index([orgId])
+  @@index([nicheId])
+}
+
+model BizDevProspect {
+  id                  String    @id @default(cuid())
+  orgId               String
+  campaignId          String
+  companyName         String
+  country             String?
+  website             String?
+  contactName         String?
+  contactEmail        String?
+  sourceUrl           String // REQUIRED — no source URL, no prospect. Structural no-fabrication guarantee.
+  dataTrustTier       String // VERIFIED | AI_INFERRED | UNVERIFIED
+  enrichmentProvider  String? // "fullenrich" | "datalegion" | null
+  crmLeadId           String?   @unique
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  campaign BizDevCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  crmLead  CrmLead?       @relation("BizDevProspectToLead", fields: [crmLeadId], references: [id], onDelete: SetNull)
+  threads  BizDevSalesThread[]
+
+  @@index([orgId])
+  @@index([campaignId])
+}
+
+model BizDevMarketingTouch {
+  id          String    @id @default(cuid())
+  orgId       String
+  campaignId  String
+  channel     String // EMAIL | CONTENT | ADS_DRAFT
+  payload     Json
+  sentAt      DateTime?
+  status      String    @default("DRAFT") // DRAFT | SENT | FAILED
+  createdAt   DateTime  @default(now())
+
+  campaign BizDevCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([campaignId])
+}
+
+model BizDevSalesThread {
+  id                  String    @id @default(cuid())
+  orgId               String
+  campaignId          String
+  prospectId          String
+  pitchDraft          String?
+  replyReceived       String?
+  meetingRequestedAt  DateTime?
+  meetingBookedAt     DateTime?
+  assignedSalesUserId String?
+  crmDealId           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  campaign      BizDevCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  prospect      BizDevProspect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  assignedSales User?          @relation("BizDevSalesThreadAssignee", fields: [assignedSalesUserId], references: [id], onDelete: SetNull)
+
+  @@index([orgId])
+  @@index([campaignId])
+}
+
+model BizDevAgentMessage {
+  id                String   @id @default(cuid())
+  orgId             String
+  campaignId        String?
+  fromRole          String // NICHE_SCOUT | COMPLIANCE_RESEARCHER | NICHE_RATER | PROSPECT_FINDER | MARKETING | SALES | SYSTEM
+  toRole            String? // null = broadcast
+  kind              String // PROPOSAL | DECISION | QUESTION | ANSWER | STRATEGY_CHANGE | ESCALATION | STATUS
+  content           String
+  structuredPayload Json?
+  createdAt         DateTime @default(now())
+
+  campaign BizDevCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+model BizDevStrategyBudget {
+  id              String    @id @default(cuid())
+  orgId           String
+  campaignId      String?
+  agentRole       String
+  strategyLabel   String
+  tokenBudget     Int
+  tokensSpent     Int       @default(0)
+  creditBudget    Int       @default(0)
+  creditsSpent    Int       @default(0)
+  usdCostEstimate Float     @default(0)
+  status          String    @default("ACTIVE") // ACTIVE | EXHAUSTED_FIRED | COMPLETED
+  firedAt         DateTime?
+  firedReason     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  campaign BizDevCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([campaignId])
+  @@index([agentRole, status])
+}
+
+model BizDevAgentActionLog {
+  id            String   @id @default(cuid())
+  orgId         String
+  campaignId    String?
+  agentRole     String
+  action        String
+  reason        String?
+  result        String // SUCCESS | FAILURE | BLOCKED
+  tokensIn      Int?
+  tokensOut     Int?
+  model         String?
+  tool          String?
+  correlationId String?
+  createdAt     DateTime @default(now())
+
+  campaign BizDevCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+model BizDevSuppressionList {
+  id        String   @id @default(cuid())
+  orgId     String
+  email     String
+  reason    String // UNSUBSCRIBED | BOUNCED | COMPLAINED
+  addedAt   DateTime @default(now())
+
+  @@unique([orgId, email])
+  @@index([orgId])
+}
+
+model BizDevMisReport {
+  id          String    @id @default(cuid())
+  orgId       String
+  reportDate  DateTime  @db.Date
+  metrics     Json
+  pdfPath     String?
+  emailedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([orgId, reportDate])
+  @@index([orgId])
 }
 
 model Designation {

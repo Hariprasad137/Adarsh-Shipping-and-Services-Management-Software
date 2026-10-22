@@ -13,6 +13,8 @@ export const TOGGLEABLE_MODULE_SECTION_IDS = [
   "accounting",
   "recruit",
   "alpha-testing",
+  "biz-dev-agents",
+  "additional-services",
 ] as const;
 
 export const ALWAYS_ENABLED_SECTION_IDS = [
@@ -69,6 +71,17 @@ export const MODULE_CONTROL_ITEMS: readonly ModuleControlItem[] = [
     description:
       "Issue tracker and threaded developer conversation for bugs, workflow gaps, and improvement suggestions found by human and virtual (AI) users.",
   },
+  {
+    id: "biz-dev-agents",
+    label: "Biz-Dev Agent Pod",
+    description:
+      "Autonomous niche discovery, compliance research, prospect finding, marketing, and sales agents feeding the CRM.",
+  },
+  {
+    id: "additional-services",
+    label: "Additional Services",
+    description: "Standalone utility tools not tied to one business module, starting with local document OCR.",
+  },
 ] as const;
 
 export const MODULE_FEATURE_CONTROL_ITEMS: readonly FeatureControlItem[] = [
@@ -83,7 +96,7 @@ export const MODULE_FEATURE_CONTROL_ITEMS: readonly FeatureControlItem[] = [
 const TOGGLEABLE_MODULE_SET = new Set<string>(TOGGLEABLE_MODULE_SECTION_IDS);
 const MANAGED_FEATURE_SET = new Set<string>(MANAGED_FEATURE_IDS);
 
-const MANAGED_ROUTE_PREFIXES: Array<{ prefix: string; sectionId: ToggleableModuleSectionId }> = [
+export const MANAGED_ROUTE_PREFIXES: Array<{ prefix: string; sectionId: ToggleableModuleSectionId }> = [
   { prefix: "/product-catalogue", sectionId: "product-catalogue" },
   { prefix: "/hrms/recruit", sectionId: "recruit" },
   { prefix: "/hrms", sectionId: "hrms" },
@@ -98,6 +111,8 @@ const MANAGED_ROUTE_PREFIXES: Array<{ prefix: string; sectionId: ToggleableModul
   { prefix: "/cha", sectionId: "cha" },
   { prefix: "/accounting", sectionId: "accounting" },
   { prefix: "/admin/alpha-testing", sectionId: "alpha-testing" },
+  { prefix: "/biz-dev", sectionId: "biz-dev-agents" },
+  { prefix: "/additional-services", sectionId: "additional-services" },
 ] as const;
 
 const MANAGED_FEATURE_ROUTE_PREFIXES: Array<{ prefix: string; featureId: ManagedFeatureId }> = [

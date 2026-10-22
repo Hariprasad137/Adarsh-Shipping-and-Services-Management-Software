@@ -104,6 +104,21 @@ export type EnquiryRateRequestRecord = {
   /** Set once the one-time reminder has been sent, so it never repeats and
    *  the cron can skip already-handled requests cheaply. */
   reminderSentAt: string | null;
+  /** Counter-offer follow-ups sent on this same thread after the agent's
+   *  first reply. Sending one resets replyStatus/deliveryState back to
+   *  PENDING/SENT above so the existing reply-sync and capture-rate flow
+   *  picks up the agent's next reply with no separate code path. */
+  negotiationRounds: NegotiationRoundRecord[];
+};
+
+export type NegotiationRoundRecord = {
+  id: string;
+  sentAt: string;
+  sentById: string;
+  subject: string;
+  body: string;
+  note: string | null;
+  messageId: string | null;
 };
 
 export type EnquiryChargeAliasRecord = {
@@ -365,6 +380,21 @@ export type PricingSnapshotRecord = {
   lines: PricingSnapshotLineRecord[];
 };
 
+export type BookingConfirmationRecord = {
+  id: string;
+  finalizedBuyRateVersionId: string;
+  vendorId: string | null;
+  vendorName: string;
+  requestId: string | null;
+  recipientEmail: string;
+  subject: string;
+  body: string;
+  sentAt: string;
+  sentById: string;
+  messageId: string | null;
+  threadId: string | null;
+};
+
 export type RateWorkflowSnapshot = {
   freightRates: FreightRateValues;
   customsRates: CustomsRateValues;
@@ -377,6 +407,7 @@ export type RateWorkflowSnapshot = {
   finalizedBuyRateVersions: FinalizedBuyRateVersionRecord[];
   currentFinalizedBuyRateVersionId: string | null;
   pricingSnapshot: PricingSnapshotRecord | null;
+  bookingConfirmations: BookingConfirmationRecord[];
   chargeAliases: EnquiryChargeAliasRecord[];
   chargeContext: EnquiryChargeContext;
   commercialStatus: CommercialWorkflowStatus;
@@ -774,6 +805,31 @@ function normalizeStoredRateRequest(raw: unknown): EnquiryRateRequestRecord | nu
       typeof record.reminderSentAt === "string" && record.reminderSentAt.trim()
         ? record.reminderSentAt
         : null,
+    negotiationRounds: Array.isArray(record.negotiationRounds)
+      ? record.negotiationRounds
+          .map((entry) => normalizeStoredNegotiationRound(entry))
+          .filter((entry): entry is NegotiationRoundRecord => entry !== null)
+      : [],
+  };
+}
+
+function normalizeStoredNegotiationRound(raw: unknown): NegotiationRoundRecord | null {
+  const record = asRecord(raw);
+  const sentAt = String(record.sentAt ?? "").trim();
+  const sentById = String(record.sentById ?? "").trim();
+  const subject = String(record.subject ?? "").trim();
+  const body = String(record.body ?? "");
+  if (!sentAt || !sentById || !subject || !body) return null;
+
+  return {
+    id: typeof record.id === "string" && record.id.trim() ? record.id : `round:${sentAt}`,
+    sentAt,
+    sentById,
+    subject,
+    body,
+    note: typeof record.note === "string" && record.note.trim() ? record.note.trim() : null,
+    messageId:
+      typeof record.messageId === "string" && record.messageId.trim() ? record.messageId : null,
   };
 }
 
@@ -1567,6 +1623,48 @@ function normalizeStoredPricingSnapshot(raw: unknown): PricingSnapshotRecord | n
   };
 }
 
+function normalizeStoredBookingConfirmation(raw: unknown): BookingConfirmationRecord | null {
+  const record = asRecord(raw);
+  const finalizedBuyRateVersionId = String(record.finalizedBuyRateVersionId ?? "").trim();
+  const vendorName = String(record.vendorName ?? "").trim();
+  const recipientEmail = String(record.recipientEmail ?? "").trim();
+  const subject = String(record.subject ?? "").trim();
+  const body = String(record.body ?? "");
+  const sentAt = String(record.sentAt ?? "").trim();
+  const sentById = String(record.sentById ?? "").trim();
+
+  if (
+    !finalizedBuyRateVersionId ||
+    !vendorName ||
+    !recipientEmail ||
+    !subject ||
+    !body ||
+    !sentAt ||
+    !sentById
+  ) {
+    return null;
+  }
+
+  return {
+    id: typeof record.id === "string" && record.id.trim() ? record.id : `booking:${sentAt}`,
+    finalizedBuyRateVersionId,
+    vendorId:
+      typeof record.vendorId === "string" && record.vendorId.trim() ? record.vendorId : null,
+    vendorName,
+    requestId:
+      typeof record.requestId === "string" && record.requestId.trim() ? record.requestId : null,
+    recipientEmail,
+    subject,
+    body,
+    sentAt,
+    sentById,
+    messageId:
+      typeof record.messageId === "string" && record.messageId.trim() ? record.messageId : null,
+    threadId:
+      typeof record.threadId === "string" && record.threadId.trim() ? record.threadId : null,
+  };
+}
+
 function resolveChargeContext(enquiryDetails: unknown): EnquiryChargeContext {
   const root = asRecord(enquiryDetails);
   const typeValue = String(root.type ?? "").trim().toUpperCase();
@@ -2031,6 +2129,12 @@ export function getRateWorkflowSnapshot(enquiryDetails: unknown): RateWorkflowSn
       ? workflow.currentFinalizedBuyRateVersionId
       : finalizedBuyRateVersions.at(-1)?.id ?? null;
   const pricingSnapshot = normalizeStoredPricingSnapshot(workflow.pricingSnapshot);
+  const bookingConfirmations = Array.isArray(workflow.bookingConfirmations)
+    ? workflow.bookingConfirmations
+        .map(normalizeStoredBookingConfirmation)
+        .filter((entry): entry is BookingConfirmationRecord => Boolean(entry))
+        .sort((left, right) => right.sentAt.localeCompare(left.sentAt))
+    : [];
 
   return {
     freightRates,
@@ -2044,6 +2148,7 @@ export function getRateWorkflowSnapshot(enquiryDetails: unknown): RateWorkflowSn
     finalizedBuyRateVersions,
     currentFinalizedBuyRateVersionId,
     pricingSnapshot,
+    bookingConfirmations,
     chargeAliases,
     chargeContext,
     commercialStatus: deriveCommercialStatus(workflow, {

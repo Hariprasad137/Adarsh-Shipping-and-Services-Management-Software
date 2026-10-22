@@ -1,0 +1,219 @@
+- generic:
+  - generic [ref=f14e1]:
+    - generic [ref=f14e2]:
+      - text: 
+      - link [ref=f14e4] [cursor=pointer]:
+        - /url: "#"
+      - list [ref=f14e5]:
+        - listitem "Home" [ref=f14e6] [cursor=pointer]:
+          - generic [ref=f14e7]:
+            - generic [ref=f14e8]: 
+            - generic [ref=f14e9]: Home
+        - listitem "Leave Tracker" [ref=f14e1038] [cursor=pointer]:
+          - generic [ref=f14e11]:
+            - generic [ref=f14e12]: 
+            - generic [ref=f14e13]: Leave Tracker
+        - listitem "Time Tracker" [ref=f14e14] [cursor=pointer]:
+          - generic [ref=f14e15]:
+            - generic [ref=f14e16]: 
+            - generic [ref=f14e17]: Time Tracker
+        - listitem "Attendance" [ref=f14e18] [cursor=pointer]:
+          - generic [ref=f14e19]:
+            - generic [ref=f14e20]: 
+            - generic [ref=f14e21]: Attendance
+        - listitem "Feedback Hub" [ref=f14e22] [cursor=pointer]:
+          - generic [ref=f14e23]:
+            - generic [ref=f14e24]: 
+            - generic [ref=f14e25]: Feedback Hub
+        - listitem "Files" [ref=f14e26] [cursor=pointer]:
+          - generic [ref=f14e27]:
+            - generic [ref=f14e28]: 
+            - generic [ref=f14e29]: Files
+        - listitem "Work Reports" [ref=f14e30] [cursor=pointer]:
+          - generic [ref=f14e31]:
+            - generic [ref=f14e32]: 
+            - generic [ref=f14e33]: Work Reports
+        - text:     
+        - listitem "More Services" [ref=f14e34] [cursor=pointer]:
+          - generic [ref=f14e35]:
+            - generic [ref=f14e36]: 
+            - generic [ref=f14e37]: More
+      - list [ref=f14e38]:
+        - listitem "Operations" [ref=f14e39] [cursor=pointer]:
+          - generic [ref=f14e40]:
+            - generic [ref=f14e41]: 
+            - generic [ref=f14e42]: Operations
+        - listitem "Reports" [ref=f14e43] [cursor=pointer]:
+          - generic [ref=f14e44]:
+            - generic [ref=f14e45]: 
+            - generic [ref=f14e46]: Reports
+    - navigation [active] [ref=f14e47]:
+      - generic [ref=f14e48]:
+        - generic [ref=f14e49]: Settings
+        - list [ref=f14e58]:
+          - button "Quick Actions" [ref=f14e59] [cursor=pointer]:
+            - generic [ref=f14e60]:
+              - generic [ref=f14e61]: 
+              - generic: 
+          - listitem "Search Employee" [ref=f14e62] [cursor=pointer]:
+            - generic [ref=f14e63]: 
+          - listitem "Notifications" [ref=f14e64] [cursor=pointer]:
+            - generic [ref=f14e65]: 
+            - superscript [ref=f14e66]: 99+
+          - listitem [ref=f14e1750] [cursor=pointer]:
+            - generic [ref=f14e68]: 
+          - listitem "Profile" [ref=f14e69] [cursor=pointer]
+    - generic [ref=f14e82]:
+      - text: "  : :                                                           "
+      - generic [ref=f14e1758]:
+        - generic [ref=f14e1760]:
+          - generic [ref=f14e1763]:
+            - heading "Adarsh shipping and services" [level=5] [ref=f14e1764]
+            - generic [ref=f14e1765]:
+              - img [ref=f14e1766]:
+                - generic [ref=f14e1767] [cursor=pointer]
+                - generic [ref=f14e1768] [cursor=pointer]
+              - generic [ref=f14e1769]:
+                - emphasis [ref=f14e1770]: User License Usage
+                - text: 39 /
+                - emphasis [ref=f14e1771]: "46"
+          - generic [ref=f14e1776]:
+            - generic [ref=f14e1777]:
+              - emphasis [ref=f14e1778]: 116 -
+              - text: PURUSHOTHAMAN V
+            - generic [ref=f14e1779]: Super Administrator
+        - generic [ref=f14e1780]:
+          - generic [ref=f14e1781]:
+            - text:  
+            - generic [ref=f14e1782]:
+              - generic [ref=f14e1783] [cursor=pointer]: 
+              - generic [ref=f14e1784] [cursor=pointer]: 
+          - heading "Services" [level=5] [ref=f14e1785]
+          - generic [ref=f14e1786]:
+            - generic [ref=f14e1787]:
+              - generic [ref=f14e1788] [cursor=pointer]: 
+              - heading "Manage Accounts" [level=5] [ref=f14e1790]
+            - generic [ref=f14e1791]:
+              - generic [ref=f14e1792] [cursor=pointer]: 
+              - heading "Leave Tracker" [level=5] [ref=f14e1794]
+            - generic [ref=f14e1795]:
+              - generic [ref=f14e1796] [cursor=pointer]: 
+              - heading "Time Tracker" [level=5] [ref=f14e1798]
+            - generic [ref=f14e1799]:
+              - generic [ref=f14e1800] [cursor=pointer]: 
+              - heading "Attendance" [level=5] [ref=f14e1802]
+            - generic [ref=f14e1803]:
+              - generic [ref=f14e1804] [cursor=pointer]: 
+              - heading "Shifts" [level=5] [ref=f14e1806]
+            - generic [ref=f14e1807]:
+              - generic [ref=f14e1808] [cursor=pointer]: 
+              - heading "Files" [level=5] [ref=f14e1810]
+            - generic [ref=f14e1811]:
+              - generic [ref=f14e1812] [cursor=pointer]: 
+              - heading "Employee Information" [level=5] [ref=f14e1814]
+            - generic [ref=f14e1815]:
+              - generic [ref=f14e1816] [cursor=pointer]: 
+              - heading "Tasks" [level=5] [ref=f14e1818]
+            - generic [ref=f14e1819]:
+              - generic [ref=f14e1820] [cursor=pointer]: 
+              - heading "Travel" [level=5] [ref=f14e1822]
+            - generic [ref=f14e1823]:
+              - generic [ref=f14e1824] [cursor=pointer]: 
+              - heading "Onboarding" [level=5] [ref=f14e1826]
+            - generic [ref=f14e1827]:
+              - generic [ref=f14e1828] [cursor=pointer]: 
+              - heading "General" [level=5] [ref=f14e1830]
+            - generic [ref=f14e1831]:
+              - generic [ref=f14e1832] [cursor=pointer]: 
+              - heading "Marketplace" [level=5] [ref=f14e1834]
+            - generic [ref=f14e1835]:
+              - generic [ref=f14e1836] [cursor=pointer]: 
+              - heading "Developer Space" [level=5] [ref=f14e1838]
+            - generic [ref=f14e1839]:
+              - generic [ref=f14e1840] [cursor=pointer]: 
+              - heading "Zia" [level=5] [ref=f14e1842]
+          - heading "Custom Services" [level=5] [ref=f14e1843]
+          - generic [ref=f14e1844]:
+            - generic [ref=f14e1845]:
+              - generic [ref=f14e1846] [cursor=pointer]: 
+              - generic [ref=f14e1848]: Add Service
+            - generic [ref=f14e1849]:
+              - generic [ref=f14e1850] [cursor=pointer]: 
+              - heading "Work Reports" [level=5] [ref=f14e1852]
+            - generic [ref=f14e1853]:
+              - generic [ref=f14e1854] [cursor=pointer]: 
+              - heading "Appraisal Points" [level=5] [ref=f14e1856]
+            - generic [ref=f14e1857]:
+              - generic [ref=f14e1858] [cursor=pointer]: 
+              - heading "Feedback Hub" [level=5] [ref=f14e1860]
+            - generic [ref=f14e1861]:
+              - generic [ref=f14e1862] [cursor=pointer]: 
+              - heading "Expense" [level=5] [ref=f14e1864]
+    - generic [ref=f14e345]:
+      - list [ref=f14e347]:
+        - listitem "Refer and Earn" [ref=f14e348] [cursor=pointer]:
+          - generic [ref=f14e349]: 
+        - listitem "Subscription" [ref=f14e350] [cursor=pointer]:
+          - generic [ref=f14e351]: 
+      - list [ref=f14e353]:
+        - button "Accessibility" [ref=f14e354] [cursor=pointer]:
+          - generic [ref=f14e355]: 
+        - listitem "Switch to night mode" [ref=f14e356] [cursor=pointer]:
+          - generic [ref=f14e357]: 
+    - text:             
+  - complementary:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Welcome to Zoho People Help widget
+                    - generic [ref=f14e364]:
+                      - button "Accessibility" [ref=f14e365] [cursor=pointer]
+                      - button "Choose language" [ref=f14e371] [cursor=pointer]:
+                        - generic "English" [ref=f14e372]
+                      - button "Modules Menu" [ref=f14e378] [cursor=pointer]
+                      - button "close asap" [ref=f14e382] [cursor=pointer]
+                    - generic [ref=f14e386]:
+                      - heading "Hi there!" [level=2]
+                      - generic:
+                        - paragraph: How can we help? We're here for you!
+                  - generic [ref=f14e387]:
+                    - list
+                  - generic:
+                    - generic:
+                      - generic: Powered by
+                      - link "ASAP":
+                        - /url: https://www.zoho.com/desk/asap.html?src=asapfooter
+  - iframe
+  - generic [ref=f14e391]:
+    - generic [ref=f14e393]:
+      - text:          
+      - menubar [ref=f14e394]:
+        - button "pins" [ref=f14e395] [cursor=pointer]:
+          - text: 
+          - generic: My Pins
+        - button "chats" [ref=f14e396] [cursor=pointer]:
+          - text: 
+          - generic: Chats
+          - generic "4" [ref=f14e397]
+        - button "channels" [ref=f14e398] [cursor=pointer]:
+          - text: 
+          - generic: Channels
+        - button "threads" [ref=f14e399] [cursor=pointer]:
+          - text: 
+          - generic: Threads
+        - button "contacts" [ref=f14e400] [cursor=pointer]:
+          - text: 
+          - generic: People
+    - text: 
+    - generic [ref=f14e403]:
+      - generic [ref=f14e404] [cursor=pointer]: 
+      - button "Support Hub" [ref=f14e405] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f14e406]: 
+    - generic "Search across Apps" [ref=f14e408] [cursor=pointer]: 
+    - generic [ref=f14e410] [cursor=pointer]:  
+  - text:  Search across Apps         

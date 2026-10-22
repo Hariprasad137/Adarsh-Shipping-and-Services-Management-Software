@@ -1,21 +1,28 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-function OperationalTableInfoDisclosure({
+export function OperationalTableInfoDisclosure({
   ariaLabel = "Show table details",
+  buttonClassName,
   children,
+  icon,
 }: {
   ariaLabel?: string;
+  buttonClassName?: string;
   children: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
   return (
     <div className="relative shrink-0 group">
       <button
         type="button"
         aria-label={ariaLabel}
-        className="w-7 h-7 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center font-mono text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5"
+        className={cn(
+          "w-7 h-7 rounded-full border border-(--frappe-primary-soft-border) bg-(--frappe-primary-soft) text-(--frappe-primary-strong) flex items-center justify-center font-mono text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5",
+          buttonClassName,
+        )}
       >
-        <span aria-hidden="true">!</span>
+        {icon ?? <span aria-hidden="true">!</span>}
       </button>
       <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg p-3.5 z-20 opacity-0 invisible translate-y-1 transition-all group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0">
         <div className="grid gap-1.5">{children}</div>
@@ -125,7 +132,7 @@ export function OperationalFilterOption({
       className={cn(
         "px-2.5 py-1 rounded-lg text-xs font-medium transition-colors",
         active
-          ? "bg-(--frappe-primary) text-white"
+          ? "bg-(--frappe-primary) text-(--frappe-primary-foreground)"
           : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
         className,
       )}
@@ -156,7 +163,7 @@ export function OperationalFilterButton({
       {typeof activeCount === "number" ? (
         <i
           aria-label={`${activeCount} active filters`}
-          className="not-italic inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-(--frappe-primary) text-white text-[10px] font-bold"
+          className="not-italic inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-(--frappe-primary) text-(--frappe-primary-foreground) text-[10px] font-bold"
         >
           {activeCount}
         </i>
@@ -376,7 +383,7 @@ export function OperationalPageButton({
       className={cn(
         "min-w-7 h-7 px-2 rounded-lg text-xs font-semibold transition-colors",
         active
-          ? "bg-(--frappe-primary) text-white"
+          ? "bg-(--frappe-primary) text-(--frappe-primary-foreground)"
           : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
         className,
       )}

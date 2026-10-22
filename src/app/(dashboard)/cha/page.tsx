@@ -8,7 +8,6 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   AlertTriangle,
   ArrowRight,
-  BriefcaseBusiness,
   CheckSquare,
   FileCog,
   Gauge,
@@ -21,6 +20,8 @@ import {
 import { listChaDueDateWarnings, listFilingQueryEscalationWarnings, listJobTypesForSelection, listSection49ValidityWarnings } from "@/modules/cha/service";
 import { DashboardCreateJob } from "@/modules/cha/components/dashboard-create-job";
 import { getChaDashboardMetrics, listChaRecentActivity } from "@/modules/cha/dashboard/queries";
+import { ChaActiveJobsTile } from "@/modules/cha/components/dashboard/cha-active-jobs-tile";
+import { getChaLiveMetricsAction, type ChaLiveMetrics } from "@/modules/cha/dashboard/live-actions";
 import { ButtonLink } from "@/components/ui/button";
 import { JobFilingQueryWarningIndicator } from "@/modules/cha/components/warnings/job-filing-query-warning-indicator";
 import { JobSection49ValidityWarningIndicator } from "@/modules/cha/components/warnings/job-section49-validity-warning-indicator";
@@ -280,13 +281,6 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
 
   const metrics = [
     {
-      title: "Active Clearance Jobs",
-      value: dashboardMetrics.activeJobs,
-      note: "Jobs currently in operations",
-      accent: "blue" as const,
-      icon: BriefcaseBusiness,
-    },
-    {
       title: "Checklists Pending",
       value: dashboardMetrics.pendingChecklists,
       note: "Awaiting manager review decision",
@@ -369,6 +363,17 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
     orange: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
   };
 
+  const liveMetricsResult = await getChaLiveMetricsAction();
+  const liveMetricsInitial: ChaLiveMetrics = liveMetricsResult.ok
+    ? (liveMetricsResult.data as ChaLiveMetrics)
+    : {
+        activeJobs: dashboardMetrics.activeJobs,
+        pendingChecklists: dashboardMetrics.pendingChecklists,
+        pendingFilings: dashboardMetrics.pendingFilings,
+        urgentExpenses: dashboardMetrics.urgentExpenses,
+        trend: [],
+      };
+
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-4">
@@ -389,6 +394,7 @@ export default async function ChaDashboard({ searchParams }: ChaDashboardProps) 
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+        <ChaActiveJobsTile initial={liveMetricsInitial} />
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (

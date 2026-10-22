@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Button as AriaButton,
   Dialog as SheetPrimitive,
   DialogTrigger as SheetTriggerPrimitive,
   Heading,
@@ -12,7 +13,7 @@ import {
   type ModalOverlayProps as ModalOverlayPrimitiveProps,
 } from "react-aria-components";
 import { XIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 function SheetTrigger(props: SheetTriggerPrimitiveProps) {
@@ -24,14 +25,17 @@ function SheetClose({
   variant = "outline",
   size = "default",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof AriaButton> &
+  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button
+    // react-aria-components' own Button is required here: slot="close" is a
+    // Dialog convention it wires up internally (via DialogContext) to call
+    // close() on press. Our plain-<button> Button wrapper doesn't understand
+    // slot="close" at all, so it rendered inert — this is the real element.
+    <AriaButton
       slot="close"
       data-slot="sheet-close"
-      variant={variant}
-      size={size}
-      className={cn(className)}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );

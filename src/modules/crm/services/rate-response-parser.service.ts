@@ -208,7 +208,7 @@ export async function parseAgentRateReply(
     carrier: normalizeNotProvided(structured.carrier),
     routing: normalizeNotProvided(structured.routing),
     transit: normalizeNotProvided(structured.transit),
-    remarks: structured.remarks.trim() || `Parsed from ${params.messageSubject}`,
+    remarks: stripStrayMarkdownEmphasis(structured.remarks) || `Parsed from ${params.messageSubject}`,
     standardRateSignal,
     parserStatus: overallConfidence >= getHighConfidenceThreshold() ? "AUTO_MAPPED" : "AI_REVIEW_REQUIRED",
     parserModel: aiResult.model || "deterministic-fallback",
@@ -802,8 +802,17 @@ function firstRegexGroup(value: string, patterns: RegExp[]) {
   return "Not Provided";
 }
 
+/** Agent replies often carry stray markdown emphasis (`**bold**`, `*italic*`)
+ *  from plain-text email composers that doesn't survive HTML-to-text
+ *  conversion cleanly, leaving orphaned asterisks like "*Direct / Via Port
+ *  Klang" in captured fields. These short descriptive fields never need a
+ *  literal `*`, so just drop every asterisk rather than rendering it. */
+function stripStrayMarkdownEmphasis(value: string) {
+  return value.replace(/\*+/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
 function normalizeNotProvided(value: string | null | undefined) {
-  const normalized = String(value ?? "").trim();
+  const normalized = stripStrayMarkdownEmphasis(String(value ?? "").trim());
   return normalized || "Not Provided";
 }
 

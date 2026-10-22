@@ -49,7 +49,7 @@ const nextConfig = {
   //    data` for whichever route pulled it in (here /cha/masters/[key]/download
   //    via the customs-master service). Externalizing it removes the inlined
   //    copy; the runtime code path and the safe-xlsx wrapper are unchanged.
-  serverExternalPackages: ["@prisma/client", "bcryptjs", "xlsx"],
+  serverExternalPackages: ["@prisma/client", "bcryptjs", "xlsx", "mupdf"],
   turbopack: {},
 
   // Escape hatch for memory-constrained build hosts (e.g. shared Node.js

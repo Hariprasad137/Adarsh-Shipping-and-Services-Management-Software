@@ -9,6 +9,8 @@ import {
   Map,
   Notification,
   Report,
+  Scan,
+  DocumentView,
   Security,
   Settings,
   Task,
@@ -960,6 +962,58 @@ export const NAV_SECTIONS: PrimaryNavSection[] = [
     ],
   },
 
+  {
+    id: "biz-dev-agents",
+    href: "/biz-dev",
+    label: "Biz-Dev Agent Pod",
+    icon: Analytics,
+    description: "Autonomous niche discovery, compliance research, prospect finding, marketing, and sales agents feeding the CRM.",
+    searchAliases: ["lead gen", "agents", "niche", "prospecting", "outreach"],
+    permission: "biz_dev.access",
+    matchPaths: ["/biz-dev"],
+    items: [
+      {
+        href: "/biz-dev",
+        label: "Overview",
+        icon: Analytics,
+        permission: "biz_dev.access",
+        matchPaths: ["/biz-dev"],
+        sectionLabel: "Overview",
+      },
+      {
+        href: "/biz-dev/niches",
+        label: "Niche Discovery",
+        icon: Analytics,
+        permission: "biz_dev.access",
+        matchPaths: ["/biz-dev/niches"],
+      },
+      {
+        href: "/biz-dev/campaigns",
+        label: "Campaigns",
+        icon: Analytics,
+        permission: "biz_dev.access",
+        matchPaths: ["/biz-dev/campaigns"],
+      },
+    ],
+  },
+
+  {
+    id: "additional-services",
+    href: "/additional-services",
+    label: "Additional Services",
+    icon: Scan,
+    description: "Standalone utility tools not tied to one business module, starting with local document OCR.",
+    searchAliases: ["ocr", "scan", "document reader", "utilities", "tools"],
+    matchPaths: ["/additional-services"],
+    items: [
+      {
+        href: "/additional-services/ocr",
+        label: "Document OCR",
+        icon: DocumentView,
+        matchPaths: ["/additional-services/ocr"],
+      },
+    ],
+  },
   {
     id: "expense",
     href: "/expense",

@@ -1,0 +1,420 @@
+- generic:
+  - generic [ref=f23e1]:
+    - generic [ref=f23e2]:
+      - text: 
+      - link [ref=f23e4] [cursor=pointer]:
+        - /url: "#"
+      - list [ref=f23e5]:
+        - listitem "Home" [ref=f23e6] [cursor=pointer]:
+          - generic [ref=f23e7]:
+            - generic [ref=f23e8]: 
+            - generic [ref=f23e9]: Home
+        - listitem "Leave Tracker" [ref=f23e10] [cursor=pointer]:
+          - generic [ref=f23e11]:
+            - generic [ref=f23e12]: 
+            - generic [ref=f23e13]: Leave Tracker
+        - listitem "Time Tracker" [ref=f23e14] [cursor=pointer]:
+          - generic [ref=f23e15]:
+            - generic [ref=f23e16]: 
+            - generic [ref=f23e17]: Time Tracker
+        - listitem "Attendance" [ref=f23e18] [cursor=pointer]:
+          - generic [ref=f23e19]:
+            - generic [ref=f23e20]: 
+            - generic [ref=f23e21]: Attendance
+        - listitem "Feedback Hub" [ref=f23e22] [cursor=pointer]:
+          - generic [ref=f23e23]:
+            - generic [ref=f23e24]: 
+            - generic [ref=f23e25]: Feedback Hub
+        - listitem "Files" [ref=f23e26] [cursor=pointer]:
+          - generic [ref=f23e27]:
+            - generic [ref=f23e28]: 
+            - generic [ref=f23e29]: Files
+        - listitem "Work Reports" [ref=f23e30] [cursor=pointer]:
+          - generic [ref=f23e31]:
+            - generic [ref=f23e32]: 
+            - generic [ref=f23e33]: Work Reports
+        - text:     
+        - listitem "More Services" [ref=f23e34] [cursor=pointer]:
+          - generic [ref=f23e35]:
+            - generic [ref=f23e36]: 
+            - generic [ref=f23e37]: More
+      - list [ref=f23e38]:
+        - listitem "Operations" [ref=f23e39] [cursor=pointer]:
+          - generic [ref=f23e40]:
+            - generic [ref=f23e41]: 
+            - generic [ref=f23e42]: Operations
+        - listitem "Reports" [ref=f23e43] [cursor=pointer]:
+          - generic [ref=f23e44]:
+            - generic [ref=f23e45]: 
+            - generic [ref=f23e46]: Reports
+    - navigation [ref=f23e47]:
+      - generic [ref=f23e48]:
+        - generic [ref=f23e49]:
+          - generic [ref=f23e50] [cursor=pointer]: 
+          - generic [ref=f23e52]: Leave Tracker
+          - list [ref=f23e53]:
+            - listitem [ref=f23e54] [cursor=pointer]:
+              - link "Configuration" [ref=f23e55]:
+                - /url: "#settings/service/leavetracker/leavepolicy"
+            - listitem [ref=f23e56] [cursor=pointer]:
+              - link "Extend Service" [ref=f23e57]:
+                - /url: "#settings/service/leavetracker/form"
+            - listitem [ref=f23e58] [cursor=pointer]:
+              - link "Approvals" [ref=f23e59]:
+                - /url: "#settings/service/leavetracker/approval"
+            - listitem [ref=f23e60] [cursor=pointer]:
+              - link "Automation" [ref=f23e61]:
+                - /url: "#settings/service/leavetracker/compensatoryoffscheduler"
+            - listitem [ref=f23e62] [cursor=pointer]:
+              - link "Permissions" [ref=f23e63]:
+                - /url: "#settings/service/leavetracker/moduleadmin"
+        - list [ref=f23e65]:
+          - button "Quick Actions" [ref=f23e66] [cursor=pointer]:
+            - generic [ref=f23e67]:
+              - generic [ref=f23e68]: 
+              - generic: 
+          - listitem "Search Employee" [ref=f23e69] [cursor=pointer]:
+            - generic [ref=f23e70]: 
+          - listitem "Notifications" [ref=f23e71] [cursor=pointer]:
+            - generic [ref=f23e72]: 
+            - superscript [ref=f23e73]: 99+
+          - listitem "Settings" [ref=f23e74] [cursor=pointer]:
+            - generic [ref=f23e75]: 
+          - listitem "Profile" [ref=f23e76] [cursor=pointer]
+    - generic [ref=f23e83]:
+      - generic [ref=f23e84]:
+        - list [ref=f23e85]:
+          - listitem [ref=f23e86] [cursor=pointer]:
+            - generic [ref=f23e87]: Methods
+          - listitem [ref=f23e88] [cursor=pointer]:
+            - generic [ref=f23e89]: Leave Policy
+          - listitem [ref=f23e90] [cursor=pointer]:
+            - generic [ref=f23e91]: Compensatory Off
+          - listitem [ref=f23e92] [cursor=pointer]:
+            - generic [ref=f23e93]: Work Calendar
+          - listitem [ref=f23e94] [cursor=pointer]:
+            - generic [ref=f23e95]: Pay Period
+          - listitem [ref=f23e96] [cursor=pointer]:
+            - generic [ref=f23e97]: Reports
+          - listitem [ref=f23e98] [cursor=pointer]:
+            - generic [ref=f23e99]: Leave Request
+          - listitem [ref=f23e100] [cursor=pointer]:
+            - generic [ref=f23e101]: Holidays
+          - listitem [ref=f23e102] [cursor=pointer]:
+            - generic [ref=f23e103]: Additional Options
+        - generic [ref=f23e105] [cursor=pointer]:
+          - text: 
+          - generic [ref=f23e106]: Go to Operations
+      - generic [ref=f23e108]:
+        - generic [ref=f23e110]:
+          - button "Add Leave Policy" [ref=f23e111] [cursor=pointer]
+          - button "Leave Policy Gallery" [ref=f23e112] [cursor=pointer]
+          - button "" [ref=f23e113] [cursor=pointer]
+        - generic [ref=f23e116]:
+          - list [ref=f23e117]:
+            - listitem [ref=f23e118] [cursor=pointer]: Leave policy
+            - listitem [ref=f23e119] [cursor=pointer]: Type
+            - listitem [ref=f23e120] [cursor=pointer]: Policy type
+            - listitem [ref=f23e121] [cursor=pointer]: Unit
+            - listitem [ref=f23e122] [cursor=pointer]: Status
+            - listitem [ref=f23e123] [cursor=pointer]
+          - generic [ref=f23e124]:
+            - list [ref=f23e125]:
+              - listitem [ref=f23e126] [cursor=pointer]:
+                - generic: 
+                - generic "Absent" [ref=f23e129]
+              - listitem [ref=f23e130] [cursor=pointer]:
+                - generic [ref=f23e131]: Unpaid
+              - listitem [ref=f23e133] [cursor=pointer]
+              - listitem [ref=f23e134] [cursor=pointer]:
+                - generic [ref=f23e135]: Days
+              - listitem [ref=f23e136] [cursor=pointer]:
+                - switch [checked] [ref=f23e138]
+              - listitem [ref=f23e144] [cursor=pointer]
+            - list [ref=f23e145]:
+              - listitem [ref=f23e146] [cursor=pointer]:
+                - generic: 
+                - generic "Compensatory Off" [ref=f23e149]
+              - listitem [ref=f23e150] [cursor=pointer]:
+                - generic [ref=f23e151]: Compensatory Off
+              - listitem [ref=f23e153] [cursor=pointer]
+              - listitem [ref=f23e154] [cursor=pointer]:
+                - generic [ref=f23e155]: Days
+              - listitem [ref=f23e156] [cursor=pointer]:
+                - switch [checked] [ref=f23e158]
+              - listitem [ref=f23e164] [cursor=pointer]
+            - list [ref=f23e165]:
+              - listitem [ref=f23e166] [cursor=pointer]:
+                - generic: 
+                - generic "Leave Without Pay" [ref=f23e169]
+              - listitem [ref=f23e170] [cursor=pointer]:
+                - generic [ref=f23e171]: Unpaid
+              - listitem [ref=f23e173] [cursor=pointer]:
+                - generic [ref=f23e174]: Experience based
+              - listitem [ref=f23e176] [cursor=pointer]:
+                - generic [ref=f23e177]: Days
+              - listitem [ref=f23e178] [cursor=pointer]:
+                - switch [checked] [ref=f23e180]
+              - listitem [ref=f23e186] [cursor=pointer]:  
+            - list [ref=f23e187]:
+              - listitem [ref=f23e188] [cursor=pointer]:
+                - generic: 
+                - generic "Maternity Leave" [ref=f23e191]
+              - listitem [ref=f23e192] [cursor=pointer]:
+                - generic [ref=f23e193]: Paid
+              - listitem [ref=f23e195] [cursor=pointer]:
+                - generic [ref=f23e196]: Experience based
+              - listitem [ref=f23e198] [cursor=pointer]:
+                - generic [ref=f23e199]: Days
+              - listitem [ref=f23e200] [cursor=pointer]:
+                - switch [checked] [ref=f23e202]
+              - listitem [ref=f23e208] [cursor=pointer]:  
+            - list [ref=f23e209]:
+              - listitem [ref=f23e210] [cursor=pointer]:
+                - generic: 
+                - generic "Paternity Leave" [ref=f23e213]
+              - listitem [ref=f23e214] [cursor=pointer]:
+                - generic [ref=f23e215]: Paid
+              - listitem [ref=f23e217] [cursor=pointer]:
+                - generic [ref=f23e218]: Experience based
+              - listitem [ref=f23e220] [cursor=pointer]:
+                - generic [ref=f23e221]: Days
+              - listitem [ref=f23e222] [cursor=pointer]:
+                - switch [checked] [ref=f23e224]
+              - listitem [ref=f23e230] [cursor=pointer]:  
+            - list [ref=f23e231]:
+              - listitem [ref=f23e232] [cursor=pointer]:
+                - generic: 
+                - generic "Sick-Leave" [ref=f23e235]
+              - listitem [ref=f23e236] [cursor=pointer]:
+                - generic [ref=f23e237]: Paid
+              - listitem [ref=f23e239] [cursor=pointer]:
+                - generic [ref=f23e240]: Experience based
+              - listitem [ref=f23e242] [cursor=pointer]:
+                - generic [ref=f23e243]: Days
+              - listitem [ref=f23e244] [cursor=pointer]:
+                - switch [checked] [ref=f23e246]
+              - listitem [ref=f23e252] [cursor=pointer]:  
+            - list [ref=f23e253]:
+              - listitem [ref=f23e254] [cursor=pointer]:
+                - generic: 
+                - generic "Unscheduled holiday" [ref=f23e257]
+              - listitem [ref=f23e258] [cursor=pointer]:
+                - generic [ref=f23e259]: Paid
+              - listitem [ref=f23e261] [cursor=pointer]:
+                - generic [ref=f23e262]: Experience based
+              - listitem [ref=f23e264] [cursor=pointer]:
+                - generic [ref=f23e265]: Days
+              - listitem [ref=f23e266] [cursor=pointer]:
+                - switch [checked] [ref=f23e268]
+              - listitem [ref=f23e274] [cursor=pointer]:  
+            - list [ref=f23e275]:
+              - listitem [ref=f23e276] [cursor=pointer]:
+                - generic: 
+                - generic "Vacation Leave" [ref=f23e279]
+              - listitem [ref=f23e280] [cursor=pointer]:
+                - generic [ref=f23e281]: Paid
+              - listitem [ref=f23e283] [cursor=pointer]:
+                - generic [ref=f23e284]: Experience based
+              - listitem [ref=f23e286] [cursor=pointer]:
+                - generic [ref=f23e287]: Days
+              - listitem [ref=f23e288] [cursor=pointer]:
+                - switch [checked] [ref=f23e290]
+              - listitem [ref=f23e296] [cursor=pointer]:  
+            - list [ref=f23e297]:
+              - listitem [ref=f23e298] [cursor=pointer]:
+                - generic: 
+                - generic "WFH" [ref=f23e301]
+              - listitem [ref=f23e302] [cursor=pointer]:
+                - generic [ref=f23e303]: Paid
+              - listitem [ref=f23e305] [cursor=pointer]:
+                - generic [ref=f23e306]: Experience based
+              - listitem [ref=f23e308] [cursor=pointer]:
+                - generic [ref=f23e309]: Days
+              - listitem [ref=f23e310] [cursor=pointer]:
+                - switch [checked] [ref=f23e312]
+              - listitem [ref=f23e318] [cursor=pointer]:  
+          - generic [ref=f23e319]:
+            - list [ref=f23e320]:
+              - listitem [ref=f23e321]:
+                - generic [ref=f23e322]:
+                  - generic [ref=f23e323] [cursor=pointer]
+                  - generic "Casual Leave" [ref=f23e324]
+              - listitem [ref=f23e325]:
+                - generic [ref=f23e326]: Paid
+              - listitem [ref=f23e328]:
+                - generic [ref=f23e329]: Experience based
+              - listitem [ref=f23e331]:
+                - generic [ref=f23e332]: Days
+              - listitem [ref=f23e333]:
+                - switch [ref=f23e335] [cursor=pointer]
+              - listitem [ref=f23e341]:  
+            - list [ref=f23e342]:
+              - listitem [ref=f23e343]:
+                - generic [ref=f23e344]:
+                  - generic [ref=f23e345] [cursor=pointer]
+                  - generic "Earned Leave" [ref=f23e346]
+              - listitem [ref=f23e347]:
+                - generic [ref=f23e348]: Paid
+              - listitem [ref=f23e350]:
+                - generic [ref=f23e351]: Experience based
+              - listitem [ref=f23e353]:
+                - generic [ref=f23e354]: Days
+              - listitem [ref=f23e355]:
+                - switch [ref=f23e357] [cursor=pointer]
+              - listitem [ref=f23e363]:  
+            - list [ref=f23e364]:
+              - listitem [ref=f23e365]:
+                - generic [ref=f23e366]:
+                  - generic [ref=f23e367] [cursor=pointer]
+                  - generic "Sabbatical Leave" [ref=f23e368]
+              - listitem [ref=f23e369]:
+                - generic [ref=f23e370]: Paid
+              - listitem [ref=f23e372]:
+                - generic [ref=f23e373]: Experience based
+              - listitem [ref=f23e375]:
+                - generic [ref=f23e376]: Days
+              - listitem [ref=f23e377]:
+                - switch [ref=f23e379] [cursor=pointer]
+              - listitem [ref=f23e385]:  
+            - list [ref=f23e386]:
+              - listitem [ref=f23e387]:
+                - generic [ref=f23e388]:
+                  - generic [ref=f23e389] [cursor=pointer]
+                  - generic "Sick Leave" [ref=f23e390]
+              - listitem [ref=f23e391]:
+                - generic [ref=f23e392]: Unpaid
+              - listitem [ref=f23e394]:
+                - generic [ref=f23e395]: Experience based
+              - listitem [ref=f23e397]:
+                - generic [ref=f23e398]: Days
+              - listitem [ref=f23e399]:
+                - switch [ref=f23e401] [cursor=pointer]
+              - listitem [ref=f23e407]:  
+        - text: 
+        - generic:
+          - list
+        - generic [ref=f23e525]:
+          - generic [ref=f23e526]:
+            - generic [ref=f23e527]:
+              - generic [ref=f23e528] [cursor=pointer]: 
+              - heading "Add Leave policy" [level=4] [ref=f23e530]
+            - generic "Close" [ref=f23e531] [cursor=pointer]: 
+          - generic [ref=f23e533]:
+            - list [ref=f23e535]:
+              - listitem [ref=f23e536]:
+                - generic [ref=f23e537]: "1"
+                - link "Details & Entitlement" [ref=f23e538] [cursor=pointer]:
+                  - /url: javascript:;
+              - listitem [ref=f23e539]:
+                - generic [ref=f23e540]: "2"
+                - link "Applicability" [ref=f23e541] [cursor=pointer]:
+                  - /url: javascript:;
+              - listitem [ref=f23e542]:
+                - generic [ref=f23e543]: "3"
+                - link "Restrictions" [ref=f23e544] [cursor=pointer]:
+                  - /url: javascript:;
+            - generic [ref=f23e545]:
+              - text: "*  * * *   * . ."
+              - generic [ref=f23e676]:
+                - generic [ref=f23e678]:
+                  - heading "Applicability" [level=4] [ref=f23e679]
+                  - paragraph [ref=f23e680]: Specify who is eligible for this leave policy
+                - generic [ref=f23e681]:
+                  - generic [ref=f23e682]:
+                    - heading "Applicable to" [level=5] [ref=f23e684]
+                    - generic [ref=f23e685]:
+                      - generic [ref=f23e686]:
+                        - generic [ref=f23e687]: Add Criteria
+                        - generic [ref=f23e689]: OR
+                      - generic [ref=f23e692]:
+                        - combobox [disabled] [ref=f23e693]:
+                          - generic [ref=f23e694]: Employee
+                        - generic [ref=f23e699]:
+                          - status [ref=f23e700]: All Employees has been added
+                          - generic [ref=f23e701]:
+                            - generic "All Employees" [ref=f23e703]
+                            - button "Remove" [ref=f23e704] [cursor=pointer]
+                          - combobox [ref=f23e708]
+                          - textbox [aria-hidden] [ref=f23e709]
+                  - generic [ref=f23e710]:
+                    - generic [ref=f23e711]:
+                      - heading "Exceptions" [level=5] [ref=f23e712]
+                      - paragraph [ref=f23e713]: No one has been ruled out from this leave policy. Do you want to add any exceptions?
+                    - generic [ref=f23e714]: Add Exception
+              - text:        
+          - generic [ref=f23e669]:
+            - generic [ref=f23e670]:
+              - button "Add" [ref=f23e671] [cursor=pointer]
+              - button "Cancel" [ref=f23e672] [cursor=pointer]
+            - generic [ref=f23e673]:
+              - button "Previous" [ref=f23e718] [cursor=pointer]
+              - button "Next" [active] [ref=f23e674] [cursor=pointer]
+    - generic [ref=f23e408]:
+      - list [ref=f23e410]:
+        - listitem "Refer and Earn" [ref=f23e411] [cursor=pointer]:
+          - generic [ref=f23e412]: 
+        - listitem "Subscription" [ref=f23e413] [cursor=pointer]:
+          - generic [ref=f23e414]: 
+      - list [ref=f23e416]:
+        - button "Accessibility" [ref=f23e417] [cursor=pointer]:
+          - generic [ref=f23e418]: 
+        - listitem "Switch to night mode" [ref=f23e419] [cursor=pointer]:
+          - generic [ref=f23e420]: 
+    - text:             
+  - iframe
+  - complementary:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Welcome to Zoho People Help widget
+                    - generic [ref=f23e427]:
+                      - button "Accessibility" [ref=f23e428] [cursor=pointer]
+                      - button "Choose language" [ref=f23e434] [cursor=pointer]:
+                        - generic "English" [ref=f23e435]
+                      - button "Modules Menu" [ref=f23e441] [cursor=pointer]
+                      - button "close asap" [ref=f23e445] [cursor=pointer]
+                    - generic [ref=f23e449]:
+                      - heading "Hi there!" [level=2]
+                      - generic:
+                        - paragraph: How can we help? We're here for you!
+                  - generic [ref=f23e450]:
+                    - list
+                  - generic:
+                    - generic:
+                      - generic: Powered by
+                      - link "ASAP":
+                        - /url: https://www.zoho.com/desk/asap.html?src=asapfooter
+  - generic [ref=f23e454]:
+    - generic [ref=f23e456]:
+      - text:          
+      - menubar [ref=f23e457]:
+        - button "pins" [ref=f23e458] [cursor=pointer]:
+          - text: 
+          - generic: My Pins
+        - button "chats" [ref=f23e459] [cursor=pointer]:
+          - text: 
+          - generic: Chats
+          - generic "4" [ref=f23e460]
+        - button "channels" [ref=f23e461] [cursor=pointer]:
+          - text: 
+          - generic: Channels
+        - button "threads" [ref=f23e462] [cursor=pointer]:
+          - text: 
+          - generic: Threads
+        - button "contacts" [ref=f23e463] [cursor=pointer]:
+          - text: 
+          - generic: People
+    - text: 
+    - generic [ref=f23e466]:
+      - generic [ref=f23e467] [cursor=pointer]: 
+      - button "Support Hub" [ref=f23e468] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f23e469]: 
+    - generic "Search across Apps" [ref=f23e471] [cursor=pointer]: 
+    - generic [ref=f23e473] [cursor=pointer]:  
+  - text:  Search across Apps       

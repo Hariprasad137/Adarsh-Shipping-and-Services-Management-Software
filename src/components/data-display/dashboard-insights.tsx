@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { OperationalTableInfoDisclosure } from "@/components/data-display/operational-data-table";
 
 const TONE_CLASS: Record<string, string> = {
   accent: "bg-(--frappe-primary)",
@@ -38,25 +39,25 @@ export function DashboardInsightCard({
   title: React.ReactNode;
 }) {
   return (
-    <article
+    <div
+      role="article"
       className={cn(
         "flex flex-col gap-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs",
         className,
       )}
+      aria-label={typeof eyebrow === "string" ? eyebrow : undefined}
       {...props}
     >
-      <header>
-        <div>
-          {eyebrow ? (
-            <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-              {eyebrow}
-            </span>
-          ) : null}
-          <h3 className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{title}</h3>
-          {detail ? (
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{detail}</p>
-          ) : null}
-        </div>
+      <header className="flex items-start justify-between gap-3">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+        {detail ? (
+          <OperationalTableInfoDisclosure
+            ariaLabel={`About ${typeof title === "string" ? title : "this panel"}`}
+            buttonClassName="bg-transparent"
+          >
+            <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400 m-0">{detail}</p>
+          </OperationalTableInfoDisclosure>
+        ) : null}
       </header>
       {chart ? <div>{chart}</div> : null}
       {footer ? (
@@ -64,7 +65,7 @@ export function DashboardInsightCard({
           {footer}
         </div>
       ) : null}
-    </article>
+    </div>
   );
 }
 

@@ -168,6 +168,7 @@ export function buildAgentRecommendationProfiles(params: {
   currentEnquiryDetails: unknown;
   vendors: VendorRecord[];
   historicalLeads: HistoricalLeadRecord[];
+  exchangeRates?: Record<string, number>;
 }) {
   const currentContext = extractLeadContext(params.currentEnquiryDetails);
   const statsByVendor = new Map<string, VendorStats>();
@@ -203,6 +204,7 @@ export function buildAgentRecommendationProfiles(params: {
     const comparisonWorkspace = buildRateComparisonWorkspace({
       workflow,
       enquiryDetails: lead.enquiryDetails,
+      exchangeRates: params.exchangeRates,
     });
     const selectedResponseIds =
       workflow.comparisonSelection.mode === "ENTIRE_AGENT"

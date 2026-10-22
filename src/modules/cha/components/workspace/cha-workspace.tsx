@@ -46,7 +46,6 @@ import {
   WorkspaceAction,
   WorkspaceBadge,
   WorkspaceMetric,
-  WorkspacePage,
   WorkspacePageHeader,
   WorkspacePanel,
   WorkspaceSectionHeading,
@@ -176,15 +175,15 @@ export function ChaWorkspaceFrame({ children }: { children: ReactNode }) {
     normalizePathname(pathname) === "/cha/settings/filing-workflows";
 
   return (
-    <WorkspacePage
+    <div
       className={cn(
-        "mnx-cha-page",
+        "space-y-6 mnx-cha-page",
         isFilingBuilder && "mnx-cha-page-workflow-builder",
       )}
       data-cha-workspace="true"
     >
       <div className="mnx-cha-content">{children}</div>
-    </WorkspacePage>
+    </div>
   );
 }
 

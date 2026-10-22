@@ -40,6 +40,7 @@ interface EnquiryDetailClientProps {
   scopeChangeRequests: any[];
   currentServiceScope: "BOTH_FREIGHT_AND_CLEARANCE" | "ONLY_FREIGHT" | "ONLY_CLEARANCE" | null;
   currentUserId: string;
+  exchangeRates?: Record<string, number>;
 }
 
 const cardClass =
@@ -109,6 +110,7 @@ export function EnquiryDetailClient({
   scopeChangeRequests,
   currentServiceScope,
   currentUserId,
+  exchangeRates,
 }: EnquiryDetailClientProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1614,7 +1616,7 @@ export function EnquiryDetailClient({
           </div>
           <StatusPill tone="accent">Worksheet calculator</StatusPill>
         </div>
-        <ServiceRateWorkflowPanel lead={lead} serviceType={serviceType} />
+        <ServiceRateWorkflowPanel lead={lead} serviceType={serviceType} exchangeRates={exchangeRates} />
       </div>
     </div>
   );

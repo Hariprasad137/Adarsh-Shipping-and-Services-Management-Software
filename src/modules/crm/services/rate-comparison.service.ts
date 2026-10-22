@@ -60,6 +60,10 @@ export type ComparisonAgentSummary = {
   responseId: string;
   vendorName: string;
   comparableTotalInBaseCurrency: number | null;
+  /** True when this total excludes one or more mandatory charges that are
+   *  still missing/unmatched for this agent — the total is real, just not
+   *  the full landed cost yet. */
+  isPartialTotal: boolean;
   coveredMandatoryCharges: number;
   missingMandatoryCharges: number;
   issueCount: number;
@@ -101,6 +105,11 @@ type ComparisonSettings = {
 };
 
 const settings = comparisonSettings as ComparisonSettings;
+
+/** Base currency this comparison engine normalizes everything into. */
+export function getComparisonBaseCurrency() {
+  return settings.baseCurrency;
+}
 
 function normalizeText(value: string | null | undefined) {
   return String(value ?? "")
@@ -213,11 +222,22 @@ function getQuantityMultiplier(unitCategory: ReturnType<typeof getUnitCategory>,
   return null;
 }
 
-function getExchangeRate(currency: string, baseCurrency: string) {
+function getExchangeRate(
+  currency: string,
+  baseCurrency: string,
+  liveRates?: Record<string, number>,
+) {
   const normalizedCurrency = normalizeText(currency);
   const normalizedBase = normalizeText(baseCurrency);
   if (!normalizedCurrency || !normalizedBase) return null;
   if (normalizedCurrency === normalizedBase) return 1;
+
+  // Org-approved accounting rates (already converted to the base currency)
+  // take priority over the static fallback table below.
+  const liveRate = liveRates?.[normalizedCurrency];
+  if (typeof liveRate === "number" && Number.isFinite(liveRate) && liveRate > 0) {
+    return liveRate;
+  }
 
   const sourceRate = settings.exchangeRates[normalizedCurrency];
   const baseRate = settings.exchangeRates[normalizedBase];
@@ -293,8 +313,9 @@ function buildAgentCell(params: {
   basis: ComparisonBasis;
   baseCurrency: string;
   selection: RateComparisonSelectionRecord;
+  exchangeRates?: Record<string, number>;
 }) {
-  const { charge, response, line, basis, baseCurrency, selection } = params;
+  const { charge, response, line, basis, baseCurrency, selection, exchangeRates } = params;
   const selectionMatch =
     selection.mode === "ENTIRE_AGENT"
       ? selection.selectedResponseId === response.id
@@ -398,7 +419,7 @@ function buildAgentCell(params: {
   }
 
   const lineCurrency = line.currency || response.currency || baseCurrency;
-  const exchangeRate = getExchangeRate(lineCurrency, baseCurrency);
+  const exchangeRate = getExchangeRate(lineCurrency, baseCurrency, exchangeRates);
   if (!exchangeRate) {
     issues.push(
       createIssue(
@@ -463,8 +484,12 @@ function createDefaultSelection(workflow: RateWorkflowSnapshot): RateComparisonS
 export function buildRateComparisonWorkspace(params: {
   workflow: RateWorkflowSnapshot;
   enquiryDetails: unknown;
+  /** Org-approved accounting exchange rates (currency code -> rate into the
+   *  base currency), from getApprovedExchangeRatesToBase. Omit to fall back
+   *  to the static rate-comparison-settings.json table. */
+  exchangeRates?: Record<string, number>;
 }) {
-  const { workflow, enquiryDetails } = params;
+  const { workflow, enquiryDetails, exchangeRates } = params;
   const baseCurrency = settings.baseCurrency || "INR";
   const basis = getComparisonBasis(enquiryDetails);
   const charges = [...workflow.freightCharges, ...workflow.customsCharges].filter(
@@ -478,6 +503,7 @@ export function buildRateComparisonWorkspace(params: {
         charge,
         response,
         line: selectBestLineForCharge(response, charge.code, basis),
+        exchangeRates,
         basis,
         baseCurrency,
         selection,
@@ -540,8 +566,11 @@ export function buildRateComparisonWorkspace(params: {
     return {
       responseId: response.id,
       vendorName: response.vendorName,
-      comparableTotalInBaseCurrency:
-        eligibleForRecommendation && total > 0 ? total : null,
+      // Sum whatever charges this agent actually has, regardless of what's
+      // missing — a missing charge marks only its own row/cell, it no
+      // longer blanks the agent's whole total to "Not comparable".
+      comparableTotalInBaseCurrency: total > 0 ? total : null,
+      isPartialTotal: missingMandatoryCharges > 0,
       coveredMandatoryCharges,
       missingMandatoryCharges,
       issueCount,

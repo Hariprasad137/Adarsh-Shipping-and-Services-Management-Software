@@ -146,7 +146,8 @@ let lastTestResult = false;
 
 /**
  * Ping test connection to the biometric database server.
- * Uses a short 3s timeout to fail fast if the host is offline.
+ * Timeout is configurable via ESSL_PROBE_TIMEOUT_MS (default 6s) to allow
+ * tuning for WAN latency between the app runtime and an on-prem SQL Server.
  * Caches result for 30 seconds.
  */
 export async function testEsslConnection(config: mssql.config): Promise<boolean> {
@@ -155,12 +156,14 @@ export async function testEsslConnection(config: mssql.config): Promise<boolean>
     return lastTestResult;
   }
 
+  const probeTimeoutMs = parseInt(process.env.ESSL_PROBE_TIMEOUT_MS ?? "6000");
+
   let pool: mssql.ConnectionPool | null = null;
   try {
     const testConfig = {
       ...config,
-      connectionTimeout: 3000,
-      requestTimeout: 3000,
+      connectionTimeout: probeTimeoutMs,
+      requestTimeout: probeTimeoutMs,
       pool: { max: 1, min: 0, idleTimeoutMillis: 1000 },
     };
     pool = await mssql.connect(testConfig);

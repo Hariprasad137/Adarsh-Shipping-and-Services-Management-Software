@@ -9,7 +9,6 @@ import {
   UserCheck,
   DollarSign,
   Calendar,
-  Target,
   Clock,
   PhoneCall,
   ChevronRight,
@@ -26,6 +25,8 @@ import {
   DashboardMiniBarChart,
   DashboardSegmentList,
 } from "@/components/data-display/dashboard-insights";
+import { CrmPipelineTile } from "@/modules/crm/components/dashboard/crm-pipeline-tile";
+import { getCrmLiveMetricsAction, type CrmLiveMetrics } from "@/modules/crm/actions";
 
 const STAGE_LIST = ["PROSPECTING", "QUALIFICATION", "PROPOSAL", "NEGOTIATION", "WON", "LOST"];
 const ENQUIRY_STAGES: { key: string; label: string }[] = [
@@ -281,6 +282,11 @@ export default async function CrmDashboardPage() {
     { label: "Quotes accepted", value: String(quotesAccepted), href: "/crm/quotes" },
   ];
 
+  const liveMetricsResult = await getCrmLiveMetricsAction();
+  const initialLiveMetrics: CrmLiveMetrics = liveMetricsResult.ok
+    ? (liveMetricsResult.data as CrmLiveMetrics)
+    : { openDeals: openDeals.length, pipelineValue, openEnquiries: openEnquiryCount, overdueActivities: overdueCount, dealTrend: [] };
+
   return (
     <div className="space-y-4">
       {/* Page actions */}
@@ -320,14 +326,7 @@ export default async function CrmDashboardPage() {
           icon={Ship}
           tone="info"
         />
-        <MetricTile
-          href="/crm/deals"
-          label="Pipeline value"
-          value={inr(pipelineValue)}
-          detail={`${openDeals.length} open deals`}
-          icon={Target}
-          tone="accent"
-        />
+        <CrmPipelineTile initial={initialLiveMetrics} />
         <MetricTile
           href="/crm/forecasts"
           label="Weighted forecast"

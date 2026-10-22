@@ -19,8 +19,9 @@ export function buildFinalizedBuyRateVersion(params: {
   enquiryDetails: unknown;
   createdById: string;
   notes?: string | null;
+  exchangeRates?: Record<string, number>;
 }) {
-  const { workflow, enquiryDetails, createdById } = params;
+  const { workflow, enquiryDetails, createdById, exchangeRates } = params;
   const recommendation = workflow.rateRecommendation;
   if (!recommendation) {
     throw new Error("Generate and decide on a best-rate recommendation before finalizing buy rates.");
@@ -34,6 +35,7 @@ export function buildFinalizedBuyRateVersion(params: {
   const workspace = buildRateComparisonWorkspace({
     workflow,
     enquiryDetails,
+    exchangeRates,
   });
   const finalizedAt = new Date().toISOString();
   const previousVersionNumber = workflow.finalizedBuyRateVersions.at(-1)?.versionNumber ?? 0;

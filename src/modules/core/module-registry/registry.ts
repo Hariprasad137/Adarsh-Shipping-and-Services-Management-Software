@@ -203,6 +203,17 @@ export const MODULE_REGISTRY: readonly ModuleManifest[] = [
     permissionGroups: ["AlphaTesting"],
   },
   {
+    id: "biz-dev-agents",
+    label: "Biz-Dev Agent Pod",
+    description:
+      "Autonomous niche discovery, compliance research, prospect finding, marketing, and sales agents feeding the CRM.",
+    version: "1.0.0",
+    kind: "business",
+    dependsOn: [],
+    routePrefixes: ["/biz-dev"],
+    permissionGroups: ["BizDevAgents"],
+  },
+  {
     id: "recruit",
     label: "Recruit",
     description: "Employer and job-seeker recruiting workspaces.",
@@ -212,5 +223,16 @@ export const MODULE_REGISTRY: readonly ModuleManifest[] = [
     // Nested under the HRMS prefix in the legacy route table.
     routePrefixes: ["/hrms/recruit"],
     permissionGroups: ["Recruit"],
+  },
+  {
+    id: "additional-services",
+    label: "Additional Services",
+    description: "Standalone utility tools not tied to one business module, starting with local document OCR.",
+    version: "1.0.0",
+    kind: "business",
+    dependsOn: [],
+    routePrefixes: ["/additional-services"],
+    permissionGroups: [],
+    capabilities: ["ocr"],
   },
 ] as const;

@@ -37,6 +37,11 @@ import {
   DashboardInsightGrid,
   DashboardMiniBarChart,
   DashboardSegmentList,
+  TrendAreaChart,
+  DonutChart,
+  RadialProgressRing,
+  LiveNumber,
+  LiveIndicator,
   DocumentDropzoneField,
   DropdownSelect,
   Input,
@@ -799,6 +804,68 @@ export const sharedCatalogue: CatalogueEntry[] = [
     states: ["bar chart", "segment summary", "footer note"],
     interactive: false,
     accessibility: "All chart values are duplicated as visible text, so no insight depends on color alone.",
+  },
+  {
+    id: "dashboard-live-charts",
+    component: "TrendAreaChart",
+    displayName: "Live trend, donut & radial charts",
+    category: "Cards & panels",
+    scope: "shared",
+    description:
+      "Hand-rolled SVG trend/area, donut, and radial-progress charts for module dashboards, plus a live-pulse number and indicator for polled data.",
+    status: "stable",
+    source: "src/components/data-display/dashboard-live-charts.tsx",
+    render: () => (
+      <DashboardInsightGrid>
+        <DashboardInsightCard
+          eyebrow="Trend"
+          title="14-day volume"
+          detail={<LiveIndicator />}
+          chart={(
+            <TrendAreaChart
+              tone="accent"
+              series={[
+                { label: "Mon", value: 12 },
+                { label: "Tue", value: 18 },
+                { label: "Wed", value: 9 },
+                { label: "Thu", value: 24 },
+                { label: "Fri", value: 20 },
+                { label: "Sat", value: 28 },
+              ]}
+            />
+          )}
+        />
+        <DashboardInsightCard
+          eyebrow="Mix"
+          title="Status breakdown"
+          chart={(
+            <DonutChart
+              centerLabel={<><LiveNumber value={42} className="text-lg font-extrabold text-slate-900 dark:text-slate-100" /><span className="text-[10px] text-slate-400">total</span></>}
+              segments={[
+                { label: "Open", value: 18, tone: "warning" },
+                { label: "In progress", value: 14, tone: "accent" },
+                { label: "Closed", value: 10, tone: "success" },
+              ]}
+            />
+          )}
+        />
+        <DashboardInsightCard
+          eyebrow="Capacity"
+          title="Radial progress"
+          chart={(
+            <div className="flex items-center gap-4">
+              <RadialProgressRing percent={72} tone="success" />
+              <RadialProgressRing percent={38} tone="warning" />
+              <RadialProgressRing percent={91} tone="accent" />
+            </div>
+          )}
+        />
+      </DashboardInsightGrid>
+    ),
+    themes,
+    states: ["trend chart", "donut chart", "radial rings", "live indicator"],
+    interactive: false,
+    accessibility: "Every chart value is duplicated as visible text; LiveIndicator conveys live state via text, not color alone.",
   },
   {
     id: "workspace-badges",

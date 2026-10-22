@@ -259,3 +259,85 @@ export async function buildFreightBookingReferenceData(orgId: string) {
     countries: [],
   } satisfies FreightBookingReferenceData;
 }
+
+export type FreightForwardingDashboard = {
+  activeShipments: number;
+  overdueDocs: number;
+  modeBreakdown: Array<{ label: string; value: number; tone: "accent" | "info" | "success" | "warning" | "danger" | "neutral" }>;
+  statusBreakdown: Array<{ label: string; value: number; tone: "accent" | "info" | "success" | "warning" | "danger" | "neutral" }>;
+  trend: Array<{ label: string; value: number }>;
+};
+
+const STATUS_TONE: Record<string, "accent" | "info" | "success" | "warning" | "danger" | "neutral"> = {
+  DRAFT: "neutral",
+  PENDING: "warning",
+  CONFIRMED: "info",
+  IN_TRANSIT: "accent",
+  COMPLETED: "success",
+  CANCELLED: "danger",
+};
+
+/** Dashboard-shaped aggregate over freight booking transactions, for the FF module home route. */
+export async function getFreightForwardingDashboard(orgId: string): Promise<FreightForwardingDashboard> {
+  const transactions = await listFreightBookingTransactions(orgId);
+
+  const activeShipments = transactions.filter(
+    (t) => t.status !== "COMPLETED" && t.status !== "CANCELLED",
+  ).length;
+
+  const now = new Date();
+  const overdueDocs = transactions.filter((t) => {
+    if (t.status === "COMPLETED" || t.status === "CANCELLED") return false;
+    const ageDays = (now.getTime() - new Date(t.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
+    return ageDays > 14;
+  }).length;
+
+  const modeCounts = new Map<string, number>();
+  for (const t of transactions) {
+    const mode = t.transactionType ?? "UNKNOWN";
+    modeCounts.set(mode, (modeCounts.get(mode) ?? 0) + 1);
+  }
+  const modeTones: Array<"accent" | "info" | "success" | "warning" | "danger" | "neutral"> = [
+    "accent",
+    "info",
+    "success",
+    "warning",
+    "neutral",
+  ];
+  const modeBreakdown = [...modeCounts.entries()].map(([label, value], i) => ({
+    label,
+    value,
+    tone: modeTones[i % modeTones.length],
+  }));
+
+  const statusCounts = new Map<string, number>();
+  for (const t of transactions) {
+    statusCounts.set(t.status, (statusCounts.get(t.status) ?? 0) + 1);
+  }
+  const statusBreakdown = [...statusCounts.entries()].map(([label, value]) => ({
+    label,
+    value,
+    tone: STATUS_TONE[label] ?? "neutral",
+  }));
+
+  const days = 7;
+  const since = new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+  since.setHours(0, 0, 0, 0);
+  const dayBuckets = new Map<string, number>();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(since.getTime() + i * 24 * 60 * 60 * 1000);
+    dayBuckets.set(d.toDateString(), 0);
+  }
+  for (const t of transactions) {
+    const updated = new Date(t.updatedAt);
+    if (updated < since) continue;
+    const key = updated.toDateString();
+    if (dayBuckets.has(key)) dayBuckets.set(key, (dayBuckets.get(key) ?? 0) + 1);
+  }
+  const trend = [...dayBuckets.entries()].map(([key, value]) => ({
+    label: new Date(key).toLocaleDateString("en-IN", { weekday: "short" }),
+    value,
+  }));
+
+  return { activeShipments, overdueDocs, modeBreakdown, statusBreakdown, trend };
+}

@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   Activity,
-  ArrowRight,
   ArrowUpRight,
   Award,
   BadgePercent,
@@ -17,6 +16,7 @@ import {
   Fingerprint,
   GraduationCap,
   HelpCircle,
+  Info,
   LayoutGrid,
   LogIn,
   MessagesSquare,
@@ -35,6 +35,7 @@ import {
   DashboardMiniBarChart,
   DashboardSegmentList,
 } from "@/components/data-display/dashboard-insights";
+import { OperationalTableInfoDisclosure } from "@/components/data-display/operational-data-table";
 import type {
   DashboardAttentionItem,
   DashboardCommandCenterSnapshot,
@@ -180,9 +181,8 @@ export function DashboardOverview({
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--frappe-primary)" }} />
-              <span>Today&apos;s Shift Log</span>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Today&apos;s Shift Log
             </h3>
           </div>
           {schedule ? (
@@ -201,26 +201,41 @@ export function DashboardOverview({
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500" />
-              <span>Pending Action Items</span>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Pending Action Items
             </h3>
-            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <span className="relative text-sm font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              {attentionItems.length > 0 ? (
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+              ) : null}
               {attentionItems.length > 0 ? `${attentionItems.length} open` : "All updated"}
             </span>
           </div>
           {attentionItems.length > 0 ? (
             <div className="mt-4 space-y-3">
               {attentionItems.slice(0, 3).map((item) => (
-                <Link key={item.id} href={item.href} className="flex items-start gap-2.5 text-sm group">
-                  <span className={`w-2 h-2 mt-1 rounded-full shrink-0 ${severityDot[item.severity]}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-slate-800 dark:text-slate-200 text-sm font-medium leading-tight truncate transition-colors group-hover:text-(--frappe-primary)">
-                      {item.title}
+                <div key={item.id} className="flex items-center gap-2.5 text-sm">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${severityDot[item.severity]}`} />
+                  <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-300 text-sm font-normal">
+                    {item.title}
+                  </span>
+                  <OperationalTableInfoDisclosure
+                    ariaLabel={`About ${item.title}`}
+                    buttonClassName="bg-transparent"
+                    icon={<Info size={14} aria-hidden="true" />}
+                  >
+                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400 m-0">
+                      {item.detail}
                     </p>
-                    <span className="text-sm text-slate-400 dark:text-slate-500">{item.detail}</span>
-                  </div>
-                </Link>
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-(--frappe-primary) hover:underline"
+                    >
+                      Review
+                      <ArrowUpRight size={12} aria-hidden="true" />
+                    </Link>
+                  </OperationalTableInfoDisclosure>
+                </div>
               ))}
             </div>
           ) : (
@@ -236,9 +251,8 @@ export function DashboardOverview({
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-purple-500" />
-              <span>Direct Portals</span>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Direct Portals
             </h3>
             <span className="text-sm text-slate-400 dark:text-slate-500">Shortcuts</span>
           </div>
@@ -272,7 +286,7 @@ export function DashboardOverview({
                 className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 shadow-xs hover:shadow-sm transition duration-200 flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between">
-                  <h3 className="text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{metric.label}</h3>
+                  <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">{metric.label}</h3>
                   <span className={`p-1.5 rounded-md ${iconMeta.className}`}>
                     <Icon size={16} />
                   </span>
@@ -312,79 +326,6 @@ export function DashboardOverview({
       {/* Main 2-column split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
-          {/* Action Needed table */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Action Needed</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Items requiring immediate verification, signature or routing</p>
-              </div>
-              {attentionItems.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-medium rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-800 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  {attentionItems.length} pending
-                </span>
-              ) : null}
-            </div>
-            {attentionItems.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="text-sm font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider bg-slate-50/75 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
-                      <th className="py-3 px-5 font-semibold">Action</th>
-                      <th className="py-3 px-4 font-semibold">Details</th>
-                      <th className="py-3 px-4 font-semibold">Module</th>
-                      <th className="py-3 px-5 font-semibold text-right">Open</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-700 dark:text-slate-300">
-                    {attentionItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
-                        <td className="py-3.5 px-5 font-medium text-slate-900 dark:text-slate-100 align-top whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span className={`w-2 h-2 rounded-full shrink-0 ${severityDot[item.severity]}`} />
-                            <span>{item.title}</span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 align-middle">
-                          <p className="line-clamp-2 max-w-md">{item.detail}</p>
-                        </td>
-                        <td className="py-3.5 px-4 align-middle whitespace-nowrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-sm font-semibold tracking-wide bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 uppercase">
-                            {item.source}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-5 text-right align-middle whitespace-nowrap">
-                          <Link
-                            href={item.href}
-                            className="inline-flex items-center gap-1 px-3 py-1 text-sm font-medium bg-(--frappe-primary-soft) hover:brightness-95 border border-(--frappe-primary-soft-border) rounded-md transition shadow-xs text-(--frappe-primary-strong)"
-                          >
-                            <span>Review</span>
-                            <ArrowUpRight size={14} />
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-5 py-6 text-slate-500 dark:text-slate-400 text-sm">
-                <Check size={18} className="text-emerald-500" />
-                Nothing needs action right now.
-              </div>
-            )}
-            {attentionItems.length > 0 ? (
-              <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex justify-between items-center text-sm text-slate-500 dark:text-slate-400">
-                <span>Showing {attentionItems.length} task{attentionItems.length === 1 ? "" : "s"} awaiting sign-off</span>
-                <Link href="/notifications" className="text-(--frappe-primary) hover:text-(--frappe-primary-hover) font-medium inline-flex items-center gap-1">
-                  <span>View all actions</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            ) : null}
-          </div>
-
           {/* Financial Attention + Recent Activity */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 shadow-xs flex flex-col justify-between">

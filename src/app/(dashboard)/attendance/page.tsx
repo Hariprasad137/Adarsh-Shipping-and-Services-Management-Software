@@ -18,7 +18,6 @@ import {
   PeopleSection,
   PeopleSectionHeader,
   PeopleStatus,
-  PeopleSummary,
   PeopleSummaryGrid,
   PeopleTable,
   PeopleTableBody,
@@ -30,14 +29,14 @@ import {
 } from "@/modules/people/components/people-workspace";
 import {
   DashboardInsightCard,
-  DashboardInsightGrid,
-  DashboardMiniBarChart,
-  DashboardSegmentList,
   DashboardTrend,
 } from "@/components/data-display/dashboard-insights";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { getNow } from "@/lib/clock";
+import { AttendancePresencePulsePanel } from "@/modules/attendance/components/attendance-presence-pulse-panel";
+import { AttendanceKpiTile } from "@/modules/attendance/components/attendance-kpi-tile";
+import { getAttendanceLiveMetricsAction, type AttendanceLiveMetrics } from "@/modules/attendance/live-actions";
 import { toAttendanceDate } from "@/lib/attendance-date";
 import { getVisibleSectionById } from "@/lib/navigation";
 import { can, loadCaps } from "@/lib/rbac";
@@ -172,6 +171,11 @@ export default async function AttendancePage() {
     getHolidays(orgId, year),
   ]);
 
+  const attendanceLiveMetricsResult = await getAttendanceLiveMetricsAction();
+  const attendanceLiveMetricsInitial: AttendanceLiveMetrics = attendanceLiveMetricsResult.ok
+    ? (attendanceLiveMetricsResult.data as AttendanceLiveMetrics)
+    : { checkedInCount: todayCheckedInCount, onTimePercent: 0, averageCheckIn: null, trend: [] };
+
   const section = getVisibleSectionById(caps, "attendance");
   const linkDescriptions: Record<string, string> = {
     "/attendance/punch":
@@ -283,10 +287,6 @@ export default async function AttendancePage() {
     .filter((holiday) => holiday.date >= todayAttendanceDate)
     .slice(0, 3);
   const nextHoliday = upcomingHolidays[0] ?? null;
-  const totalPresenceDays = monthlyReport.reduce((sum, entry) => sum + entry.days, 0);
-  const averagePresenceDays = monthlyReport.length
-    ? (totalPresenceDays / monthlyReport.length).toFixed(1)
-    : "0.0";
   const syncRecency = formatRelativeSyncTime(biometricLastSync?.syncTime ?? null);
   const attendanceLeaders = [...monthlyReport]
     .sort((left, right) => right.days - left.days)
@@ -297,7 +297,38 @@ export default async function AttendancePage() {
     ? "Open approval desk"
     : "Open punch workspace";
 
+  // Four-card operational row — adapted from the Stitch "Attendance Trend /
+  // Hardware & Sync / Anomalies / Approvals Desk" mockup, using this app's
+  // own real data in place of the fictional maritime-terminal telemetry.
   const priorityCards = [
+    {
+      eyebrow: "Biometric & sync health",
+      title: biometricLastSync ? `Last sync ${syncRecency}` : "Sync alert",
+      value: todayBiometricCount,
+      description:
+        "Sync recency and manual-capture fallback, so month-end trust in the biometric feed never breaks down silently.",
+      href: "/attendance/biometric-sync",
+      metrics: [
+        { label: "Today synced", value: todayBiometricCount },
+        { label: "Manual/web", value: todayManualOrPendingSyncCount },
+        { label: "Status", value: biometricLastSync ? "Logged" : "None" },
+      ],
+      cta: "Open sync watch",
+    },
+    {
+      eyebrow: "Attendance anomalies",
+      title: "Today’s punch posture",
+      value: todayMissingCount,
+      description:
+        "Who is missing today and arriving through a fallback path, surfaced before it becomes a payroll exception.",
+      href: "/attendance/punch",
+      metrics: [
+        { label: "Checked in", value: todayCheckedInCount },
+        { label: "Missing", value: todayMissingCount },
+        { label: "Biometric", value: todayBiometricCount },
+      ],
+      cta: "Open punch desk",
+    },
     {
       eyebrow: "Approvals desk",
       title: canApprove ? "Leave approvals waiting" : "My leave pipeline",
@@ -310,7 +341,7 @@ export default async function AttendancePage() {
         ? [
             { label: "Pending leaves", value: pendingApprovals.length },
             { label: "Pending OT", value: pendingOtCount },
-            { label: "Reported staff", value: monthlyReport.length },
+            { label: "Holidays", value: upcomingHolidays.length },
           ]
         : [
             { label: "Pending", value: leaveStatusCounts.pending },
@@ -319,70 +350,25 @@ export default async function AttendancePage() {
           ],
       cta: canApprove ? "Review approvals" : "Review my requests",
     },
-    {
-      eyebrow: "Capture health",
-      title: "Today’s punch posture",
-      value: todayCheckedInCount,
-      description:
-        "Watch who is already captured today, who is still missing, and whether those entries came through biometric sync.",
-      href: "/attendance/punch",
-      metrics: [
-        { label: "Checked in", value: todayCheckedInCount },
-        { label: "Missing", value: todayMissingCount },
-        { label: "Biometric", value: todayBiometricCount },
-      ],
-      cta: "Open punch desk",
-    },
-    {
-      eyebrow: "Biometric sync",
-      title: "Integration and import watch",
-      value: biometricLastSync ? syncRecency : "Alert",
-      description:
-        "Attendance command centres need explicit visibility into sync recency and manual-capture fallback before month-end trust breaks down.",
-      href: "/attendance/biometric-sync",
-      metrics: [
-        { label: "Last sync", value: biometricLastSync ? "Logged" : "None" },
-        { label: "Today synced", value: todayBiometricCount },
-        { label: "Manual/web", value: todayManualOrPendingSyncCount },
-      ],
-      cta: "Open sync watch",
-    },
-    {
-      eyebrow: "Rules and payroll closure",
-      title: "Working calendar readiness",
-      value: workingCalendar && otSettings ? "Ready" : "Needs setup",
-      description:
-        "Monthly closure is stronger when working rules, OT settings, holidays, and reports are treated as one governed operating lane.",
-      href: "/attendance/settings",
-      metrics: [
-        { label: "Calendar", value: workingCalendar ? "Yes" : "No" },
-        { label: "OT rules", value: otSettings ? "Yes" : "No" },
-        { label: "Next holiday", value: nextHoliday ? formatShortDate(nextHoliday.date) : "None" },
-      ],
-      cta: "Review controls",
-    },
   ];
 
   return (
     <>
       <PeopleSummaryGrid>
-        <PeopleSummary
-          hue="success"
-          icon={<Clock3 aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<Clock3 size={15} aria-hidden="true" />}
           label="Recorded punch days"
           value={myRecordedPunchDays}
           detail={`${formatMonth(now)} personal capture`}
         />
-        <PeopleSummary
-          hue="warning"
-          icon={<CalendarClock aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<CalendarClock size={15} aria-hidden="true" />}
           label="My pending leaves"
           value={leaveStatusCounts.pending}
           detail={`${myLeaveRequests.length} requests in flight`}
         />
-        <PeopleSummary
-          hue={canApprove && pendingApprovals.length > 0 ? "warning" :"primary"}
-          icon={<ShieldCheck aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<ShieldCheck size={15} aria-hidden="true" />}
           label="Pending approvals"
           value={pendingApprovals.length}
           detail={
@@ -391,16 +377,14 @@ export default async function AttendancePage() {
               : "Approval access not assigned"
           }
         />
-        <PeopleSummary
-          hue="info"
-          icon={<Users aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<Users size={15} aria-hidden="true" />}
           label="Workforce reported"
           value={`${coverageRate}%`}
           detail={`${employeesWithPunches}/${activeEmployees} active employees logged this month`}
         />
-        <PeopleSummary
-          hue={biometricLastSync ? "success" : "danger"}
-          icon={<Fingerprint aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<Fingerprint size={15} aria-hidden="true" />}
           label="Biometric sync"
           value={biometricLastSync ? syncRecency : "Offline"}
           detail={
@@ -409,14 +393,15 @@ export default async function AttendancePage() {
               : "No biometric sync log has been recorded yet"
           }
         />
-        <PeopleSummary
-          hue={pendingOtCount > 0 ? "warning" :"primary"}
-          icon={<TimerReset aria-hidden="true" />}
+        <AttendanceKpiTile
+          icon={<TimerReset size={15} aria-hidden="true" />}
           label="Pending OT review"
           value={pendingOtCount}
           detail="Month-to-date overtime approvals"
         />
       </PeopleSummaryGrid>
+
+      <AttendancePresencePulsePanel initial={attendanceLiveMetricsInitial} activeEmployees={activeEmployees} />
 
       <PeopleSection>
         <PeopleSectionHeader
@@ -429,137 +414,60 @@ export default async function AttendancePage() {
             </PeopleActionLink>
           }
         />
-        <div className="grid grid-cols-1 lg:grid-cols-[1.75fr_minmax(18rem,1fr)] gap-4">
-          <DashboardInsightGrid className="content-start">
-            <DashboardInsightCard
-              eyebrow="Personal rhythm"
-              title="Attendance trend this month"
-              detail="A modern attendance home should show your month-to-date punch rhythm, not just a launcher into the punch page."
-              chart={<DashboardTrend items={attendanceTrend} />}
-              footer={
-                <span>
-                  {myRecordedPunchDays} recorded attendance day
-                  {myRecordedPunchDays === 1 ? "" : "s"} so far in {formatMonth(now)}.
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <DashboardInsightCard
+            eyebrow="Attendance trend"
+            title="This month's punch rhythm"
+            detail="Month-to-date punch rhythm, not just a launcher into the punch page."
+            chart={<DashboardTrend items={attendanceTrend} />}
+            footer={
+              <span>
+                {myRecordedPunchDays} recorded attendance day
+                {myRecordedPunchDays === 1 ? "" : "s"} so far in {formatMonth(now)}.
+              </span>
+            }
+          />
+          {priorityCards.map((card) => (
+            <article
+              className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs"
+              key={card.title}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid gap-1 min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {card.eyebrow}
+                  </p>
+                  <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {card.title}
+                  </strong>
+                </div>
+                <span className="shrink-0 min-w-13 min-h-13 px-3 rounded-xl border border-primary/30 bg-primary/5 text-slate-900 dark:text-slate-100 text-lg font-bold grid place-items-center text-center">
+                  {card.value}
                 </span>
-              }
-            />
-            <DashboardInsightCard
-              eyebrow="Capture integrity"
-              title="Today’s attendance capture posture"
-              detail="Inspired by ERP attendance control centres, this card separates checked-in volume, missing presence, biometric coverage, and manual follow-up risk."
-              chart={
-                <DashboardMiniBarChart
-                  items={[
-                    {
-                      label: "Checked in today",
-                      value: todayCheckedInCount,
-                      tone: "success",
-                    },
-                    {
-                      label: "Missing today",
-                      value: todayMissingCount,
-                      tone: "danger",
-                    },
-                    {
-                      label: "Biometric today",
-                      value: todayBiometricCount,
-                      tone: "info",
-                    },
-                    {
-                      label: "Manual or pending sync",
-                      value: todayManualOrPendingSyncCount,
-                      tone: "warning",
-                    },
-                  ]}
-                />
-              }
-              footer={
-                <span>
-                  {todayCheckedInCount} people are currently captured today across the live workforce.
-                </span>
-              }
-            />
-            <DashboardInsightCard
-              eyebrow="Exceptions and closure"
-              title="Attendance workload shaping payroll"
-              detail="Leave approvals, OT review, holidays, and month-to-date coverage are surfaced together because they all influence payroll-facing attendance status."
-              chart={
-                <DashboardSegmentList
-                  items={[
-                    {
-                      label: "Pending approvals",
-                      value: pendingApprovals.length,
-                      tone: "warning",
-                    },
-                    {
-                      label: "Pending OT",
-                      value: pendingOtCount,
-                      tone: "accent",
-                    },
-                    {
-                      label: "Upcoming holidays",
-                      value: upcomingHolidays.length,
-                      tone: "info",
-                    },
-                    {
-                      label: "My pending",
-                      value: leaveStatusCounts.pending,
-                      tone: "neutral",
-                    },
-                  ]}
-                />
-              }
-              footer={
-                <span>
-                  Average recorded presence is {averagePresenceDays} days per active employee this month.
-                </span>
-              }
-            />
-          </DashboardInsightGrid>
-
-          <div className="grid gap-4">
-            {priorityCards.map((card) => (
-              <article
-                className="grid gap-4 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-primary/5"
-                key={card.title}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="grid gap-1 min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {card.eyebrow}
-                    </p>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {card.description}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {card.metrics.map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="grid gap-1 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {metric.label}
+                    </span>
                     <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                      {card.title}
+                      {metric.value}
                     </strong>
                   </div>
-                  <span className="shrink-0 min-w-13 min-h-13 px-3 rounded-xl border border-primary/30 bg-primary/5 text-slate-900 dark:text-slate-100 text-lg font-bold grid place-items-center text-center">
-                    {card.value}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {card.description}
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {card.metrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="grid gap-1 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60"
-                    >
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        {metric.label}
-                      </span>
-                      <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                        {metric.value}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-                <PeopleActionLink className="w-fit" href={card.href}>
-                  {card.cta}
-                </PeopleActionLink>
-              </article>
-            ))}
-          </div>
+                ))}
+              </div>
+              <PeopleActionLink className="w-fit" href={card.href}>
+                {card.cta}
+              </PeopleActionLink>
+            </article>
+          ))}
         </div>
       </PeopleSection>
 

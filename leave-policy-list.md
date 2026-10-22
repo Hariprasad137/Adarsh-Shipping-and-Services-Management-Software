@@ -1,0 +1,183 @@
+- generic:
+  - generic [ref=f14e1]:
+    - generic [ref=f14e2]:
+      - text: 
+      - link [ref=f14e4] [cursor=pointer]:
+        - /url: "#"
+      - list [ref=f14e5]:
+        - listitem "Home" [ref=f14e6] [cursor=pointer]:
+          - generic [ref=f14e7]:
+            - generic [ref=f14e8]: 
+            - generic [ref=f14e9]: Home
+        - listitem "Leave Tracker" [ref=f14e1038] [cursor=pointer]:
+          - generic [ref=f14e11]:
+            - generic [ref=f14e12]: 
+            - generic [ref=f14e13]: Leave Tracker
+        - listitem "Time Tracker" [ref=f14e14] [cursor=pointer]:
+          - generic [ref=f14e15]:
+            - generic [ref=f14e16]: 
+            - generic [ref=f14e17]: Time Tracker
+        - listitem "Attendance" [ref=f14e18] [cursor=pointer]:
+          - generic [ref=f14e19]:
+            - generic [ref=f14e20]: 
+            - generic [ref=f14e21]: Attendance
+        - listitem "Feedback Hub" [ref=f14e22] [cursor=pointer]:
+          - generic [ref=f14e23]:
+            - generic [ref=f14e24]: 
+            - generic [ref=f14e25]: Feedback Hub
+        - listitem "Files" [ref=f14e26] [cursor=pointer]:
+          - generic [ref=f14e27]:
+            - generic [ref=f14e28]: 
+            - generic [ref=f14e29]: Files
+        - listitem "Work Reports" [ref=f14e30] [cursor=pointer]:
+          - generic [ref=f14e31]:
+            - generic [ref=f14e32]: 
+            - generic [ref=f14e33]: Work Reports
+        - text:     
+        - listitem "More Services" [ref=f14e34] [cursor=pointer]:
+          - generic [ref=f14e35]:
+            - generic [ref=f14e36]: 
+            - generic [ref=f14e37]: More
+      - list [ref=f14e38]:
+        - listitem "Operations" [ref=f14e39] [cursor=pointer]:
+          - generic [ref=f14e40]:
+            - generic [ref=f14e41]: 
+            - generic [ref=f14e42]: Operations
+        - listitem "Reports" [ref=f14e43] [cursor=pointer]:
+          - generic [ref=f14e44]:
+            - generic [ref=f14e45]: 
+            - generic [ref=f14e46]: Reports
+    - navigation [ref=f14e47]:
+      - generic [ref=f14e48]:
+        - generic [ref=f14e49]:
+          - generic [ref=f14e1865] [cursor=pointer]: 
+          - generic [ref=f14e1867]: Leave Tracker
+          - list [ref=f14e1868]:
+            - listitem [ref=f14e1869] [cursor=pointer]:
+              - link "Configuration" [ref=f14e1870]:
+                - /url: "#settings/service/leavetracker/leavepolicy"
+            - listitem [ref=f14e1871] [cursor=pointer]:
+              - link "Extend Service" [ref=f14e1872]:
+                - /url: "#settings/service/leavetracker/form"
+            - listitem [ref=f14e1873] [cursor=pointer]:
+              - link "Approvals" [ref=f14e1874]:
+                - /url: "#settings/service/leavetracker/approval"
+            - listitem [ref=f14e1875] [cursor=pointer]:
+              - link "Automation" [ref=f14e1876]:
+                - /url: "#settings/service/leavetracker/compensatoryoffscheduler"
+            - listitem [ref=f14e1877] [cursor=pointer]:
+              - link "Permissions" [ref=f14e1878]:
+                - /url: "#settings/service/leavetracker/moduleadmin"
+        - list [ref=f14e58]:
+          - button "Quick Actions" [ref=f14e59] [cursor=pointer]:
+            - generic [ref=f14e60]:
+              - generic [ref=f14e61]: 
+              - generic: 
+          - listitem "Search Employee" [ref=f14e62] [cursor=pointer]:
+            - generic [ref=f14e63]: 
+          - listitem "Notifications" [ref=f14e64] [cursor=pointer]:
+            - generic [ref=f14e65]: 
+            - superscript [ref=f14e66]: 99+
+          - listitem "Settings" [ref=f14e1879] [cursor=pointer]:
+            - generic [ref=f14e68]: 
+          - listitem "Profile" [ref=f14e69] [cursor=pointer]
+    - generic [active] [ref=f14e82]:
+      - text: "  : :                                                                                  "
+      - generic [ref=f14e1883]:
+        - generic [ref=f14e1884]:
+          - list [ref=f14e1885]:
+            - listitem [ref=f14e1886] [cursor=pointer]:
+              - generic [ref=f14e1887]: Methods
+            - listitem [ref=f14e1888] [cursor=pointer]:
+              - generic [ref=f14e1889]: Leave Policy
+            - listitem [ref=f14e1890] [cursor=pointer]:
+              - generic [ref=f14e1891]: Compensatory Off
+            - listitem [ref=f14e1892] [cursor=pointer]:
+              - generic [ref=f14e1893]: Work Calendar
+            - listitem [ref=f14e1894] [cursor=pointer]:
+              - generic [ref=f14e1895]: Pay Period
+            - listitem [ref=f14e1896] [cursor=pointer]:
+              - generic [ref=f14e1897]: Reports
+            - listitem [ref=f14e1898] [cursor=pointer]:
+              - generic [ref=f14e1899]: Leave Request
+            - listitem [ref=f14e1900] [cursor=pointer]:
+              - generic [ref=f14e1901]: Holidays
+            - listitem [ref=f14e1902] [cursor=pointer]:
+              - generic [ref=f14e1903]: Additional Options
+          - generic [ref=f14e1905] [cursor=pointer]:
+            - text: 
+            - generic [ref=f14e1906]: Go to Operations
+        - generic [ref=f14e1907]:
+          - text: 
+          - generic [ref=f14e1930]:
+            - button "Add Leave Policy" [ref=f14e1931] [cursor=pointer]
+            - button "Leave Policy Gallery" [ref=f14e1932] [cursor=pointer]
+            - button "" [ref=f14e1933] [cursor=pointer]
+    - generic [ref=f14e345]:
+      - list [ref=f14e347]:
+        - listitem "Refer and Earn" [ref=f14e348] [cursor=pointer]:
+          - generic [ref=f14e349]: 
+        - listitem "Subscription" [ref=f14e350] [cursor=pointer]:
+          - generic [ref=f14e351]: 
+      - list [ref=f14e353]:
+        - button "Accessibility" [ref=f14e354] [cursor=pointer]:
+          - generic [ref=f14e355]: 
+        - listitem "Switch to night mode" [ref=f14e356] [cursor=pointer]:
+          - generic [ref=f14e357]: 
+    - text:             
+  - complementary:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Welcome to Zoho People Help widget
+                    - generic [ref=f14e364]:
+                      - button "Accessibility" [ref=f14e365] [cursor=pointer]
+                      - button "Choose language" [ref=f14e371] [cursor=pointer]:
+                        - generic "English" [ref=f14e372]
+                      - button "Modules Menu" [ref=f14e378] [cursor=pointer]
+                      - button "close asap" [ref=f14e382] [cursor=pointer]
+                    - generic [ref=f14e386]:
+                      - heading "Hi there!" [level=2]
+                      - generic:
+                        - paragraph: How can we help? We're here for you!
+                  - generic [ref=f14e387]:
+                    - list
+                  - generic:
+                    - generic:
+                      - generic: Powered by
+                      - link "ASAP":
+                        - /url: https://www.zoho.com/desk/asap.html?src=asapfooter
+  - iframe
+  - generic [ref=f14e391]:
+    - generic [ref=f14e393]:
+      - text:          
+      - menubar [ref=f14e394]:
+        - button "pins" [ref=f14e395] [cursor=pointer]:
+          - text: 
+          - generic: My Pins
+        - button "chats" [ref=f14e396] [cursor=pointer]:
+          - text: 
+          - generic: Chats
+          - generic "4" [ref=f14e397]
+        - button "channels" [ref=f14e398] [cursor=pointer]:
+          - text: 
+          - generic: Channels
+        - button "threads" [ref=f14e399] [cursor=pointer]:
+          - text: 
+          - generic: Threads
+        - button "contacts" [ref=f14e400] [cursor=pointer]:
+          - text: 
+          - generic: People
+    - text: 
+    - generic [ref=f14e403]:
+      - generic [ref=f14e404] [cursor=pointer]: 
+      - button "Support Hub" [ref=f14e405] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f14e406]: 
+    - generic "Search across Apps" [ref=f14e408] [cursor=pointer]: 
+    - generic [ref=f14e410] [cursor=pointer]:  
+  - text:  Search across Apps         

@@ -1,8 +1,8 @@
-import { Boxes, Building2, LifeBuoy, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { PublicMonolithShell } from "@/modules/auth/components/public-workspace";
+import { ButtonLink } from "@/components/ui/button";
 import { RootModuleControlClient } from "@/modules/core/components/root-module-control-client";
 import { RootSignOutButton } from "@/modules/core/components/root-signout-button";
 import {
@@ -15,29 +15,36 @@ import {
 } from "@/modules/core/organisation/module-settings";
 import { hasRootModuleControl } from "@/lib/root-access";
 
-function Stat({
-  icon,
+function StatPill({
   label,
-  value,
-  detail,
+  tone = "slate",
+  href,
 }: {
-  icon: React.ReactNode;
   label: string;
-  value: React.ReactNode;
-  detail: React.ReactNode;
+  tone?: "amber" | "indigo" | "emerald" | "slate";
+  href?: string;
 }) {
-  return (
-    <div className="mnx-panel flex flex-col gap-1 p-4">
-      <div className="flex items-center gap-2 text-[color:var(--mnx-text-muted)]">
-        <span className="grid h-7 w-7 place-items-center rounded-md border border-[color:var(--mnx-border)]">
-          {icon}
-        </span>
-        <span className="text-xs font-medium uppercase tracking-wide">{label}</span>
-      </div>
-      <div className="text-2xl font-semibold leading-tight">{value}</div>
-      <div className="truncate text-xs text-[color:var(--mnx-text-muted)]">{detail}</div>
-    </div>
-  );
+  const toneClasses: Record<typeof tone, string> = {
+    amber:
+      "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+    indigo:
+      "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)",
+    emerald:
+      "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+    slate:
+      "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+  };
+  const className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border ${toneClasses[tone]}`;
+
+  if (href) {
+    return (
+      <Link href={href} className={`${className} hover:opacity-80 transition-opacity`}>
+        {label}
+      </Link>
+    );
+  }
+
+  return <div className={className}>{label}</div>;
 }
 
 export default async function RootPage() {
@@ -50,93 +57,63 @@ export default async function RootPage() {
     getEnabledFeatureIds(session.user.orgId!),
   ]);
 
-  return (
-    <PublicMonolithShell workspace data-public-route="root-control">
-      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-        {/* Page header */}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[color:var(--mnx-border)] bg-[color:var(--mnx-surface-soft)]">
-              <ShieldCheck size={20} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--mnx-text-muted)]">
-                Root control
-              </p>
-              <h1 className="text-xl font-semibold sm:text-2xl">
-                Organisation module access
-              </h1>
-              <p className="mt-1 max-w-2xl text-sm text-[color:var(--mnx-text-muted)]">
-                Enable or suspend complete operational workspaces for every
-                signed-in user. This does not change user roles or the
-                permissions inside each module.
-              </p>
-            </div>
-          </div>
-          <RootSignOutButton />
-        </header>
+  const coveragePercent = Math.round(
+    (enabledModuleIds.length / MODULE_CONTROL_ITEMS.length) * 100,
+  );
 
-        {/* Summary stats */}
-        <section
-          aria-label="Root access summary"
-          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <Stat
-            icon={<ShieldCheck size={15} />}
-            label="Control account"
-            value="ROOT"
-            detail={session.user.email}
-          />
-          <Stat
-            icon={<Boxes size={15} />}
-            label="Enabled modules"
-            value={enabledModuleIds.length}
-            detail="Available organisation-wide"
-          />
-          <Stat
-            icon={<Building2 size={15} />}
-            label="Managed modules"
-            value={MODULE_CONTROL_ITEMS.length}
-            detail="Root-controlled workspaces"
-          />
-          <Link
-            href="/admin"
-            className="mnx-panel flex flex-col gap-1 p-4 transition-colors hover:border-[color:var(--mnx-accent)]"
-          >
-            <div className="flex items-center gap-2 text-[color:var(--mnx-text-muted)]">
-              <span className="grid h-7 w-7 place-items-center rounded-md border border-[color:var(--mnx-border)]">
-                <LifeBuoy size={15} />
-              </span>
-              <span className="text-xs font-medium uppercase tracking-wide">
-                Recovery access
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-6 py-8">
+        {/* Page header */}
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-(--frappe-primary-soft) text-(--frappe-primary) flex items-center justify-center border border-(--frappe-primary-soft-border)">
+                <ShieldCheck size={16} aria-hidden="true" />
+              </div>
+              <span className="text-[11px] font-bold tracking-wider uppercase text-(--frappe-primary-strong) font-mono">
+                Root control
               </span>
             </div>
-            <div className="text-2xl font-semibold leading-tight">ON</div>
-            <div className="text-xs text-[color:var(--mnx-text-muted)]">
-              Open the administration workspace →
-            </div>
-          </Link>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Organisation module access
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
+              Enable or suspend operational workspaces for every signed-in
+              user. Changes apply instantly, organisation-wide.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ButtonLink
+              href="/dashboard"
+              variant="default"
+              size="sm"
+              className="text-xs! font-semibold! rounded-lg! shadow-sm!"
+            >
+              Visit site
+              <ArrowRight size={14} aria-hidden="true" />
+            </ButtonLink>
+            <RootSignOutButton />
+          </div>
         </section>
 
-        {/* Section heading */}
-        <div className="mt-10 border-b border-[color:var(--mnx-border)] pb-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-xs font-semibold text-[color:var(--mnx-text-muted)]">
-              01
-            </span>
-            <h2 className="text-lg font-semibold">Global availability</h2>
-          </div>
-        </div>
-
-        <div className="mt-5">
-          <RootModuleControlClient
-            initialFeatureItems={MODULE_FEATURE_CONTROL_ITEMS}
-            initialEnabledFeatureIds={enabledFeatureIds}
-            initialItems={MODULE_CONTROL_ITEMS}
-            initialEnabledModuleIds={enabledModuleIds}
+        {/* Compact status strip */}
+        <section aria-label="Root access summary" className="flex flex-wrap items-center gap-2">
+          <StatPill label={`ROOT · ${session.user.email}`} tone="slate" />
+          <StatPill
+            label={`${enabledModuleIds.length}/${MODULE_CONTROL_ITEMS.length} modules enabled (${coveragePercent}%)`}
+            tone="indigo"
           />
-        </div>
+          <StatPill label="Recovery access active" tone="emerald" href="/admin" />
+        </section>
+
+        <RootModuleControlClient
+          initialFeatureItems={MODULE_FEATURE_CONTROL_ITEMS}
+          initialEnabledFeatureIds={enabledFeatureIds}
+          initialItems={MODULE_CONTROL_ITEMS}
+          initialEnabledModuleIds={enabledModuleIds}
+        />
       </div>
-    </PublicMonolithShell>
+    </div>
   );
 }

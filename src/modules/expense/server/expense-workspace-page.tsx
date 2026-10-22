@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { can, requirePermission } from "@/lib/rbac";
 import { listAllExpenses, listExpenseJobOptions } from "@/modules/cha/service";
 import { ExpensesClient } from "@/modules/cha/components";
+import { getExpenseDashboardMetrics } from "@/modules/expense/server/expense-dashboard";
+import { ExpenseLiveHero } from "@/modules/expense/components/expense-live-hero";
 
 export async function renderExpenseWorkspacePage({
   basePath,
@@ -38,7 +40,7 @@ export async function renderExpenseWorkspacePage({
     can(session.user.id, "cha.expense.pay"),
     can(session.user.id, "cha.expense.request"),
   ]);
-  const [expenses, jobOptions] = await Promise.all([
+  const [expenses, jobOptions, dashboardMetrics] = await Promise.all([
     listAllExpenses(
       orgId,
       { status, search, isUrgent },
@@ -48,18 +50,22 @@ export async function renderExpenseWorkspacePage({
       },
     ),
     listExpenseJobOptions(orgId),
+    getExpenseDashboardMetrics(orgId),
   ]);
 
   return (
-    <ExpensesClient
-      initialExpenses={JSON.parse(JSON.stringify(expenses))}
-      filters={{ status, search, isUrgent }}
-      currentUserId={session.user.id}
-      canManageExpenses={canManageExpenses}
-      canPayExpenses={canPayExpenses}
-      canCreateExpenses={canCreateExpenses}
-      jobOptions={JSON.parse(JSON.stringify(jobOptions))}
-      basePath={basePath}
-    />
+    <div className="space-y-4">
+      <ExpenseLiveHero initial={dashboardMetrics} />
+      <ExpensesClient
+        initialExpenses={JSON.parse(JSON.stringify(expenses))}
+        filters={{ status, search, isUrgent }}
+        currentUserId={session.user.id}
+        canManageExpenses={canManageExpenses}
+        canPayExpenses={canPayExpenses}
+        canCreateExpenses={canCreateExpenses}
+        jobOptions={JSON.parse(JSON.stringify(jobOptions))}
+        basePath={basePath}
+      />
+    </div>
   );
 }

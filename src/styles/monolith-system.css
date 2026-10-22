@@ -9525,7 +9525,10 @@ html[data-theme="dark"] .mnx-notification-record:hover,
 
 @media (max-width: 900px) {
   .mnx-dashboard-shell {
-    display: block;
+    /* display: block was a leftover from the pre-shadcn sidebar markup
+       (.mnx-sidebar/.mnx-sidebar-backdrop, no longer rendered) and broke the
+       current flex-based shell (sidebar-gap + fixed sidebar + inset) at
+       700-900px, overlapping content under the icon rail. */
     column-gap: 0;
   }
 

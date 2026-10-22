@@ -16,6 +16,8 @@ import {
 import { AdminChaTestingAction } from "./admin-cha-testing-action";
 import { db } from "@/lib/db";
 import { AdminPermissionState } from "@/modules/admin/components/admin-workspace";
+import { AdminKpiTile } from "@/modules/admin/components/admin-kpi-tile";
+import { getAdminLiveMetricsAction, type AdminLiveMetrics } from "@/modules/admin/live-actions";
 import {
   DashboardInsightCard,
   DashboardInsightGrid,
@@ -133,9 +135,15 @@ export default async function AdminPage() {
     isAdminActor;
   const adminRoutes = section?.items.filter((item) => item.href !== "/admin") ?? [];
 
+  const adminLiveMetricsResult = await getAdminLiveMetricsAction();
+  const adminLiveMetricsInitial: AdminLiveMetrics = adminLiveMetricsResult.ok
+    ? (adminLiveMetricsResult.data as AdminLiveMetrics)
+    : { activeUsers: 0, roleCount: roles.length, orgAvgKpi: 0, orgAboveTargetPct: 0, trend: [] };
+
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Admin summary">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Admin summary">
+        <AdminKpiTile initial={adminLiveMetricsInitial} />
         <Metric
           icon={Building2}
           label="Branches"

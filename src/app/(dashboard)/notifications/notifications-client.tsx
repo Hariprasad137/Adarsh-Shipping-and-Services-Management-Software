@@ -20,6 +20,14 @@ import {
   X,
 } from "lucide-react";
 import { useNotifications } from "@/modules/notifications/components/notification-provider";
+import { DropdownSelect } from "@/components/ui/dropdown-select";
+import {
+  OperationalDataTable,
+  OperationalDataTableFooter,
+  OperationalDataTableHeader,
+  OperationalPageButton,
+  OperationalPagination,
+} from "@/components/data-display/operational-data-table";
 
 type NotificationRow = {
   id: string;
@@ -284,315 +292,311 @@ export function NotificationsClient({
 
   return (
     <div className="space-y-6">
-      {/* Filter panel */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Filter notification history
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Use quick views, search, or advanced fields to narrow your notification stream.
+      {/* Bulk actions */}
+      <section className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg text-(--frappe-primary) flex items-center justify-center shrink-0">
+            <Bell size={22} aria-hidden="true" />
+          </div>
+          <div className="space-y-0.5">
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Notifications
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
+              Review updates, reminders, and acknowledgements.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => exportNotificationsAsCsv(filtered)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 shadow-xs transition-all"
-            >
-              <Download size={14} className="text-slate-500" aria-hidden="true" />
-              Export log
-            </button>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-all"
-            >
-              <X size={14} className="text-slate-400" aria-hidden="true" />
-              Clear filters
-            </button>
-          </div>
         </div>
-
-        {/* Quick-view status chips */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium mr-1">
-            Quick views:
-          </span>
-          {STATUS_OPTIONS.map((option) => {
-            const isActive = statusFilter === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setStatusFilter(option.value)}
-                className={`px-2.5 py-1 text-xs rounded-full font-medium border transition-colors ${
-                  isActive
-                    ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
-                    : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
-                }`}
-              >
-                {option.label} ({counts[option.value]})
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Search */}
-        <div className="relative">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-            <Bell size={14} aria-hidden="true" />
-          </span>
-          <input
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search titles, notes, source, or kind..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-          />
-        </div>
-
-        {/* Advanced filters disclosure */}
-        <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
-          <button
-            type="button"
-            onClick={() => setShowAdvanced((current) => !current)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-(--frappe-primary-strong) transition-colors"
-          >
-            <SlidersHorizontal size={13} aria-hidden="true" />
-            Advanced filters
-            {hasAdvancedFiltersApplied ? (
-              <span className="w-1.5 h-1.5 rounded-full bg-(--frappe-primary)" />
-            ) : null}
-            <ChevronDown
-              size={13}
-              className={`transition-transform ${showAdvanced ? "rotate-180" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {showAdvanced ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
-                  Acknowledgement
-                </label>
-                <select
-                  value={ackFilter}
-                  onChange={(event) => setAckFilter(event.target.value as AckFilter)}
-                  className="w-full text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg py-2 px-3 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-                >
-                  <option value="ALL">Required or not</option>
-                  <option value="YES">Required</option>
-                  <option value="NO">Not required</option>
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
-                  Kind
-                </label>
-                <input
-                  value={kind}
-                  onChange={(event) => setKind(event.target.value)}
-                  placeholder="e.g. TODO_REMINDER"
-                  className="w-full py-2 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
-                  Source
-                </label>
-                <input
-                  value={source}
-                  onChange={(event) => setSource(event.target.value)}
-                  placeholder="e.g. HRMS"
-                  className="w-full py-2 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
-                  Date range
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    value={from}
-                    onChange={(event) => setFrom(event.target.value)}
-                    className="w-full py-2 px-2 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-                  />
-                  <span className="text-slate-400 text-xs">–</span>
-                  <input
-                    type="date"
-                    value={to}
-                    onChange={(event) => setTo(event.target.value)}
-                    className="w-full py-2 px-2 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
+        <button
+          type="button"
+          onClick={() => exportNotificationsAsCsv(filtered)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 shadow-xs transition-all whitespace-nowrap"
+        >
+          <Download size={14} className="text-slate-500" aria-hidden="true" />
+          Export log
+        </button>
+        <button
+          type="button"
+          onClick={() => run("/api/notifications/read-all", "Marked all as read")}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs whitespace-nowrap"
+        >
+          <CheckCheck size={14} aria-hidden="true" />
+          Mark all read
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            run("/api/notifications/dismiss-all", "Dismissed all notifications")}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shadow-xs whitespace-nowrap"
+        >
+          <Trash2 size={14} aria-hidden="true" />
+          Dismiss all
+        </button>
         </div>
       </section>
 
-      {/* Stream */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <span className="text-xs uppercase tracking-wider font-semibold text-slate-400 dark:text-slate-500">
-              Notification stream
-            </span>
-            <p className="text-base font-bold text-slate-900 dark:text-slate-100 leading-tight">
-              {filtered.length} result{filtered.length === 1 ? "" : "s"}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Only notifications delivered to your account appear here.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => run("/api/notifications/read-all", "Marked all as read")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
-            >
-              <CheckCheck size={14} aria-hidden="true" />
-              Mark all read
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                run("/api/notifications/dismiss-all", "Dismissed all notifications")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shadow-xs"
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              Dismiss all
-            </button>
-          </div>
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
-              <CheckCircle2 size={20} className="text-emerald-500" />
-            </div>
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              No notifications found
-            </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-              You’re all caught up for the selected filters.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {paginated.map((notification) => {
-              const Icon = getNotificationIcon(notification);
-              const status = getNotificationStatus(notification);
-
-              return (
-                <div
-                  key={notification.id}
-                  className="border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 hover:bg-(--frappe-primary-soft) hover:border-(--frappe-primary-soft-border) hover:shadow-[inset_4px_0_0_var(--frappe-primary)] transition-all duration-200"
-                >
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border mt-0.5 ${getIconTone(notification)}`}
+      {/* Notification datatable */}
+      <OperationalDataTable className="p-0 overflow-hidden">
+        <div className="p-5 pb-0">
+          <OperationalDataTableHeader
+            className="items-center"
+            title={
+              <span className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                Notifications
+              </span>
+            }
+            actions={
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search notifications…"
+                  className="w-full sm:w-60 py-1.5 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {STATUS_OPTIONS.map((option) => {
+                    const isActive = statusFilter === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setStatusFilter(option.value)}
+                        className={`px-2.5 py-1 text-xs rounded-full font-medium border transition-colors ${
+                          isActive
+                            ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
+                            : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }`}
                       >
-                        <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-                      </div>
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${status.classes}`}
-                          >
-                            <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${status.dot}`} />
-                            {status.label}
-                          </span>
-                          {notification.source ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                              {notification.source}
-                            </span>
-                          ) : null}
-                        </div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                          {notification.title}
-                        </h3>
-                        {notification.body ? (
-                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {notification.body}
-                          </p>
-                        ) : null}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500 pt-1 font-mono">
-                          <span className="flex items-center gap-1">
-                            <Clock3 size={12} aria-hidden="true" />
-                            {new Date(notification.createdAt).toLocaleString("en-IN")}
-                          </span>
-                          <span>{notification.kind.replaceAll("_", " ")}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 self-end lg:self-center flex-shrink-0">
-                      {!notification.readAt ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            run(`/api/notifications/${notification.id}/read`, "Marked as read")}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
-                        >
-                          <Eye size={14} className="text-slate-500" aria-hidden="true" />
-                          Read
-                        </button>
-                      ) : null}
-                      {notification.requiresAck && !notification.acknowledgedAt ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            run(
-                              `/api/notifications/${notification.id}/ack`,
-                              "Notification acknowledged",
-                            )}
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-white bg-(--frappe-primary) rounded-lg hover:bg-(--frappe-primary-hover) transition-colors shadow-xs"
-                        >
-                          <CheckCheck size={14} aria-hidden="true" />
-                          {notification.labels.acknowledge}
-                        </button>
-                      ) : null}
-                      {notification.link ? (
-                        <button
-                          type="button"
-                          onClick={() => openNotification(notification)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
-                        >
-                          <ExternalLink size={14} className="text-slate-500" aria-hidden="true" />
-                          {notification.labels.open}
-                        </button>
-                      ) : null}
-                      {!notification.dismissedAt ? (
-                        <button
-                          type="button"
-                          aria-label="Dismiss notification"
-                          onClick={() =>
-                            run(
-                              `/api/notifications/${notification.id}/dismiss`,
-                              "Notification dismissed",
-                            )}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 rounded-lg transition-colors"
-                        >
-                          <Trash2 size={16} aria-hidden="true" />
-                        </button>
-                      ) : null}
-                    </div>
+                        {option.label} ({counts[option.value]})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            }
+          />
+
+          {/* Advanced filters disclosure */}
+          <div className="pt-3 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((current) => !current)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-(--frappe-primary-strong) transition-colors"
+            >
+              <SlidersHorizontal size={13} aria-hidden="true" />
+              Advanced filters
+              {hasAdvancedFiltersApplied ? (
+                <span className="w-1.5 h-1.5 rounded-full bg-(--frappe-primary)" />
+              ) : null}
+              <ChevronDown
+                size={13}
+                className={`transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="Clear filters"
+              title="Clear filters"
+              onClick={clearFilters}
+              className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+
+          {showAdvanced ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Acknowledgement
+                  </label>
+                  <DropdownSelect
+                    ariaLabel="Acknowledgement"
+                    searchable={false}
+                    value={ackFilter}
+                    onValueChange={(next) => setAckFilter(next as AckFilter)}
+                    options={[
+                      { value: "ALL", label: "Required or not" },
+                      { value: "YES", label: "Required" },
+                      { value: "NO", label: "Not required" },
+                    ]}
+                    triggerClassName="py-2 text-xs"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Kind
+                  </label>
+                  <input
+                    value={kind}
+                    onChange={(event) => setKind(event.target.value)}
+                    placeholder="e.g. TODO_REMINDER"
+                    className="w-full py-2 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Source
+                  </label>
+                  <input
+                    value={source}
+                    onChange={(event) => setSource(event.target.value)}
+                    placeholder="e.g. HRMS"
+                    className="w-full py-2 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Date range
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="date"
+                      value={from}
+                      onChange={(event) => setFrom(event.target.value)}
+                      className="w-full py-2 px-2 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                    />
+                    <span className="text-slate-400 text-xs">–</span>
+                    <input
+                      type="date"
+                      value={to}
+                      onChange={(event) => setTo(event.target.value)}
+                      className="w-full py-2 px-2 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                    />
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
+              </div>
+            ) : null}
+        </div>
 
-        {/* Pagination */}
+        <div className="mt-4 border-t border-slate-100 dark:border-slate-800">
+          {paginated.length === 0 ? (
+            <div className="p-10 flex flex-col items-center justify-center text-center">
+              <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-2">
+                <CheckCircle2 size={20} className="text-emerald-500" />
+              </div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                No notifications found
+              </p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                You’re all caught up for the selected filters.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {paginated.map((notification) => {
+                const Icon = getNotificationIcon(notification);
+                const status = getNotificationStatus(notification);
+
+                return (
+                  <div
+                    key={notification.id}
+                    className="w-full bg-white dark:bg-slate-900 p-5 hover:bg-(--frappe-primary-soft) hover:shadow-[inset_4px_0_0_var(--frappe-primary)] transition-all duration-200"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3.5">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border mt-0.5 ${getIconTone(notification)}`}
+                        >
+                          <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${status.classes}`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${status.dot}`} />
+                              {status.label}
+                            </span>
+                            {notification.source ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                {notification.source}
+                              </span>
+                            ) : null}
+                          </div>
+                          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                            {notification.title}
+                          </h3>
+                          {notification.body ? (
+                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {notification.body}
+                            </p>
+                          ) : null}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 dark:text-slate-500 pt-1 font-mono">
+                            <span className="flex items-center gap-1">
+                              <Clock3 size={12} aria-hidden="true" />
+                              {new Date(notification.createdAt).toLocaleString("en-IN")}
+                            </span>
+                            <span>{notification.kind.replaceAll("_", " ")}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 self-end lg:self-center flex-shrink-0">
+                        {!notification.readAt ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              run(`/api/notifications/${notification.id}/read`, "Marked as read")}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
+                          >
+                            <Eye size={14} className="text-slate-500" aria-hidden="true" />
+                            Read
+                          </button>
+                        ) : null}
+                        {notification.requiresAck && !notification.acknowledgedAt ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              run(
+                                `/api/notifications/${notification.id}/ack`,
+                                "Notification acknowledged",
+                              )}
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-(--frappe-primary-foreground) bg-(--frappe-primary) rounded-lg hover:bg-(--frappe-primary-hover) transition-colors shadow-xs"
+                          >
+                            <CheckCheck size={14} aria-hidden="true" />
+                            {notification.labels.acknowledge}
+                          </button>
+                        ) : null}
+                        {notification.link ? (
+                          <button
+                            type="button"
+                            onClick={() => openNotification(notification)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
+                          >
+                            <ExternalLink size={14} className="text-slate-500" aria-hidden="true" />
+                            {notification.labels.open}
+                          </button>
+                        ) : null}
+                        {!notification.dismissedAt ? (
+                          <button
+                            type="button"
+                            aria-label="Dismiss notification"
+                            onClick={() =>
+                              run(
+                                `/api/notifications/${notification.id}/dismiss`,
+                                "Notification dismissed",
+                              )}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200 dark:hover:border-rose-900 rounded-lg transition-colors"
+                          >
+                            <Trash2 size={16} aria-hidden="true" />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {filtered.length > 0 ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>
+          <OperationalDataTableFooter
+            className="p-5"
+            summary={
+              <>
                 Showing{" "}
                 <strong className="text-slate-900 dark:text-slate-100 font-semibold">
                   {(currentPage - 1) * rowsPerPage + 1}
@@ -603,22 +607,23 @@ export function NotificationsClient({
                   {filtered.length}
                 </strong>{" "}
                 notifications
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
-              <div className="flex items-center gap-2">
-                <span>Rows per page:</span>
-                <select
-                  value={rowsPerPage}
-                  onChange={(event) => setRowsPerPage(Number(event.target.value))}
-                  className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-300 font-medium"
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-            </div>
-            <nav aria-label="Pagination" className="flex items-center gap-1">
+                <DropdownSelect
+                  ariaLabel="Rows per page"
+                  searchable={false}
+                  value={String(rowsPerPage)}
+                  onValueChange={(next) => setRowsPerPage(Number(next))}
+                  options={[
+                    { value: "10", label: "10 / page" },
+                    { value: "25", label: "25 / page" },
+                    { value: "50", label: "50 / page" },
+                  ]}
+                  className="inline-block w-auto ml-3 align-middle"
+                  triggerClassName="w-auto gap-1.5 px-2 py-1 text-xs font-medium rounded-lg"
+                />
+              </>
+            }
+          >
+            <OperationalPagination>
               <button
                 type="button"
                 disabled={currentPage === 1}
@@ -646,18 +651,13 @@ export function NotificationsClient({
                       …
                     </span>
                   ) : (
-                    <button
+                    <OperationalPageButton
                       key={pageNumber}
-                      type="button"
+                      active={pageNumber === currentPage}
                       onClick={() => setPage(pageNumber)}
-                      className={`w-8 h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-colors ${
-                        pageNumber === currentPage
-                          ? "bg-(--frappe-primary) text-white font-semibold"
-                          : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
-                      }`}
                     >
                       {pageNumber}
-                    </button>
+                    </OperationalPageButton>
                   ),
                 )}
               <button
@@ -669,10 +669,10 @@ export function NotificationsClient({
                 Next
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
-            </nav>
-          </div>
+            </OperationalPagination>
+          </OperationalDataTableFooter>
         ) : null}
-      </section>
+      </OperationalDataTable>
     </div>
   );
 }

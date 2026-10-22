@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Boxes, FileStack, Link2 } from "lucide-react";
+import { ArrowRight, Boxes, FileStack, Link2, Ship } from "lucide-react";
 import { toast } from "@/modules/notifications/client";
 import { ButtonLink } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -47,7 +47,9 @@ import { FreightForwardingBookingPage } from "@/modules/freight-forwarding/compo
 import type {
   FreightBookingGroup,
   FreightBookingTransaction,
+  FreightForwardingDashboard,
 } from "@/modules/freight-forwarding/service";
+import { FreightActiveShipmentsValue } from "@/modules/freight-forwarding/components/freight-active-shipments-value";
 
 type WorkspaceSection = "HOME" | "MBL" | "HBL";
 
@@ -56,6 +58,7 @@ type FreightForwardingWorkspaceClientProps = {
   initialGroupId?: string | null;
   initialTransactionId?: string | null;
   initialView?: FreightTransactionType | null;
+  liveDashboard?: FreightForwardingDashboard;
   reference: FreightBookingReferenceData;
   section: WorkspaceSection;
   transactions: FreightBookingTransaction[];
@@ -98,6 +101,7 @@ export function FreightForwardingWorkspaceClient({
   initialGroupId,
   initialTransactionId,
   initialView,
+  liveDashboard,
   reference,
   section,
   transactions,
@@ -240,6 +244,14 @@ export function FreightForwardingWorkspaceClient({
       />
 
       <section className="mnx-workspace-metrics" aria-label="Freight forwarding summary">
+        {liveDashboard ? (
+          <FfMetric
+            icon={<Ship className="size-6" />}
+            label="Active shipments"
+            value={<FreightActiveShipmentsValue initial={liveDashboard} />}
+            detail={`${liveDashboard.overdueDocs} overdue 14d+`}
+          />
+        ) : null}
         <FfMetric label="Booking sets" value={metrics.homeGroups} detail="Linked Workspace Home groups" />
         <FfMetric label="MBL transactions" value={metrics.mbl} detail="Sidebar MBL registry" />
         <FfMetric label="HBL transactions" value={metrics.hbl} detail="Sidebar HBL registry" />

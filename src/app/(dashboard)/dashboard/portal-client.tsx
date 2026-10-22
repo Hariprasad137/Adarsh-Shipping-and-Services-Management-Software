@@ -262,18 +262,15 @@ export function HrmsPortalClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-(--frappe-primary-soft) border border-(--frappe-primary-soft-border) flex items-center justify-center text-(--frappe-primary) shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg text-(--frappe-primary) flex items-center justify-center shrink-0">
           <LayoutDashboard aria-hidden size={22} />
         </div>
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-(--frappe-primary-strong) bg-(--frappe-primary-soft) px-2 py-0.5 rounded-md border border-(--frappe-primary-soft-border)">
-            Command centre
-          </span>
-          <h1 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <div className="space-y-0.5">
+          <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Dashboard
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
             Your workspace, attendance, and organization-wide signals in one place.
           </p>
         </div>

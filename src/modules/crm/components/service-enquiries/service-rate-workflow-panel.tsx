@@ -40,6 +40,8 @@ import {
   saveEnquiryRateRecommendationDecisionAction,
   saveEnquiryRatesAction,
   saveEnquiryAgentResponseAction,
+  sendEnquiryBookingConfirmationAction,
+  sendEnquiryRateNegotiationAction,
   sendEnquiryRateRequestsAction,
   syncEnquiryRateRequestResponsesAction,
 } from "@/modules/crm/actions";
@@ -66,6 +68,7 @@ import {
   type CrmRateDepartment,
   type PricingSnapshotLineRecord,
   type RateComparisonSelectionMode,
+  type RateWorkflowSnapshot,
 } from "@/modules/crm/rate-workflow";
 import type { ParsedAgentRateDraft } from "@/modules/crm/services/rate-response-parser.service";
 import { buildRateComparisonWorkspace } from "@/modules/crm/services/rate-comparison.service";
@@ -191,6 +194,12 @@ const COMMERCIAL_STAGE_ORDER = [
 ] as const satisfies readonly CommercialWorkflowStatus[];
 
 const UNIT_OPTIONS: ChargeUnit[] = ["WM", "BL", "CONTAINER", "KG", "SHIPMENT"];
+
+/** Temporarily off while comparison/recommendation/finalize/costing get
+ *  redesigned from scratch. All the logic, actions, and state behind these
+ *  phases stay in place — only the rendering is gated — so flipping this
+ *  back to true brings the existing phase 7/9/10/11 UI straight back. */
+const SHOW_COMPARISON_RECOMMENDATION_FINALIZE = false;
 
 function formatDepartmentName(value: CrmRateDepartment) {
   return value === "FREIGHT_FORWARDING"
@@ -426,6 +435,46 @@ function buildTemplateBody(
   return lines.join("\n");
 }
 
+function buildNegotiationEmailBody(
+  request: { vendorName: string; recipientName: string },
+  note: string,
+) {
+  const lines = [
+    `Dear ${request.recipientName || request.vendorName},`,
+    "Good day!",
+    "",
+    "Thank you for sharing your rate. We'd like to request a revised offer before we finalize:",
+    "",
+    note.trim() || "Please review and share your best possible rate.",
+    "",
+    "Looking forward to your updated quote.",
+    "",
+    "Thanks & Regards,",
+  ];
+  return lines.join("\n");
+}
+
+function buildBookingConfirmationBody(params: {
+  lead: { enquiryRef?: string | null };
+  vendorName: string;
+  totalInBaseCurrency: number;
+  baseCurrency: string;
+  versionLabel: string;
+}) {
+  const { lead, vendorName, totalInBaseCurrency, baseCurrency, versionLabel } = params;
+  const lines = [
+    `Dear ${vendorName},`,
+    "Good day!",
+    "",
+    `We are pleased to confirm booking for enquiry ${lead.enquiryRef || "ENQ-XXXXX"} based on your finalized rate (${versionLabel}), total ${formatCurrencyAmount(totalInBaseCurrency, baseCurrency)}.`,
+    "",
+    "Kindly proceed with the booking and share the booking confirmation / BL draft at your earliest.",
+    "",
+    "Thanks & Regards,",
+  ];
+  return lines.join("\n");
+}
+
 /**
  * Landed-cost ranking bars for the agent comparison view — one row per
  * agent on a shared 0..max scale, so "who's cheapest" reads at a glance
@@ -523,6 +572,41 @@ function PhaseToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: ()
   );
 }
 
+/** Ordered phase keys, used to pick which single phase defaults to expanded:
+ *  everything completed collapses to its header strip, everything not yet
+ *  reached stays collapsed too, so the page opens on just the current step
+ *  instead of all six phases stacked open at once. */
+const PHASE_ORDER = [
+  "phase2",
+  "phase3",
+  "phase5",
+  "phase9",
+  "phase10",
+  "worksheet",
+  "phase11",
+] as const;
+
+function computeDefaultCollapsedPhases(workflow: RateWorkflowSnapshot): Set<string> {
+  const done: Record<(typeof PHASE_ORDER)[number], boolean> = {
+    phase2: workflow.rateRequests.length > 0,
+    phase3: workflow.rateResponses.length > 0,
+    phase5: workflow.comparisonSelection.savedAt !== null,
+    phase9:
+      workflow.rateRecommendation !== null &&
+      workflow.rateRecommendation.decision.status !== "PENDING",
+    phase10: workflow.finalizedBuyRateVersions.length > 0,
+    worksheet: workflow.pricingSnapshot !== null,
+    phase11: workflow.latestQuoteId !== null,
+  };
+  const currentIndex = PHASE_ORDER.findIndex((key) => !done[key]);
+  const expandedIndex = currentIndex === -1 ? PHASE_ORDER.length - 1 : currentIndex;
+  const collapsed = new Set<string>();
+  PHASE_ORDER.forEach((key, index) => {
+    if (index !== expandedIndex) collapsed.add(key);
+  });
+  return collapsed;
+}
+
 function PhaseHeader({
   headerClassName = "mnx-crm-commercial-sheet-header",
   eyebrow,
@@ -553,6 +637,7 @@ function PhaseHeader({
 export function ServiceRateWorkflowPanel({
   lead,
   serviceType,
+  exchangeRates,
 }: {
   lead: {
     id: string;
@@ -560,6 +645,11 @@ export function ServiceRateWorkflowPanel({
     enquiryDetails: unknown;
   };
   serviceType?: CrmRateDepartment | null;
+  /** Org-approved accounting exchange rates (currency code -> rate into the
+   *  base currency), passed down from the server page load so the live
+   *  comparison preview matches what the finalize/recommend server actions
+   *  compute. Falls back to the static table when omitted. */
+  exchangeRates?: Record<string, number>;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -580,8 +670,9 @@ export function ServiceRateWorkflowPanel({
       buildRateComparisonWorkspace({
         workflow,
         enquiryDetails: lead.enquiryDetails,
+        exchangeRates,
       }),
-    [lead.enquiryDetails, workflow],
+    [lead.enquiryDetails, workflow, exchangeRates],
   );
   const currentFinalizedVersion = getCurrentFinalizedBuyRateVersion(workflow);
   const currentPricingSnapshot = getCurrentPricingSnapshot(workflow);
@@ -633,6 +724,17 @@ export function ServiceRateWorkflowPanel({
   const [unreadReplyBadges, setUnreadReplyBadges] = useState<Map<string, string>>(new Map());
   const [replyOptions, setReplyOptions] = useState<ReplyMessageOption[]>([]);
   const [replyPickerOpen, setReplyPickerOpen] = useState(false);
+  const [expandedCaptureRequestId, setExpandedCaptureRequestId] = useState<string | null>(null);
+  const [negotiatingRequestId, setNegotiatingRequestId] = useState<string | null>(null);
+  const [negotiationSubject, setNegotiationSubject] = useState("");
+  const [negotiationBody, setNegotiationBody] = useState("");
+  const [negotiationNote, setNegotiationNote] = useState("");
+  const [isSendingNegotiation, setIsSendingNegotiation] = useState(false);
+  const [bookingVersionId, setBookingVersionId] = useState<string | null>(null);
+  const [bookingVendorId, setBookingVendorId] = useState<string | null>(null);
+  const [bookingSubject, setBookingSubject] = useState("");
+  const [bookingBody, setBookingBody] = useState("");
+  const [isSendingBooking, setIsSendingBooking] = useState(false);
   const [responseReceivedAt, setResponseReceivedAt] = useState(
     new Date().toISOString().slice(0, 16),
   );
@@ -657,7 +759,9 @@ export function ServiceRateWorkflowPanel({
   }
   const [parsedResponseMeta, setParsedResponseMeta] = useState<ParsedResponseMeta | null>(null);
   const [comparisonTableExpanded, setComparisonTableExpanded] = useState(false);
-  const [collapsedPhases, setCollapsedPhases] = useState<Set<string>>(new Set());
+  const [collapsedPhases, setCollapsedPhases] = useState<Set<string>>(() =>
+    computeDefaultCollapsedPhases(workflow),
+  );
   function togglePhase(key: string) {
     setCollapsedPhases((current) => {
       const next = new Set(current);
@@ -1359,6 +1463,7 @@ export function ServiceRateWorkflowPanel({
    */
   async function handleCaptureRates(requestId: string) {
     loadResponseIntoEditor(requestId);
+    setExpandedCaptureRequestId(requestId);
 
     const request = workflow.rateRequests.find((entry) => entry.id === requestId);
     if (request?.vendorId) void dismissReplyBadge(request.vendorId);
@@ -1561,6 +1666,77 @@ export function ServiceRateWorkflowPanel({
     router.refresh();
   }
 
+  function handleOpenNegotiate(request: (typeof workflow.rateRequests)[number]) {
+    setNegotiatingRequestId(request.id);
+    setNegotiationSubject(`Re: ${request.subject} — revised rate request`);
+    setNegotiationBody(
+      buildNegotiationEmailBody(
+        { vendorName: request.vendorName, recipientName: request.recipientName },
+        "",
+      ),
+    );
+    setNegotiationNote("");
+  }
+
+  async function handleSendNegotiation() {
+    if (!negotiatingRequestId) return;
+    setIsSendingNegotiation(true);
+    const result = await sendEnquiryRateNegotiationAction(lead.id, {
+      requestId: negotiatingRequestId,
+      subject: negotiationSubject,
+      body: negotiationBody,
+      note: negotiationNote,
+    });
+    setIsSendingNegotiation(false);
+
+    if (!result.ok) {
+      toast.error(result.error || "Failed to send negotiation email");
+      return;
+    }
+
+    toast.success("Negotiation follow-up sent.");
+    setNegotiatingRequestId(null);
+    router.refresh();
+  }
+
+  function handleOpenBooking(version: (typeof workflow.finalizedBuyRateVersions)[number]) {
+    const firstLine = version.lines[0];
+    if (!firstLine) return;
+    setBookingVersionId(version.id);
+    setBookingVendorId(firstLine.vendorId);
+    setBookingSubject(`Booking confirmation — ${lead.enquiryRef || "Enquiry"} (${version.versionLabel})`);
+    setBookingBody(
+      buildBookingConfirmationBody({
+        lead,
+        vendorName: firstLine.vendorName,
+        totalInBaseCurrency: version.totalInBaseCurrency,
+        baseCurrency: version.baseCurrency,
+        versionLabel: version.versionLabel,
+      }),
+    );
+  }
+
+  async function handleSendBooking() {
+    if (!bookingVersionId) return;
+    setIsSendingBooking(true);
+    const result = await sendEnquiryBookingConfirmationAction(lead.id, {
+      finalizedBuyRateVersionId: bookingVersionId,
+      vendorId: bookingVendorId,
+      subject: bookingSubject,
+      body: bookingBody,
+    });
+    setIsSendingBooking(false);
+
+    if (!result.ok) {
+      toast.error(result.error || "Failed to send booking confirmation");
+      return;
+    }
+
+    toast.success("Booking confirmation sent.");
+    setBookingVersionId(null);
+    router.refresh();
+  }
+
   async function handleSavePricingSnapshot() {
     if (!currentFinalizedVersion) {
       toast.error("Finalize buy rates before saving the pricing worksheet.");
@@ -1676,6 +1852,7 @@ export function ServiceRateWorkflowPanel({
             })}
           </ol>
 
+          <div className="mnx-crm-commercial-phase-group">
           <div className="mnx-crm-commercial-mailer">
             <PhaseHeader
               eyebrow="Phase 2"
@@ -1966,6 +2143,7 @@ export function ServiceRateWorkflowPanel({
                       <CrmButton
                         type="button"
                         variant="primary"
+                        size="compact"
                         onClick={handleSendRateRequests}
                         disabled={isSendingRequests || isLoadingRecipients}
                       >
@@ -1977,31 +2155,6 @@ export function ServiceRateWorkflowPanel({
                     </div>
                   </footer>
                 </div>
-              </div>
-            </div>
-
-            <div className="mnx-crm-commercial-preview-shell">
-              <div className="mnx-crm-commercial-preview-copy">
-                <strong>Send batch preview</strong>
-                <p>
-                  Each recipient receives an individual email. The salutation token is resolved from
-                  the agent contact name or agent name at send time.
-                </p>
-              </div>
-              <div className="mnx-crm-commercial-preview-list">
-                {selectedRecipients.length > 0 ? (
-                  selectedRecipients.map((recipient) => (
-                    <div key={recipient.id} className="mnx-crm-commercial-preview-card">
-                      <strong>{recipient.name}</strong>
-                      <p>{recipient.contactName || recipient.name}</p>
-                      <span>{recipient.email}</span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
-                    Choose one or more agents from the master list to prepare the send batch.
-                  </p>
-                )}
               </div>
             </div>
 
@@ -2130,7 +2283,8 @@ export function ServiceRateWorkflowPanel({
                     </thead>
                     <tbody>
                       {workflow.rateRequests.map((request) => (
-                        <tr key={request.id}>
+                        <Fragment key={request.id}>
+                        <tr>
                           <td>
                             <div className="mnx-crm-commercial-table-agent">
                               <strong>
@@ -2146,6 +2300,14 @@ export function ServiceRateWorkflowPanel({
                                 ) : null}
                               </strong>
                               <span>{request.replyFromEmail || request.recipientEmail}</span>
+                              {request.negotiationRounds.length > 0 ? (
+                                <span className="text-xs text-[var(--mnx-text-muted)]">
+                                  Negotiated × {request.negotiationRounds.length}
+                                  {request.replyStatus === "PENDING"
+                                    ? " · awaiting revised reply"
+                                    : ""}
+                                </span>
+                              ) : null}
                             </div>
                           </td>
                           <td>
@@ -2186,6 +2348,16 @@ export function ServiceRateWorkflowPanel({
                                   ? "Capturing..."
                                   : "Capture rates"}
                               </CrmButton>
+                              {request.replyStatus === "REPLIED" ? (
+                                <CrmButton
+                                  type="button"
+                                  variant="secondary"
+                                  size="compact"
+                                  onClick={() => handleOpenNegotiate(request)}
+                                >
+                                  Negotiate
+                                </CrmButton>
+                              ) : null}
                               {request.threadId ? (
                                 <Link href={`/communication/mail?threadId=${encodeURIComponent(request.threadId)}`}>
                                   <CrmButton type="button" variant="secondary" size="compact">
@@ -2195,49 +2367,44 @@ export function ServiceRateWorkflowPanel({
                               ) : (
                                 <span className="text-xs text-[var(--mnx-text-muted)]">No thread linked yet</span>
                               )}
+                              <CrmButton
+                                type="button"
+                                variant="secondary"
+                                size="compact"
+                                onClick={() => {
+                                  if (expandedCaptureRequestId !== request.id) {
+                                    loadResponseIntoEditor(request.id);
+                                  }
+                                  setExpandedCaptureRequestId((current) =>
+                                    current === request.id ? null : request.id,
+                                  );
+                                }}
+                                aria-expanded={expandedCaptureRequestId === request.id}
+                              >
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  data-collapsed={expandedCaptureRequestId === request.id ? "false" : "true"}
+                                />
+                                {expandedCaptureRequestId === request.id ? "Collapse" : "Expand"}
+                              </CrmButton>
                             </div>
                           </td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : (
-                  <p className="text-sm text-[var(--mnx-text-muted)]">
-                    No agent requests have been sent for this enquiry yet.
-                  </p>
-                )}
-              </div>
-              ) : null}
+                        {expandedCaptureRequestId === request.id ? (
+                        <tr className="mnx-crm-commercial-capture-row">
+                          <td colSpan={7}>
+                          <div className="mnx-crm-commercial-manual-shell">
+                            <div className="mnx-crm-commercial-sheet-copy">
+                              <span className="mnx-crm-commercial-eyebrow">Capture response</span>
+                              <h3>{request.vendorName}</h3>
+                              <p>
+                                Parse the latest agent reply into a reviewable structured draft, then edit
+                                or save it into the deterministic worksheet model. Manual entry remains the
+                                fallback whenever the parser is uncertain.
+                              </p>
+                            </div>
 
-              {workflow.rateRequests.length > 0 ? (
-                <div className="mnx-crm-commercial-manual-shell">
-                  <PhaseHeader
-                    eyebrow="Phase 5"
-                    title="AI-assisted response capture"
-                    description="Parse the latest agent reply into a reviewable structured draft, then edit or save it into the deterministic worksheet model. Manual entry remains the fallback whenever the parser is uncertain."
-                    actions={
-                      <PhaseToggle
-                        collapsed={isPhaseCollapsed("phase5")}
-                        onToggle={() => togglePhase("phase5")}
-                      />
-                    }
-                  />
-
-                  {!isPhaseCollapsed("phase5") ? (
-                  <>
                   <div className="mnx-crm-commercial-manual-grid">
-                    <CrmField label="Agent request">
-                      <CrmSelect
-                        value={selectedResponseRequestId}
-                        onChange={(event) => loadResponseIntoEditor(event.target.value)}
-                      >
-                        {workflow.rateRequests.map((request) => (
-                          <option key={request.id} value={request.id}>
-                            {request.vendorName} · {request.recipientEmail}
-                          </option>
-                        ))}
-                      </CrmSelect>
-                    </CrmField>
                     <CrmField label="Received at">
                       <CrmInput
                         type="datetime-local"
@@ -2350,7 +2517,16 @@ export function ServiceRateWorkflowPanel({
                       {parsedResponseMeta.warnings.length > 0 ? (
                         <div className="mnx-crm-commercial-parser-warning-list">
                           {parsedResponseMeta.warnings.map((warning) => (
-                            <p key={warning}>{warning}</p>
+                            <p
+                              key={warning}
+                              className={
+                                /failed|error/i.test(warning)
+                                  ? "mnx-crm-commercial-parser-warning-danger"
+                                  : undefined
+                              }
+                            >
+                              {warning}
+                            </p>
                           ))}
                         </div>
                       ) : null}
@@ -2719,16 +2895,29 @@ export function ServiceRateWorkflowPanel({
                     <CrmButton
                       type="button"
                       variant="primary"
+                      size="compact"
                       onClick={handleSaveAgentResponse}
                       disabled={isSavingResponse || !selectedResponseRequestId}
                     >
                       {isSavingResponse ? "Saving response..." : "Save structured response"}
                     </CrmButton>
                   </div>
-                  </>
-                  ) : null}
-                </div>
+                          </div>
+                          </td>
+                        </tr>
+                        ) : null}
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="text-sm text-[var(--mnx-text-muted)]">
+                    No agent requests have been sent for this enquiry yet.
+                  </p>
+                )}
+              </div>
               ) : null}
+
             </div>
             ) : (
               <div className="rounded-[var(--mn-radius-panel)] border border-[var(--mnx-border)]/40 bg-[var(--mnx-surface)] px-4 py-4 text-sm text-[var(--mnx-text-muted)]">
@@ -2736,8 +2925,9 @@ export function ServiceRateWorkflowPanel({
                 capture, and the later comparison stages.
               </div>
             )}
+          </div>
 
-              {hasStructuredResponses ? (
+              {SHOW_COMPARISON_RECOMMENDATION_FINALIZE && hasStructuredResponses ? (
                 <div className="mnx-crm-commercial-comparison-shell">
                   <PhaseHeader
                     headerClassName="mnx-crm-commercial-history-heading"
@@ -2874,6 +3064,9 @@ export function ServiceRateWorkflowPanel({
                                   comparisonWorkspace.baseCurrency,
                                 )}
                               </strong>
+                              {summary.isPartialTotal && summary.comparableTotalInBaseCurrency !== null
+                                ? " (partial — some charges still missing)"
+                                : ""}
                             </p>
                             <p>
                               Mandatory: {summary.coveredMandatoryCharges}/{totalMandatory} covered
@@ -3288,6 +3481,24 @@ export function ServiceRateWorkflowPanel({
                                 {new Date(version.createdAt).toLocaleString("en-IN")}
                               </p>
                               {version.notes ? <p>{version.notes}</p> : null}
+                              <div className="flex flex-wrap gap-2">
+                                {workflow.bookingConfirmations
+                                  .filter((booking) => booking.finalizedBuyRateVersionId === version.id)
+                                  .map((booking) => (
+                                    <CrmStatus key={booking.id} variant="success">
+                                      Booking sent to {booking.vendorName} ·{" "}
+                                      {new Date(booking.sentAt).toLocaleDateString("en-IN")}
+                                    </CrmStatus>
+                                  ))}
+                                <CrmButton
+                                  type="button"
+                                  variant="secondary"
+                                  size="compact"
+                                  onClick={() => handleOpenBooking(version)}
+                                >
+                                  Send booking confirmation
+                                </CrmButton>
+                              </div>
                             </div>
                           ))}
                       </div>
@@ -3296,7 +3507,7 @@ export function ServiceRateWorkflowPanel({
                     ) : null}
                   </div>
                 </div>
-              ) : hasRateRequests ? (
+              ) : hasRateRequests && SHOW_COMPARISON_RECOMMENDATION_FINALIZE ? (
                 <div className="mnx-crm-commercial-flat-note">
                   Save at least one structured agent response to unlock comparison, recommendation,
                   and buy-rate finalization.
@@ -3304,7 +3515,7 @@ export function ServiceRateWorkflowPanel({
               ) : null}
           </div>
 
-          {hasRateRequests && !canEditActiveTab ? (
+          {SHOW_COMPARISON_RECOMMENDATION_FINALIZE && hasRateRequests && !canEditActiveTab ? (
             <div className="mnx-crm-commercial-flat-note is-warning">
               <div className="flex flex-wrap items-center gap-2">
                 <CrmStatus variant="warning">Restricted entry</CrmStatus>
@@ -3316,7 +3527,7 @@ export function ServiceRateWorkflowPanel({
             </div>
           ) : null}
 
-          {hasRateRequests ? (
+          {SHOW_COMPARISON_RECOMMENDATION_FINALIZE && hasRateRequests ? (
           <div className="mnx-crm-commercial-sheet">
             <PhaseHeader
               eyebrow="Worksheet control"
@@ -3855,6 +4066,85 @@ export function ServiceRateWorkflowPanel({
               <small>{option.snippet || "No preview available"}</small>
             </button>
           ))}
+        </div>
+      </CrmDialog>
+
+      <CrmDialog
+        open={negotiatingRequestId !== null}
+        onClose={() => setNegotiatingRequestId(null)}
+        title="Send negotiation follow-up"
+        description="Sends a reply on the same thread. The agent's next reply is picked up by Capture rates like any other reply."
+        size="default"
+      >
+        <div className="mnx-crm-commercial-manual-grid">
+          <CrmField label="What should change">
+            <CrmTextarea
+              rows={2}
+              value={negotiationNote}
+              onChange={(event) => {
+                const note = event.target.value;
+                setNegotiationNote(note);
+                setNegotiationBody((current) =>
+                  negotiatingRequestId
+                    ? buildNegotiationEmailBody(
+                        workflow.rateRequests.find((r) => r.id === negotiatingRequestId) ?? {
+                          vendorName: "",
+                          recipientName: "",
+                        },
+                        note,
+                      )
+                    : current,
+                );
+              }}
+              placeholder="Example: Please revisit ocean freight, 15% above the market benchmark."
+            />
+          </CrmField>
+          <CrmField label="Subject">
+            <CrmInput
+              value={negotiationSubject}
+              onChange={(event) => setNegotiationSubject(event.target.value)}
+            />
+          </CrmField>
+          <CrmField label="Email body">
+            <CrmTextarea
+              rows={8}
+              value={negotiationBody}
+              onChange={(event) => setNegotiationBody(event.target.value)}
+            />
+          </CrmField>
+          <div className="flex justify-end gap-2">
+            <CrmButton type="button" variant="secondary" size="compact" onClick={() => setNegotiatingRequestId(null)}>
+              Cancel
+            </CrmButton>
+            <CrmButton type="button" size="compact" onClick={() => void handleSendNegotiation()} disabled={isSendingNegotiation}>
+              {isSendingNegotiation ? "Sending..." : "Send negotiation email"}
+            </CrmButton>
+          </div>
+        </div>
+      </CrmDialog>
+
+      <CrmDialog
+        open={bookingVersionId !== null}
+        onClose={() => setBookingVersionId(null)}
+        title="Send booking confirmation"
+        description="Basic draft for now; multiple templates can be added later."
+        size="default"
+      >
+        <div className="mnx-crm-commercial-manual-grid">
+          <CrmField label="Subject">
+            <CrmInput value={bookingSubject} onChange={(event) => setBookingSubject(event.target.value)} />
+          </CrmField>
+          <CrmField label="Email body">
+            <CrmTextarea rows={8} value={bookingBody} onChange={(event) => setBookingBody(event.target.value)} />
+          </CrmField>
+          <div className="flex justify-end gap-2">
+            <CrmButton type="button" variant="secondary" size="compact" onClick={() => setBookingVersionId(null)}>
+              Cancel
+            </CrmButton>
+            <CrmButton type="button" size="compact" onClick={() => void handleSendBooking()} disabled={isSendingBooking}>
+              {isSendingBooking ? "Sending..." : "Send booking confirmation"}
+            </CrmButton>
+          </div>
         </div>
       </CrmDialog>
     </div>

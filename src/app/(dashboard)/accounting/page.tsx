@@ -12,6 +12,8 @@ import {
 import { getVisibleSectionById } from "@/lib/navigation";
 import { requireAccountingRouteAccess } from "@/modules/accounting/operational-auth";
 import { getAccountingOperationalDashboard } from "@/modules/accounting/operational-queries";
+import { AccountingDraftsTile } from "@/modules/accounting/components/accounting-drafts-tile";
+import { getAccountingLiveMetricsAction, type AccountingLiveMetrics } from "@/modules/accounting/live-actions";
 import {
   getAccountingCurrencyControlWorkspace,
   getAccountingCustomizationWorkspace,
@@ -22,7 +24,6 @@ import {
 import {
   CalendarClock,
   ClipboardCheck,
-  FileStack,
   Inbox,
   LayoutDashboard,
   ReceiptText,
@@ -219,6 +220,17 @@ export default async function AccountingDashboardPage() {
     (rule) => rule.isActive,
   ).length;
 
+  const liveMetricsResult = await getAccountingLiveMetricsAction();
+  const liveMetricsInitial: AccountingLiveMetrics = liveMetricsResult.ok
+    ? (liveMetricsResult.data as AccountingLiveMetrics)
+    : {
+        drafts: dashboard.metrics.drafts,
+        pendingApprovals: dashboard.metrics.pendingApprovals,
+        postingAttention: dashboard.metrics.postingAttention,
+        unappliedPayments: dashboard.metrics.unappliedPayments,
+        trend: [],
+      };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -254,15 +266,7 @@ export default async function AccountingDashboardPage() {
         description={`Live accounting queues and controls for your role. Counts as of ${new Date(dashboard.asOf).toLocaleString("en-IN")}.`}
       >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-        <MetricTile
-          label="Drafts requiring action"
-          value={dashboard.metrics.drafts.toLocaleString("en-IN")}
-          detail="Legacy compatibility drafts awaiting canonical preparation"
-          href="/accounting/sales-invoices"
-          actionLabel="Open document drafts"
-          icon={FileStack}
-          tone="warning"
-        />
+        <AccountingDraftsTile initial={liveMetricsInitial} />
         {(caps["accounting.document.approve"] ||
           caps["accounting.payment.approve"]) && (
           <MetricTile

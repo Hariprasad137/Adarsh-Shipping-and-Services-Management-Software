@@ -30,7 +30,9 @@ export type ModuleId =
   | "cha"
   | "accounting"
   | "recruit"
-  | "alpha-testing";
+  | "alpha-testing"
+  | "biz-dev-agents"
+  | "additional-services";
 
 export type ModuleKind =
   /** Platform capability — always enabled, cannot be turned off per-org. */

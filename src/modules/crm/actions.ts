@@ -56,7 +56,8 @@ import {
   ServiceScopeChangeError,
   type ServiceScope,
 } from "./services/service-scope-change.service";
-import { buildRateComparisonWorkspace } from "./services/rate-comparison.service";
+import { buildRateComparisonWorkspace, getComparisonBaseCurrency } from "./services/rate-comparison.service";
+import { getApprovedExchangeRatesToBase } from "./services/fx-rates.service";
 import {
   buildQuotePricingTrace,
   isQuotePricingGovernanceBlocked,
@@ -1692,6 +1693,7 @@ export async function sendEnquiryRateRequestsAction(
         replyNotifiedAt: null,
         reminderAfterHours,
         reminderSentAt: null,
+        negotiationRounds: [],
       });
     }
 
@@ -1778,6 +1780,286 @@ export async function sendEnquiryRateRequestsAction(
     };
   } catch (err: any) {
     return { ok: false, error: err.message || "Failed to send rate requests" };
+  }
+}
+
+/** Sends a counter-offer follow-up on an already-replied agent's existing
+ *  thread. Deliberately reuses the rateRequests tracking shape (same
+ *  threadId reply, deliveryState/replyStatus reset to SENT/PENDING) so the
+ *  existing reply-sync and "Capture rates" flow picks up the agent's next
+ *  reply with zero additional code — negotiation is just another round on
+ *  the same thread, not a parallel pipeline. */
+export async function sendEnquiryRateNegotiationAction(
+  leadId: string,
+  payload: { requestId: string; subject: string; body: string; note?: string },
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const requestId = payload.requestId?.trim();
+    const subject = payload.subject?.trim();
+    const body = payload.body ?? "";
+    const note = payload.note?.trim() || null;
+
+    if (!requestId) return { ok: false, error: "Missing rate request." };
+    if (!subject) return { ok: false, error: "Email subject is required." };
+    if (!body.trim()) return { ok: false, error: "Email body is required." };
+
+    const lead = await db.crmLead.findFirst({
+      where: { id: leadId, orgId },
+      select: {
+        id: true,
+        enquiryRef: true,
+        enquiryDetails: true,
+        firstName: true,
+        lastName: true,
+        company: true,
+        email: true,
+        phone: true,
+        crmExternalLead: { select: { customerName: true, mobileNumber: true } },
+      },
+    });
+    if (!lead) return { ok: false, error: "Lead not found" };
+
+    const leaked = findLeakedCustomerPii(`${subject}\n${body}\n${note ?? ""}`, lead);
+    if (leaked) {
+      return {
+        ok: false,
+        error: `Negotiation email blocked: it appears to contain customer contact details ("${leaked}"). Remove the customer's name, company, email, or phone before sending to an external agent.`,
+      };
+    }
+
+    const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
+    const rateRequests = [...workflow.rateRequests];
+    const index = rateRequests.findIndex((entry) => entry.id === requestId);
+    if (index === -1) return { ok: false, error: "Rate request not found." };
+    const request = rateRequests[index];
+    if (request.replyStatus !== "REPLIED") {
+      return { ok: false, error: "This agent hasn't replied yet; nothing to negotiate on." };
+    }
+
+    const sentAt = new Date().toISOString();
+    const result = await sendEmail({
+      userId: session.user.id,
+      to: request.recipientEmail,
+      cc: request.ccEmails.length > 0 ? request.ccEmails.join(", ") : undefined,
+      subject,
+      body: textToHtml(body),
+      textBody: body,
+      threadId: request.threadId || undefined,
+    });
+
+    rateRequests[index] = {
+      ...request,
+      negotiationRounds: [
+        ...request.negotiationRounds,
+        {
+          id: `${requestId}:negotiation:${Date.now().toString(36)}`,
+          sentAt,
+          sentById: session.user.id,
+          subject,
+          body,
+          note,
+          messageId: typeof result.id === "string" ? result.id : null,
+        },
+      ],
+      replyStatus: "PENDING",
+      deliveryState: "SENT",
+      replyTimestamp: null,
+      replyMessageId: null,
+      replyFromEmail: null,
+      responseThreadSubject: null,
+      lastSyncedAt: null,
+      replyNotifiedAt: null,
+    };
+
+    const currentEnquiry = (lead.enquiryDetails as any) || {};
+    const currentWorkflow = (currentEnquiry.rateWorkflow as any) || {};
+    await db.crmLead.update({
+      where: { id: leadId },
+      data: {
+        enquiryDetails: {
+          ...currentEnquiry,
+          rateWorkflow: { ...currentWorkflow, rateRequests },
+        } as any,
+      },
+    });
+
+    await crmService.addTimelineEvent(orgId, {
+      relatedToType: "LEAD",
+      relatedToId: leadId,
+      eventType: "RATE_NEGOTIATION_SENT",
+      description: `Sent a counter-offer follow-up to ${request.vendorName}.`,
+      details: { requestId, vendorName: request.vendorName, subject, note, sentAt } as any,
+      createdById: session.user.id,
+    });
+
+    await db.communicationAuditEvent.create({
+      data: {
+        orgId,
+        userId: session.user.id,
+        action: "SEND_EMAIL",
+        details: `CRM rate negotiation follow-up sent for ${lead.enquiryRef || lead.id} to ${request.recipientEmail}`,
+      },
+    });
+
+    revalidatePath(`/crm/leads/${leadId}`);
+    revalidatePath(`/crm/enquiries/${leadId}`);
+
+    return { ok: true, data: { requestId, sentAt } };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to send negotiation email" };
+  }
+}
+
+/** Sends a basic booking-confirmation draft to the agent behind a finalized
+ *  buy-rate version. Reuses the same send/track/timeline pattern as the rate
+ *  request and negotiation actions above; template content stays simple
+ *  on purpose (per spec: "basic formats for now, template picker later"). */
+export async function sendEnquiryBookingConfirmationAction(
+  leadId: string,
+  payload: {
+    finalizedBuyRateVersionId: string;
+    vendorId?: string | null;
+    subject: string;
+    body: string;
+  },
+): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    await requirePermission(session.user.id, "crm.lead.create");
+
+    const finalizedBuyRateVersionId = payload.finalizedBuyRateVersionId?.trim();
+    const subject = payload.subject?.trim();
+    const body = payload.body ?? "";
+
+    if (!finalizedBuyRateVersionId) return { ok: false, error: "Missing finalized buy-rate version." };
+    if (!subject) return { ok: false, error: "Email subject is required." };
+    if (!body.trim()) return { ok: false, error: "Email body is required." };
+
+    const lead = await db.crmLead.findFirst({
+      where: { id: leadId, orgId },
+      select: {
+        id: true,
+        enquiryRef: true,
+        enquiryDetails: true,
+        firstName: true,
+        lastName: true,
+        company: true,
+        email: true,
+        phone: true,
+        crmExternalLead: { select: { customerName: true, mobileNumber: true } },
+      },
+    });
+    if (!lead) return { ok: false, error: "Lead not found" };
+
+    const leaked = findLeakedCustomerPii(`${subject}\n${body}`, lead);
+    if (leaked) {
+      return {
+        ok: false,
+        error: `Booking confirmation blocked: it appears to contain customer contact details ("${leaked}"). Remove the customer's name, company, email, or phone before sending to an external agent.`,
+      };
+    }
+
+    const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
+    const version = workflow.finalizedBuyRateVersions.find(
+      (entry) => entry.id === finalizedBuyRateVersionId,
+    );
+    if (!version) return { ok: false, error: "Finalized buy-rate version not found." };
+
+    const vendorId = payload.vendorId?.trim() || null;
+    const line = vendorId
+      ? version.lines.find((entry) => entry.vendorId === vendorId)
+      : version.lines[0];
+    if (!line) return { ok: false, error: "No vendor found on this finalized buy-rate version." };
+
+    const request = workflow.rateRequests.find((entry) => entry.id === line.requestId) ?? null;
+    const recipientEmail = request?.recipientEmail;
+    if (!recipientEmail) {
+      return { ok: false, error: "Could not find the agent's email for this finalized rate." };
+    }
+
+    const sentAt = new Date().toISOString();
+    const result = await sendEmail({
+      userId: session.user.id,
+      to: recipientEmail,
+      cc: request && request.ccEmails.length > 0 ? request.ccEmails.join(", ") : undefined,
+      subject,
+      body: textToHtml(body),
+      textBody: body,
+      threadId: request?.threadId || undefined,
+    });
+
+    const currentEnquiry = (lead.enquiryDetails as any) || {};
+    const currentWorkflow = (currentEnquiry.rateWorkflow as any) || {};
+    const bookingConfirmations = Array.isArray(currentWorkflow.bookingConfirmations)
+      ? currentWorkflow.bookingConfirmations
+      : [];
+
+    await db.crmLead.update({
+      where: { id: leadId },
+      data: {
+        enquiryDetails: {
+          ...currentEnquiry,
+          rateWorkflow: {
+            ...currentWorkflow,
+            bookingConfirmations: [
+              {
+                id: `booking:${line.vendorId ?? line.vendorName}:${Date.now().toString(36)}`,
+                finalizedBuyRateVersionId,
+                vendorId: line.vendorId,
+                vendorName: line.vendorName,
+                requestId: line.requestId,
+                recipientEmail,
+                subject,
+                body,
+                sentAt,
+                sentById: session.user.id,
+                messageId: typeof result.id === "string" ? result.id : null,
+                threadId: typeof result.threadId === "string" ? result.threadId : null,
+              },
+              ...bookingConfirmations,
+            ],
+          },
+        } as any,
+      },
+    });
+
+    await crmService.addTimelineEvent(orgId, {
+      relatedToType: "LEAD",
+      relatedToId: leadId,
+      eventType: "BOOKING_CONFIRMATION_SENT",
+      description: `Sent a booking confirmation to ${line.vendorName}.`,
+      details: { finalizedBuyRateVersionId, vendorName: line.vendorName, subject, sentAt } as any,
+      createdById: session.user.id,
+    });
+
+    await db.communicationAuditEvent.create({
+      data: {
+        orgId,
+        userId: session.user.id,
+        action: "SEND_EMAIL",
+        details: `CRM booking confirmation sent for ${lead.enquiryRef || lead.id} to ${recipientEmail}`,
+      },
+    });
+
+    revalidatePath(`/crm/leads/${leadId}`);
+    revalidatePath(`/crm/enquiries/${leadId}`);
+
+    return { ok: true, data: { sentAt } };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to send booking confirmation" };
   }
 }
 
@@ -2687,6 +2969,7 @@ export async function generateEnquiryBestRateRecommendationAction(
       }),
     ]);
 
+    const exchangeRates = await getApprovedExchangeRatesToBase(orgId, getComparisonBaseCurrency());
     const recommendationProfiles = buildAgentRecommendationProfiles({
       currentEnquiryDetails: lead.enquiryDetails,
       vendors,
@@ -2696,11 +2979,13 @@ export async function generateEnquiryBestRateRecommendationAction(
           ...entry,
           createdAt: entry.createdAt.toISOString(),
         })),
+      exchangeRates,
     });
     const recommendation = buildBestRateRecommendation({
       workspace: buildRateComparisonWorkspace({
         workflow,
         enquiryDetails: lead.enquiryDetails,
+        exchangeRates,
       }),
       profileByVendorId: recommendationProfiles,
     });
@@ -3036,11 +3321,13 @@ export async function finalizeEnquiryBuyRatesAction(
     if (!lead) return { ok: false, error: "Lead not found" };
 
     const workflow = getRateWorkflowSnapshot(lead.enquiryDetails);
+    const exchangeRates = await getApprovedExchangeRatesToBase(orgId, getComparisonBaseCurrency());
     const finalizedVersion = buildFinalizedBuyRateVersion({
       workflow,
       enquiryDetails: lead.enquiryDetails,
       createdById: session.user.id,
       notes: payload?.notes,
+      exchangeRates,
     });
 
     const currentEnquiry = (lead.enquiryDetails as any) || {};
@@ -6289,4 +6576,75 @@ export async function deleteRateRequestTemplateAction(id: string): Promise<Actio
     if (err instanceof RateRequestTemplateError) return { ok: false, error: err.message };
     return { ok: false, error: err.message || "Failed to delete template" };
   }
+}
+
+export type CrmLiveMetrics = {
+  openDeals: number;
+  pipelineValue: number;
+  openEnquiries: number;
+  overdueActivities: number;
+  dealTrend: Array<{ label: string; value: number }>;
+};
+
+/** Live-polled headline numbers for the CRM dashboard hero strip. */
+export async function getCrmLiveMetricsAction(): Promise<ActionResponse> {
+  try {
+    const session = await auth();
+    if (!session?.user) return { ok: false, error: "Unauthorized" };
+    const orgId = session.user.orgId;
+    if (!orgId) return { ok: false, error: "Missing organisation config" };
+
+    const now = new Date();
+    const days = 7;
+    const since = new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+    since.setHours(0, 0, 0, 0);
+
+    const [openDeals, pipelineAgg, openEnquiries, overdueActivities, dealsByDay] = await Promise.all([
+      db.crmDeal.count({ where: { orgId, stage: { notIn: ["WON", "LOST"] } } }),
+      db.crmDeal.aggregate({
+        where: { orgId, stage: { notIn: ["WON", "LOST"] } },
+        _sum: { amount: true },
+      }),
+      db.crmServiceEnquiry.count({
+        where: { orgId, status: { notIn: ["JOB_CREATED", "CUSTOMER_REJECTED", "LOST"] } },
+      }),
+      db.crmActivity.count({ where: { orgId, status: { not: "COMPLETED" }, dueAt: { lt: now } } }),
+      db.crmDeal.findMany({
+        where: { orgId, createdAt: { gte: since } },
+        select: { createdAt: true },
+      }),
+    ]);
+
+    const dayBuckets = new Map<string, number>();
+    for (let i = 0; i < days; i++) {
+      const d = new Date(since.getTime() + i * 24 * 60 * 60 * 1000);
+      dayBuckets.set(d.toDateString(), 0);
+    }
+    for (const deal of dealsByDay) {
+      const key = deal.createdAt.toDateString();
+      if (dayBuckets.has(key)) dayBuckets.set(key, (dayBuckets.get(key) ?? 0) + 1);
+    }
+    const dealTrend = [...dayBuckets.entries()].map(([key, value]) => ({
+      label: new Date(key).toLocaleDateString("en-IN", { weekday: "short" }),
+      value,
+    }));
+
+    const data: CrmLiveMetrics = {
+      openDeals,
+      pipelineValue: pipelineAgg._sum.amount ?? 0,
+      openEnquiries,
+      overdueActivities,
+      dealTrend,
+    };
+    return { ok: true, data };
+  } catch (err: any) {
+    return { ok: false, error: err.message || "Failed to load live metrics" };
+  }
+}
+
+/** Unwrapped variant of getCrmLiveMetricsAction for direct use as a client polling action. */
+export async function getCrmLiveMetricsForTile(): Promise<CrmLiveMetrics> {
+  const res = await getCrmLiveMetricsAction();
+  if (!res.ok) throw new Error(res.error);
+  return res.data as CrmLiveMetrics;
 }

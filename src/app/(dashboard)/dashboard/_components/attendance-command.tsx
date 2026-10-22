@@ -307,7 +307,7 @@ export function AttendanceCommand({
                 type="button"
                 disabled={loading}
                 onClick={() => handlePunch("CHECK_IN")}
-                className="w-full py-3.5 px-4 text-white font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-60 [background:var(--frappe-primary)] hover:[background:var(--frappe-primary-hover)]"
+                className="w-full py-3.5 px-4 text-(--frappe-primary-foreground) font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-60 [background:var(--frappe-primary)] hover:[background:var(--frappe-primary-hover)]"
               >
                 <span>{loading ? "Updating…" : "Check in"}</span>
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
@@ -345,7 +345,7 @@ export function AttendanceCommand({
                 type="button"
                 disabled={loading}
                 onClick={() => handlePunch("RESUME_WORK")}
-                className="w-full py-3.5 px-4 text-white font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-60 [background:var(--frappe-primary)] hover:[background:var(--frappe-primary-hover)]"
+                className="w-full py-3.5 px-4 text-(--frappe-primary-foreground) font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-60 [background:var(--frappe-primary)] hover:[background:var(--frappe-primary-hover)]"
               >
                 <span>{loading ? "Updating…" : "Resume work"}</span>
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={17} />}

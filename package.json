@@ -112,6 +112,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.14.0",
     "mssql": "^12.5.5",
+    "mupdf": "^1.28.1",
     "next": "16.4.0",
     "next-auth": "5.0.0-beta.32",
     "nodemailer": "^10.0.16",

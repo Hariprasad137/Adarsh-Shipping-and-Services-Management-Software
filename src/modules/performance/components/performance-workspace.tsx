@@ -38,7 +38,6 @@ import {
   WorkspaceBadge,
   WorkspaceEmptyTableRow,
   WorkspaceField,
-  WorkspacePage,
   WorkspaceProgress,
   WorkspaceSelect,
   WorkspaceState,
@@ -317,8 +316,8 @@ export function PerformanceWorkspaceFrame({
   const Icon = meta.icon;
 
   return (
-    <WorkspacePage
-      className="max-w-400 mx-auto"
+    <div
+      className="max-w-400 mx-auto space-y-6"
       data-performance-workspace="true"
     >
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -340,7 +339,7 @@ export function PerformanceWorkspaceFrame({
         </div>
       </section>
       <div className="grid gap-6 min-w-0 *:min-w-0">{children}</div>
-    </WorkspacePage>
+    </div>
   );
 }
 

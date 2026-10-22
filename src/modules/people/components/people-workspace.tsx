@@ -43,7 +43,6 @@ import {
   WorkspaceEmptyTableRow,
   WorkspaceField,
   WorkspaceInput,
-  WorkspacePage,
   WorkspaceSelect,
   WorkspaceState,
   WorkspaceTextarea,
@@ -375,8 +374,8 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
     normalizedPath === "/hrms/work-reports" ? "work-reports" : undefined;
 
   return (
-    <WorkspacePage
-      className="w-full max-w-400 mx-auto"
+    <div
+      className="w-full max-w-400 mx-auto space-y-6"
       data-people-route={workspaceRoute}
       data-people-workspace="true"
     >
@@ -400,8 +399,8 @@ export function PeopleWorkspaceFrame({ children }: { children: ReactNode }) {
           </div>
         </section>
       )}
-      <div className="grid min-w-0 gap-6">{children}</div>
-    </WorkspacePage>
+      <div className="grid min-w-0 gap-6 *:min-w-0">{children}</div>
+    </div>
   );
 }
 

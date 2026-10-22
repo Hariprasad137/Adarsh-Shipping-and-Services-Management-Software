@@ -10,6 +10,8 @@ import { getAttendanceTrend, getTodayAttendancePulse } from "@/modules/attendanc
 import { db } from "@/lib/db";
 import { RECRUIT_APP_STAGES_TERMINAL } from "@/modules/recruit/types";
 import { getEmployerDashboardCounts } from "@/modules/recruit/employer-service";
+import { HrmsActiveHeadcountValue } from "@/modules/hrms/components/hrms-active-headcount-value";
+import { getHrmsLiveMetricsAction, type HrmsLiveMetrics } from "@/modules/hrms/live-actions";
 import {
   ArrowUpRight,
   Briefcase,
@@ -325,6 +327,17 @@ export default async function HrmsDashboardPage() {
   ]);
   const latePath = buildSmoothPath(lateGeomPoints);
 
+  const hrmsLiveMetricsResult = await getHrmsLiveMetricsAction();
+  const hrmsLiveMetricsInitial: HrmsLiveMetrics = hrmsLiveMetricsResult.ok
+    ? (hrmsLiveMetricsResult.data as HrmsLiveMetrics)
+    : {
+        activeHeadcount: totalActiveCount,
+        joinedThisMonth: joinedThisMonthCount,
+        pendingApprovals: pendingApprovalsCount,
+        openCases,
+        trend: [],
+      };
+
   return (
     <div className="space-y-6">
       {/* Page header */}
@@ -384,7 +397,13 @@ export default async function HrmsDashboardPage() {
               </div>
               <div className="mt-3 flex items-end justify-between gap-2">
                 <div>
-                  <span className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</span>
+                  <span className="text-2xl font-bold text-slate-900 dark:text-white">
+                    {stat.label === "Active workforce" ? (
+                      <HrmsActiveHeadcountValue initial={hrmsLiveMetricsInitial} />
+                    ) : (
+                      stat.value
+                    )}
+                  </span>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{stat.detail}</p>
                   {stat.badge ? (
                     <span className="mt-1 inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 rounded">

@@ -1,0 +1,661 @@
+- generic [active]:
+  - generic [ref=f14e1]:
+    - generic [ref=f14e2]:
+      - text: 
+      - link [ref=f14e4] [cursor=pointer]:
+        - /url: "#"
+      - list [ref=f14e5]:
+        - listitem "Home" [ref=f14e6] [cursor=pointer]:
+          - generic [ref=f14e7]:
+            - generic [ref=f14e8]: 
+            - generic [ref=f14e9]: Home
+        - listitem "Leave Tracker" [ref=f14e1038] [cursor=pointer]:
+          - generic [ref=f14e11]:
+            - generic [ref=f14e12]: 
+            - generic [ref=f14e13]: Leave Tracker
+        - listitem "Time Tracker" [ref=f14e14] [cursor=pointer]:
+          - generic [ref=f14e15]:
+            - generic [ref=f14e16]: 
+            - generic [ref=f14e17]: Time Tracker
+        - listitem "Attendance" [ref=f14e18] [cursor=pointer]:
+          - generic [ref=f14e19]:
+            - generic [ref=f14e20]: 
+            - generic [ref=f14e21]: Attendance
+        - listitem "Feedback Hub" [ref=f14e22] [cursor=pointer]:
+          - generic [ref=f14e23]:
+            - generic [ref=f14e24]: 
+            - generic [ref=f14e25]: Feedback Hub
+        - listitem "Files" [ref=f14e26] [cursor=pointer]:
+          - generic [ref=f14e27]:
+            - generic [ref=f14e28]: 
+            - generic [ref=f14e29]: Files
+        - listitem "Work Reports" [ref=f14e30] [cursor=pointer]:
+          - generic [ref=f14e31]:
+            - generic [ref=f14e32]: 
+            - generic [ref=f14e33]: Work Reports
+        - text:     
+        - listitem "More Services" [ref=f14e34] [cursor=pointer]:
+          - generic [ref=f14e35]:
+            - generic [ref=f14e36]: 
+            - generic [ref=f14e37]: More
+      - list [ref=f14e38]:
+        - listitem "Operations" [ref=f14e39] [cursor=pointer]:
+          - generic [ref=f14e40]:
+            - generic [ref=f14e41]: 
+            - generic [ref=f14e42]: Operations
+        - listitem "Reports" [ref=f14e43] [cursor=pointer]:
+          - generic [ref=f14e44]:
+            - generic [ref=f14e45]: 
+            - generic [ref=f14e46]: Reports
+    - navigation [ref=f14e47]:
+      - generic [ref=f14e48]:
+        - list [ref=f14e412]:
+          - listitem [ref=f14e413] [cursor=pointer]:
+            - link "My Data" [ref=f14e414]:
+              - /url: "#leavetracker/mydata/summary-mode:list"
+          - listitem [ref=f14e415] [cursor=pointer]:
+            - link "Team" [ref=f14e416]:
+              - /url: "#leavetracker/team/members"
+          - listitem [ref=f14e417] [cursor=pointer]:
+            - link "Holidays" [ref=f14e418]:
+              - /url: "#leavetracker/holiday"
+        - list [ref=f14e58]:
+          - button "Quick Actions" [ref=f14e59] [cursor=pointer]:
+            - generic [ref=f14e60]:
+              - generic [ref=f14e61]: 
+              - generic: 
+          - listitem "Search Employee" [ref=f14e62] [cursor=pointer]:
+            - generic [ref=f14e63]: 
+          - listitem "Notifications" [ref=f14e64] [cursor=pointer]:
+            - generic [ref=f14e65]: 
+            - superscript [ref=f14e66]: 99+
+          - listitem "Settings" [ref=f14e67] [cursor=pointer]:
+            - generic [ref=f14e68]: 
+          - listitem "Profile" [ref=f14e69] [cursor=pointer]
+    - generic [ref=f14e82]:
+      - text: "  : :                "
+      - generic "You are in Leave Summary tab." [ref=f14e430]:
+        - generic [ref=f14e432]:
+          - generic [ref=f14e1135]:
+            - generic [ref=f14e1136]:
+              - generic "Excluding On Duty & Restricted Holidays" [ref=f14e1137]:
+                - emphasis [ref=f14e1138]: "Leave booked this year :"
+                - text: 12 day(s)
+              - generic [ref=f14e1139]: "|"
+              - generic [ref=f14e1140]:
+                - emphasis [ref=f14e1141]: "Absent :"
+                - text: 19.5 day(s)
+            - generic [ref=f14e1142]:
+              - generic [ref=f14e1143] [cursor=pointer]:
+                - generic "Change to previous year" [ref=f14e1144]: 
+                - generic [ref=f14e1145]: 
+                - generic "Change to next year" [ref=f14e1146]: 
+              - generic [ref=f14e1147]: 01-Jan-2026 - 31-Dec-2026
+            - generic [ref=f14e1148]:
+              - generic [ref=f14e1149]:
+                - generic "List View" [ref=f14e1150] [cursor=pointer]: 
+                - generic "Calendar View" [ref=f14e1151] [cursor=pointer]: 
+              - button "Apply Leave" [ref=f14e1152] [cursor=pointer]
+              - button "More" [ref=f14e1153] [cursor=pointer]: 
+          - generic [ref=f14e1154]:
+            - generic "Proceeding to leave types" [ref=f14e1155]:
+              - text:  
+              - generic [ref=f14e1156]:
+                - generic "Compensatory Off Available 0 Booked 0" [ref=f14e1157] [cursor=pointer]:
+                  - generic [ref=f14e1159]:
+                    - generic "Compensatory Off" [ref=f14e1160]
+                    - generic [ref=f14e1161]: 
+                  - generic [ref=f14e1163]:
+                    - generic [ref=f14e1164]:
+                      - text: Available
+                      - generic [ref=f14e1165]: "0"
+                    - generic [ref=f14e1166]:
+                      - text: Booked
+                      - generic [ref=f14e1167]: "0"
+                    - generic [ref=f14e1168]: 
+                - generic "Leave Without Pay Available 2 Booked 2" [ref=f14e1169] [cursor=pointer]:
+                  - generic [ref=f14e1171]:
+                    - generic "Leave Without Pay" [ref=f14e1172]
+                    - generic [ref=f14e1173]: 
+                  - generic [ref=f14e1175]:
+                    - generic [ref=f14e1176]:
+                      - text: Available
+                      - generic [ref=f14e1177]: "2"
+                    - generic [ref=f14e1178]:
+                      - text: Booked
+                      - generic [ref=f14e1179]: "2"
+                    - generic [ref=f14e1180]: 
+                - generic "Paternity Leave Available 5 Booked 0" [ref=f14e1181] [cursor=pointer]:
+                  - generic "Paternity Leave" [ref=f14e1184]
+                  - generic [ref=f14e1187]:
+                    - generic [ref=f14e1188]:
+                      - text: Available
+                      - generic [ref=f14e1189]: "5"
+                    - generic [ref=f14e1190]:
+                      - text: Booked
+                      - generic [ref=f14e1191]: "0"
+                    - generic [ref=f14e1192]: 
+                - generic "Sick-Leave Available 2 Booked 2" [ref=f14e1193] [cursor=pointer]:
+                  - generic [ref=f14e1195]:
+                    - generic "Sick-Leave" [ref=f14e1196]
+                    - generic [ref=f14e1197]: 
+                  - generic [ref=f14e1199]:
+                    - generic [ref=f14e1200]:
+                      - text: Available
+                      - generic [ref=f14e1201]: "2"
+                    - generic [ref=f14e1202]:
+                      - text: Booked
+                      - generic [ref=f14e1203]: "2"
+                    - generic [ref=f14e1204]: 
+                - generic "Unscheduled holiday Available 0 Booked 0" [ref=f14e1205] [cursor=pointer]:
+                  - generic [ref=f14e1207]:
+                    - generic "Unscheduled holiday" [ref=f14e1208]
+                    - generic [ref=f14e1209]: 
+                  - generic [ref=f14e1211]:
+                    - generic [ref=f14e1212]:
+                      - text: Available
+                      - generic [ref=f14e1213]: "0"
+                    - generic [ref=f14e1214]:
+                      - text: Booked
+                      - generic [ref=f14e1215]: "0"
+                    - generic [ref=f14e1216]: 
+                - generic "Vacation Leave Available 0 Booked 6" [ref=f14e1217] [cursor=pointer]:
+                  - generic [ref=f14e1219]:
+                    - generic "Vacation Leave" [ref=f14e1220]
+                    - generic [ref=f14e1221]: 
+                  - generic [ref=f14e1223]:
+                    - generic [ref=f14e1224]:
+                      - text: Available
+                      - generic [ref=f14e1225]: "0"
+                    - generic [ref=f14e1226]:
+                      - text: Booked
+                      - generic [ref=f14e1227]: "6"
+                    - generic [ref=f14e1228]: 
+                - generic "WFH Available 58 Booked 2" [ref=f14e1229] [cursor=pointer]:
+                  - generic [ref=f14e1231]:
+                    - generic "WFH" [ref=f14e1232]
+                    - generic [ref=f14e1233]: 
+                  - generic [ref=f14e1235]:
+                    - generic [ref=f14e1236]:
+                      - text: Available
+                      - generic [ref=f14e1237]: "58"
+                    - generic [ref=f14e1238]:
+                      - text: Booked
+                      - generic [ref=f14e1239]: "2"
+                    - generic [ref=f14e1240]: 
+            - generic [ref=f14e1241]:
+              - generic [ref=f14e1242]:
+                - generic "Total number of days Absent are 19.5" [ref=f14e1245]:
+                  - generic [ref=f14e1246]: Absent
+                  - emphasis [ref=f14e1248]: 19.5 days
+                - table "the dates when you were absent" [ref=f14e1251]:
+                  - rowgroup [ref=f14e1252]:
+                    - row [ref=f14e1253]:
+                      - cell "11-Oct-2026 , Sunday" [ref=f14e1254]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1255]: 1 day
+                      - cell [ref=f14e1256]:
+                        - button "Apply Leave" [ref=f14e1258] [cursor=pointer]
+                    - row [ref=f14e1259]:
+                      - cell "10-Oct-2026 , Saturday" [ref=f14e1260]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1261]: 1 day
+                      - cell [ref=f14e1262]:
+                        - button "Apply Leave" [ref=f14e1264] [cursor=pointer]
+                    - row [ref=f14e1265]:
+                      - cell "05-Oct-2026 , Monday" [ref=f14e1266]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1267]: 0.5 day
+                      - cell [ref=f14e1268]:
+                        - button "Apply Leave" [ref=f14e1270] [cursor=pointer]
+                    - row [ref=f14e1271]:
+                      - cell "01-Oct-2026 , Thursday" [ref=f14e1272]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1273]: 0.5 day
+                      - cell [ref=f14e1274]:
+                        - button "Apply Leave" [ref=f14e1276] [cursor=pointer]
+                    - row [ref=f14e1277]:
+                      - cell "13-Aug-2026 , Thursday" [ref=f14e1278]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1279]: 1 day
+                      - cell [ref=f14e1280]:
+                        - button "Apply Leave" [ref=f14e1282] [cursor=pointer]
+                    - row [ref=f14e1283]:
+                      - cell "12-Aug-2026 , Wednesday" [ref=f14e1284]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1285]: 1 day
+                      - cell [ref=f14e1286]:
+                        - button "Apply Leave" [ref=f14e1288] [cursor=pointer]
+                    - row [ref=f14e1289]:
+                      - cell "11-Aug-2026 , Tuesday" [ref=f14e1290]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1291]: 0.5 day
+                      - cell [ref=f14e1292]:
+                        - button "Apply Leave" [ref=f14e1294] [cursor=pointer]
+                    - row [ref=f14e1295]:
+                      - cell "10-Aug-2026 , Monday" [ref=f14e1296]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1297]: 1 day
+                      - cell [ref=f14e1298]:
+                        - button "Apply Leave" [ref=f14e1300] [cursor=pointer]
+                    - row [ref=f14e1301]:
+                      - cell "05-Aug-2026 , Wednesday" [ref=f14e1302]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1303]: 0.5 day
+                      - cell [ref=f14e1304]:
+                        - button "Apply Leave" [ref=f14e1306] [cursor=pointer]
+                    - row [ref=f14e1307]:
+                      - cell "23-Jul-2026 , Thursday" [ref=f14e1308]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1309]: 1 day
+                      - cell [ref=f14e1310]:
+                        - button "Apply Leave" [ref=f14e1312] [cursor=pointer]
+                    - row [ref=f14e1313]:
+                      - cell "20-Jul-2026 , Monday" [ref=f14e1314]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1315]: 0.5 day
+                      - cell [ref=f14e1316]:
+                        - button "Apply Leave" [ref=f14e1318] [cursor=pointer]
+                    - row [ref=f14e1319]:
+                      - cell "17-Jul-2026 , Friday" [ref=f14e1320]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1321]: 0.5 day
+                      - cell [ref=f14e1322]:
+                        - button "Apply Leave" [ref=f14e1324] [cursor=pointer]
+                    - row [ref=f14e1325]:
+                      - cell "16-Jul-2026 , Thursday" [ref=f14e1326]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1327]: 0.5 day
+                      - cell [ref=f14e1328]:
+                        - button "Apply Leave" [ref=f14e1330] [cursor=pointer]
+                    - row [ref=f14e1331]:
+                      - cell "15-Jul-2026 , Wednesday" [ref=f14e1332]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1333]: 0.5 day
+                      - cell [ref=f14e1334]:
+                        - button "Apply Leave" [ref=f14e1336] [cursor=pointer]
+                    - row [ref=f14e1337]:
+                      - cell "14-Jul-2026 , Tuesday" [ref=f14e1338]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1339]: 0.5 day
+                      - cell [ref=f14e1340]:
+                        - button "Apply Leave" [ref=f14e1342] [cursor=pointer]
+                    - row [ref=f14e1343]:
+                      - cell "13-Jul-2026 , Monday" [ref=f14e1344]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1345]: 0.5 day
+                      - cell [ref=f14e1346]:
+                        - button "Apply Leave" [ref=f14e1348] [cursor=pointer]
+                    - row [ref=f14e1349]:
+                      - cell "10-Jul-2026 , Friday" [ref=f14e1350]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1351]: 0.5 day
+                      - cell [ref=f14e1352]:
+                        - button "Apply Leave" [ref=f14e1354] [cursor=pointer]
+                    - row [ref=f14e1355]:
+                      - cell "09-Jul-2026 , Thursday" [ref=f14e1356]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1357]: 0.5 day
+                      - cell [ref=f14e1358]:
+                        - button "Apply Leave" [ref=f14e1360] [cursor=pointer]
+                    - row [ref=f14e1361]:
+                      - cell "10-Jun-2026 , Wednesday" [ref=f14e1362]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1363]: 0.5 day
+                      - cell [ref=f14e1364]:
+                        - button "Apply Leave" [ref=f14e1366] [cursor=pointer]
+                    - row [ref=f14e1367]:
+                      - cell "04-May-2026 , Monday" [ref=f14e1368]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1369]: 1 day
+                      - cell [ref=f14e1370]:
+                        - button "Apply Leave" [ref=f14e1372] [cursor=pointer]
+                    - row [ref=f14e1373]:
+                      - cell "18-Apr-2026 , Saturday" [ref=f14e1374]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1375]: 1 day
+                      - cell [ref=f14e1376]:
+                        - button "Apply Leave" [ref=f14e1378] [cursor=pointer]
+                    - row [ref=f14e1379]:
+                      - cell "13-Apr-2026 , Monday" [ref=f14e1380]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1381]: 0.5 day
+                      - cell [ref=f14e1382]:
+                        - button "Apply Leave" [ref=f14e1384] [cursor=pointer]
+                    - row [ref=f14e1385]:
+                      - cell "05-Mar-2026 , Thursday" [ref=f14e1386]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1387]: 1 day
+                      - cell [ref=f14e1388]:
+                        - button "Apply Leave" [ref=f14e1390] [cursor=pointer]
+                    - row [ref=f14e1391]:
+                      - cell "04-Mar-2026 , Wednesday" [ref=f14e1392]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1393]: 1 day
+                      - cell [ref=f14e1394]:
+                        - button "Apply Leave" [ref=f14e1396] [cursor=pointer]
+                    - row [ref=f14e1397]:
+                      - cell "27-Feb-2026 , Friday" [ref=f14e1398]
+                      - cell "Number of LeaveTaken:0.5 day" [ref=f14e1399]: 0.5 day
+                      - cell [ref=f14e1400]:
+                        - button "Apply Leave" [ref=f14e1402] [cursor=pointer]
+                    - row [ref=f14e1403]:
+                      - cell "16-Feb-2026 , Monday" [ref=f14e1404]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1405]: 1 day
+                      - cell [ref=f14e1406]:
+                        - button "Apply Leave" [ref=f14e1408] [cursor=pointer]
+                    - row [ref=f14e1409]:
+                      - cell "17-Jan-2026 , Saturday" [ref=f14e1410]
+                      - cell "Number of LeaveTaken:1 day" [ref=f14e1411]: 1 day
+                      - cell [ref=f14e1412]:
+                        - button "Apply Leave" [ref=f14e1414] [cursor=pointer]
+              - generic [ref=f14e1415]:
+                - combobox [ref=f14e1418] [cursor=pointer]:
+                  - generic [ref=f14e1419]: Upcoming Leaves & Holidays
+                - table [ref=f14e1426]:
+                  - rowgroup [ref=f14e1427]:
+                    - row "Date 19-Oct-2026 AYUTHA POOJA" [ref=f14e1428]:
+                      - cell "19-Oct-2026, Monday" [ref=f14e1429]
+                      - cell " AYUTHA POOJA" [ref=f14e1430]:
+                        - generic [ref=f14e1431]:
+                          - generic [ref=f14e1432]: 
+                          - generic [ref=f14e1433]: AYUTHA POOJA
+                      - cell "A day dedicated to the worship of tools, machines, and instruments, symbolizing respect for work and livelihood." [ref=f14e1435]
+                      - cell [ref=f14e1436]
+                      - cell [ref=f14e1437]
+                    - row "Date 20-Oct-2026 VIJAYA DASAMI" [ref=f14e1438]:
+                      - cell "20-Oct-2026, Tuesday" [ref=f14e1439]
+                      - cell " VIJAYA DASAMI" [ref=f14e1440]:
+                        - generic [ref=f14e1441]:
+                          - generic [ref=f14e1442]: 
+                          - generic [ref=f14e1443]: VIJAYA DASAMI
+                      - cell "Celebrates the victory of good over evil and marks the end of the Navaratri festival." [ref=f14e1445]
+                      - cell [ref=f14e1446]
+                      - cell [ref=f14e1447]
+                    - row "Date 08-Nov-2026 DIWALI" [ref=f14e1448]:
+                      - cell "08-Nov-2026, Sunday" [ref=f14e1449]
+                      - cell " DIWALI" [ref=f14e1450]:
+                        - generic [ref=f14e1451]:
+                          - generic [ref=f14e1452]: 
+                          - generic [ref=f14e1453]: DIWALI
+                      - cell "The Festival of Lights, celebrating the triumph of light over darkness and good over evil." [ref=f14e1455]
+                      - cell [ref=f14e1456]
+                      - cell [ref=f14e1457]
+                    - row "Date 24-Nov-2026 GURU NANAK&#x27;S BIRTHDAY" [ref=f14e1458]:
+                      - cell "24-Nov-2026, Tuesday" [ref=f14e1459]
+                      - cell " GURU NANAK'S BIRTHDAY" [ref=f14e1460]:
+                        - generic [ref=f14e1461]:
+                          - generic [ref=f14e1462]: 
+                          - generic [ref=f14e1463]: GURU NANAK'S BIRTHDAY
+                      - cell "Commemorates the birth of Guru Nanak Dev Ji, the founder of Sikhism, highlighting equality, humility, and service." [ref=f14e1465]
+                      - cell [ref=f14e1466]
+                      - cell [ref=f14e1467]
+                    - row "Date 25-Dec-2026 CHRISTMAS" [ref=f14e1468]:
+                      - cell "25-Dec-2026, Friday" [ref=f14e1469]
+                      - cell " CHRISTMAS" [ref=f14e1470]:
+                        - generic [ref=f14e1471]:
+                          - generic [ref=f14e1472]: 
+                          - generic [ref=f14e1473]: CHRISTMAS
+                      - cell "Celebrates the birth of Jesus Christ, observed with joy, prayers, and goodwill among people." [ref=f14e1475]
+                      - cell [ref=f14e1476]
+                      - cell [ref=f14e1477]
+              - generic [ref=f14e1478]:
+                - combobox [ref=f14e1481] [cursor=pointer]:
+                  - generic [ref=f14e1482]: Past Leaves & Holidays
+                - table [ref=f14e1489]:
+                  - rowgroup [ref=f14e1490]:
+                    - row "Date 02-Oct-2026 MAHATMA GANDHI&#x27;S BIRTHDAY" [ref=f14e1491]:
+                      - cell "02-Oct-2026, Friday" [ref=f14e1492]
+                      - cell " MAHATMA GANDHI'S BIRTHDAY" [ref=f14e1493]:
+                        - generic [ref=f14e1494]:
+                          - generic [ref=f14e1495]: 
+                          - generic [ref=f14e1496]: MAHATMA GANDHI'S BIRTHDAY
+                      - cell "Honors the birth anniversary of Mahatma Gandhi, the Father of the Nation, promoting peace and non-violence." [ref=f14e1498]
+                      - cell [ref=f14e1499]
+                      - cell [ref=f14e1500]
+                    - row [ref=f14e1501] [cursor=pointer]:
+                      - cell "28-Sep-2026" [ref=f14e1502]: 28-Sep-2026, Monday
+                      - cell "Sick-Leave 1 day 1 day" [ref=f14e1503]:
+                        - generic [ref=f14e1506]:
+                          - generic "Sick-Leave 1 day" [ref=f14e1507]: Sick-Leave
+                          - emphasis [ref=f14e1509]: 1 day
+                      - cell "Got approval via mail" [ref=f14e1510]
+                      - cell "Approved" [ref=f14e1511]
+                      - cell [ref=f14e1512]
+                    - row [ref=f14e1513] [cursor=pointer]:
+                      - cell "24-Sep-2026" [ref=f14e1514]: 24-Sep-2026, Thursday
+                      - cell "Sick-Leave 1 day 1 day" [ref=f14e1515]:
+                        - generic [ref=f14e1518]:
+                          - generic "Sick-Leave 1 day" [ref=f14e1519]: Sick-Leave
+                          - emphasis [ref=f14e1521]: 1 day
+                      - cell "Sick small bike incident" [ref=f14e1522]
+                      - cell "Approved" [ref=f14e1523]
+                      - cell [ref=f14e1524]
+                    - row "Date 14-Sep-2026 VINAYAGAR CHATHURTHI" [ref=f14e1525]:
+                      - cell "14-Sep-2026, Monday" [ref=f14e1526]
+                      - cell " VINAYAGAR CHATHURTHI" [ref=f14e1527]:
+                        - generic [ref=f14e1528]:
+                          - generic [ref=f14e1529]: 
+                          - generic [ref=f14e1530]: VINAYAGAR CHATHURTHI
+                      - cell "Celebrates the birth of Lord Ganesha, the remover of obstacles and the god of wisdom and prosperity." [ref=f14e1532]
+                      - cell [ref=f14e1533]
+                      - cell [ref=f14e1534]
+                    - row [ref=f14e1535] [cursor=pointer]:
+                      - cell "08-Sep-2026" [ref=f14e1536]: 08-Sep-2026, Tuesday
+                      - cell "WFH 1 day 1 day" [ref=f14e1537]:
+                        - generic [ref=f14e1540]:
+                          - generic "WFH 1 day" [ref=f14e1541]: WFH
+                          - emphasis [ref=f14e1543]: 1 day
+                      - cell "Worked on Vijay sir project" [ref=f14e1544]
+                      - cell "Pending" [ref=f14e1545]
+                      - cell [ref=f14e1546]
+                    - row [ref=f14e1547] [cursor=pointer]:
+                      - cell "02-Sep-2026" [ref=f14e1548]: 02-Sep-2026, Wednesday
+                      - cell "Leave Without Pay 1 day 1 day" [ref=f14e1549]:
+                        - generic [ref=f14e1552]:
+                          - generic "Leave Without Pay 1 day" [ref=f14e1553]: Leave Without Pay
+                          - emphasis [ref=f14e1555]: 1 day
+                      - cell "family function" [ref=f14e1556]
+                      - cell "Approved" [ref=f14e1557]
+                      - cell [ref=f14e1558]
+                    - row "Date 26-Aug-2026 PROPHET MOHAMMAD&#x27;S BIRTHDAY &#x28;ID-E-MILAD&#x29;" [ref=f14e1559]:
+                      - cell "26-Aug-2026, Wednesday" [ref=f14e1560]
+                      - cell " PROPHET MOHAMMAD'S BIRTHDAY (ID-E-MILAD)" [ref=f14e1561]:
+                        - generic [ref=f14e1562]:
+                          - generic [ref=f14e1563]: 
+                          - generic [ref=f14e1564]: PROPHET MOHAMMAD'S BIRTHDAY (ID-E-MILAD)
+                      - cell "Marks the birth of Prophet Mohammad, observed with prayers, religious discussions, and acts of charity." [ref=f14e1566]
+                      - cell [ref=f14e1567]
+                      - cell [ref=f14e1568]
+                    - row "Date 15-Aug-2026 INDEPENDENCE DAY" [ref=f14e1569]:
+                      - cell "15-Aug-2026, Saturday" [ref=f14e1570]
+                      - cell " INDEPENDENCE DAY" [ref=f14e1571]:
+                        - generic [ref=f14e1572]:
+                          - generic [ref=f14e1573]: 
+                          - generic [ref=f14e1574]: INDEPENDENCE DAY
+                      - cell "Celebrates India’s independence from British rule on 15 August 1947." [ref=f14e1576]
+                      - cell [ref=f14e1577]
+                      - cell [ref=f14e1578]
+                    - row [ref=f14e1579] [cursor=pointer]:
+                      - cell "06-Jul-2026" [ref=f14e1580]: 06-Jul-2026, Monday
+                      - cell "Leave Without Pay 1 day 1 day" [ref=f14e1581]:
+                        - generic [ref=f14e1584]:
+                          - generic "Leave Without Pay 1 day" [ref=f14e1585]: Leave Without Pay
+                          - emphasis [ref=f14e1587]: 1 day
+                      - cell "bike issue" [ref=f14e1588]
+                      - cell "Approved" [ref=f14e1589]
+                      - cell [ref=f14e1590]
+                    - row "Date 26-Jun-2026 MUHARRAM" [ref=f14e1591]:
+                      - cell "26-Jun-2026, Friday" [ref=f14e1592]
+                      - cell " MUHARRAM" [ref=f14e1593]:
+                        - generic [ref=f14e1594]:
+                          - generic [ref=f14e1595]: 
+                          - generic [ref=f14e1596]: MUHARRAM
+                      - cell "The first month of the Islamic calendar, observed as a day of remembrance and mourning, especially by the Shia community." [ref=f14e1598]
+                      - cell [ref=f14e1599]
+                      - cell [ref=f14e1600]
+                    - row [ref=f14e1601] [cursor=pointer]:
+                      - cell "16-Jun-2026" [ref=f14e1602]: 16-Jun-2026, Tuesday
+                      - cell "WFH 1 day 1 day" [ref=f14e1603]:
+                        - generic [ref=f14e1606]:
+                          - generic "WFH 1 day" [ref=f14e1607]: WFH
+                          - emphasis [ref=f14e1609]: 1 day
+                      - cell [ref=f14e1610]
+                      - cell "Approved" [ref=f14e1611]
+                      - cell [ref=f14e1612]
+                    - row "Date 28-May-2026 IDU&#x27;L ZUHA &#x28;BAKRID&#x29;" [ref=f14e1613]:
+                      - cell "28-May-2026, Thursday" [ref=f14e1614]
+                      - cell " IDU'L ZUHA (BAKRID)" [ref=f14e1615]:
+                        - generic [ref=f14e1616]:
+                          - generic [ref=f14e1617]: 
+                          - generic [ref=f14e1618]: IDU'L ZUHA (BAKRID)
+                      - cell "Also known as Eid al-Adha, it commemorates the devotion and sacrifice of Prophet Ibrahim and emphasizes charity and faith." [ref=f14e1620]
+                      - cell [ref=f14e1621]
+                      - cell [ref=f14e1622]
+                    - row [ref=f14e1623] [cursor=pointer]:
+                      - cell [ref=f14e1624]:
+                        - generic "19-May-2026 - 26-May-2026" [ref=f14e1626]:
+                          - generic [ref=f14e1627]: 19-May-2026, Tue
+                          - generic [ref=f14e1628]: 
+                          - generic [ref=f14e1629]: 26-May-2026, Tue
+                      - cell "Vacation Leave 6 days 6 days" [ref=f14e1630]:
+                        - generic [ref=f14e1633]:
+                          - generic "Vacation Leave 6 days" [ref=f14e1634]: Vacation Leave
+                          - emphasis [ref=f14e1636]: 6 days
+                      - cell "Approval have already been received via mail for vacation." [ref=f14e1637]
+                      - cell "Approved" [ref=f14e1638]
+                      - cell [ref=f14e1639]
+                    - row "Date 01-May-2026 BUDDHA PURNIMA" [ref=f14e1640]:
+                      - cell "01-May-2026, Friday" [ref=f14e1641]
+                      - cell " BUDDHA PURNIMA" [ref=f14e1642]:
+                        - generic [ref=f14e1643]:
+                          - generic [ref=f14e1644]: 
+                          - generic [ref=f14e1645]: BUDDHA PURNIMA
+                      - cell "Celebrates the birth, enlightenment, and death of Lord Buddha, founder of Buddhism." [ref=f14e1647]
+                      - cell [ref=f14e1648]
+                      - cell [ref=f14e1649]
+                    - row "Date 23-Apr-2026 Election Day" [ref=f14e1650]:
+                      - cell "23-Apr-2026, Thursday" [ref=f14e1651]
+                      - cell " Election Day" [ref=f14e1652]:
+                        - generic [ref=f14e1653]:
+                          - generic [ref=f14e1654]: 
+                          - generic [ref=f14e1655]: Election Day
+                      - cell [ref=f14e1657]
+                      - cell [ref=f14e1658]
+                      - cell [ref=f14e1659]
+                    - row "Date 14-Apr-2026 Ambedkar Birthday" [ref=f14e1660]:
+                      - cell "14-Apr-2026, Tuesday" [ref=f14e1661]
+                      - cell " Ambedkar Birthday" [ref=f14e1662]:
+                        - generic [ref=f14e1663]:
+                          - generic [ref=f14e1664]: 
+                          - generic [ref=f14e1665]: Ambedkar Birthday
+                      - cell [ref=f14e1667]
+                      - cell [ref=f14e1668]
+                      - cell [ref=f14e1669]
+                    - row "Date 03-Apr-2026 GOOD FRIDAY" [ref=f14e1670]:
+                      - cell "03-Apr-2026, Friday" [ref=f14e1671]
+                      - cell " GOOD FRIDAY" [ref=f14e1672]:
+                        - generic [ref=f14e1673]:
+                          - generic [ref=f14e1674]: 
+                          - generic [ref=f14e1675]: GOOD FRIDAY
+                      - cell "Observed by Christians to commemorate the crucifixion of Jesus Christ and his sacrifice for humanity." [ref=f14e1677]
+                      - cell [ref=f14e1678]
+                      - cell [ref=f14e1679]
+                    - row "Date 31-Mar-2026 MAHAVIR JAYANTHI" [ref=f14e1680]:
+                      - cell "31-Mar-2026, Tuesday" [ref=f14e1681]
+                      - cell " MAHAVIR JAYANTHI" [ref=f14e1682]:
+                        - generic [ref=f14e1683]:
+                          - generic [ref=f14e1684]: 
+                          - generic [ref=f14e1685]: MAHAVIR JAYANTHI
+                      - cell "Celebrates the birth of Lord Mahavir, the 24th Tirthankara of Jainism, emphasizing peace, non-violence, and truth." [ref=f14e1687]
+                      - cell [ref=f14e1688]
+                      - cell [ref=f14e1689]
+                    - row "Date 21-Mar-2026 IDU&#x27;L FITR &#x28;RAMZAN&#x29;" [ref=f14e1690]:
+                      - cell "21-Mar-2026, Saturday" [ref=f14e1691]
+                      - cell " IDU'L FITR (RAMZAN)" [ref=f14e1692]:
+                        - generic [ref=f14e1693]:
+                          - generic [ref=f14e1694]: 
+                          - generic [ref=f14e1695]: IDU'L FITR (RAMZAN)
+                      - cell "Marks the end of the holy month of Ramadan, celebrated with prayers, charity, and community gatherings." [ref=f14e1697]
+                      - cell [ref=f14e1698]
+                      - cell [ref=f14e1699]
+                    - row "Date 26-Jan-2026 REPUBLIC DAY" [ref=f14e1700]:
+                      - cell "26-Jan-2026, Monday" [ref=f14e1701]
+                      - cell " REPUBLIC DAY" [ref=f14e1702]:
+                        - generic [ref=f14e1703]:
+                          - generic [ref=f14e1704]: 
+                          - generic [ref=f14e1705]: REPUBLIC DAY
+                      - cell "Commemorates the adoption of the Constitution of India on 26 January 1950, honoring India’s democratic foundation." [ref=f14e1707]
+                      - cell [ref=f14e1708]
+                      - cell [ref=f14e1709]
+                    - row "Date 16-Jan-2026 PONGAL" [ref=f14e1710]:
+                      - cell "16-Jan-2026, Friday" [ref=f14e1711]
+                      - cell " PONGAL" [ref=f14e1712]:
+                        - generic [ref=f14e1713]:
+                          - generic [ref=f14e1714]: 
+                          - generic [ref=f14e1715]: PONGAL
+                      - cell "A traditional harvest festival of Tamil Nadu celebrated to thank nature, the sun god, and farmers for agricultural prosperity." [ref=f14e1717]
+                      - cell [ref=f14e1718]
+                      - cell [ref=f14e1719]
+                    - row "Date 15-Jan-2026 PONGAL" [ref=f14e1720]:
+                      - cell "15-Jan-2026, Thursday" [ref=f14e1721]
+                      - cell " PONGAL" [ref=f14e1722]:
+                        - generic [ref=f14e1723]:
+                          - generic [ref=f14e1724]: 
+                          - generic [ref=f14e1725]: PONGAL
+                      - cell "A traditional harvest festival of Tamil Nadu celebrated to thank nature, the sun god, and farmers for agricultural prosperity." [ref=f14e1727]
+                      - cell [ref=f14e1728]
+                      - cell [ref=f14e1729]
+                    - row "Date 01-Jan-2026 NEW YEAR" [ref=f14e1730]:
+                      - cell "01-Jan-2026, Thursday" [ref=f14e1731]
+                      - cell " NEW YEAR" [ref=f14e1732]:
+                        - generic [ref=f14e1733]:
+                          - generic [ref=f14e1734]: 
+                          - generic [ref=f14e1735]: NEW YEAR
+                      - cell "Celebration marking the beginning of the New Year, observed as a day of new beginnings and fresh resolutions." [ref=f14e1737]
+                      - cell [ref=f14e1738]
+                      - cell [ref=f14e1739]
+    - generic [ref=f14e345]:
+      - list [ref=f14e347]:
+        - listitem "Refer and Earn" [ref=f14e348] [cursor=pointer]:
+          - generic [ref=f14e349]: 
+        - listitem "Subscription" [ref=f14e350] [cursor=pointer]:
+          - generic [ref=f14e351]: 
+      - list [ref=f14e353]:
+        - button "Accessibility" [ref=f14e354] [cursor=pointer]:
+          - generic [ref=f14e355]: 
+        - listitem "Switch to night mode" [ref=f14e356] [cursor=pointer]:
+          - generic [ref=f14e357]: 
+    - text:             
+  - complementary:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Welcome to Zoho People Help widget
+                    - generic [ref=f14e364]:
+                      - button "Accessibility" [ref=f14e365] [cursor=pointer]
+                      - button "Choose language" [ref=f14e371] [cursor=pointer]:
+                        - generic "English" [ref=f14e372]
+                      - button "Modules Menu" [ref=f14e378] [cursor=pointer]
+                      - button "close asap" [ref=f14e382] [cursor=pointer]
+                    - generic [ref=f14e386]:
+                      - heading "Hi there!" [level=2]
+                      - generic:
+                        - paragraph: How can we help? We're here for you!
+                  - generic [ref=f14e387]:
+                    - list
+                  - generic:
+                    - generic:
+                      - generic: Powered by
+                      - link "ASAP":
+                        - /url: https://www.zoho.com/desk/asap.html?src=asapfooter
+  - iframe
+  - generic [ref=f14e391]:
+    - generic [ref=f14e393]:
+      - text:          
+      - menubar [ref=f14e394]:
+        - button "pins" [ref=f14e395] [cursor=pointer]:
+          - text: 
+          - generic: My Pins
+        - button "chats" [ref=f14e396] [cursor=pointer]:
+          - text: 
+          - generic: Chats
+          - generic "4" [ref=f14e397]
+        - button "channels" [ref=f14e398] [cursor=pointer]:
+          - text: 
+          - generic: Channels
+        - button "threads" [ref=f14e399] [cursor=pointer]:
+          - text: 
+          - generic: Threads
+        - button "contacts" [ref=f14e400] [cursor=pointer]:
+          - text: 
+          - generic: People
+    - text: 
+    - generic [ref=f14e403]:
+      - generic [ref=f14e404] [cursor=pointer]: 
+      - button "Support Hub" [ref=f14e405] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f14e406]: 
+    - generic "Search across Apps" [ref=f14e408] [cursor=pointer]: 
+    - generic [ref=f14e410] [cursor=pointer]:  
+  - text:  Search across Apps         

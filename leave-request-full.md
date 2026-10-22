@@ -1,0 +1,331 @@
+- generic:
+  - generic [ref=f14e1]:
+    - generic [ref=f14e2]:
+      - text: 
+      - link [ref=f14e4] [cursor=pointer]:
+        - /url: "#"
+      - list [ref=f14e5]:
+        - listitem "Home" [ref=f14e6] [cursor=pointer]:
+          - generic [ref=f14e7]:
+            - generic [ref=f14e8]: 
+            - generic [ref=f14e9]: Home
+        - listitem "Leave Tracker" [ref=f14e1038] [cursor=pointer]:
+          - generic [ref=f14e11]:
+            - generic [ref=f14e12]: 
+            - generic [ref=f14e13]: Leave Tracker
+        - listitem "Time Tracker" [ref=f14e14] [cursor=pointer]:
+          - generic [ref=f14e15]:
+            - generic [ref=f14e16]: 
+            - generic [ref=f14e17]: Time Tracker
+        - listitem "Attendance" [ref=f14e18] [cursor=pointer]:
+          - generic [ref=f14e19]:
+            - generic [ref=f14e20]: 
+            - generic [ref=f14e21]: Attendance
+        - listitem "Feedback Hub" [ref=f14e22] [cursor=pointer]:
+          - generic [ref=f14e23]:
+            - generic [ref=f14e24]: 
+            - generic [ref=f14e25]: Feedback Hub
+        - listitem "Files" [ref=f14e26] [cursor=pointer]:
+          - generic [ref=f14e27]:
+            - generic [ref=f14e28]: 
+            - generic [ref=f14e29]: Files
+        - listitem "Work Reports" [ref=f14e30] [cursor=pointer]:
+          - generic [ref=f14e31]:
+            - generic [ref=f14e32]: 
+            - generic [ref=f14e33]: Work Reports
+        - text:     
+        - listitem "More Services" [ref=f14e34] [cursor=pointer]:
+          - generic [ref=f14e35]:
+            - generic [ref=f14e36]: 
+            - generic [ref=f14e37]: More
+      - list [ref=f14e38]:
+        - listitem "Operations" [ref=f14e39] [cursor=pointer]:
+          - generic [ref=f14e40]:
+            - generic [ref=f14e41]: 
+            - generic [ref=f14e42]: Operations
+        - listitem "Reports" [ref=f14e43] [cursor=pointer]:
+          - generic [ref=f14e44]:
+            - generic [ref=f14e45]: 
+            - generic [ref=f14e46]: Reports
+    - navigation [ref=f14e47]:
+      - generic [ref=f14e48]:
+        - generic [ref=f14e49]:
+          - generic [ref=f14e1865] [cursor=pointer]: 
+          - generic [ref=f14e1867]: Leave Tracker
+          - list [ref=f14e1868]:
+            - listitem [ref=f14e1869] [cursor=pointer]:
+              - link "Configuration" [ref=f14e1870]:
+                - /url: "#settings/service/leavetracker/leaverequest"
+            - listitem [ref=f14e1871] [cursor=pointer]:
+              - link "Extend Service" [ref=f14e1872]:
+                - /url: "#settings/service/leavetracker/form"
+            - listitem [ref=f14e1873] [cursor=pointer]:
+              - link "Approvals" [ref=f14e1874]:
+                - /url: "#settings/service/leavetracker/approval"
+            - listitem [ref=f14e1875] [cursor=pointer]:
+              - link "Automation" [ref=f14e1876]:
+                - /url: "#settings/service/leavetracker/compensatoryoffscheduler"
+            - listitem [ref=f14e1877] [cursor=pointer]:
+              - link "Permissions" [ref=f14e1878]:
+                - /url: "#settings/service/leavetracker/moduleadmin"
+        - list [ref=f14e58]:
+          - button "Quick Actions" [ref=f14e59] [cursor=pointer]:
+            - generic [ref=f14e60]:
+              - generic [ref=f14e61]: 
+              - generic: 
+          - listitem "Search Employee" [ref=f14e62] [cursor=pointer]:
+            - generic [ref=f14e63]: 
+          - listitem "Notifications" [ref=f14e64] [cursor=pointer]:
+            - generic [ref=f14e65]: 
+            - superscript [ref=f14e66]: 99+
+          - listitem "Settings" [ref=f14e1879] [cursor=pointer]:
+            - generic [ref=f14e68]: 
+          - listitem "Profile" [ref=f14e69] [cursor=pointer]
+    - generic [ref=f14e82]:
+      - text: "  : :                                                                                  "
+      - generic [ref=f14e1883]:
+        - generic [ref=f14e1884]:
+          - list [ref=f14e1885]:
+            - listitem [ref=f14e1886] [cursor=pointer]:
+              - generic [ref=f14e1887]: Methods
+            - listitem [ref=f14e1888] [cursor=pointer]:
+              - generic [ref=f14e1889]: Leave Policy
+            - listitem [ref=f14e1890] [cursor=pointer]:
+              - generic [ref=f14e1891]: Compensatory Off
+            - listitem [ref=f14e1892] [cursor=pointer]:
+              - generic [ref=f14e1893]: Work Calendar
+            - listitem [ref=f14e1894] [cursor=pointer]:
+              - generic [ref=f14e1895]: Pay Period
+            - listitem [ref=f14e1896] [cursor=pointer]:
+              - generic [ref=f14e1897]: Reports
+            - listitem [ref=f14e1898] [cursor=pointer]:
+              - generic [ref=f14e1899]: Leave Request
+            - listitem [ref=f14e1900] [cursor=pointer]:
+              - generic [ref=f14e1901]: Holidays
+            - listitem [ref=f14e1902] [cursor=pointer]:
+              - generic [ref=f14e1903]: Additional Options
+          - generic [ref=f14e1905] [cursor=pointer]:
+            - text: 
+            - generic [ref=f14e1906]: Go to Operations
+        - generic [ref=f14e1907]:
+          - text:               
+          - generic [ref=f14e2078]:
+            - generic [ref=f14e2079]:
+              - generic [ref=f14e2080]:
+                - generic [ref=f14e2081]:
+                  - generic [ref=f14e2082]:
+                    - heading "Leave cancellation" [level=4] [ref=f14e2083]
+                    - paragraph [ref=f14e2084]: Specify who can cancel leave requests and make cancellation reason mandatory
+                  - text: 
+                - generic [ref=f14e2085]:
+                  - generic [ref=f14e2086]:
+                    - table [ref=f14e2088]:
+                      - rowgroup [ref=f14e2089]:
+                        - row [ref=f14e2090]:
+                          - columnheader "Permissions" [ref=f14e2091]
+                          - columnheader "Employees (Self)" [ref=f14e2092]
+                          - columnheader "Reporting managers" [ref=f14e2093]
+                          - columnheader "Approvers" [ref=f14e2094]
+                      - rowgroup [ref=f14e2095]:
+                        - row "Past leaves within current pay period Custom pay period Current pay period All requests Specific requests " [ref=f14e2096] [cursor=pointer]:
+                          - cell "Past leaves within current pay period Custom pay period Current pay period All requests Specific requests" [ref=f14e2097]:
+                            - text: Past leaves within current pay period
+                            - generic "If no pay period is configured, employees can only cancel past leaves within the current month." [ref=f14e2098]: 
+                            - generic [ref=f14e2099]:
+                              - generic [ref=f14e2100]:
+                                - radio "Custom pay period" [ref=f14e2101]
+                                - generic [ref=f14e2102]: Custom pay period
+                              - generic [ref=f14e2103]:
+                                - radio "Current pay period" [checked] [ref=f14e2104]
+                                - generic [ref=f14e2105]: Current pay period
+                            - generic [ref=f14e2107]:
+                              - generic [ref=f14e2108]:
+                                - radio "All requests" [checked] [ref=f14e2109]
+                                - generic [ref=f14e2110]: All requests
+                              - generic [ref=f14e2111]:
+                                - radio "Specific requests" [ref=f14e2112]
+                                - generic [ref=f14e2113]: Specific requests
+                          - cell [ref=f14e2114]:
+                            - checkbox [ref=f14e2116]
+                          - cell [ref=f14e2118]:
+                            - checkbox [ref=f14e2120]
+                          - cell "" [ref=f14e2122]:
+                            - generic [ref=f14e2123]:
+                              - checkbox "" [checked] [ref=f14e2124]
+                              - generic [ref=f14e2125]: 
+                        - row "Current day & upcoming leave requests  " [ref=f14e2126] [cursor=pointer]:
+                          - cell "Current day & upcoming leave requests" [ref=f14e2127]
+                          - cell "" [ref=f14e2128]:
+                            - generic [ref=f14e2129]:
+                              - checkbox "" [checked] [ref=f14e2130]
+                              - generic [ref=f14e2131]: 
+                          - cell [ref=f14e2132]:
+                            - checkbox [ref=f14e2134]
+                          - cell "" [ref=f14e2136]:
+                            - generic [ref=f14e2137]:
+                              - checkbox "" [checked] [ref=f14e2138]
+                              - generic [ref=f14e2139]: 
+                        - row "Past leave request within current calendar year" [ref=f14e2140] [cursor=pointer]:
+                          - cell "Past leave request within current calendar year" [ref=f14e2141]
+                          - cell [ref=f14e2142]:
+                            - checkbox [ref=f14e2144]
+                          - cell [ref=f14e2146]:
+                            - checkbox [ref=f14e2148]
+                          - cell [ref=f14e2150]:
+                            - checkbox [ref=f14e2152]
+                    - emphasis [ref=f14e2155]:
+                      - text: To include the process of approving leave cancellation requests, use
+                      - link "Approvals" [ref=f14e2156] [cursor=pointer]:
+                        - /url: "#settings/service/leavetracker/approval"
+                  - generic [ref=f14e2159]:
+                    - checkbox "Allow partial leave cancellation" [ref=f14e2160]
+                    - generic [ref=f14e2161] [cursor=pointer]: Allow partial leave cancellation
+                  - generic [ref=f14e2164]:
+                    - checkbox "Make reason for leave cancellation mandatory " [checked] [ref=f14e2165]
+                    - generic [ref=f14e2166] [cursor=pointer]: Make reason for leave cancellation mandatory 
+              - generic [ref=f14e2167]:
+                - generic [ref=f14e2168]:
+                  - generic [ref=f14e2169]:
+                    - heading "Leave extension" [level=4] [ref=f14e2170]
+                    - paragraph [ref=f14e2171]: Specify who can extend leave requests that are already submitted, approved, or pending approval
+                  - text: 
+                - generic [ref=f14e2172]:
+                  - generic [ref=f14e2173]:
+                    - generic [ref=f14e2174]: Select applicable leave policies
+                    - generic [ref=f14e2176]:
+                      - status [ref=f14e2177]
+                      - combobox "Select" [active] [ref=f14e2178]
+                      - textbox [aria-hidden] [ref=f14e2179]
+                  - generic [ref=f14e2180]:
+                    - table [ref=f14e2182]:
+                      - rowgroup [ref=f14e2183]:
+                        - row [ref=f14e2184]:
+                          - columnheader "Permissions" [ref=f14e2185]
+                          - columnheader "Employees (Self)" [ref=f14e2186]
+                          - columnheader "Reporting managers" [ref=f14e2187]
+                          - columnheader "Approvers" [ref=f14e2188]
+                      - rowgroup [ref=f14e2189]:
+                        - row "Past leaves within current pay period " [ref=f14e2190] [cursor=pointer]:
+                          - cell "Past leaves within current pay period" [ref=f14e2191]:
+                            - text: Past leaves within current pay period
+                            - generic "If the organization is not following a pay period, then permitted employees can extend past leaves within current month" [ref=f14e2192]: 
+                          - cell [ref=f14e2193]:
+                            - checkbox [ref=f14e2195]
+                          - cell [ref=f14e2197]:
+                            - checkbox [ref=f14e2199]
+                          - cell "" [ref=f14e2201]:
+                            - generic [ref=f14e2202]:
+                              - checkbox "" [checked] [ref=f14e2203]
+                              - generic [ref=f14e2204]: 
+                        - row "Current day & upcoming leave requests  " [ref=f14e2205] [cursor=pointer]:
+                          - cell "Current day & upcoming leave requests" [ref=f14e2206]
+                          - cell "" [ref=f14e2207]:
+                            - generic [ref=f14e2208]:
+                              - checkbox "" [checked] [ref=f14e2209]
+                              - generic [ref=f14e2210]: 
+                          - cell [ref=f14e2211]:
+                            - checkbox [ref=f14e2213]
+                          - cell "" [ref=f14e2215]:
+                            - generic [ref=f14e2216]:
+                              - checkbox "" [checked] [ref=f14e2217]
+                              - generic [ref=f14e2218]: 
+                        - row "Past leave request within current calendar year " [ref=f14e2219] [cursor=pointer]:
+                          - cell "Past leave request within current calendar year" [ref=f14e2220]
+                          - cell [ref=f14e2221]:
+                            - checkbox [ref=f14e2223]
+                          - cell [ref=f14e2225]:
+                            - checkbox [ref=f14e2227]
+                          - cell "" [ref=f14e2229]:
+                            - generic [ref=f14e2230]:
+                              - checkbox "" [checked] [ref=f14e2231]
+                              - generic [ref=f14e2232]: 
+                    - emphasis [ref=f14e2234]:
+                      - text: To include an approval process for leave extension requests, configure
+                      - link "Approvals" [ref=f14e2235] [cursor=pointer]:
+                        - /url: "#settings/service/leavetracker/approval"
+                  - generic [ref=f14e2238]:
+                    - checkbox "Make reason for leave extension mandatory" [ref=f14e2239]
+                    - generic [ref=f14e2240] [cursor=pointer]: Make reason for leave extension mandatory
+              - generic [ref=f14e2241]:
+                - generic [ref=f14e2242]:
+                  - generic [ref=f14e2243]:
+                    - heading "Leave requests for future dates" [level=4] [ref=f14e2244]
+                    - paragraph [ref=f14e2245]: Specify how much in advance employees can request for leave
+                  - text: 
+                - table [ref=f14e2247]:
+                  - rowgroup [ref=f14e2248]:
+                    - row [ref=f14e2249] [cursor=pointer]:
+                      - cell "Allow Leave requests until the next" [ref=f14e2250]
+                      - cell [ref=f14e2251]:
+                        - combobox [ref=f14e2253]:
+                          - generic [ref=f14e2254]: 1 year
+                      - cell "in advance" [ref=f14e2259]
+            - text: 
+    - generic [ref=f14e345]:
+      - list [ref=f14e347]:
+        - listitem "Refer and Earn" [ref=f14e348] [cursor=pointer]:
+          - generic [ref=f14e349]: 
+        - listitem "Subscription" [ref=f14e350] [cursor=pointer]:
+          - generic [ref=f14e351]: 
+      - list [ref=f14e353]:
+        - button "Accessibility" [ref=f14e354] [cursor=pointer]:
+          - generic [ref=f14e355]: 
+        - listitem "Switch to night mode" [ref=f14e356] [cursor=pointer]:
+          - generic [ref=f14e357]: 
+    - text:             
+  - complementary:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Welcome to Zoho People Help widget
+                    - generic [ref=f14e364]:
+                      - button "Accessibility" [ref=f14e365] [cursor=pointer]
+                      - button "Choose language" [ref=f14e371] [cursor=pointer]:
+                        - generic "English" [ref=f14e372]
+                      - button "Modules Menu" [ref=f14e378] [cursor=pointer]
+                      - button "close asap" [ref=f14e382] [cursor=pointer]
+                    - generic [ref=f14e386]:
+                      - heading "Hi there!" [level=2]
+                      - generic:
+                        - paragraph: How can we help? We're here for you!
+                  - generic [ref=f14e387]:
+                    - list
+                  - generic:
+                    - generic:
+                      - generic: Powered by
+                      - link "ASAP":
+                        - /url: https://www.zoho.com/desk/asap.html?src=asapfooter
+  - iframe
+  - generic [ref=f14e391]:
+    - generic [ref=f14e393]:
+      - text:          
+      - menubar [ref=f14e394]:
+        - button "pins" [ref=f14e395] [cursor=pointer]:
+          - text: 
+          - generic: My Pins
+        - button "chats" [ref=f14e396] [cursor=pointer]:
+          - text: 
+          - generic: Chats
+          - generic "4" [ref=f14e397]
+        - button "channels" [ref=f14e398] [cursor=pointer]:
+          - text: 
+          - generic: Channels
+        - button "threads" [ref=f14e399] [cursor=pointer]:
+          - text: 
+          - generic: Threads
+        - button "contacts" [ref=f14e400] [cursor=pointer]:
+          - text: 
+          - generic: People
+    - text: 
+    - generic [ref=f14e403]:
+      - generic [ref=f14e404] [cursor=pointer]: 
+      - button "Support Hub" [ref=f14e405] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f14e406]: 
+    - generic "Search across Apps" [ref=f14e408] [cursor=pointer]: 
+    - generic [ref=f14e410] [cursor=pointer]:  
+  - text:  Search across Apps         

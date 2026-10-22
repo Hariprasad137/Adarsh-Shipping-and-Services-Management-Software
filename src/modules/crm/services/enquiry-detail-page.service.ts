@@ -13,6 +13,8 @@ import {
   getActiveServiceScope,
   listServiceScopeChangeRequests,
 } from "@/modules/crm/services/service-scope-change.service";
+import { getApprovedExchangeRatesToBase } from "@/modules/crm/services/fx-rates.service";
+import { getComparisonBaseCurrency } from "@/modules/crm/services/rate-comparison.service";
 
 export async function loadEnquiryDetailPageData(params: {
   orgId: string;
@@ -48,7 +50,7 @@ export async function loadEnquiryDetailPageData(params: {
     );
   });
 
-  const [notes, attachments, activities, timeline, workTimeLogs, calls, customerFieldDefs, customerFieldValues, scopeChangeRequests] =
+  const [notes, attachments, activities, timeline, workTimeLogs, calls, customerFieldDefs, customerFieldValues, scopeChangeRequests, exchangeRates] =
     await Promise.all([
       getNotes(params.orgId, "LEAD", params.leadId),
       getAttachments(params.orgId, "LEAD", params.leadId),
@@ -98,6 +100,7 @@ export async function loadEnquiryDetailPageData(params: {
       listFieldDefinitions(params.orgId, ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE),
       getFieldValues(params.orgId, ENQUIRY_CUSTOMER_FIELDS_OBJECT_TYPE, params.leadId),
       listServiceScopeChangeRequests(params.orgId, params.leadId),
+      getApprovedExchangeRatesToBase(params.orgId, getComparisonBaseCurrency()),
     ]);
 
   return {
@@ -114,5 +117,6 @@ export async function loadEnquiryDetailPageData(params: {
     customerFieldValues,
     scopeChangeRequests: JSON.parse(JSON.stringify(scopeChangeRequests)),
     currentServiceScope: getActiveServiceScope(lead.serviceEnquiries),
+    exchangeRates,
   };
 }

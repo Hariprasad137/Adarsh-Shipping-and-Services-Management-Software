@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,41 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+
+const wrapperVariants = {
+  open: {
+    scaleY: 1,
+    opacity: 1,
+    transition: { when: "beforeChildren", staggerChildren: 0.05 },
+  },
+  closed: {
+    scaleY: 0.95,
+    opacity: 0,
+    transition: {
+      duration: 0.15,
+      when: "afterChildren",
+      staggerChildren: 0.03,
+      staggerDirection: -1,
+    },
+  },
+};
+
+const iconVariants = {
+  open: { rotate: 180 },
+  closed: { rotate: 0 },
+};
+
+const itemVariants = {
+  open: { opacity: 1, y: 0, transition: { duration: 0.15 } },
+  closed: { opacity: 0, y: -8, transition: { duration: 0.1 } },
+};
+
+// Radix unmounts its Popper/Portal content synchronously on close, even with
+// forceMount, so the close animation is played manually: Radix is kept
+// "open" for this long after a close request while the exit variants run,
+// then the real close is committed. Covers worst case: 4 items at 0.03s
+// stagger (reverse) + 0.1s item exit + wrapper's own 0.15s "afterChildren" tween.
+const CLOSE_ANIMATION_MS = 380;
 
 type DropdownSelectOption = {
   value: string;
@@ -61,6 +97,8 @@ export function DropdownSelect({
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState(defaultValue);
   const [open, setOpen] = React.useState(false);
+  const [isClosing, setIsClosing] = React.useState(false);
+  const closeTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const [searchQuery, setSearchQuery] = React.useState("");
   const selectedValue = isControlled ? value : uncontrolledValue;
   const selectedOption = options.find(
@@ -93,18 +131,34 @@ export function DropdownSelect({
     return () => window.cancelAnimationFrame(frame);
   }, [open, searchable]);
 
+  React.useEffect(() => {
+    return () => window.clearTimeout(closeTimerRef.current);
+  }, []);
+
+  function requestClose() {
+    window.clearTimeout(closeTimerRef.current);
+    setIsClosing(true);
+    setSearchQuery("");
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+      setIsClosing(false);
+    }, CLOSE_ANIMATION_MS);
+  }
+
   function handleValueChange(nextValue: string) {
     if (!isControlled) setUncontrolledValue(nextValue);
     onValueChange?.(nextValue);
-    setOpen(false);
-    setSearchQuery("");
+    requestClose();
   }
 
   function handleOpenChange(nextOpen: boolean) {
-    setOpen(nextOpen);
-    if (!nextOpen) {
-      setSearchQuery("");
+    if (nextOpen) {
+      window.clearTimeout(closeTimerRef.current);
+      setIsClosing(false);
+      setOpen(true);
+      return;
     }
+    if (!isClosing) requestClose();
   }
 
   function focusSelectableItem(direction: "first" | "last") {
@@ -192,59 +246,78 @@ export function DropdownSelect({
             <span className={cn("truncate", !selectedOption && "text-slate-400 dark:text-slate-500")}>
               {selectedOption?.label ?? placeholder}
             </span>
-            <ChevronDown aria-hidden="true" />
+            <motion.span
+              animate={open && !isClosing ? "open" : "closed"}
+              variants={iconVariants}
+              transition={{ duration: 0.2 }}
+              className="inline-flex"
+            >
+              <ChevronDown aria-hidden="true" />
+            </motion.span>
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          ref={contentRef}
-          className={cn(
-            "w-(--radix-dropdown-menu-trigger-width) bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xl z-50 p-1.5",
-            contentClassName,
-          )}
-        >
-          {searchable ? (
-            <div className="px-1 pb-1.5 mb-1 border-b border-slate-100 dark:border-slate-800">
-              <label className="sr-only" htmlFor={searchInputId}>
-                Filter options
-              </label>
-              <input
-                id={searchInputId}
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                placeholder={searchPlaceholder}
-                className="w-full px-2.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={handleSearchKeyDown}
-              />
-            </div>
-          ) : null}
-          <DropdownMenuRadioGroup
-            value={selectedValue}
-            onValueChange={handleValueChange}
+        {open ? (
+          <DropdownMenuContent
+            align="start"
+            asChild
+            className={cn(
+              "w-(--radix-dropdown-menu-trigger-width) bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xl z-50 p-1.5",
+              contentClassName,
+            )}
           >
-            {filteredOptions.map((option) => (
-              <DropdownMenuRadioItem
-                key={option.value}
-                className="px-2.5 py-2 rounded-lg text-sm text-slate-700 dark:text-slate-200 cursor-pointer data-highlighted:bg-slate-100 dark:data-highlighted:bg-slate-800 data-[state=checked]:bg-primary/5 data-[state=checked]:font-semibold data-[state=checked]:text-primary"
-                value={option.value}
-                disabled={option.disabled}
-              >
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          {filteredOptions.length === 0 ? (
-            <div
-              className="px-2.5 py-2 text-xs text-slate-400 dark:text-slate-500"
-              role="status"
-              aria-live="polite"
+            <motion.div
+              ref={contentRef}
+              initial="closed"
+              animate={isClosing ? "closed" : "open"}
+              variants={wrapperVariants}
+              style={{ transformOrigin: "top" }}
             >
-              {emptyMessage}
-            </div>
-          ) : null}
-        </DropdownMenuContent>
+              {searchable ? (
+                  <div className="px-1 pb-1.5 mb-1 border-b border-slate-100 dark:border-slate-800">
+                    <label className="sr-only" htmlFor={searchInputId}>
+                      Filter options
+                    </label>
+                    <input
+                      id={searchInputId}
+                      ref={searchInputRef}
+                      type="text"
+                      value={searchQuery}
+                      placeholder={searchPlaceholder}
+                      className="w-full px-2.5 py-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      onKeyDown={handleSearchKeyDown}
+                    />
+                  </div>
+                ) : null}
+                <DropdownMenuRadioGroup
+                  value={selectedValue}
+                  onValueChange={handleValueChange}
+                >
+                  {filteredOptions.map((option) => (
+                    <DropdownMenuRadioItem
+                      key={option.value}
+                      className="pl-2.5 pr-2.5 py-2 rounded-lg text-sm text-slate-700 dark:text-slate-200 cursor-pointer data-highlighted:bg-slate-100 dark:data-highlighted:bg-slate-800 data-[state=checked]:bg-primary/5 data-[state=checked]:font-semibold data-[state=checked]:text-primary [&>span:first-child]:hidden"
+                      value={option.value}
+                      disabled={option.disabled}
+                    >
+                      <motion.span variants={itemVariants} className="block">
+                        {option.label}
+                      </motion.span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+                {filteredOptions.length === 0 ? (
+                  <div
+                    className="px-2.5 py-2 text-xs text-slate-400 dark:text-slate-500"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {emptyMessage}
+                  </div>
+                ) : null}
+            </motion.div>
+          </DropdownMenuContent>
+        ) : null}
       </DropdownMenu>
     </div>
   );

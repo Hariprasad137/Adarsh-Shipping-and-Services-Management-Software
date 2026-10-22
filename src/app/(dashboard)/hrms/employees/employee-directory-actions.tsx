@@ -66,6 +66,10 @@ const EXPORT_FORMATS: { value: ExportFormat; label: string }[] = [
 
 const SELECT_CLASS =
   "text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg py-1.5 px-3 text-slate-700 dark:text-slate-300 font-medium focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors";
+// Toolbar selects (unlike the w-full modal selects below) size to their longest
+// option natively; a generated role label can run very long and blow out the
+// mobile filter row, so cap and let the browser truncate.
+const TOOLBAR_SELECT_CLASS = `max-w-48 ${SELECT_CLASS}`;
 
 function buildUrl(pathname: string, params: URLSearchParams) {
   const query = params.toString();
@@ -371,7 +375,7 @@ export function EmployeeDirectoryActions({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <div className="relative w-64 md:w-72">
             <input
               value={draft.search}
@@ -399,7 +403,7 @@ export function EmployeeDirectoryActions({
           <select
             value={draft.departmentId}
             onChange={(event) => updateDraft("departmentId", event.target.value)}
-            className={SELECT_CLASS}
+            className={TOOLBAR_SELECT_CLASS}
           >
             <option value="">Department: All</option>
             {org?.departments.map((department) => (
@@ -412,7 +416,7 @@ export function EmployeeDirectoryActions({
           <select
             value={draft.roleId}
             onChange={(event) => updateDraft("roleId", event.target.value)}
-            className={SELECT_CLASS}
+            className={TOOLBAR_SELECT_CLASS}
           >
             <option value="">Role: All Roles</option>
             {roles.map((role) => (
@@ -425,7 +429,7 @@ export function EmployeeDirectoryActions({
           <select
             value={draft.branchId}
             onChange={(event) => updateDraft("branchId", event.target.value)}
-            className={SELECT_CLASS}
+            className={TOOLBAR_SELECT_CLASS}
           >
             <option value="">Location: All</option>
             {org?.branches.map((branch) => (
@@ -438,7 +442,7 @@ export function EmployeeDirectoryActions({
           <select
             value={draft.active}
             onChange={(event) => updateDraft("active", event.target.value)}
-            className={SELECT_CLASS}
+            className={TOOLBAR_SELECT_CLASS}
           >
             <option value="all">Status: All</option>
             <option value="true">Login enabled</option>

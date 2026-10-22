@@ -524,7 +524,8 @@ export function BiometricSyncClient() {
         </div>
       </div>
 
-      {/* ── Tabs ─────────────────────────────────────────────────────────── */}
+      {/* ── Tabs — scrolls horizontally on narrow screens instead of wrapping/clipping ── */}
+      <div className="max-w-full overflow-x-auto">
       <div className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 p-1.5 select-none shadow-sm border-slate-200/60 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-900/40 dark:shadow-ambient dark:backdrop-blur-md">
         {(["live", "logs", "sync"] as const).map((t) => (
           <MnxAction
@@ -568,6 +569,7 @@ export function BiometricSyncClient() {
             )}
           </MnxAction>
         ))}
+      </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -701,9 +703,12 @@ export function BiometricSyncClient() {
               </div>
             )}
 
+            {/* Table headers + employee list scroll horizontally on narrow screens —
+                the grid below uses fixed px columns that can't shrink below ~480px. */}
+            <div className="overflow-x-auto">
             {/* Table headers */}
             {displayedEmployees.length > 0 && (
-              <div className="grid grid-cols-[1fr_96px_112px_112px_96px] items-center gap-4 border-b border-slate-200/50 dark:border-slate-800/50 bg-slate-50/70 dark:bg-slate-900/70 px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none border-slate-200/40 dark:border-slate-800/40 bg-slate-50/20 dark:bg-slate-900/20">
+              <div className="grid grid-cols-[1fr_96px_112px_112px_96px] items-center gap-4 min-w-140 border-b border-slate-200/50 dark:border-slate-800/50 bg-slate-50/70 dark:bg-slate-900/70 px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none border-slate-200/40 dark:border-slate-800/40 bg-slate-50/20 dark:bg-slate-900/20">
                 <div>Employee</div>
                 <div className="text-center">Status</div>
                 <div className="text-right">Check-In</div>
@@ -895,6 +900,7 @@ export function BiometricSyncClient() {
                 ))}
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

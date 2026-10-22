@@ -54,7 +54,6 @@ import {
   WorkspaceEmptyTableRow,
   WorkspaceField,
   WorkspaceMetric,
-  WorkspacePage,
   WorkspacePanel,
   WorkspacePanelHeader,
   WorkspaceState,
@@ -536,7 +535,7 @@ export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
   const showIcon = Boolean(Icon) && !routeMeta.hideHeaderIcon;
 
   return (
-    <WorkspacePage className="mnx-crm-page" data-crm-workspace="true">
+    <div className="space-y-6 mnx-crm-page" data-crm-workspace="true">
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
           {showIcon ? (
@@ -564,7 +563,7 @@ export function CrmWorkspaceFrame({ children }: { children: ReactNode }) {
           {children}
         </CrmRouteHeaderOverrideContext.Provider>
       </div>
-    </WorkspacePage>
+    </div>
   );
 }
 

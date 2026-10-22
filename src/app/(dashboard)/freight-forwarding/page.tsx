@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import {
   buildFreightBookingReferenceData,
+  getFreightForwardingDashboard,
   groupFreightBookingTransactions,
   listFreightBookingTransactions,
 } from "@/modules/freight-forwarding/service";
@@ -21,9 +22,10 @@ export default async function FreightForwardingPage({
   const orgId = session.user.orgId;
   if (!orgId) redirect("/login");
   const params = await searchParams;
-  const [reference, transactions] = await Promise.all([
+  const [reference, transactions, dashboard] = await Promise.all([
     buildFreightBookingReferenceData(orgId),
     listFreightBookingTransactions(orgId),
+    getFreightForwardingDashboard(orgId),
   ]);
 
   return (
@@ -31,6 +33,7 @@ export default async function FreightForwardingPage({
       bookingGroups={groupFreightBookingTransactions(transactions)}
       initialGroupId={params.group || null}
       initialView={params.view || null}
+      liveDashboard={dashboard}
       reference={reference}
       section="HOME"
       transactions={transactions}
