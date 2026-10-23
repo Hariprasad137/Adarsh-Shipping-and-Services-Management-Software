@@ -16,6 +16,8 @@ const nextConfig = {
   allowedDevOrigins: ["127.0.0.1", ...localNetworkIPs()],
 
   experimental: {
+    agentUpgrade: "security",
+
     // Tree-shakes icon/motion packages so only the symbols actually imported
     // are included in each page bundle. lucide-react ships 1400+ icons; without
     // this the entire library ends up in the JS bundle.
