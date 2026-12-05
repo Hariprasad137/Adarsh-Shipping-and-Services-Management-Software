@@ -1,0 +1,404 @@
+/*
+ * Preview ERP design system ("Pulse")
+ * A dedicated, self-contained visual system for /preview/** routes only.
+ * Scoped entirely under .pulse-shell so it never leaks into the Monolith
+ * design system used by the rest of the app.
+ */
+
+.pulse-shell {
+  /* canvas + glass surfaces */
+  --pulse-canvas: #efefec;
+  --pulse-mesh-a: #fbfbf9;
+  --pulse-mesh-b: #dfdfdb;
+  --pulse-mesh-c: #f7f7f4;
+  --pulse-glass: rgba(255, 255, 255, 0.56);
+  --pulse-glass-dock: #111111;
+  --pulse-rim: rgba(255, 255, 255, 0.8);
+  --pulse-surface: #f8f8f6;
+  --pulse-surface-soft: rgba(17, 17, 17, 0.06);
+  --pulse-border: rgba(17, 17, 17, 0.09);
+  --pulse-border-strong: rgba(17, 17, 17, 0.16);
+
+  --pulse-ink: #111111;
+  --pulse-ink-soft: #5c5c5a;
+  --pulse-ink-faint: #73736f;
+  --pulse-on-ink: #f7f7f5;
+
+  /* category hues (match the reference's coral/amber/teal/sky/rose/lime/slate/plum set) */
+  --pulse-coral: #c9542b;
+  --pulse-amber: #a87406;
+  --pulse-teal: #2a7f4d;
+  --pulse-sky: #2d6cb0;
+  --pulse-rose: #c43f4c;
+  --pulse-lime: #6f8f1c;
+  --pulse-slate: #637083;
+  --pulse-plum: #8f6243;
+
+  --pulse-good: #237a48;
+  --pulse-good-soft: rgba(35, 122, 72, 0.13);
+  --pulse-warn: #8f6000;
+  --pulse-warn-soft: rgba(143, 96, 0, 0.13);
+  --pulse-bad: #bf3644;
+  --pulse-bad-soft: rgba(191, 54, 68, 0.13);
+
+  --pulse-tint: #bcd4f2;
+  --pulse-tint-ink: #0f1f33;
+
+  --pulse-radius-lg: 24px;
+  --pulse-radius-md: 16px;
+  --pulse-radius-sm: 10px;
+  --pulse-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.22);
+  --pulse-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pulse-font: var(--pulse-font-urbanist, "Urbanist"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  background: var(--pulse-canvas);
+  color: var(--pulse-ink);
+  font-family: var(--pulse-font);
+  min-height: 100%;
+  position: relative;
+}
+
+.pulse-shell[data-pulse-theme="dark"] {
+  --pulse-canvas: #0b0b0b;
+  --pulse-mesh-a: rgba(255, 255, 255, 0.06);
+  --pulse-mesh-b: rgba(255, 255, 255, 0.035);
+  --pulse-mesh-c: rgba(255, 255, 255, 0.04);
+  --pulse-glass: rgba(255, 255, 255, 0.05);
+  --pulse-glass-dock: rgba(255, 255, 255, 0.08);
+  --pulse-rim: rgba(255, 255, 255, 0.07);
+  --pulse-surface: #151515;
+  --pulse-surface-soft: rgba(255, 255, 255, 0.06);
+  --pulse-border: rgba(255, 255, 255, 0.08);
+  --pulse-border-strong: rgba(255, 255, 255, 0.15);
+
+  --pulse-ink: #f2f2f0;
+  --pulse-ink-soft: #a8a8a5;
+  --pulse-ink-faint: #8a8a86;
+  --pulse-on-ink: #111111;
+
+  --pulse-coral: #f08a5d;
+  --pulse-amber: #e2ad45;
+  --pulse-teal: #5cc58b;
+  --pulse-sky: #6aa6e8;
+  --pulse-rose: #ef7b87;
+  --pulse-lime: #a8c75a;
+  --pulse-slate: #9eabbb;
+  --pulse-plum: #d2a07c;
+
+  --pulse-good: #5cc58b;
+  --pulse-good-soft: rgba(92, 197, 139, 0.16);
+  --pulse-warn: #e2ad45;
+  --pulse-warn-soft: rgba(226, 173, 69, 0.16);
+  --pulse-bad: #ef7b87;
+  --pulse-bad-soft: rgba(239, 123, 135, 0.16);
+
+  --pulse-tint: #24476e;
+  --pulse-tint-ink: #eef5fc;
+  --pulse-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.7);
+}
+
+/* Accent presets — named and valued after the reference's own theme system
+   (ocean/sage/coral/amber), reimplemented here independently. */
+.pulse-shell[data-pulse-accent="ocean"] {
+  --pulse-accent: #2563a8;
+  --pulse-accent-strong: #1d4f87;
+  --pulse-accent-soft: #bcd4f2;
+  --pulse-accent-foreground: #0f1f33;
+}
+.pulse-shell[data-pulse-accent="ocean"][data-pulse-theme="dark"] {
+  --pulse-accent: #6aa6e8;
+  --pulse-accent-strong: #9cc3f3;
+  --pulse-accent-soft: #24476e;
+  --pulse-accent-foreground: #eef5fc;
+}
+.pulse-shell[data-pulse-accent="sage"] {
+  --pulse-accent: #23795a;
+  --pulse-accent-strong: #1b6048;
+  --pulse-accent-soft: #b9dfcf;
+  --pulse-accent-foreground: #0f2a20;
+}
+.pulse-shell[data-pulse-accent="sage"][data-pulse-theme="dark"] {
+  --pulse-accent: #5cc5a0;
+  --pulse-accent-strong: #8fdcc0;
+  --pulse-accent-soft: #24584a;
+  --pulse-accent-foreground: #eefaf5;
+}
+.pulse-shell[data-pulse-accent="coral"] {
+  --pulse-accent: #b8482a;
+  --pulse-accent-strong: #9c3b20;
+  --pulse-accent-soft: #f4c6bb;
+  --pulse-accent-foreground: #3a1610;
+}
+.pulse-shell[data-pulse-accent="coral"][data-pulse-theme="dark"] {
+  --pulse-accent: #f08a6a;
+  --pulse-accent-strong: #f6ad96;
+  --pulse-accent-soft: #7a3527;
+  --pulse-accent-foreground: #fff2ee;
+}
+.pulse-shell[data-pulse-accent="amber"] {
+  --pulse-accent: #976806;
+  --pulse-accent-strong: #7d5600;
+  --pulse-accent-soft: #f1dc9f;
+  --pulse-accent-foreground: #2e2205;
+}
+.pulse-shell[data-pulse-accent="amber"][data-pulse-theme="dark"] {
+  --pulse-accent: #e2ad45;
+  --pulse-accent-strong: #ecc570;
+  --pulse-accent-soft: #6b4f12;
+  --pulse-accent-foreground: #fff8e6;
+}
+
+.pulse-shell * {
+  border-color: var(--pulse-border);
+}
+
+/* Fixed mesh background: three soft radial blobs behind everything, exactly
+   the structure the reference uses to give the cream canvas depth. */
+.pulse-mesh {
+  z-index: -1;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.pulse-mesh i {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+}
+.pulse-mesh .pulse-mesh-a {
+  background: radial-gradient(closest-side, var(--pulse-mesh-a), transparent);
+  width: 62vmax;
+  height: 62vmax;
+  top: -24vmax;
+  left: -18vmax;
+}
+.pulse-mesh .pulse-mesh-b {
+  background: radial-gradient(closest-side, var(--pulse-mesh-b), transparent);
+  width: 70vmax;
+  height: 70vmax;
+  bottom: -30vmax;
+  right: -24vmax;
+}
+.pulse-mesh .pulse-mesh-c {
+  background: radial-gradient(closest-side, var(--pulse-mesh-c), transparent);
+  width: 46vmax;
+  height: 46vmax;
+  top: -16vmax;
+  right: 8vmax;
+}
+
+.pulse-card {
+  background: var(--pulse-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--pulse-rim);
+  border-radius: var(--pulse-radius-lg);
+  box-shadow: var(--pulse-shadow);
+}
+
+.pulse-card-dark {
+  background: var(--pulse-ink);
+  color: var(--pulse-on-ink);
+  border: 1px solid var(--pulse-ink);
+  border-radius: var(--pulse-radius-lg);
+  box-shadow: var(--pulse-shadow);
+}
+
+.pulse-card-tint {
+  background: var(--pulse-tint);
+  color: var(--pulse-tint-ink);
+  border: 1px solid transparent;
+  border-radius: var(--pulse-radius-lg);
+  box-shadow: var(--pulse-shadow);
+}
+
+.pulse-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.pulse-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--pulse-border-strong);
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Motion system                                                          */
+/* ---------------------------------------------------------------------- */
+
+@keyframes pulse-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-draw {
+  from {
+    stroke-dashoffset: var(--pulse-dash, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulse-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-ping-soft {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.pulse-shell .pulse-in {
+  animation: pulse-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pulse-shell .pulse-in-fast {
+  animation: pulse-fade-in 0.25s ease-out both;
+}
+
+.pulse-shell .pulse-pop {
+  animation: pulse-scale-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.pulse-shell .pulse-stagger > * {
+  animation: pulse-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pulse-shell .pulse-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.pulse-shell .pulse-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.pulse-shell .pulse-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.pulse-shell .pulse-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.pulse-shell .pulse-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.pulse-shell .pulse-stagger > *:nth-child(6) { animation-delay: 225ms; }
+.pulse-shell .pulse-stagger > *:nth-child(7) { animation-delay: 270ms; }
+.pulse-shell .pulse-stagger > *:nth-child(8) { animation-delay: 315ms; }
+.pulse-shell .pulse-stagger > *:nth-child(9) { animation-delay: 360ms; }
+.pulse-shell .pulse-stagger > *:nth-child(10) { animation-delay: 405ms; }
+
+.pulse-shell .pulse-card,
+.pulse-shell .pulse-card-dark,
+.pulse-shell .pulse-card-tint {
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.pulse-shell .pulse-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06), 0 18px 32px -16px rgba(15, 23, 42, 0.22);
+}
+
+.pulse-shell .pulse-press:active {
+  transform: scale(0.98);
+}
+
+.pulse-shell button,
+.pulse-shell a {
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
+}
+
+.pulse-shell .pulse-progress-fill {
+  transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pulse-shell .pulse-draw-line {
+  stroke-dasharray: var(--pulse-dash, 400);
+  stroke-dashoffset: var(--pulse-dash, 400);
+  animation: pulse-draw 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+.pulse-shell .pulse-live-dot {
+  position: relative;
+}
+.pulse-shell .pulse-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: pulse-ping-soft 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.pulse-shell .pulse-skeleton {
+  background: linear-gradient(90deg, var(--pulse-surface-soft) 25%, var(--pulse-border) 37%, var(--pulse-surface-soft) 63%);
+  background-size: 400% 100%;
+  animation: pulse-shimmer 1.4s ease infinite;
+  border-radius: var(--pulse-radius-sm);
+}
+
+.pulse-shell .pulse-row {
+  transition: background-color 0.15s ease;
+}
+.pulse-shell .pulse-row:hover {
+  background: var(--pulse-surface-soft);
+}
+
+.pulse-shell .pulse-kanban-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: grab;
+}
+.pulse-shell .pulse-kanban-card:hover {
+  transform: translateY(-2px) rotate(-0.3deg);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), 0 20px 30px -18px rgba(15, 23, 42, 0.25);
+  border-color: var(--pulse-border-strong);
+}
+.pulse-shell .pulse-kanban-card:active {
+  cursor: grabbing;
+  transform: scale(0.98) rotate(0deg);
+}
+
+.pulse-shell .pulse-nav-pill {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.pulse-shell .pulse-tab-indicator {
+  transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-shell * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

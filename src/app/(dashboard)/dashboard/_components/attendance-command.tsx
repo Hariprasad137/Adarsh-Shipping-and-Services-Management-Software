@@ -68,6 +68,13 @@ function formatClock(totalSeconds: number) {
   return [hours, minutes, seconds].map((part) => String(part).padStart(2, "0")).join(":");
 }
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 function formatAttendanceDate() {
   return new Intl.DateTimeFormat("en-IN", {
     weekday: "long",
@@ -167,6 +174,7 @@ export function AttendanceCommand({
 }: AttendanceCommandProps) {
   const status = attendanceCopy[profile.attendanceStatus];
   const pending = profile.pendingCounts ?? { tasks: 0, leaves: 0, cases: 0 };
+  const greeting = getGreeting();
 
   async function handlePunch(action: PunchAction) {
     try {
@@ -186,26 +194,7 @@ export function AttendanceCommand({
             top of the badge/text below and washes them out. */}
         <div className="absolute -z-10 -right-16 -top-16 w-56 h-56 rounded-full blur-2xl pointer-events-none bg-[var(--frappe-primary-soft)]" />
         <div>
-          <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-center space-x-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--frappe-primary)]" />
-              <span className="text-sm font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">
-                Operations Workspace
-              </span>
-            </div>
-            <span
-              className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold border shadow-xs"
-              style={{
-                backgroundColor: "var(--frappe-primary-soft)",
-                color: "var(--frappe-primary-strong)",
-                borderColor: "var(--frappe-primary-soft-border)",
-              }}
-            >
-              {status.label}
-            </span>
-          </div>
-
-          <div className="mt-6 flex items-start space-x-5">
+          <div className="flex items-start space-x-5">
             <div className="relative">
               <div
                 className="w-16 h-16 rounded-2xl border-2 flex items-center justify-center text-xl font-bold font-mono"
@@ -220,9 +209,8 @@ export function AttendanceCommand({
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
             </div>
             <div className="space-y-1">
-              <span className="text-sm font-medium text-slate-400 dark:text-slate-500 block tracking-tight">Welcome back,</span>
-              <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                {profile.name}
+              <h1 className="text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                {greeting}, {profile.name.split(/\s+/)[0]}
               </h1>
               <p className="text-sm lg:text-sm text-slate-500 dark:text-slate-400 font-normal">
                 {profile.designation || "Designation not assigned"}

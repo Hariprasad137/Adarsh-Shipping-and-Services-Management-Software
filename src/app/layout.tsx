@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
-import { ScrollNavigator } from "@/components/navigation/scroll-navigator";
 import { NavigationProgress } from "@/components/navigation/navigation-progress";
 import "./globals.css";
 import { Geist } from "next/font/google";
@@ -81,7 +80,6 @@ export default async function RootLayout({
           <NavigationProgress />
         </Suspense>
         {children}
-        <ScrollNavigator />
         <Toaster
           position="top-center"
           richColors

@@ -30,6 +30,7 @@ import {
 import { getPathLabel, segmentToLabel } from "@/lib/route-labels";
 import { MonolithAppSidebar } from "@/components/navigation/monolith-app-sidebar";
 import { MonolithSearchCommand } from "@/components/navigation/monolith-search-command";
+import { DayRail } from "@/components/layout/day-rail";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -591,6 +592,8 @@ function MonolithAppShellBody({
           onQueryChange={setQuery}
         />
       ) : null}
+
+      <DayRail />
     </SidebarProvider>
   );
 }

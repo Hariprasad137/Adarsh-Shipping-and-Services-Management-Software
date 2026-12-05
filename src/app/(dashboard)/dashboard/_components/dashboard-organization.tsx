@@ -183,7 +183,6 @@ function CardShell({ className = "", children }: { className?: string; children:
 }
 
 function KpiCard({
-  stripe,
   iconBg,
   icon: Icon,
   label,
@@ -192,7 +191,6 @@ function KpiCard({
   tag,
   tagClass,
 }: {
-  stripe: string;
   iconBg: string;
   icon: typeof Users;
   label: string;
@@ -202,20 +200,19 @@ function KpiCard({
   tagClass: string;
 }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs relative overflow-hidden hover:shadow-sm transition">
-      <div className={`absolute top-0 left-0 right-0 h-1 ${stripe}`} />
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</span>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${iconBg}`}>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 shadow-xs hover:shadow-sm transition duration-200 flex flex-col justify-between">
+      <div className="flex items-start justify-between">
+        <h3 className="text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{label}</h3>
+        <span className={`p-1.5 rounded-md ${iconBg}`}>
           <Icon size={16} />
-        </div>
+        </span>
       </div>
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="mt-3 flex items-end justify-between gap-2">
         <div>
-          <div className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{value}</div>
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">{caption}</div>
+          <span className="text-2xl font-bold text-slate-900 dark:text-white">{value}</span>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{caption}</p>
         </div>
-        <span className={`px-2.5 py-1 text-[11px] font-bold rounded-md border whitespace-nowrap ${tagClass}`}>{tag}</span>
+        <span className={`px-2 py-0.5 text-xs font-semibold rounded-md border whitespace-nowrap ${tagClass}`}>{tag}</span>
       </div>
     </div>
   );
@@ -360,7 +357,6 @@ export function DashboardOrganization({
 
           <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <KpiCard
-              stripe="bg-blue-500"
               iconBg="bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
               icon={Users}
               label="Active Employees"
@@ -370,7 +366,6 @@ export function DashboardOrganization({
               tagClass="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
             />
             <KpiCard
-              stripe="bg-purple-500"
               iconBg="bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400"
               icon={Building2}
               label="Departments"
@@ -380,7 +375,6 @@ export function DashboardOrganization({
               tagClass="bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800"
             />
             <KpiCard
-              stripe="bg-emerald-500"
               iconBg="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
               icon={Network}
               label="Branches"

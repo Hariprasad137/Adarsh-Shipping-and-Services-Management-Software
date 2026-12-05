@@ -659,6 +659,25 @@ export function WorkspaceState({
   variant,
   ...props
 }: WorkspaceStateProps) {
+  if (variant === "loading") {
+    return (
+      <section
+        className={cn(workspaceStateVariants({ variant }), className)}
+        {...props}
+      >
+        <span
+          className={cn(
+            "w-14 h-14 rounded-full flex items-center justify-center mb-4 [&_svg]:size-6 [&_svg]:animate-spin",
+            WORKSPACE_STATE_ICON_TONE.loading,
+          )}
+        >
+          {icon}
+        </span>
+        <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300">Loading</h2>
+      </section>
+    );
+  }
+
   return (
     <section
       className={cn(workspaceStateVariants({ variant }), className)}

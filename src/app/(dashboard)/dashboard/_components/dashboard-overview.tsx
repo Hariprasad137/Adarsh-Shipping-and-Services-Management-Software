@@ -286,7 +286,7 @@ export function DashboardOverview({
                 className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 shadow-xs hover:shadow-sm transition duration-200 flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between">
-                  <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400">{metric.label}</h3>
+                  <h3 className="text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{metric.label}</h3>
                   <span className={`p-1.5 rounded-md ${iconMeta.className}`}>
                     <Icon size={16} />
                   </span>

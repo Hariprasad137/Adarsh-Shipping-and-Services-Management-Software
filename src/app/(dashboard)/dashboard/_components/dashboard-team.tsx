@@ -12,6 +12,10 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "@/modules/notifications/client";
+import {
+  OperationalDataTable,
+  OperationalDataTableHeader,
+} from "@/components/data-display/operational-data-table";
 import type { ReporteeSummary } from "./dashboard-types";
 
 interface DashboardTeamProps {
@@ -73,14 +77,12 @@ function initials(name: string) {
 }
 
 function KpiCard({
-  stripe,
   iconBg,
   icon: Icon,
   label,
   value,
   caption,
 }: {
-  stripe: string;
   iconBg: string;
   icon: typeof Users;
   label: string;
@@ -88,17 +90,16 @@ function KpiCard({
   caption: string;
 }) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs relative overflow-hidden p-5 flex flex-col justify-between hover:shadow-sm transition">
-      <div className={`absolute top-0 left-0 right-0 h-1 ${stripe}`} />
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">{label}</span>
-        <span className={`p-1.5 rounded-lg ${iconBg}`}>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 shadow-xs hover:shadow-sm transition duration-200 flex flex-col justify-between">
+      <div className="flex items-start justify-between">
+        <h3 className="text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">{label}</h3>
+        <span className={`p-1.5 rounded-md ${iconBg}`}>
           <Icon size={16} />
         </span>
       </div>
-      <div className="mt-4 flex items-baseline space-x-2">
-        <span className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">{value}</span>
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">{caption}</span>
+      <div className="mt-3">
+        <span className="text-2xl font-bold text-slate-900 dark:text-white">{value}</span>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{caption}</p>
       </div>
     </div>
   );
@@ -138,7 +139,6 @@ export function DashboardTeam({ reportees }: DashboardTeamProps) {
     <section className="space-y-6">
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <KpiCard
-          stripe="bg-blue-500"
           iconBg="bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
           icon={Users}
           label="Direct Reportees"
@@ -146,7 +146,6 @@ export function DashboardTeam({ reportees }: DashboardTeamProps) {
           caption="team members"
         />
         <KpiCard
-          stripe="bg-purple-500"
           iconBg="bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400"
           icon={Check}
           label="Working Now"
@@ -154,7 +153,6 @@ export function DashboardTeam({ reportees }: DashboardTeamProps) {
           caption="checked in"
         />
         <KpiCard
-          stripe="bg-emerald-500"
           iconBg="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
           icon={TimerOff}
           label="On Break / Idle"
@@ -175,53 +173,54 @@ export function DashboardTeam({ reportees }: DashboardTeamProps) {
         </div>
       ) : (
         <>
-          <section className="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col lg:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0" role="group" aria-label="Filter reportees by attendance">
-              {filters.map((item) => {
-                const isActive = filter === item.value;
-                const count = item.value === "ALL"
-                  ? reportees.length
-                  : reportees.filter((reportee) => reportee.punchStatus === item.value).length;
-                return (
-                  // eslint-disable-next-line no-restricted-syntax -- Stitch-driven rebuild, plain Tailwind control by design.
-                  <button
-                    type="button"
-                    key={item.value}
-                    onClick={() => setFilter(item.value)}
-                    aria-pressed={isActive}
-                    className={`px-3 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition shrink-0 ${
-                      isActive
-                        ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                        isActive ? "bg-white/20" : "bg-slate-100 dark:bg-slate-800"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
+          <OperationalDataTable className="p-0 overflow-hidden">
+            <div className="p-5 pb-0">
+              <OperationalDataTableHeader
+                className="items-center"
+                title={
+                  <span className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                    Direct reportees
+                  </span>
+                }
+                actions={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Search team by name, email, or role…"
+                      aria-label="Search reportees"
+                      className="w-full sm:w-60 py-1.5 px-3 text-xs bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-(--frappe-primary-soft-border) focus:border-(--frappe-primary) transition-colors"
+                    />
+                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter reportees by attendance">
+                      {filters.map((item) => {
+                        const isActive = filter === item.value;
+                        const count = item.value === "ALL"
+                          ? reportees.length
+                          : reportees.filter((reportee) => reportee.punchStatus === item.value).length;
+                        return (
+                          <button
+                            key={item.value}
+                            type="button"
+                            onClick={() => setFilter(item.value)}
+                            aria-pressed={isActive}
+                            className={`px-2.5 py-1 text-xs rounded-full font-medium border transition-colors ${
+                              isActive
+                                ? "bg-(--frappe-primary-soft) text-(--frappe-primary-strong) border-(--frappe-primary-soft-border)"
+                                : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                            }`}
+                          >
+                            {item.label} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                }
+              />
             </div>
 
-            <label className="relative flex-1 lg:w-72 w-full">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <span className="sr-only">Search reportees</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search team by name, email, or role…"
-                className="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-(--frappe-primary) focus:border-(--frappe-primary) transition-colors"
-              />
-            </label>
-          </section>
-
-          <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div className="mt-4 border-t border-slate-100 dark:border-slate-800">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -347,7 +346,8 @@ export function DashboardTeam({ reportees }: DashboardTeamProps) {
                 Attendance syncs after every punch action
               </span>
             </div>
-          </section>
+            </div>
+          </OperationalDataTable>
         </>
       )}
     </section>
