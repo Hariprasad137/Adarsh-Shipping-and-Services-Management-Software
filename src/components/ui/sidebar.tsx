@@ -387,13 +387,9 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SidebarGroupLabel({
-  className,
-  elementType: Element = "div",
-  ...props
-}: React.HTMLAttributes<HTMLElement> & { elementType?: React.ElementType }) {
+function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <Element
+    <div
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
